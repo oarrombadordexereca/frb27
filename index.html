@@ -804,6 +804,36 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 @media(max-width:640px){.rs-tbl table{table-layout:fixed}.rs-tbl th:first-child{width:42px}.rs-tbl th.r{width:84px}.rs-tbl th.pth{width:42px}}
 @media(max-width:640px){.rs-tbl .hd>span{display:none}}
 
+/* ---------- Fantasy: categorias e power-ups ---------- */
+.ovr{position:relative;overflow:visible;isolation:isolate}
+.ovr.t-gold{background:linear-gradient(135deg,#fff3b0 0%,#f5c542 30%,#b8860b 60%,#ffe27a 100%);color:#3b2600;box-shadow:0 0 0 1px #ffe9a3,0 0 14px #f5c54266}
+.ovr.t-silver{background:linear-gradient(135deg,#ffffff 0%,#cfd6df 35%,#8a96a5 65%,#eef2f6 100%);color:#1d2530;box-shadow:0 0 0 1px #e9eef3}
+.ovr.t-bronze{background:linear-gradient(135deg,#ffd2a8 0%,#cd7f32 40%,#8a4b17 70%,#e7a36b 100%);color:#2a1300;box-shadow:0 0 0 1px #f0b98a}
+.ovr.t-gold::after,.ovr.t-silver::after,.ovr.t-bronze::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,#ffffffb0 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;z-index:-1;mix-blend-mode:overlay;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.ovr.t-gold::after{animation:ovShine 2.8s ease-in-out infinite}.ovr.t-silver::after{animation:ovShine 4s ease-in-out infinite}}
+@keyframes ovShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
+.pwr{position:absolute;top:-10px;right:-14px;padding:1px 6px;border-radius:99px;background:linear-gradient(135deg,#3dff8c,#00b35c);color:#032312;font-size:11px;font-weight:900;line-height:16px;box-shadow:0 0 0 2px #0c1a13,0 0 12px #3dff8caa;white-space:nowrap}
+.pwr::before{content:"▲";font-size:8px;margin-right:2px;vertical-align:1px}
+@media(prefers-reduced-motion:no-preference){.pwr{animation:pwPop .7s cubic-bezier(.2,1.6,.4,1) both,pwFloat 2.4s ease-in-out .7s infinite}.ovr.pw{animation:pwGlow 2.4s ease-in-out infinite}}
+@keyframes pwPop{from{transform:scale(0) translateY(6px);opacity:0}}
+@keyframes pwFloat{50%{transform:translateY(-3px)}}
+@keyframes pwGlow{50%{filter:drop-shadow(0 0 8px #3dff8c99)}}
+.pw-at{color:#3dff8c;font-weight:800;font-size:10px;margin-left:2px}
+.fan tr.gain td:first-child{box-shadow:inset 3px 0 0 #3dff8c}
+.fan th.hot{color:#3dff8c}.fan td.at.hot{color:#fff;font-weight:800}
+.fan-filt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px}
+.fan-cats{display:flex;gap:6px;flex-wrap:wrap}
+.fan-cats button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid #1f4a33;background:#101a15;color:#cfeedd;font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s}
+.fan-cats button small{font-weight:600;color:#8fc7a6;font-size:12px}
+.fan-cats button i{width:14px;height:14px;border-radius:4px}
+.fc-gold i{background:linear-gradient(135deg,#fff3b0,#f5c542,#b8860b)}.fc-silver i{background:linear-gradient(135deg,#fff,#cfd6df,#8a96a5)}.fc-bronze i{background:linear-gradient(135deg,#ffd2a8,#cd7f32,#8a4b17)}
+.fan-cats button.on{background:#fff;color:#062615;border-color:#fff}.fan-cats button.on small{color:#2a6b47}
+.fc-gold.on{background:linear-gradient(135deg,#fff3b0,#f5c542);border-color:#f5c542}.fc-silver.on{background:linear-gradient(135deg,#fff,#cfd6df);border-color:#cfd6df}.fc-bronze.on{background:linear-gradient(135deg,#ffd2a8,#cd7f32);border-color:#cd7f32;color:#2a1300}
+.fan-sort{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#8fc7a6}
+.fan-sort select{min-height:38px;border-radius:10px;border:1px solid #1f4a33;background:#101a15;color:#fff;padding:0 10px;font:inherit;font-weight:700}
+.fr-bar i.t-gold{background:linear-gradient(90deg,#b8860b,#f5c542,#fff3b0)}.fr-bar i.t-silver{background:linear-gradient(90deg,#8a96a5,#cfd6df,#fff)}.fr-bar i.t-bronze{background:linear-gradient(90deg,#8a4b17,#cd7f32,#ffd2a8)}
+@media(max-width:700px){.fan-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.fan-cats button{flex:none}.fan-sort{width:100%}.fan-sort select{flex:1}}
+
 </style>
 </style>
 </head>
@@ -1020,6 +1050,10 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
     <div class="fan-bar">
       <div class="tabs" style="margin:0"><button id="ftab-d" type="button" class="on">Pilotos</button><button id="ftab-t" type="button">Equipes</button></div>
       <div class="step"><button id="fPrev" type="button" aria-label="Etapa anterior">‹</button><span id="fLbl"></span><button id="fNext" type="button" aria-label="Próxima etapa">›</button></div>
+    </div>
+    <div class="fan-filt">
+      <div class="fan-cats" id="fCats" role="group" aria-label="Filtrar por categoria"></div>
+      <label class="fan-sort">Ordenar por<select id="fSort"><option value="o">Overall (OVR)</option></select></label>
     </div>
     <div class="tbl scroll" id="fanTable"></div>
     <div class="legend"><span><b>OVR</b>Rating geral (média)</span><span><b>RIT</b>Ritmo</span><span><b>CLA</b>Classificação</span><span><b>ULT</b>Ultrapassagem</span><span><b>DEF</b>Defesa</span><span><b>CON</b>Consistência</span><span><b>GER</b>Gestão de pneus</span></div>
@@ -1481,7 +1515,15 @@ document.addEventListener('click', ev => { const c = ev.target.closest('.nc'); i
 /* ================= fantasy ================= */
 const fanKeys = () => ['0', ...races.map(r => String(r.round))].filter(k => { const f = (ST.fantasy||{})[k]; return f && Object.keys(f).length; });
 const ovrOf = r => { if (!r) return null; const v = ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
-let fIdx = -1, fTab = 'd';
+let fIdx = -1, fTab = 'd', fCat = 'all', fSort = 'o';
+const TIERS = [['gold','Ouro','80–100'],['silver','Prata','70–79'],['bronze','Bronze','0–69']];
+const tierOf = o => o >= 80 ? 'gold' : o >= 70 ? 'silver' : 'bronze';
+const ovrB = (o, po) => {
+  if (o == null) return '<span class="ovr na">—</span>';
+  const up = po != null && o > po ? o - po : 0;
+  return `<span class="ovr t-${tierOf(o)}${up ? ' pw' : ''}">${o}${up ? `<b class="pwr" title="Ganhou ${up} de overall em relação ao GP anterior">+${up}</b>` : ''}</span>`;
+};
+const atB = (v, pv) => { const n = +v, p = +pv; if (!v) return '—'; return esc(v) + (pv && n > p ? `<sup class="pw-at">+${n - p}</sup>` : ''); };
 function renderFantasy(){
   const ks = fanKeys();
   if (fIdx < 0 || fIdx >= ks.length) fIdx = ks.length - 1;
@@ -1490,15 +1532,35 @@ function renderFantasy(){
   $('fLbl').textContent = ks.length ? (k === '0' ? 'Pré-temporada' : 'Após R' + k) : 'Sem ratings';
   const cur = (ST.fantasy||{})[k] || {}, prv = pk ? (ST.fantasy||{})[pk] || {} : {};
   const dlt = (a,b) => a == null || b == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
+  let rows, count = {gold:0, silver:0, bronze:0};
   if (fTab === 'd') {
-    const rows = people.map(d => ({...d, r: cur[d.id] || null, o: ovrOf(cur[d.id]), po: ovrOf(prv[d.id])})).filter(d => d.role !== 'R' || d.o != null).sort((a,b) => (b.o ?? -1) - (a.o ?? -1));
-    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Piloto</th><th>OVR</th>${ATTRS.map(([,l]) => `<th class="at hide-s">${l}</th>`).join('')}<th class="r">Variação</th></tr></thead><tbody>${rows.map((d,i) => `<tr><td class="pos">${d.o != null ? i+1 : '—'}</td><td>${who(d)}</td><td><span class="ovr ${d.o==null?'na':''}">${d.o ?? '—'}</span></td>${ATTRS.map(([a]) => `<td class="at hide-s">${d.r && d.r[a] ? esc(d.r[a]) : '—'}</td>`).join('')}<td class="pts">${dlt(d.o, d.po)}</td></tr>`).join('')}</tbody></table>`;
+    rows = people.map(d => ({...d, r: cur[d.id] || null, pr: prv[d.id] || null, o: ovrOf(cur[d.id]), po: ovrOf(prv[d.id])})).filter(d => d.role !== 'R' || d.o != null);
   } else {
     const tr = (src, t) => { const v = (t.drivers||[]).filter(d => d.role!=='R').map(d => ovrOf(src[d.id])).filter(x => x != null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null; };
-    const rows = teams.map(t => ({...t, o: tr(cur,t), po: tr(prv,t)})).sort((a,b) => (b.o ?? -1) - (a.o ?? -1));
-    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Equipe</th><th>Rating</th><th class="hide-s" style="width:40%"></th><th class="r">Variação</th></tr></thead><tbody>${rows.map((t,i) => `<tr><td class="pos">${t.o != null ? i+1 : '—'}</td><td><div class="who">${tlogo(t)}<div><b>${esc(t.name)}</b><small>${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</small></div></div></td><td><span class="ovr ${t.o==null?'na':''}">${t.o ?? '—'}</span></td><td class="hide-s"><div class="fr-bar"><i style="width:${t.o ?? 0}%"></i></div></td><td class="pts">${dlt(t.o, t.po)}</td></tr>`).join('')}</tbody></table>`;
+    rows = teams.map(t => ({...t, o: tr(cur,t), po: tr(prv,t)}));
+  }
+  rows.forEach(r => { if (r.o != null) count[tierOf(r.o)]++; });
+  // ranking geral (posição) pelo OVR
+  rows.sort((a,b) => (b.o ?? -1) - (a.o ?? -1)).forEach((r,i) => r.rank = r.o != null ? i + 1 : null);
+  $('fCats').innerHTML = `<button type="button" data-c="all" class="${fCat==='all'?'on':''}">Todas <small>${rows.filter(r => r.o != null).length}</small></button>` +
+    TIERS.map(([c,l,rg]) => `<button type="button" data-c="${c}" class="fc-${c} ${fCat===c?'on':''}"><i></i>${l} <small>${rg} · ${count[c]}</small></button>`).join('');
+  const sortOpts = fTab === 'd' ? [['o','Overall (OVR)'], ...ATTRS.map(([a,l]) => [a, ATTR_NAME[a] + ' (' + l + ')']), ['up','Maior evolução']] : [['o','Rating'], ['up','Maior evolução']];
+  if (!sortOpts.some(o => o[0] === fSort)) fSort = 'o';
+  $('fSort').innerHTML = sortOpts.map(([v,l]) => opt(v, l, v === fSort)).join('');
+  if (fCat !== 'all') rows = rows.filter(r => r.o != null && tierOf(r.o) === fCat);
+  const key = r => fSort === 'o' ? r.o : fSort === 'up' ? (r.o != null && r.po != null ? r.o - r.po : null) : (r.r && r.r[fSort] !== '' && r.r[fSort] != null ? +r.r[fSort] : null);
+  if (fSort !== 'o') rows.sort((a,b) => (key(b) ?? -1e9) - (key(a) ?? -1e9) || (b.o ?? -1) - (a.o ?? -1));
+  const empty = `<tr><td colspan="10"><div class="empty" style="margin:8px 0">Nenhum ${fTab==='d'?'piloto':'time'} nesta categoria${k ? ' nesta etapa' : ''}.</div></td></tr>`;
+  const hot = a => fSort === a ? ' hot' : '';
+  if (fTab === 'd') {
+    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Piloto</th><th class="${hot('o')}">OVR</th>${ATTRS.map(([a,l]) => `<th class="at hide-s${hot(a)}">${l}</th>`).join('')}<th class="r">Variação</th></tr></thead><tbody>${rows.map(d => `<tr class="${d.o != null && d.po != null && d.o > d.po ? 'gain' : ''}"><td class="pos">${d.rank ?? '—'}</td><td>${who(d)}</td><td>${ovrB(d.o, d.po)}</td>${ATTRS.map(([a]) => `<td class="at hide-s${hot(a)}">${d.r ? atB(d.r[a], d.pr && d.pr[a]) : '—'}</td>`).join('')}<td class="pts">${dlt(d.o, d.po)}</td></tr>`).join('') || empty}</tbody></table>`;
+  } else {
+    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Equipe</th><th>Rating</th><th class="hide-s" style="width:40%"></th><th class="r">Variação</th></tr></thead><tbody>${rows.map(t => `<tr class="${t.o != null && t.po != null && t.o > t.po ? 'gain' : ''}"><td class="pos">${t.rank ?? '—'}</td><td><div class="who">${tlogo(t)}<div><b>${esc(t.name)}</b><small>${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</small></div></div></td><td>${ovrB(t.o, t.po)}</td><td class="hide-s"><div class="fr-bar"><i class="${t.o != null ? 't-' + tierOf(t.o) : ''}" style="width:${t.o ?? 0}%"></i></div></td><td class="pts">${dlt(t.o, t.po)}</td></tr>`).join('') || empty}</tbody></table>`;
   }
 }
+const ATTR_NAME = { rit:'Ritmo', cla:'Classificação', ult:'Ultrapassagem', def:'Defesa', con:'Consistência', ger:'Gestão' };
+$('fCats').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; fCat = b.dataset.c; renderFantasy(); });
+$('fSort').addEventListener('change', ev => { fSort = ev.target.value; renderFantasy(); });
 pair('ftab-d','ftab-t', d => { fTab = d ? 'd' : 't'; renderFantasy(); });
 $('fPrev').addEventListener('click', () => { fIdx--; renderFantasy(); });
 $('fNext').addEventListener('click', () => { fIdx++; renderFantasy(); });
@@ -1913,7 +1975,7 @@ function admFan(){
     ${people.map(d => `<tr data-id="${esc(d.id)}"><td>${who(d)}</td>${ATTRS.map(([a]) => `<td><input type="number" min="0" max="99" inputmode="numeric" data-a="${a}" value="${esc((cur[d.id]||{})[a] ?? '')}" aria-label="${esc(d.name)} ${a}"></td>`).join('')}<td class="at"><span class="ovr na">—</span></td></tr>`).join('')}
     </tbody></table></div>
     <div class="acts"><button class="btn w sm" id="fSave" type="button">Salvar ratings</button><span class="msg" id="fMsg"></span></div>`;
-  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); };
+  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
   $('fBody').querySelectorAll('tr').forEach(upd);
   $('fBody').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) upd(tr); });
   $('fRound').addEventListener('change', e => { box.dataset.k = e.target.value; admFan(); });
