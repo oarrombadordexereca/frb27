@@ -51,7 +51,7 @@ window.FRB = {
           "id": "capyvaradoo",
           "name": "Capyvaradoo",
           "nick": "Capyvaradoo",
-          "photo": "",
+          "photo": "assets/d-capyvaradoo.png",
           "role": "T"
         },
         {
@@ -748,7 +748,27 @@ window.FRB = {
       "date": ""
     }
   ],
-  "results": {},
+  "results": {
+    "1": {
+      "fastestLap": "",
+      "order": [
+        "belseerion",
+        "akeidoverse"
+      ],
+      "sprint": []
+    },
+    "r1": {
+      "fl": "",
+      "sessions": {}
+    },
+    "r2": {
+      "fl": "",
+      "sessions": {}
+    },
+    "t1": {
+      "sessions": {}
+    }
+  },
   "fantasy": {},
   "performance": {},
   "track": {
