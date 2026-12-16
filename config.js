@@ -4,6 +4,6 @@
 // do arquivo supabase/setup.sql, que só deixam administradores gravarem.
 // NUNCA coloque aqui a chave "service_role".
 window.FRB_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://cgkrzigccgsgkonpelaf.supabase.co',
+  supabaseAnonKey: 'sb_publishable_xmDinSo7H_eZpmTHM0RYSg_HPWVus2e'
 };
