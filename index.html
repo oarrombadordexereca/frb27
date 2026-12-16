@@ -768,17 +768,51 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 @media(max-width:1320px){nav a{padding:0 6.5px;font-size:13px}nav a::after{left:6px;right:6px}.bar{gap:12px!important}}
 .logoBox.sp-lg span.wm{font-size:30px;zoom:.5;padding:0;white-space:nowrap}.logoBox.sp-lg span.wm-lv{font-size:18px}
 
+/* ---------- celular ---------- */
+.nav-btn,.nav-cur{display:none}
+.flm{display:inline-block;width:9px;height:9px;border-radius:50%;background:#a020f0;box-shadow:0 0 0 3px #a020f044;margin-left:8px;vertical-align:1px}
+@media(min-width:641px){.flm{display:none}}
+@media(max-width:900px){
+  .util .wrap{gap:12px}.util b,.util .adm-pill{white-space:nowrap}.util .sp{gap:6px}
+  .bar{flex-wrap:nowrap;height:60px;padding-top:0;gap:12px}
+  .nav-cur{display:block;margin-left:auto;font-weight:700;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-btn{display:grid;align-content:center;gap:5px;width:44px;height:44px;flex:none;border:1px solid #ffffff40;border-radius:12px;background:#ffffff14;cursor:pointer;padding:0 11px}
+  .nav-btn i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .3s var(--ease),opacity .2s}
+  html.nav-open .nav-btn i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  html.nav-open .nav-btn i:nth-child(2){opacity:0}
+  html.nav-open .nav-btn i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav{position:absolute;left:0;right:0;top:100%;margin:0;height:auto;flex-basis:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 12px 16px;
+    background:linear-gradient(180deg,#4a00c8,#2a0090);box-shadow:0 18px 30px #0008;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s var(--ease),visibility 0s .25s;overflow:visible;max-height:calc(100vh - 120px);overflow-y:auto}
+  html.nav-open nav{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s var(--ease)}
+  nav a{height:46px;padding:0 14px!important;font-size:15px!important;border-radius:10px;background:#ffffff0d}
+  nav a::after{display:none}
+  nav a.on{background:#fff;color:#2a0090}
+  html.fan nav{background:linear-gradient(180deg,#19a85c,#0b6b3c)}html.fan nav a.on{color:#0b6b3c}
+}
+@media(max-width:700px){
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;padding:0 16px}
+  .pf-body{grid-template-columns:52px minmax(560px,1fr);overflow-x:auto;scrollbar-width:thin}
+  .pf-l{display:block;position:sticky;left:0;z-index:3;background:#16121f}
+  .pf-l .pf-h{font-size:0;color:transparent}
+  .pf-row{padding:0 10px;justify-content:center}.pf-row b,.pf-row .chg{display:none}
+  .pf-lane .nm{display:none}
+}
+@media(max-width:640px){.rs-tbl th,.rs-tbl td{padding-inline:6px}.rs-tbl td.pos span{min-width:28px}.rs-tbl .tlogo.sm{display:none}}
+
 </style>
 </style>
 </head>
 <body>
 <div class="util"><div class="wrap">
   <b>Globant FRB® 2027</b><span class="hide-m">FPro Series</span><span class="hide-m">Formula Pro News</span>
-  <a class="adm-only adm-pill" href="#painel">Painel da liga</a><span class="sp">Patrocínio master <img src="assets/globant.png" alt="Globant"></span>
+  <a class="adm-only adm-pill" href="#painel">Painel da liga</a><span class="sp"><span class="hide-m">Patrocínio master</span> <img src="assets/globant.png" alt="Globant"></span>
 </div></div>
 <header>
   <div class="wrap bar">
     <a href="#inicio" aria-label="Início"><img class="logo" src="assets/logo-frb27.png" alt="FRB 27"></a>
+    <span class="nav-cur" id="navCur" aria-hidden="true"></span><button class="nav-btn" id="navBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
     <nav id="nav">
       <a href="#inicio">Início</a>
       <a href="#calendario">Calendário</a>
@@ -1265,7 +1299,7 @@ function renderResults(){
     const P = selSess === 'race' ? (ST.points||[]) : selSess === 'sprint' ? (ST.sprintPoints||[]) : [];
     const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : 'Practice ' + selSess.slice(2)) + ' · Classification';
     const tm = timing(rows), flD = isRace ? flOf(e.key, selSess) : '';
-    const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r">Melhor volta</th><th class="r">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = byId[x.d] || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
+    const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r hide-s">Melhor volta</th><th class="r">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = byId[x.d] || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}${isFl ? '<i class="flm" title="Volta mais rápida" aria-label="Volta mais rápida"></i>' : ''}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl hide-s ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
     let side = '';
     if (isRace) {
       const wd = byId[rows[0].d]; if (wd) { const t = team(wd.team); side = `<div class="winner" style="--c:${esc(t.color)}"><span class="ttl">VENCEDOR</span><span class="ghost">1</span><div class="pic">${photo(wd)}</div><b>${esc(wd.name)}</b><small>${tlogo(t,'sm')}${esc(t.name)}</small>${(() => { const f = byId[flOf(e.key, selSess)]; if (!f) return ''; const r = rows.find(x => x.d === f.id) || {}; return `<div class="flnote"><i></i><span>Volta mais rápida</span><b>${esc(f.name)}</b>${r.best?`<em>${esc(r.best)}</em>`:''}</div>`; })()}</div>`; }
@@ -1379,7 +1413,7 @@ function renderPerf(){
   const posPrev = pg ? Object.fromEntries(ENT().slice().sort((a,b) => (pg[a.id] ?? 1e9) - (pg[b.id] ?? 1e9)).map((t,i) => [t.id, i])) : null;
   const vals = Object.values(g).concat(pg ? Object.values(pg) : []);
   const max = Math.max(2, Math.ceil(Math.max(0, ...vals)) + 1);
-  const L = 12, Rr = 80, x = v => L + (v / max) * (Rr - L);
+  const L = innerWidth < 700 ? 24 : 12, Rr = 80, x = v => L + (v / max) * (Rr - L);
   const step = max > 8 ? 2 : 1;
   $('pfL').innerHTML = '<div class="pf-h">Corrida pela liderança</div>' + order.map((t,i) => {
     const has = g[t.id] !== undefined; let ch = '';
@@ -2119,6 +2153,7 @@ const show = () => {
   if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+v));
+  { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
@@ -2128,7 +2163,12 @@ const route = first => {
   const go = () => { show(); if (!first) window.scrollTo(0,0); };
   if (!first && document.startViewTransition && !reduced) document.startViewTransition(go); else go();
 };
-window.addEventListener('hashchange', () => route(false));
+window.addEventListener('hashchange', () => { navSet(false); route(false); });
+const navSet = open => { document.documentElement.classList.toggle('nav-open', open); $('navBtn').setAttribute('aria-expanded', open); $('navBtn').setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); };
+$('navBtn').addEventListener('click', ev => { ev.stopPropagation(); navSet(!document.documentElement.classList.contains('nav-open')); });
+$('nav').addEventListener('click', ev => { if (ev.target.closest('a')) navSet(false); });
+document.addEventListener('click', ev => { if (document.documentElement.classList.contains('nav-open') && !ev.target.closest('header')) navSet(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.documentElement.classList.contains('nav-open')) { navSet(false); $('navBtn').focus(); } });
 
 applyState(); renderAll(); route(true);
 }
