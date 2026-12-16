@@ -17,6 +17,11 @@ create table if not exists public.admins (
   email text primary key
 );
 
+-- Permissões de acesso (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select on public.league to anon, authenticated;
+grant insert, update, delete on public.league to authenticated;
+
 alter table public.league enable row level security;
 alter table public.admins enable row level security;
 -- A tabela admins não tem nenhuma política: ninguém consegue ler
