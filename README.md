@@ -8,6 +8,21 @@ Site oficial da liga FIA Formula PRO FRB® (temporada 2027): calendário, result
 - `data.js`: os dados da liga (equipes, pilotos, motores, calendário, resultados, ratings, Track Info, notícias, links e regulamento).
 - `assets/`: logos, banners, imagens das notícias, logos dos motores e o regulamento em PDF.
 
+## Painel da liga com login (Vercel)
+
+Fora do Claude, o painel usa o **Supabase** (plano gratuito) como banco de dados e login. Os visitantes leem os dados direto do banco, então o que um admin salva aparece para todo mundo na hora. Só e-mails da lista de administradores conseguem gravar, e essa regra é aplicada pelo próprio banco, não pela página.
+
+1. Crie uma conta em supabase.com e um projeto novo (região São Paulo, se aparecer).
+2. Vá em **SQL Editor > New query**, cole o conteúdo de `supabase/setup.sql`, troque `SEU-EMAIL@exemplo.com` pelo seu e-mail e clique em **Run**.
+3. Vá em **Authentication > Users > Add user > Create new user**. Use o mesmo e-mail, crie uma senha forte e marque **Auto Confirm User**. Repita para cada admin (e adicione o e-mail dele na tabela `admins`, com a mesma linha `insert` do fim do SQL).
+4. Em **Authentication > Sign In / Providers**, desligue **Allow new users to sign up**. Assim ninguém cria conta sozinho.
+5. Em **Project Settings > API**, copie a **Project URL** e a **anon public key** para o arquivo `config.js`. Nunca use a chave `service_role`.
+6. Faça o commit. A Vercel publica sozinha.
+
+O painel fica em `seusite.vercel.app/#painel`. Não existe link para ele no site. Entre com o e-mail e a senha criados no passo 3. O login fica salvo no navegador até você clicar em **Sair**.
+
+Para tirar um admin, apague o e-mail dele da tabela `admins` (Table Editor) e o usuário em Authentication.
+
 ## Como atualizar
 
 Os dados ficam em `data.js`. O Painel da liga (dentro do site hospedado no Claude) gera um `data.js` novo na aba **Exportar**: substitua o arquivo aqui e publique.
@@ -16,4 +31,4 @@ Os dados ficam em `data.js`. O Painel da liga (dentro do site hospedado no Claud
 
 Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático (por exemplo `npx serve .`).
 
-> Fora do Claude, o painel de edição fica desativado (ele usa o banco de dados do Claude). O site público funciona normalmente com os dados do `data.js`.
+> Sem o `config.js` preenchido, o site funciona só com os dados do `data.js` e o painel não abre.

@@ -632,6 +632,11 @@ html:not(.is-admin) .adm-only{display:none}
 @media(max-width:760px){.deco{opacity:.35;right:-40px}.d-news,.d-regs{width:240px}}
 @media(prefers-reduced-motion:reduce){.d-globe .spin,.d-news .p1,.d-regs .s1{animation:none}.d-perf .bar,.d-perf .ln,.d-perf .pt{animation:none;stroke-dashoffset:0;opacity:1}}
 .adm-pill{padding:3px 10px;border-radius:99px;background:#7b00ff;color:#fff;font-weight:700;font-size:12px}.util .adm-pill:hover{background:#9a3dff}
+.lock .login{display:grid;gap:12px;width:min(420px,100%)}
+.lock .login h3{margin:0}.lock .login p{margin:0}
+.lock .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+#admStat #lgOut{margin-left:auto}
+.lock input{width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #3a3150;background:#100c1a;font-size:16px;color:#fff}.lock input:focus{outline:2px solid #8b5cf6;border-color:transparent}
 
 </style>
 </head>
@@ -835,7 +840,7 @@ html:not(.is-admin) .adm-only{display:none}
   <div class="sec"><div class="wrap">
     <div class="lock" id="admLock"><div class="lk-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="13" rx="3" fill="currentColor"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></div><div><h3 id="admLockT">Verificando acesso…</h3><p id="admLockP">Conferindo se esta conta é administradora da liga.</p></div></div>
   </div><div class="wrap adm" id="admMain" hidden>
-    <div class="stat" id="admStat"><i></i><span id="admStatTx"></span></div>
+    <div class="stat" id="admStat"><i></i><span id="admStatTx"></span><button class="btn sm" type="button" id="lgOut" hidden>Sair</button></div>
     <div class="tabs" id="admTabs" style="margin:0">
       <button type="button" data-a="res" class="on">Resultados</button>
       <button type="button" data-a="teams">Equipes e pilotos</button>
@@ -863,6 +868,7 @@ html:not(.is-admin) .adm-only{display:none}
   </div>
 </footer>
 
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script>
 {
@@ -935,7 +941,10 @@ const enOrd = n => n + '<sup>' + (n===1?'ST':n===2?'ND':n===3?'RD':'TH') + '</su
 const BASE = window.FRB || {};
 let ST = clone(BASE);
 let DBD = {}, LOCAL = {};
-try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; }
+const CFG = window.FRB_CONFIG || {};
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+const SUPA = !IN_CLAUDE && !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+if (!SUPA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; } }
 const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' + String(e.round).replace(/\D/g,'') : null;
 function applyState(){
   ST = clone(BASE);
@@ -1337,11 +1346,13 @@ $('regBody').addEventListener('click', async ev => {
 function renderAll(){ derive(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
 
 /* ================= database & uploads ================= */
-let db = null, assets = null;
+let db = null, assets = null, sb = null, BACK = null;
 const setStat = (ok, tx) => { $('admStat').classList.toggle('ok', ok); $('admStatTx').textContent = tx; };
 setStat(false, 'Sem conexão com o banco de dados do site: o que você salvar fica só neste navegador. Use a aba Exportar para gerar o data.js.');
+const friendly = e => { const m = String(e && e.message || e || ''); return /row-level|permission|not authorized|jwt/i.test(m) ? 'esta conta não tem permissão de administrador' : m || 'erro desconhecido'; };
 async function save(key, value){
-  if (db) { await db.doc('league/' + key).set({ data: value, at: Date.now() }); DBD[key] = value; }
+  if (BACK === 'claude') { await db.doc('league/' + key).set({ data: value, at: Date.now() }); DBD[key] = value; }
+  else if (BACK === 'supa') { const { error } = await sb.from('league').upsert({ key, data: value, at: new Date().toISOString() }); if (error) throw new Error(friendly(error)); DBD[key] = value; }
   else { LOCAL[key] = value; try { localStorage.setItem('frb-local5', JSON.stringify(LOCAL)); } catch (e) { throw new Error('o navegador não tem espaço para guardar (imagens grandes?)'); } }
   applyState(); renderAll();
 }
@@ -1355,29 +1366,51 @@ function shrink(file, max, type){
 }
 async function uploadImg(file, max, type){
   const s = await shrink(file, max, type);
-  if (assets) { const a = await assets.upload(s.blob); return a.url || ('/_blob/' + a.id); }
+  if (BACK === 'claude' && assets) { const a = await assets.upload(s.blob); return a.url || ('/_blob/' + a.id); }
+  if (BACK === 'supa') {
+    const ext = s.blob.type === 'image/png' ? 'png' : 'jpg';
+    const path = 'img/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.' + ext;
+    const { error } = await sb.storage.from('midia').upload(path, s.blob, { contentType: s.blob.type, upsert: false });
+    if (error) throw new Error(friendly(error));
+    return sb.storage.from('midia').getPublicUrl(path).data.publicUrl;
+  }
   return s.url;
 }
+async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
+async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
   try {
-    if (!window.claude || !window.claude.use) return;
-    const d = await window.claude.use('db');
-    if (!d) return;
-    db = d;
-    setStat(true, 'Conectado ao banco de dados do site: o que você salvar aparece para todos que abrem o link do site logados.');
-    db.collection('league').onSnapshot(snap => {
-      const n = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) n[s.id] = v.data; });
-      DBD = n; applyState(); renderAll();
-    }, () => {});
-    try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
-  } catch (e) {}
+    if (IN_CLAUDE) {
+      const d = await window.claude.use('db');
+      if (!d) return;
+      db = d; BACK = 'claude';
+      setStat(true, 'Conectado ao banco de dados do site: o que você salvar aparece para todos que abrem o link do site logados.');
+      db.collection('league').onSnapshot(snap => {
+        const n = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) n[s.id] = v.data; });
+        DBD = n; applyState(); renderAll();
+      }, () => {});
+      try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
+      return;
+    }
+    if (!SUPA) return;
+    let mod;
+    try { mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm'); }
+    catch (e) { mod = await import('https://esm.sh/@supabase/supabase-js@2.120.1'); }
+    sb = mod.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    BACK = 'supa';
+    setStat(true, 'Conectado ao banco de dados do site: o que você salvar aparece para todos os visitantes.');
+    try { await supaPull(); } catch (e) { console.warn('FRB: não consegui ler o banco', e); }
+    setAdmin(await supaIsAdmin());
+    sb.auth.onAuthStateChange(async ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') setAdmin(await supaIsAdmin(), true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ADMIN !== true) supaPull().catch(() => {}); });
+  } catch (e) { console.warn('FRB: banco indisponível', e); if (SUPA) setAdmin(false); }
 })();
 
 /* ================= painel ================= */
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m) => { try { msg(m, true, 'Salvando…'); await save(key, val); msg(m, true, db ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
+const doSave = async (key, val, m) => { try { msg(m, true, 'Salvando…'); await save(key, val); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
 const newBox = () => { const box = $('admBox'); const nb = box.cloneNode(false); box.replaceWith(nb); return nb; };
 const evLabel = e => `${e.kind==='test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`;
 
@@ -1614,20 +1647,47 @@ const ADM = { res: admRes, teams: admTeams, track: admTrack, news: admNews, fan:
 $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; ADM[admTab](); });
 
 /* ================= access ================= */
-let ADMIN = null;
+let ADMIN = null, SB_SIGNED = false;
+function setAdmin(ok, force){
+  const changed = force || ADMIN !== ok; ADMIN = ok;
+  document.documentElement.classList.toggle('is-admin', ok);
+  if (changed && location.hash === '#painel') show();
+}
 function openPanel(){
   const ok = ADMIN === true;
-  $('admMain').hidden = !ok; $('admLock').hidden = ok;
+  $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
   if (ok) { ADM[admTab](); return; }
+  if (SUPA && ADMIN === false) { drawLogin(); return; }
   $('admLock').classList.toggle('deny', ADMIN === false);
   $('admLockT').textContent = ADMIN === null ? 'Verificando acesso…' : 'Área restrita aos administradores da liga';
-  $('admLockP').textContent = ADMIN === null ? 'Conferindo se esta conta é administradora da liga.' : 'O painel só abre para as contas autorizadas. Entre no Claude com uma conta de administrador da liga para editar o site. Os dados do site continuam públicos para leitura.';
+  $('admLockP').textContent = ADMIN === null ? 'Conferindo se esta conta é administradora da liga.' : 'O painel só abre para as contas autorizadas.';
 }
+async function drawLogin(){
+  const { data: s } = await sb.auth.getSession(); const signed = !!(s && s.session);
+  const L = $('admLock'); L.classList.remove('deny');
+  L.innerHTML = signed
+    ? `<div class="lk-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="13" rx="3" fill="currentColor"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></div><div><h3>Esta conta não é administradora</h3><p>Você entrou, mas este e-mail não está na lista de administradores da liga.</p><div class="acts"><button class="btn sm" type="button" id="lgOut2">Sair</button></div></div>`
+    : `<div class="lk-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="13" rx="3" fill="currentColor"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></div>
+       <form class="login" id="lgForm"><h3>Entrar no painel</h3><p>Acesso exclusivo dos administradores da liga.</p>
+       <label class="fld">E-mail<input type="email" id="lgEmail" autocomplete="username" required></label>
+       <label class="fld">Senha<input type="password" id="lgPass" autocomplete="current-password" required minlength="6"></label>
+       <div class="acts"><button class="btn w" type="submit" id="lgBtn">Entrar</button><span class="msg" id="lgMsg"></span></div></form>`;
+  if (signed) { $('lgOut2').addEventListener('click', () => sb.auth.signOut()); return; }
+  let fails = 0;
+  $('lgForm').addEventListener('submit', async ev => {
+    ev.preventDefault(); const btn = $('lgBtn'); btn.disabled = true; msg($('lgMsg'), true, 'Entrando…');
+    const { error } = await sb.auth.signInWithPassword({ email: $('lgEmail').value.trim(), password: $('lgPass').value });
+    if (error) { fails++; msg($('lgMsg'), false, 'E-mail ou senha incorretos.'); setTimeout(() => { btn.disabled = false; }, Math.min(30000, 1000 * 2 ** fails)); return; }
+    $('lgPass').value = ''; msg($('lgMsg'), true, 'Verificando permissão…');
+    setAdmin(await supaIsAdmin(), true);
+  });
+}
+$('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 (async () => {
+  if (SUPA) return;
   let ok = false;
-  try { const u = await window.claude.use('user'); ok = u ? !!(await u.canEdit()) : false; } catch (e) { ok = false; }
-  ADMIN = ok; document.documentElement.classList.toggle('is-admin', ok);
-  if (location.hash === '#painel') show();
+  try { if (IN_CLAUDE) { const u = await window.claude.use('user'); ok = u ? !!(await u.canEdit()) : false; } } catch (e) { ok = false; }
+  setAdmin(ok);
 })();
 
 /* ================= routing ================= */
@@ -1636,7 +1696,7 @@ const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   let v = views.includes(h) ? h : 'inicio';
-  if (v === 'painel' && ADMIN !== true) v = ADMIN === null ? 'painel' : 'inicio';
+  if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+v));
   document.documentElement.classList.toggle('fan', v==='fantasy');
