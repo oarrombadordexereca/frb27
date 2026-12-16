@@ -689,6 +689,85 @@ html:not(.is-admin) .adm-only{display:none}
 .wm-stc{font-family:'Nunito',var(--f);font-weight:900;font-size:38px;letter-spacing:-.04em}
 @media(max-width:700px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pt-it img{height:34px}.wm{font-size:25px}.wm-lv{font-size:15px}.wm-stc{font-size:32px}.wm.wm-globant{font-size:48px}.pt-title img{height:48px}}
 
+/* ---------- equipes na página inicial ---------- */
+.hteams{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.hteams{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ht{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:132px;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;
+  background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 30%,#0b0b10));box-shadow:inset 0 0 0 1px #ffffff1a;transition:transform .35s var(--ease),box-shadow .35s}
+.ht::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff0d 0 2px,transparent 2px 14px);pointer-events:none}
+.ht::after{content:"";position:absolute;left:-60%;top:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,#ffffff30,transparent);transform:skewX(-20deg);transition:left .6s var(--ease)}
+.ht:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #ffffff40,0 14px 30px -12px var(--c)}
+.ht:hover::after{left:130%}
+.ht-lg{height:56px;display:grid;place-items:center;position:relative}
+.ht-lg img{max-height:56px;max-width:110px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 6px #0007)}
+.ht-lg b{font-size:26px;font-weight:800}
+.ht-n{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 4px #0009;position:relative;text-align:center;padding:0 8px;line-height:1.2}
+@media(prefers-reduced-motion:no-preference){.ht{opacity:0;transform:translateY(16px) scale(.97)}.ht.in{opacity:1;transform:none;transition:opacity .6s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms),box-shadow .35s}.ht.in:hover{transform:translateY(-4px);transition-delay:0ms}}
+@media(max-width:700px){.hteams{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ht{height:104px}.ht-lg img{max-height:42px;max-width:80px}.ht-n{font-size:11px}}
+
+/* ---------- estatísticas ---------- */
+.sx-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.sx-fig{background:linear-gradient(150deg,#2a0f7a,#150b30);border:1px solid #ffffff1a;border-radius:14px;padding:18px 20px}
+.sx-fig b{display:block;font-size:38px;font-weight:800;line-height:1}.sx-fig span{color:var(--mute);font-size:14px;font-weight:600}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:34px}
+.sx-card{background:#140f22;border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px}
+.sx-card h3{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.sx-card h3::before{content:"";width:4px;height:16px;border-radius:3px;background:var(--red,#e10600)}
+.sx-card ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sx-card li{display:grid;grid-template-columns:22px 24px minmax(0,1.3fr) minmax(0,1fr) 34px;gap:8px;align-items:center}
+.sx-card li .p{font-weight:800;color:var(--mute);font-size:13px}
+.sx-card li:first-child .p{color:#fff;background:#e10600;border-radius:6px;text-align:center;line-height:20px}
+.sx-card li .tlogo{width:22px;height:22px;object-fit:contain}
+.sx-card .nm{min-width:0}.sx-card .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sx-card .nm small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-card .bar{height:8px;border-radius:9px;background:#ffffff12;overflow:hidden}.sx-card .bar i{display:block;height:100%;border-radius:9px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.sx-card .v{text-align:right;font-size:17px}
+.sx-none{color:var(--mute);margin:4px 0 8px}
+.sx-h2,.md-h2{font-size:clamp(22px,2.4vw,28px);margin:6px 0 16px}
+.md-h2{margin-top:34px}.md-h2:first-child{margin-top:0}
+.mute{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.sx-card{opacity:0;transform:translateY(14px)}.sx-card.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}.sx-card.in .bar i{animation:sxBar 1s var(--ease) both}}
+@keyframes sxBar{from{width:0}}
+@media(max-width:700px){.sx-figs{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-grid{grid-template-columns:1fr}.sx-fig b{font-size:30px}}
+
+/* ---------- mídia ---------- */
+.md-streams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.md-st{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:#140f22;border:1px solid var(--line);color:#fff;text-decoration:none;transition:transform .3s var(--ease),border-color .3s,background .3s}
+.md-st:hover{transform:translateY(-3px);border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,#140f22)}
+.md-st.md-hero{grid-column:1/-1;padding:26px;background:linear-gradient(120deg,color-mix(in srgb,var(--k) 45%,#140f22),#140f22 70%)}
+.md-play{width:48px;height:48px;border-radius:50%;background:var(--k);display:grid;place-items:center;flex:none;color:#fff}.md-play svg{width:22px;height:22px}
+.md-st.md-hero .md-play{width:64px;height:64px;box-shadow:0 0 0 0 var(--k);animation:mdPulse 2.2s infinite}
+@keyframes mdPulse{70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.md-tx{flex:1;min-width:0;display:grid;gap:3px}.md-tx small{color:var(--mute);font-size:12px;font-weight:600}.md-tx small i{font-style:normal;color:#fff;background:var(--k);border-radius:5px;padding:1px 6px;margin-right:8px}
+.md-tx b{font-size:17px}.md-st.md-hero .md-tx b{font-size:clamp(20px,2.4vw,28px)}.md-tx span{color:#d8d0ee;font-size:14px}
+.md-go{font-size:20px;color:var(--mute)}
+.md-chips{margin-bottom:14px}.chip.on{background:#fff;color:#1d0753;border-color:#fff}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.md-ph{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:0;padding:0;cursor:zoom-in;background:#140f22}
+.md-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.md-ph:hover img{transform:scale(1.06)}
+.md-ph span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,#000c);color:#fff;font-size:13px;font-weight:600;text-align:left}
+@media(prefers-reduced-motion:no-preference){.md-ph,.md-st{opacity:0;transform:translateY(14px)}.md-ph.in,.md-st.in{opacity:1;transform:none;transition:opacity .6s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms),border-color .3s,background .3s}.md-st.in:hover{transform:translateY(-3px)}}
+.lbx{position:fixed;inset:0;z-index:200;background:#05030bf2;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;padding:24px 8px}
+.lbx figure{margin:0;display:grid;gap:12px;justify-items:center}.lbx img{max-width:100%;max-height:80vh;border-radius:10px;object-fit:contain}
+.lbx figcaption{color:#e8e2f8;font-weight:600}
+.lbx button{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-size:24px;cursor:pointer;justify-self:center}
+.lbx-x{position:absolute;top:16px;right:16px;font-size:18px!important}
+html.lbx-on{overflow:hidden}
+/* painel: patrocínios e mídia */
+.sp-tier{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;background:#120e1c;display:grid;gap:10px}
+.sp-th{display:flex;gap:10px;align-items:flex-end}.sp-th .fld{flex:1}.sp-th .ctl,.sp-it .ctl,.md-er .ctl{display:flex;gap:4px}
+.sp-it{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:10px;background:#0b0b10}
+.sp-lg{width:120px;height:64px;border-radius:10px;--c:#000;background:#000}
+.sp-lg img{filter:brightness(0) invert(1)}
+.sp-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.md-upl{position:relative;overflow:hidden;cursor:pointer}.md-upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.md-ed{display:grid;gap:8px;margin-top:12px}
+.md-er{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#120e1c}
+.md-er img{width:110px;height:68px;object-fit:cover;border-radius:8px}
+@media(max-width:700px){.sp-it,.md-er{grid-template-columns:1fr}.sp-f{grid-template-columns:1fr}.sp-lg{width:100%}}
+nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
+@media(max-width:1320px){nav a{padding:0 6.5px;font-size:13px}nav a::after{left:6px;right:6px}.bar{gap:12px!important}}
+.logoBox.sp-lg span.wm{font-size:30px;zoom:.5;padding:0;white-space:nowrap}.logoBox.sp-lg span.wm-lv{font-size:18px}
+
 </style>
 </style>
 </head>
@@ -705,10 +784,12 @@ html:not(.is-admin) .adm-only{display:none}
       <a href="#calendario">Calendário</a>
       <a href="#resultados">Resultados</a>
       <a href="#classificacao">Classificação</a>
+      <a href="#estatisticas">Estatísticas</a>
       <a href="#equipes">Equipes</a>
       <a href="#pilotos">Pilotos</a>
       <a href="#performance">Performance</a>
       <a href="#noticias">Notícias</a>
+      <a href="#midia">Mídia</a>
       <a href="#regulamento">Regulamento</a>
       <a href="#links">Links</a>
       <a href="#fantasy" class="fz"><i></i>FRB Fantasy</a>
@@ -752,23 +833,23 @@ html:not(.is-admin) .adm-only{display:none}
       <div class="news" id="homeNews"></div>
     </div>
   </div>
-  <div class="sec alt">
-    <div class="wrap">
-      <div class="shead"><div><h2>Equipes 2027</h2><p id="teamsSub"></p></div><a class="lnk" href="#equipes">Portal das equipes →</a></div>
-      <div class="tcars" id="homeCars"></div>
-    </div>
-  </div>
-  <div class="sec">
-    <div class="wrap">
-      <div class="fan-cta"><div><h2>FRB Fantasy</h2><p>O campeonato dos ratings: cada piloto e cada equipe ganha uma nota que muda a cada etapa.</p></div><a class="btn" href="#fantasy">Abrir o Fantasy</a></div>
-    </div>
-  </div>
   <div class="partners" id="partners" aria-labelledby="ptH">
     <div class="wrap">
       <h2 id="ptH">Nossos parceiros</h2>
       <div id="ptBody"></div>
     </div>
     <div class="pt-marq" aria-hidden="true"><div class="pt-track" id="ptTrack"></div></div>
+  </div>
+  <div class="sec alt">
+    <div class="wrap">
+      <div class="shead"><div><h2>Equipes 2027</h2><p id="teamsSub"></p></div><a class="lnk" href="#equipes">Portal das equipes →</a></div>
+      <div class="hteams" id="homeTeams"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="wrap">
+      <div class="fan-cta"><div><h2>FRB Fantasy</h2><p>O campeonato dos ratings: cada piloto e cada equipe ganha uma nota que muda a cada etapa.</p></div><a class="btn" href="#fantasy">Abrir o Fantasy</a></div>
+    </div>
   </div>
 </section>
 
@@ -864,6 +945,33 @@ html:not(.is-admin) .adm-only{display:none}
   <div class="sec"><div class="wrap news" id="newsGrid"></div></div>
 </section>
 
+<!-- ESTATÍSTICAS -->
+<section class="view" id="v-estatisticas">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Estatísticas da temporada</h1><p>Vitórias, poles, pódios e voltas mais rápidas, calculados sozinhos a partir dos resultados lançados no painel.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="sx-figs" id="sxFigs"></div>
+    <div class="tabs" id="sxTabs"><button type="button" data-v="d" class="on">Pilotos</button><button type="button" data-v="t">Equipes</button></div>
+    <div class="sx-grid" id="sxGrid"></div>
+    <h2 class="sx-h2">Etapa a etapa</h2>
+    <div class="tbl scroll" id="sxRounds"></div>
+  </div></div>
+</section>
+
+<!-- MÍDIA -->
+<section class="view" id="v-midia">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Mídia</h1><p>Transmissões, fotos dos Grandes Prêmios e a galeria da liga.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <h2 class="md-h2">Transmissões</h2>
+    <div class="md-streams" id="mdStreams"></div>
+    <h2 class="md-h2">Fotos dos Grandes Prêmios</h2>
+    <div class="chips md-chips" id="mdChips"></div>
+    <div class="md-grid" id="mdGp"></div>
+    <h2 class="md-h2">Galeria da liga</h2>
+    <div class="md-grid" id="mdGal"></div>
+  </div></div>
+</section>
+<div class="lbx" id="lbx" hidden role="dialog" aria-modal="true" aria-label="Foto"><button type="button" class="lbx-x" id="lbxX" aria-label="Fechar">✕</button><button type="button" class="lbx-p" id="lbxP" aria-label="Foto anterior">‹</button><figure><img id="lbxImg" alt=""><figcaption id="lbxCap"></figcaption></figure><button type="button" class="lbx-n" id="lbxN" aria-label="Próxima foto">›</button></div>
+
 <!-- FANTASY -->
 <section class="view fan" id="v-fantasy">
   <div class="fan-top"><div class="wrap"><span>FRB FANTASY RATINGS</span><span>2027</span></div></div>
@@ -908,6 +1016,8 @@ html:not(.is-admin) .adm-only{display:none}
       <button type="button" data-a="fan">Fantasy</button>
       <button type="button" data-a="dates">Datas</button>
       <button type="button" data-a="links">Links</button>
+      <button type="button" data-a="spons">Patrocínios</button>
+      <button type="button" data-a="media">Mídia</button>
       <button type="button" data-a="exp">Exportar</button>
     </div>
     <div class="box" id="admBox"></div>
@@ -919,8 +1029,8 @@ html:not(.is-admin) .adm-only{display:none}
   <div class="wrap">
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
-      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#performance">Performance</a></li></ul></div>
-      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li></ul></div>
+      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
+      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
     <div class="fbot"><span class="fpn">FORMULA PRO NEWS</span><span style="display:flex;align-items:center;gap:10px">Patrocínio master <img src="assets/globant.png" alt="Globant" style="height:18px"></span></div>
@@ -1009,7 +1119,7 @@ const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' +
 function applyState(){
   ST = clone(BASE);
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
-  ['results','fantasy','track','news','teams','links'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
+  ['results','fantasy','track','news','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
   const dates = src('dates');
   if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; });
 }
@@ -1189,7 +1299,7 @@ function renderTeams(){
       <div class="staff">${t.cc?`<span>${flag(t.cc)} Nacionalidade da equipe</span>`:''}${t.ceo?`<span><b>CEO:</b> ${esc(t.ceo)}</span>`:''}${t.chief?`<span><b>Chefe de equipe:</b> ${esc(t.chief)}</span>`:''}${(t.engineers||[]).length?`<span><b>Engenheiros:</b> ${t.engineers.map(esc).join(', ')}</span>`:''}<span><b>Reservas:</b> ${(t.drivers||[]).filter(d=>d.role==='R').map(r=>esc(r.name)).join(', ') || 'N/A'}</span></div>
     </article>`;
   const cars = teams.map(carCard).join('');
-  $('homeCars').innerHTML = cars; $('teamCars').innerHTML = cars;
+  $('teamCars').innerHTML = cars; renderHomeTeams();
   $('teamsSub').textContent = `Os ${teams.length} carros do grid.`;
   $('teamPortals').innerHTML = teams.map((t,i) => {
     const ds = titulars(t).slice(0,2);
@@ -1420,7 +1530,7 @@ const PT_WM = {
 };
 let ptObs = null;
 function renderPartners(){
-  const S = BASE.sponsors; const box = $('ptBody'); if (!box) return;
+  const S = ST.sponsors; const box = $('ptBody'); if (!box) return;
   if (!S || !(S.title || (S.tiers||[]).length)) { $('partners').hidden = true; return; }
   $('partners').hidden = false;
   let h = '', n = 0;
@@ -1440,7 +1550,106 @@ function renderPartners(){
   items.forEach(e => ptObs.observe(e));
 }
 
-function renderAll(){ derive(); renderPartners(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
+// ---------- revelar ao rolar ----------
+const revObs = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target); } }), { threshold: .15 }) : null;
+const reveal = nodes => nodes.forEach(e => { if (reduced || !revObs) e.classList.add('in'); else revObs.observe(e); });
+
+// ---------- equipes na página inicial ----------
+function renderHomeTeams(){
+  const box = $('homeTeams'); if (!box) return;
+  box.innerHTML = teams.map((t,i) => `<a class="ht" href="#equipes" style="--c:${esc(t.color||'#555')};--d:${(i % 14) * 45}ms" title="${esc(t.name)}">
+    <span class="ht-lg">${safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt="" loading="lazy">` : `<b>${esc((tname(t)||'?').slice(0,3).toUpperCase())}</b>`}</span>
+    <span class="ht-n">${esc(tname(t))}</span></a>`).join('') || '<div class="empty">Nenhuma equipe cadastrada.</div>';
+  reveal(box.querySelectorAll('.ht'));
+}
+
+// ---------- estatísticas ----------
+const pName = id => (byId[id] && byId[id].name) || id || '—';
+const pTeam = id => byId[id] ? team(byId[id].team) : null;
+function seasonStats(){
+  const C = {}, T = {}, rounds = [];
+  const inc = (o, id, k, n = 1) => { if (!id) return; (o[id] = o[id] || {})[k] = (o[id][k] || 0) + n; };
+  const both = (id, k) => { inc(C, id, k); const t = pTeam(id); if (t && t.id) inc(T, t.id, k); };
+  const P = ST.points || [], SP = ST.sprintPoints || [], FLP = ST.fastestLapPoint || 0;
+  races.forEach(r => {
+    const s = (R[r.key] || {}).sessions || {}, race = s.race || [], q = s.quali || [], sp = s.sprint || [];
+    const done = race.length > 0; let pole = q[0] && q[0].d || '';
+    const flr = done ? flOf(r.key) : '', flq = q.length ? (flOf(r.key, 'quali') || pole) : '';
+    if (pole) both(pole, 'poles');
+    if (flq) both(flq, 'flq');
+    if (flr) both(flr, 'flr');
+    race.forEach((x, i) => { if (!x.d) return; both(x.d, 'starts'); if (x.st) { both(x.d, 'dnf'); return; }
+      if (!i) both(x.d, 'wins'); if (i < 3) both(x.d, 'pod'); if (i < 10 && P[i]) both(x.d, 'top');
+      inc(C, x.d, 'pts', (P[i] || 0) + (FLP && flr === x.d && i < 10 ? FLP : 0)); });
+    sp.forEach((x, i) => { if (!x.d || x.st) return; if (!i) both(x.d, 'swins'); inc(C, x.d, 'pts', SP[i] || 0); });
+    const win = done && race[0] && !race[0].st ? race[0].d : '';
+    if (done || q.length || sp.length) rounds.push({ r, pole, win, flr, flq, sw: sp[0] && !sp[0].st ? sp[0].d : '' });
+  });
+  return { C, T, rounds };
+}
+const SX_D = [['wins','Vitórias'],['poles','Pole positions'],['pod','Pódios'],['flr','Voltas mais rápidas · corrida'],['flq','Voltas mais rápidas · classificação'],['swins','Vitórias em sprint'],['pts','Pontos'],['dnf','Abandonos']];
+const SX_T = [['wins','Vitórias'],['poles','Pole positions'],['pod','Pódios'],['flr','Voltas mais rápidas · corrida'],['flq','Voltas mais rápidas · classificação'],['swins','Vitórias em sprint']];
+let sxTab = 'd';
+function renderStats(){
+  if (!$('sxGrid')) return;
+  const { C, T, rounds } = seasonStats();
+  const done = rounds.filter(x => x.win).length, uniq = k => new Set(rounds.map(x => x[k]).filter(Boolean)).size;
+  $('sxFigs').innerHTML = [[done, 'GPs disputados'], [races.length, 'GPs no calendário'], [uniq('win'), 'Vencedores diferentes'], [uniq('pole'), 'Pole-sitters diferentes']]
+    .map(([n, l]) => `<div class="sx-fig"><b>${n}</b><span>${l}</span></div>`).join('');
+  const isD = sxTab === 'd', src = isD ? C : T, defs = isD ? SX_D : SX_T;
+  const row = (id, n, max, i) => {
+    const t = isD ? pTeam(id) : team(id);
+    const label = isD ? esc(pName(id)) : esc(tname(t));
+    return `<li style="--c:${esc((t && t.color) || '#888')}"><span class="p">${i + 1}</span>${t ? tlogo(t) : ''}<span class="nm"><b>${label}</b>${isD && t ? `<small>${esc(tname(t))}</small>` : ''}</span><span class="bar"><i style="width:${Math.max(6, n / max * 100)}%"></i></span><b class="v">${n}</b></li>`;
+  };
+  $('sxGrid').innerHTML = defs.map(([k, title]) => {
+    const list = Object.entries(src).map(([id, o]) => [id, o[k] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const max = list.length ? list[0][1] : 1;
+    return `<article class="sx-card"><h3>${esc(title)}</h3>${list.length ? `<ol>${list.map(([id, n], i) => row(id, n, max, i)).join('')}</ol>` : '<p class="sx-none">Ainda sem dados.</p>'}</article>`;
+  }).join('');
+  reveal($('sxGrid').querySelectorAll('.sx-card'));
+  const cell = id => { if (!id) return '<span class="mute">—</span>'; const t = pTeam(id); return `<div class="who">${t ? tlogo(t) : ''}<div><b>${esc(pName(id))}</b>${t ? `<small>${esc(tname(t))}</small>` : ''}</div></div>`; };
+  $('sxRounds').innerHTML = rounds.length ? `<table><thead><tr><th>Etapa</th><th>Pole</th><th>Vencedor</th><th>Volta mais rápida · corrida</th><th class="hide-s">Volta mais rápida · classificação</th></tr></thead><tbody>${rounds.map(x => `<tr><td><a class="lnk" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td><td>${cell(x.pole)}</td><td>${cell(x.win)}</td><td>${cell(x.flr)}</td><td class="hide-s">${cell(x.flq)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">As estatísticas aparecem sozinhas assim que o primeiro resultado for lançado no painel.</div>';
+}
+$('sxTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('sxTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sxTab = b.dataset.v; renderStats(); });
+
+// ---------- mídia ----------
+const MD_KIND = { youtube: ['YouTube', '#ff0033'], twitch: ['Twitch', '#9146ff'], kick: ['Kick', '#53fc18'], tiktok: ['TikTok', '#ff2d6f'], link: ['Link', '#7c5cff'] };
+const evByKey = k => events.find(e => e.key === k);
+const evName = k => { const e = evByKey(k); return e ? (e.kind === 'race' ? `R${e.round} · ${e.country}` : `${e.round} · ${e.country}`) : ''; };
+let mdSel = 'all', LB = [], lbI = 0;
+function renderMedia(){
+  if (!$('mdGp')) return;
+  const M = ST.media || {}, streams = (M.streams || []).filter(x => safeUrl(x.url)), photos = (M.photos || []).filter(x => safeSrc(x.img));
+  $('mdStreams').innerHTML = streams.length ? streams.map((x, i) => { const k = MD_KIND[x.kind] || MD_KIND.link; return `<a class="md-st${i ? '' : ' md-hero'}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" style="--k:${k[1]}">
+      <span class="md-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+      <span class="md-tx"><small><i>${esc(k[0])}</i>${x.ev ? esc(evName(x.ev)) : ''}${x.date ? ' · ' + esc(longDate(x.date)) : ''}</small><b>${esc(x.title || 'Transmissão')}</b>${x.desc ? `<span>${esc(x.desc)}</span>` : ''}</span><span class="md-go" aria-hidden="true">↗</span></a>`; }).join('')
+    : '<div class="empty">Nenhuma transmissão cadastrada ainda.</div>';
+  const gp = photos.filter(x => x.ev), gal = photos.filter(x => !x.ev);
+  const evs = [...new Set(gp.map(x => x.ev))].filter(evByKey);
+  if (mdSel !== 'all' && !evs.includes(mdSel)) mdSel = 'all';
+  $('mdChips').innerHTML = evs.length ? [`<button type="button" class="chip${mdSel === 'all' ? ' on' : ''}" data-k="all" style="--c:#7c5cff">Todos</button>`, ...evs.map(k => { const e = evByKey(k); return `<button type="button" class="chip${mdSel === k ? ' on' : ''}" data-k="${esc(k)}" style="--c:#7c5cff">${flag(e.cc)}${esc(evName(k))}</button>`; })].join('') : '';
+  const fig = (x, set, i) => `<button type="button" class="md-ph" data-set="${set}" data-i="${i}" style="--d:${(i % 12) * 40}ms"><img src="${esc(safeSrc(x.img))}" alt="${esc(x.caption || '')}" loading="lazy">${x.caption || (set === 'gp' && x.ev) ? `<span>${esc(x.caption || evName(x.ev))}</span>` : ''}</button>`;
+  const gps = gp.filter(x => mdSel === 'all' || x.ev === mdSel);
+  $('mdGp').dataset.n = gps.length; $('mdGal').dataset.n = gal.length;
+  $('mdGp').innerHTML = gps.map((x, i) => fig(x, 'gp', i)).join('') || '<div class="empty">Nenhuma foto de Grande Prêmio ainda.</div>';
+  $('mdGal').innerHTML = gal.map((x, i) => fig(x, 'gal', i)).join('') || '<div class="empty">A galeria da liga ainda está vazia.</div>';
+  mdSets = { gp: gps, gal };
+  reveal(document.querySelectorAll('#v-midia .md-ph, #v-midia .md-st'));
+}
+let mdSets = { gp: [], gal: [] };
+$('mdChips').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; mdSel = b.dataset.k; renderMedia(); });
+const lbDraw = () => { const x = LB[lbI]; if (!x) return; $('lbxImg').src = safeSrc(x.img); $('lbxImg').alt = x.caption || ''; $('lbxCap').textContent = [x.caption, x.ev ? evName(x.ev) : ''].filter(Boolean).join(' · '); $('lbxP').hidden = $('lbxN').hidden = LB.length < 2; };
+const lbClose = () => { $('lbx').hidden = true; document.documentElement.classList.remove('lbx-on'); };
+document.addEventListener('click', ev => { const b = ev.target.closest('.md-ph'); if (!b) return; LB = mdSets[b.dataset.set] || []; lbI = +b.dataset.i; lbDraw(); $('lbx').hidden = false; document.documentElement.classList.add('lbx-on'); $('lbxX').focus(); });
+$('lbxX').addEventListener('click', lbClose);
+$('lbx').addEventListener('click', ev => { if (ev.target === $('lbx')) lbClose(); });
+$('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.length; lbDraw(); });
+$('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
+document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
+
+function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;
@@ -1724,10 +1933,124 @@ function admLinks(){
   });
 }
 
+/* --- patrocínios editor --- */
+let SE = null;
+function admSpons(){
+  const box = newBox();
+  if (!SE) SE = clone(ST.sponsors || { titleLabel: 'Patrocinador master', title: null, tiers: [] });
+  if (!SE.title) SE.title = { id: uid('s'), name: '', logo: '', url: '' };
+  const lgBox = (p, path) => `<label class="logoBox sp-lg" title="Enviar logo">${safeSrc(p.logo) ? `<img src="${esc(safeSrc(p.logo))}" alt="">` : PT_WM[p.id] ? `<span class="wm wm-${esc(p.id)}">${PT_WM[p.id]}</span>` : '<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="${path}" aria-label="Logo de ${esc(p.name || 'patrocinador')}"></label>`;
+  const item = (p, ti, ii) => `<div class="sp-it" data-t="${ti}" data-i="${ii}">${lgBox(p, ti + ':' + ii)}
+      <div class="sp-f"><label class="fld">Nome<input data-f="name" value="${esc(p.name || '')}"></label><label class="fld">Site (opcional)<input data-f="url" value="${esc(p.url || '')}" placeholder="https://"></label></div>
+      <div class="ctl">${p.logo ? '<button type="button" class="mini" data-m="unlogo" title="Tirar logo">⌫</button>' : ''}<button type="button" class="mini" data-m="up" aria-label="Subir">↑</button><button type="button" class="mini" data-m="down" aria-label="Descer">↓</button><button type="button" class="mini" data-m="rm" aria-label="Remover">✕</button></div></div>`;
+  const draw = () => {
+    box.innerHTML = `<h3>Patrocínios</h3><p class="d">Os parceiros da seção "Nossos parceiros" da página inicial. Envie logos em PNG ou SVG com fundo transparente: o site deixa todas em branco sozinho. Sem logo, aparece o nome escrito.</p>
+      <div class="sp-tier"><div class="sp-th"><label class="fld">Título do destaque<input id="seTL" value="${esc(SE.titleLabel || '')}"></label></div>
+        <div class="sp-it" data-t="m">${lgBox(SE.title, 'm')}<div class="sp-f"><label class="fld">Patrocinador master<input data-f="name" value="${esc(SE.title.name || '')}"></label><label class="fld">Site (opcional)<input data-f="url" value="${esc(SE.title.url || '')}" placeholder="https://"></label></div><div class="ctl">${SE.title.logo ? '<button type="button" class="mini" data-m="unlogo" title="Tirar logo">⌫</button>' : ''}</div></div></div>
+      ${(SE.tiers || []).map((t, ti) => `<div class="sp-tier" data-t="${ti}"><div class="sp-th"><label class="fld">Categoria<input data-tf="name" value="${esc(t.name || '')}"></label>
+        <div class="ctl"><button type="button" class="mini" data-tm="up" aria-label="Subir categoria">↑</button><button type="button" class="mini" data-tm="down" aria-label="Descer categoria">↓</button><button type="button" class="mini" data-tm="rm" aria-label="Apagar categoria">✕</button></div></div>
+        ${(t.items || []).map((p, ii) => item(p, ti, ii)).join('')}
+        <button type="button" class="btn sm" data-add="${ti}">+ Patrocinador</button></div>`).join('')}
+      <div class="acts"><button class="btn sm" id="seTier" type="button">+ Categoria</button><button class="btn w sm" id="seSave" type="button">Salvar patrocínios</button><span class="msg" id="seMsg"></span></div>`;
+  };
+  const target = el => { const r = el.closest('.sp-it'); if (!r) return null; return r.dataset.t === 'm' ? SE.title : SE.tiers[+r.dataset.t].items[+r.dataset.i]; };
+  draw();
+  box.addEventListener('input', ev => {
+    const f = ev.target.dataset.f, tf = ev.target.dataset.tf;
+    if (ev.target.id === 'seTL') SE.titleLabel = ev.target.value;
+    if (f) { const p = target(ev.target); if (p) p[f] = ev.target.value; }
+    if (tf) SE.tiers[+ev.target.closest('.sp-tier').dataset.t][tf] = ev.target.value;
+  });
+  box.addEventListener('change', async ev => {
+    const up = ev.target.dataset.up; if (!up || !ev.target.files || !ev.target.files[0]) return;
+    const p = target(ev.target);
+    try { msg($('seMsg'), true, 'Enviando logo…'); p.logo = await uploadImg(ev.target.files[0], 480, 'image/png'); draw(); msg($('seMsg'), true, 'Logo pronta. Clique em Salvar patrocínios.'); }
+    catch (e) { msg($('seMsg'), false, 'Não deu para enviar a logo: ' + (e.message || 'erro')); }
+  });
+  box.addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'seTier') { SE.tiers.push({ name: 'Nova categoria', items: [] }); draw(); return; }
+    if (b.dataset.add) { SE.tiers[+b.dataset.add].items.push({ id: uid('s'), name: '', logo: '', url: '' }); draw(); return; }
+    if (b.id === 'seSave') {
+      const all = [SE.title, ...SE.tiers.flatMap(t => t.items)];
+      if (all.some(p => p && p.url && !safeUrl(p.url))) { msg($('seMsg'), false, 'Um dos sites não começa com https:// ou tem espaços.'); return; }
+      const out = clone(SE); out.tiers = out.tiers.map(t => ({ ...t, items: t.items.filter(p => p.name || p.logo) })).filter(t => t.name || t.items.length);
+      if (!out.title.name && !out.title.logo) out.title = null;
+      if (await doSave('sponsors', out, $('seMsg'))) SE = null; return;
+    }
+    const tm = b.dataset.tm;
+    if (tm) { const i = +b.closest('.sp-tier').dataset.t, L = SE.tiers;
+      if (tm === 'rm') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '?'; b.title = 'Toque de novo para apagar a categoria'; return; } L.splice(i, 1); }
+      if (tm === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; if (tm === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]]; draw(); return; }
+    const m = b.dataset.m, r = b.closest('.sp-it'); if (!m || !r) return;
+    if (m === 'unlogo') { target(b).logo = ''; draw(); return; }
+    const L = SE.tiers[+r.dataset.t].items, i = +r.dataset.i;
+    if (m === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; if (m === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]]; if (m === 'rm') L.splice(i, 1); draw();
+  });
+}
+
+/* --- mídia editor --- */
+let ME = null;
+function admMedia(){
+  const box = newBox();
+  if (!ME) ME = clone(ST.media || {}); ME.streams = ME.streams || []; ME.photos = ME.photos || [];
+  const evOpts = sel => opt('', 'Galeria da liga', !sel) + events.map(e => opt(e.key, (e.kind === 'race' ? 'R' + e.round : e.round) + ' · ' + e.country, sel === e.key)).join('');
+  const evOptsS = sel => opt('', 'Sem etapa', !sel) + events.map(e => opt(e.key, (e.kind === 'race' ? 'R' + e.round : e.round) + ' · ' + e.country, sel === e.key)).join('');
+  let dest = box.dataset.dest || '';
+  const draw = () => {
+    box.innerHTML = `<h3>Mídia</h3><p class="d">Tudo da aba Mídia. Transmissões abrem em nova aba. Fotos com etapa vão para "Fotos dos Grandes Prêmios"; sem etapa, para a "Galeria da liga".</p>
+      <h3 style="font-size:17px;margin-top:18px">Transmissões</h3>
+      <div class="lk-ed">${ME.streams.map((x, i) => `<div class="lk-row md-row" data-k="s" data-i="${i}" style="--k:${(MD_KIND[x.kind] || MD_KIND.link)[1]}">
+        <span class="ic">▶</span>
+        <div class="lk-f"><label class="fld">Título<input data-f="title" value="${esc(x.title || '')}"></label>
+          <label class="fld">Plataforma<select data-f="kind">${Object.entries(MD_KIND).map(([k, v]) => opt(k, v[0], (x.kind || 'youtube') === k)).join('')}</select></label>
+          <label class="fld wide">Endereço (https://…)<input data-f="url" value="${esc(x.url || '')}" placeholder="https://"></label>
+          <label class="fld">Etapa<select data-f="ev">${evOptsS(x.ev)}</select></label>
+          <label class="fld">Data<input type="date" data-f="date" value="${esc(x.date || '')}"></label>
+          <label class="fld wide">Descrição<input data-f="desc" value="${esc(x.desc || '')}"></label></div>
+        <div class="ctl"><button type="button" class="mini" data-m="up" aria-label="Subir">↑</button><button type="button" class="mini" data-m="down" aria-label="Descer">↓</button><button type="button" class="mini" data-m="rm" aria-label="Remover">✕</button></div></div>`).join('')}</div>
+      <div class="acts"><button class="btn sm" id="meAddS" type="button">+ Transmissão</button></div>
+      <h3 style="font-size:17px;margin-top:22px">Fotos</h3>
+      <div class="row" style="align-items:flex-end;gap:12px"><label class="fld" style="flex:0 1 260px">Enviar fotos para<select id="meDest">${evOpts(dest)}</select></label>
+        <label class="btn sm md-upl">+ Enviar fotos<input type="file" accept="image/*" multiple id="meFiles" aria-label="Enviar fotos"></label></div>
+      <div class="md-ed">${ME.photos.map((x, i) => `<div class="md-er" data-k="p" data-i="${i}"><img src="${esc(safeSrc(x.img))}" alt="">
+        <div class="sp-f"><label class="fld">Legenda<input data-f="caption" value="${esc(x.caption || '')}"></label><label class="fld">Onde aparece<select data-f="ev">${evOpts(x.ev)}</select></label></div>
+        <div class="ctl"><button type="button" class="mini" data-m="up" aria-label="Subir">↑</button><button type="button" class="mini" data-m="down" aria-label="Descer">↓</button><button type="button" class="mini" data-m="rm" aria-label="Remover">✕</button></div></div>`).join('') || '<div class="empty">Nenhuma foto enviada.</div>'}</div>
+      <div class="acts"><button class="btn w sm" id="meSave" type="button">Salvar mídia</button><span class="msg" id="meMsg"></span></div>`;
+  };
+  const list = el => { const r = el.closest('[data-k]'); return r ? [r.dataset.k === 's' ? ME.streams : ME.photos, +r.dataset.i] : [null]; };
+  draw();
+  box.addEventListener('input', ev => { const f = ev.target.dataset.f; if (!f) return; const [L, i] = list(ev.target); if (L) L[i][f] = ev.target.value; });
+  box.addEventListener('change', async ev => {
+    const f = ev.target.dataset.f;
+    if (f) { const [L, i] = list(ev.target); if (L) L[i][f] = ev.target.value; if (f === 'kind') draw(); return; }
+    if (ev.target.id === 'meDest') { dest = box.dataset.dest = ev.target.value; return; }
+    if (ev.target.id === 'meFiles') {
+      const files = [...(ev.target.files || [])]; let n = 0;
+      for (const file of files) {
+        try { msg($('meMsg'), true, `Enviando foto ${n + 1} de ${files.length}…`); const img = await uploadImg(file, 1600, 'image/jpeg'); ME.photos.push({ id: uid('p'), img, caption: '', ev: dest }); n++; }
+        catch (e) { msg($('meMsg'), false, 'Uma foto não foi enviada: ' + (e.message || 'erro')); }
+      }
+      draw(); if (n) msg($('meMsg'), true, `${n} foto(s) pronta(s). Clique em Salvar mídia.`);
+    }
+  });
+  box.addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'meAddS') { ME.streams.push({ id: uid('t'), title: '', url: '', kind: 'youtube', ev: '', date: '', desc: '' }); draw(); return; }
+    if (b.id === 'meSave') {
+      if (ME.streams.some(x => x.url && !safeUrl(x.url))) { msg($('meMsg'), false, 'Um dos endereços não começa com https:// ou tem espaços.'); return; }
+      const out = { streams: ME.streams.filter(x => x.url), photos: ME.photos.filter(x => x.img) };
+      if (await doSave('media', out, $('meMsg'))) ME = null; return;
+    }
+    const m = b.dataset.m, [L, i] = list(b); if (!m || !L) return;
+    if (m === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; if (m === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]]; if (m === 'rm') L.splice(i, 1); draw();
+  });
+}
+
 /* --- export --- */
 function exportData(){
   const out = clone(BASE);
-  ['teams','results','fantasy','track','news','links'].forEach(k => out[k] = ST[k] || out[k]);
+  ['teams','results','fantasy','track','news','links','sponsors','media'].forEach(k => out[k] = ST[k] || out[k]);
   out.calendar = ST.calendar.map(e => { const c = {...e}; delete c._done; delete c._has; delete c.key; return c; });
   delete out.performance;
   return '// DADOS DA LIGA FRB - gerado pelo Painel em ' + new Date().toLocaleString('pt-BR') + '\nwindow.FRB = ' + JSON.stringify(out, null, 2) + ';\n';
@@ -1740,7 +2063,7 @@ function admExp(){
   $('xTx').value = exportData();
   $('xCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('xTx').value); msg($('xMsg'), true, 'Copiado.'); } catch (e) { $('xTx').select(); msg($('xMsg'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
 }
-const ADM = { res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, exp: admExp };
+const ADM = { res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
 $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; ADM[admTab](); });
 
 /* ================= access ================= */
@@ -1788,7 +2111,7 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= routing ================= */
-const views = ['inicio','calendario','resultados','classificacao','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
