@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Site oficial de uma liga de corrida virtual no estilo Fórmula 1, temporada 2027 FPro Series. Tem calendário com 13 etapas, classificação de pilotos e construtores com logos das equipes, portal das 13 equipes, Team Performance com diferença de tempo entre equipes por etapa, o FRB Fantasy de ratings em verde e um painel para preencher resultados que organiza tudo sozinho. Visual escuro em roxo, parecido com o site e os gráficos de transmissão da F1.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Jost:wght@500&family=Nunito:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0c0a12;--bg2:#13101c;--card:#191523;--line:#2c2540;--ink:#f5f3fa;--mute:#a59fb6;--pur:#6a00f4;--red:#e8102a;--gold:#f5b400;--grn:#3ee089;--grn2:#9af5bf;--up:#3ddc7a;--down:#ff4d5e;
   --f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
@@ -638,6 +638,58 @@ html:not(.is-admin) .adm-only{display:none}
 #admStat #lgOut{margin-left:auto}
 .lock input{width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #3a3150;background:#100c1a;font-size:16px;color:#fff}.lock input:focus{outline:2px solid #8b5cf6;border-color:transparent}
 
+/* ---------- Parceiros ---------- */
+.partners{background:#0b0b10;color:#fff;padding:clamp(44px,6vw,72px) 0 0;text-align:center;overflow:hidden;position:relative}
+.partners::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 0%,#6a2cff22,transparent 70%);pointer-events:none}
+.partners .wrap{position:relative}
+.partners h2{font-size:clamp(26px,3vw,34px);margin:0 0 30px}
+.pt-tier{margin:0 auto 34px;max-width:900px}
+.pt-h{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0 0 22px}
+.pt-h::before,.pt-h::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#fff)}
+.pt-h::after{background:linear-gradient(90deg,#fff,transparent)}
+.pt-h.solo{justify-content:center}.pt-h.solo::before,.pt-h.solo::after{display:none}
+.pt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px;align-items:center;justify-items:center}
+.pt-grid.one{grid-template-columns:1fr}
+.pt-it{display:flex;align-items:center;justify-content:center;height:64px;width:100%;color:#fff;text-decoration:none;transition:transform .35s var(--ease),filter .35s}
+.pt-it img{height:40px;width:auto;max-width:160px;object-fit:contain;filter:brightness(0) invert(1)}
+.pt-title{height:96px}.pt-title img{height:56px;max-width:320px}
+.pt-it:hover{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 14px #ffffff66)}
+@media(prefers-reduced-motion:no-preference){
+  .pt-it,.pt-h{opacity:0;transform:translateY(18px)}
+  .pt-it.in,.pt-h.in{opacity:1;transform:none;transition:opacity .7s var(--ease) var(--d,0ms),transform .7s var(--ease) var(--d,0ms),filter .35s}
+  .pt-it.in:hover{transform:translateY(-4px) scale(1.06);transition-delay:0ms}
+  .pt-title.in img{animation:ptGlow 3.2s ease-in-out infinite}
+  .pt-track{animation:ptMarq 38s linear infinite}
+  .pt-marq:hover .pt-track{animation-play-state:paused}
+}
+@keyframes ptGlow{50%{filter:brightness(0) invert(1) drop-shadow(0 0 16px #ffffffaa)}}
+@keyframes ptMarq{to{transform:translateX(-50%)}}
+.pt-marq{border-top:1px solid #ffffff1f;margin-top:14px;padding:18px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.pt-track{display:flex;width:max-content;align-items:center}
+.pt-m{flex:none;display:flex;align-items:center;justify-content:center;height:64px;padding:0 48px;opacity:.6;color:#fff;text-decoration:none}
+.pt-m{zoom:.62}
+.pt-m img{height:40px;width:auto;max-width:180px;filter:brightness(0) invert(1)}
+/* marcas em texto */
+.wm.wm-globant{font-weight:700;font-size:64px;letter-spacing:-.035em;display:inline-flex;align-items:center;gap:.08em}
+.wm-globant svg{height:.62em;width:auto;margin-left:.04em}
+.pt-title.in .wm-globant{animation:ptGlow2 3.2s ease-in-out infinite}
+@keyframes ptGlow2{50%{text-shadow:0 0 18px #ffffffaa;filter:drop-shadow(0 0 10px #ffffff66)}}
+.wm-salesforce,.wm-paramount{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wm .wm-salesforce img,.wm-salesforce img{height:30px!important;filter:none}.wm-paramount img{height:32px!important;filter:none}
+.wm-salesforce i{font-style:normal;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.wm-paramount i{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:18px}
+.wm{font-family:var(--f);font-weight:800;font-size:30px;line-height:1;white-space:nowrap;letter-spacing:-.01em}
+.wm-pirelli{font-weight:800;font-style:italic;letter-spacing:.02em;font-size:28px}
+.wm-pirelli b{display:inline-block;font-size:1.55em;transform:translateY(.12em) scaleX(.9);margin-right:-.04em}
+.wm-lv{font-weight:500;font-size:19px;letter-spacing:.32em;font-family:'Jost',var(--f)}
+.wm-aggreko{font-family:'Nunito',var(--f);font-weight:900;font-size:33px;letter-spacing:-.02em}
+.wm-bingx{font-weight:800;font-size:31px}
+.wm-betano{font-family:'Nunito',var(--f);font-weight:900;font-size:33px;letter-spacing:-.03em}
+.wm-stake{font-weight:800;font-style:italic;font-size:32px;letter-spacing:-.02em}
+.wm-stc{font-family:'Nunito',var(--f);font-weight:900;font-size:38px;letter-spacing:-.04em}
+@media(max-width:700px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pt-it img{height:34px}.wm{font-size:25px}.wm-lv{font-size:15px}.wm-stc{font-size:32px}.wm.wm-globant{font-size:48px}.pt-title img{height:48px}}
+
+</style>
 </style>
 </head>
 <body>
@@ -710,6 +762,13 @@ html:not(.is-admin) .adm-only{display:none}
     <div class="wrap">
       <div class="fan-cta"><div><h2>FRB Fantasy</h2><p>O campeonato dos ratings: cada piloto e cada equipe ganha uma nota que muda a cada etapa.</p></div><a class="btn" href="#fantasy">Abrir o Fantasy</a></div>
     </div>
+  </div>
+  <div class="partners" id="partners" aria-labelledby="ptH">
+    <div class="wrap">
+      <h2 id="ptH">Nossos parceiros</h2>
+      <div id="ptBody"></div>
+    </div>
+    <div class="pt-marq" aria-hidden="true"><div class="pt-track" id="ptTrack"></div></div>
   </div>
 </section>
 
@@ -909,6 +968,7 @@ FL.CH = `<rect width="30" height="20" fill="#d52b1e"/><rect x="13" y="4" width="
 FL.AO = `<rect width="30" height="10" fill="#cc092f"/><rect y="10" width="30" height="10" fill="#000"/><circle cx="15" cy="10" r="3.6" fill="none" stroke="#ffcb00" stroke-width="1.2"/>`;
 FL.FR = `<rect width="10" height="20" fill="#002654"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/>`;
 FL.MC = `<rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#fff"/>`;
+
 const flag = (cc, cls='') => cc ? `<svg class="flag ${cls}" viewBox="0 0 30 20" preserveAspectRatio="none" role="img" aria-label="${esc(cc)}">${FL[cc] || '<rect width="30" height="20" fill="#444"/>'}</svg>` : '';
 const WX = {
   sun: ['Sol', '<circle cx="16" cy="16" r="6" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g>'],
@@ -1343,7 +1403,44 @@ $('regBody').addEventListener('click', async ev => {
     return;
   } const b = ev.target.closest('.rg-idx button'); if (!b) return; const f = $('rgp-' + b.dataset.p); if (f) f.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'}); });
 
-function renderAll(){ derive(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
+// ---------- Parceiros (página inicial) ----------
+function ptLogo(p, cls){
+  const src = safeSrc(p.logo);
+  const inner = src ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" style="${p.h ? 'height:' + (+p.h || 40) + 'px' : ''}">`
+                    : `<span class="wm wm-${esc(String(p.id||'').replace(/[^a-z0-9-]/gi,''))}">${PT_WM[p.id] || esc(p.name)}</span>`;
+  const tag = safeUrl(p.url) ? 'a' : 'div';
+  return `<${tag} class="${cls}" ${tag === 'a' ? `href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener"` : ''} title="${esc(p.name)}">${inner}</${tag}>`;
+}
+const PT_WM = {
+  pirelli: '<b>P</b>IRELLI', lv: 'LOUIS VUITTON', aggreko: 'aggreko', bingx: 'BingX', betano: 'betano',
+  globant: 'Globant<svg viewBox="0 0 20 30" aria-hidden="true"><path fill="currentColor" d="M1 0 19 15 1 30 6.5 15Z"/></svg>',
+  stake: 'Stake', stc: 'stc',
+  salesforce: '<img src="assets/s-salesforce.svg" alt=""><i>salesforce</i>',
+  paramount: '<img src="assets/s-paramount.svg" alt=""><i>Paramount+</i>'
+};
+let ptObs = null;
+function renderPartners(){
+  const S = BASE.sponsors; const box = $('ptBody'); if (!box) return;
+  if (!S || !(S.title || (S.tiers||[]).length)) { $('partners').hidden = true; return; }
+  $('partners').hidden = false;
+  let h = '', n = 0;
+  if (S.title) h += `<div class="pt-tier"><h3 class="pt-h solo">${esc(S.titleLabel || 'Patrocinador master')}</h3><div class="pt-grid one">${ptLogo(S.title, 'pt-it pt-title')}</div></div>`;
+  for (const t of (S.tiers||[])) {
+    h += `<div class="pt-tier"><h3 class="pt-h"><span>${esc(t.name)}</span></h3><div class="pt-grid">` +
+      (t.items||[]).map(p => ptLogo(p, 'pt-it').replace('class="pt-it"', `class="pt-it" style="--d:${(n++ % 12) * 70}ms"`)).join('') + '</div></div>';
+  }
+  box.innerHTML = h;
+  const all = [S.title, ...(S.tiers||[]).flatMap(t => t.items||[])].filter(Boolean);
+  const one = all.map(p => ptLogo(p, 'pt-m')).join('');
+  $('ptTrack').innerHTML = one + one;
+  const items = box.querySelectorAll('.pt-it, .pt-h');
+  if (reduced || !('IntersectionObserver' in window)) { items.forEach(e => e.classList.add('in')); return; }
+  if (ptObs) ptObs.disconnect();
+  ptObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ptObs.unobserve(e.target); } }), { threshold: .2 });
+  items.forEach(e => ptObs.observe(e));
+}
+
+function renderAll(){ derive(); renderPartners(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;

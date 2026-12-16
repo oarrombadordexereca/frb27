@@ -946,5 +946,78 @@ window.FRB = {
       "color": "#f4f4f4",
       "logo": "assets/e-honda.png"
     }
-  ]
+  ],
+  "sponsors": {
+    "titleLabel": "Patrocinador master",
+    "title": {
+      "id": "globant",
+      "name": "Globant"
+    },
+    "tiers": [
+      {
+        "name": "Parceiros globais",
+        "items": [
+          {
+            "id": "lv",
+            "name": "Louis Vuitton"
+          },
+          {
+            "id": "pirelli",
+            "name": "Pirelli"
+          },
+          {
+            "id": "dhl",
+            "name": "DHL",
+            "logo": "assets/s-dhl.svg",
+            "h": 26
+          },
+          {
+            "id": "salesforce",
+            "name": "Salesforce"
+          },
+          {
+            "id": "amex",
+            "name": "American Express",
+            "logo": "assets/s-amex.svg",
+            "h": 50
+          },
+          {
+            "id": "paramount",
+            "name": "Paramount+"
+          },
+          {
+            "id": "etihad",
+            "name": "Etihad Airways",
+            "logo": "assets/s-etihad.svg",
+            "h": 40
+          },
+          {
+            "id": "aggreko",
+            "name": "Aggreko"
+          }
+        ]
+      },
+      {
+        "name": "Parceiros oficiais",
+        "items": [
+          {
+            "id": "bingx",
+            "name": "BingX"
+          },
+          {
+            "id": "betano",
+            "name": "Betano"
+          },
+          {
+            "id": "stake",
+            "name": "Stake"
+          },
+          {
+            "id": "stc",
+            "name": "stc"
+          }
+        ]
+      }
+    ]
+  }
 };
