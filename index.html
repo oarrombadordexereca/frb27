@@ -969,6 +969,41 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 .tp-rr td.p{font-weight:800}
 .tp-rr .st{color:var(--down);font-weight:700}
 .tp-rr .w{color:var(--gold)}
+/* contagem regressiva */
+.cd{display:grid;gap:8px}
+.cd .cdl{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.cd .cdn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd .cdn div{background:#ffffff12;border:1px solid #ffffff1f;border-radius:12px;padding:10px 4px 8px;text-align:center}
+.cd .cdn b{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cd .cdn span{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.cd .cdt{font-size:13px;color:#ddd5f5}
+.cd .cdt small{color:var(--mute)}
+.cd-live{display:inline-flex;align-items:center;gap:10px;align-self:start;background:var(--red);color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:9px 16px;font-size:15px}
+.cd-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.cd.big .cd-live{font-size:clamp(18px,2.4vw,24px);padding:12px 22px}
+.cdm{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px;background:#ffffff12;border:1px solid #ffffff1f;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cdm.live{background:var(--red);border-color:var(--red);color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.cdm.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+/* perfil do piloto */
+a.dcard,a.tp-d,a.plink{color:inherit;text-decoration:none}
+a.plink{display:block}a.plink:hover b{text-decoration:underline}
+a.tp-d{transition:transform .3s var(--ease)}a.tp-d:hover{transform:translateY(-4px)}
+.dp-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(200px,.7fr);gap:24px;align-items:end}
+.dp-top h1{font-size:clamp(34px,5.6vw,72px);line-height:1;letter-spacing:-.03em;text-shadow:0 6px 30px #0004;margin:10px 0 6px}
+.dp-top .nk{font-size:16px;color:#ffffffd9;margin-bottom:14px}
+.dp-ph{height:clamp(200px,24vw,280px);display:flex;justify-content:center}
+.dp-ph img,.dp-ph svg{height:100%;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 24px #0007)}
+.dp-tm{display:flex;align-items:center;gap:8px;color:inherit}
+.dp-chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:20px}
+.dp-chart svg{width:100%;height:auto;display:block}
+.dp-chart .lg{display:flex;gap:16px;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.dp-chart .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.dp-h2h{display:grid;gap:10px}
+.dp-h2h .row{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:10px;font-weight:800;font-size:20px;text-align:center}
+.dp-h2h .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff14}
+.dp-h2h .bar i{display:block;height:100%}
+.dp-h2h small{grid-column:1/-1;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:-4px}
+@media(max-width:760px){.dp-top{grid-template-columns:minmax(0,1fr)}.dp-ph{order:-1;height:190px}}
 </style>
 </style>
 </head>
@@ -1115,6 +1150,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 
 <!-- EQUIPE (página individual) -->
 <section class="view" id="v-equipe"><div id="teamPage"></div></section>
+<section class="view" id="v-piloto"><div id="driverPage"></div></section>
 
 <!-- PILOTOS -->
 <section class="view" id="v-pilotos">
@@ -1263,6 +1299,35 @@ const t0 = new Date(); const today = t0.getFullYear()*10000 + (t0.getMonth()+1)*
 const todayStr = `${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,'0')}-${String(t0.getDate()).padStart(2,'0')}`;
 const dnum = s => { const p = parse(s); return p.d ? p.y*10000 + p.m*100 + p.d : 0; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- contagem regressiva (horários em Brasília, UTC-3) ----------
+const okTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t||''));
+const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] = okTime(e.time) ? e.time.split(':').map(Number) : [0,0]; return Date.UTC(p.y, p.m-1, p.d, h + 3, m); };
+const evEnd = e => { const p = parse(e.date); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
+const p2 = n => String(n).padStart(2,'0');
+const cdAttrs = e => `data-cd="${evStart(e)}" data-end="${evEnd(e)}" data-t="${okTime(e.time) ? 1 : 0}"`;
+const localWhen = e => { if (!okTime(e.time)) return ''; const d = new Date(evStart(e)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const brt = `${e.time} (Brasília)`; const off = -d.getTimezoneOffset() / 60;
+  return off === -3 ? brt : `${brt} · ${d.toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })} no seu horário`; };
+function cdTick(){
+  const now = Date.now();
+  document.querySelectorAll('[data-cd]').forEach(el => {
+    const st = +el.dataset.cd, en = +el.dataset.end, hasT = el.dataset.t === '1', big = el.classList.contains('cd');
+    if (!st || now >= en) { if (el.dataset.s !== 'x') { el.dataset.s = 'x'; el.hidden = true; } return; }
+    if (now >= st) {
+      if (el.dataset.s === 'live') return; el.dataset.s = 'live'; el.hidden = false;
+      const txt = 'Sessão hoje';
+      if (big) el.innerHTML = `<span class="cd-live"><i></i>${txt}</span>`; else { el.className = 'cdm live'; el.innerHTML = `<i></i>${txt}`; }
+      return;
+    }
+    let r = Math.floor((st - now) / 1000); const d = Math.floor(r / 86400); r %= 86400; const h = Math.floor(r / 3600); r %= 3600; const m = Math.floor(r / 60), sc = r % 60;
+    el.dataset.s = 'cd'; el.hidden = false;
+    if (big) {
+      if (!el.querySelector('.cdn')) el.insertAdjacentHTML('afterbegin', `<span class="cdl">Começa em</span><div class="cdn"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>seg</span></div></div>`);
+      const b = el.querySelectorAll('.cdn b'); [d, p2(h), p2(m), p2(sc)].forEach((v,i) => { if (b[i].textContent !== String(v)) b[i].textContent = v; });
+    } else el.textContent = (d ? `Faltam ${d}d ` : 'Faltam ') + `${p2(h)}:${p2(m)}:${p2(sc)}`;
+  });
+}
+setInterval(() => { if (!document.hidden) cdTick(); }, 1000);
 const ATTRS = [['rit','RIT'],['cla','CLA'],['ult','ULT'],['def','DEF'],['con','CON'],['ger','GER']];
 const uid = p => p + Math.random().toString(36).slice(2,8);
 const safeSrc = s => { s = String(s||''); return /^(assets\/|\/_blob\/|https:\/\/|data:image\/)/.test(s) ? s : ''; };
@@ -1332,7 +1397,7 @@ function applyState(){
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
   ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
   const dates = src('dates');
-  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; });
+  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
 }
 let teams, people, drivers, byId, cal, events, races, R, next;
 const team = id => teams.find(t => t.id === id) || {name:'—', short:'—', color:'#666', logo:''};
@@ -1391,7 +1456,7 @@ function standings(upTo = 99){
 }
 const who = d => { const t = team(d.team); return `<div class="who">${tlogo(t)}<div><b>${esc(d.name)}</b><small>${esc(tname(t))}${d.role==='R'?' · reserva':''}</small></div></div>`; };
 const mv = (a, b) => a == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
-const tD = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Piloto</th>${full?'<th class="hide-s">Equipe</th><th class="hide-s">Vitórias</th><th class="hide-s">Pódios</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((d,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[d.id], i+1)}</td>`:''}<td>${who(d)}</td>${full?`<td class="hide-s">${esc(team(d.team).name)}</td><td class="hide-s">${d.wins}</td><td class="hide-s">${d.pod}</td>`:''}<td class="pts"><b>${d.pts}</b></td></tr>`).join('')}</tbody></table>`;
+const tD = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Piloto</th>${full?'<th class="hide-s">Equipe</th><th class="hide-s">Vitórias</th><th class="hide-s">Pódios</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((d,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[d.id], i+1)}</td>`:''}<td><a class="plink" href="#piloto-${esc(d.id)}">${who(d)}</a></td>${full?`<td class="hide-s">${esc(team(d.team).name)}</td><td class="hide-s">${d.wins}</td><td class="hide-s">${d.pod}</td>`:''}<td class="pts"><b>${d.pts}</b></td></tr>`).join('')}</tbody></table>`;
 const tT = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Equipe</th>${full?'<th class="hide-s">Pilotos</th><th class="hide-s">Vitórias</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((t,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[t.id], i+1)}</td>`:''}<td><div class="who">${tlogo(t)}<div><b>${esc(t.name)}</b>${full?'':`<small>${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</small>`}</div></div></td>${full?`<td class="hide-s">${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</td><td class="hide-s">${t.wins}</td>`:''}<td class="pts"><b>${t.pts}</b></td></tr>`).join('')}</tbody></table>`;
 let standTab = 'd', S = null;
 let sIdx = -1;
@@ -1427,7 +1492,7 @@ const raceCard = (e,i=0) => {
   return `<a class="race rise ${cls}" style="--i:${i}" href="#etapa-${esc(e.key)}"><span class="bgnum">${isT ? 'T'+esc(String(e.round).replace(/\D/g,'')) : esc(e.round)}</span>
     <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(shortDate(e.date))}</span></div>
     <div class="cty">${flag(e.cc,'lg')}<h3>${esc(e.country)}</h3></div>
-    <div class="ev">${esc(e.name)}</div>
+    <div class="ev">${esc(e.name)}</div>${!e._done && evStart(e) ? `<span class="cdm" ${cdAttrs(e)} hidden></span>` : ''}
     <div class="ft">${win ? `<span class="win">${tlogo(team(win.team),'sm')}${isT?'Mais rápido':'Vencedor'}: <b>${esc(win.name)}</b></span>` : ''}<span class="cir">${esc(e.circuit)} · Hosted by ${esc(e.host)}®</span>${tags}<span class="go" style="flex-basis:100%">${e._has ? 'Ver resultados e Track Info →' : 'Ver Track Info →'}</span></div></a>`;
 };
 let calFilter = 'all';
@@ -1443,10 +1508,12 @@ function renderCalendar(){
     $('nextCard').innerHTML = `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
     <div class="cty">${flag(next.cc,'lg')}<h3>${esc(next.country)}</h3></div>
     <div class="ev">${esc(next.name)}</div>
-    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
+    ${evStart(next) ? `<div class="cd big" ${cdAttrs(next)}><div class="cdt">${okTime(next.time) ? esc(localWhen(next)) : 'Horário a definir · a contagem vai até o início do dia (Brasília)'}</div></div>` : ''}
+    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}${okTime(next.time) ? ' · ' + esc(next.time) : ''}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
     <a class="lnk" href="#etapa-${esc(next.key)}">Track Info →</a>`;
     $('nextCard').hidden = false;
   } else $('nextCard').hidden = true;
+  cdTick();
   $('figs').innerHTML = [[races.length,'etapas oficiais'],[races.filter(r=>r.sprint).length,'fins de semana com sprint'],[races.filter(r=>r.custom).length,'circuitos exclusivos FRB'],[teams.length,'equipes no grid'],[drivers.length,'pilotos titulares']]
     .map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
 }
@@ -1522,7 +1589,7 @@ function renderTeams(){
       <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}</div>
     </a>`;
   }).join('');
-  const dc = (d,i) => { const t = team(d.team); return `<article class="dcard rise" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></article>`; };
+  const dc = (d,i) => { const t = team(d.team); return `<a class="dcard rise" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></a>`; };
   $('driverGrid').innerHTML = drivers.map(dc).join('');
   const res = people.filter(d => d.role==='R');
   $('reserveGrid').innerHTML = res.length ? res.map(dc).join('') : '<div class="empty">Nenhum reserva cadastrado.</div>';
@@ -2128,10 +2195,10 @@ function renderTeamPage(){
   </div></div>`;
   // pilotos
   const dCard = (d, isR) => { const p = dPos(d.id), row = dRow(d.id) || { pts: 0 }, o = ovrOf(FC[d.id]);
-    return `<article class="tp-d rise ${isR ? 'res' : ''}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
+    return `<a class="tp-d rise ${isR ? 'res' : ''}" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
       <div class="ps">${p ? ord(p) : 'P–'}<small>no campeonato</small></div>
       <h3>${esc(d.name)}</h3><div class="nk">@${esc(d.nick||d.name)}</div>
-      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></article>`; };
+      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></a>`; };
   const drvHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
     <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
   // estatísticas
@@ -2158,6 +2225,74 @@ function renderTeamPage(){
   const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
   box.innerHTML = hero + drvHtml + stHtml + infoHtml + memHtml + rrHtml;
   document.title = `${t.name} · Globant FRB 2027`;
+}
+
+// ---------- perfil do piloto (versão leve: só monta quando a página é aberta) ----------
+let selDrv = null;
+function renderDriverPage(){
+  const box = $('driverPage'); if (!box || !selDrv || !$('v-piloto').classList.contains('on')) return;
+  const d = byId[selDrv];
+  if (!d) { box.innerHTML = `<div class="pagehead"><div class="wrap"><div class="eyebrow">Pilotos</div><h1>Piloto não encontrado</h1><p>Esse piloto não está mais no grid.</p></div></div><div class="sec"><div class="wrap"><a class="lnk" href="#pilotos">← Ver todos os pilotos</a></div></div>`; return; }
+  if (!S) S = standings();
+  const t = team(d.team), c = esc(t.color || '#666'), CS = seasonStats().C[d.id] || {};
+  const i0 = S.dl.findIndex(x => x.id === d.id), row = S.dl[i0] || { pts: 0 }, pos = i0 >= 0 && row.pts > 0 ? i0 + 1 : null;
+  const ks = fanKeys(), fk = ks[ks.length-1], pk = ks[ks.length-2];
+  const FR = fk ? ((ST.fantasy||{})[fk] || {})[d.id] : null, FPR = pk ? ((ST.fantasy||{})[pk] || {})[d.id] : null, o = ovrOf(FR), po = ovrOf(FPR);
+  const P = ST.points || [], SP = ST.sprintPoints || [];
+  const at = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); return i < 0 ? null : arr[i].st ? arr[i].st : i + 1; };
+  const mates = (t.drivers||[]).filter(x => x.id !== d.id && x.role !== 'R');
+  const h2h = mates.map(m => ({ m, q: [0,0], r: [0,0] }));
+  const rows = []; let bestF = null, bestG = null;
+  races.forEach(r => {
+    const s = (R[r.key]||{}).sessions || {}, q = at(s.quali, d.id), rc = at(s.race, d.id), sp = at(s.sprint, d.id);
+    if (q == null && rc == null && sp == null) return;
+    const pts = (typeof rc === 'number' ? P[rc-1] || 0 : 0) + (typeof sp === 'number' ? SP[sp-1] || 0 : 0);
+    rows.push({ r, q, rc, sp, pts });
+    if (typeof rc === 'number' && (bestF == null || rc < bestF)) bestF = rc;
+    if (typeof q === 'number' && (bestG == null || q < bestG)) bestG = q;
+    h2h.forEach(x => { const mq = at(s.quali, x.m.id), mr = at(s.race, x.m.id), num = v => typeof v === 'number' ? v : 999;
+      if (q != null && mq != null && num(q) !== num(mq)) x.q[num(q) < num(mq) ? 0 : 1]++;
+      if (rc != null && mr != null && num(rc) !== num(mr)) x.r[num(rc) < num(mr) ? 0 : 1]++; });
+  });
+  const fins = rows.map(x => x.rc).filter(v => typeof v === 'number'), avg = fins.length ? (fins.reduce((a,b) => a+b, 0) / fins.length).toFixed(1) : null;
+  const all = people, ix = all.findIndex(x => x.id === d.id), prv = all[(ix - 1 + all.length) % all.length], nxt = all[(ix + 1) % all.length];
+  const navA = (x, dir) => `<a href="#piloto-${esc(x.id)}" aria-label="${dir < 0 ? 'Piloto anterior' : 'Próximo piloto'}: ${esc(x.name)}">${dir < 0 ? '← ' : ''}<span class="hide-s">${esc(x.name)}</span>${dir > 0 ? ' →' : ''}</a>`;
+  const kpi = [[pos ? ord(pos) : 'P–', 'no campeonato'], [row.pts || 0, 'pontos'], [CS.wins || 0, CS.wins === 1 ? 'vitória' : 'vitórias'], [o ?? '–', 'rating FRB Fantasy']];
+  const hero = `<div class="tp-hero" style="--c:${c}"><div class="wrap">
+    <div class="tp-nav"><a href="#pilotos">← Todos os pilotos</a>${all.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
+    <div class="dp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · ${d.role === 'R' ? 'Piloto reserva' : 'Piloto titular'}</div><h1>${esc(d.name)}</h1><div class="nk">@${esc(d.nick||d.name)}</div>
+      <div class="tp-chips"><span><a class="dp-tm" href="#equipe-${esc(t.id)}">${tlogo(t)}${esc(t.name)}</a></span>${mates.map(m => `<span><a class="dp-tm" href="#piloto-${esc(m.id)}">Companheiro: ${esc(m.name)}</a></span>`).join('')}</div></div>
+      <div class="dp-ph">${photo(d)}</div></div>
+    <div class="tp-kpis">${kpi.map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+  </div></div>`;
+  const stats = [['Pódios', CS.pod], ['Pole positions', CS.poles], ['Voltas mais rápidas na corrida', CS.flr], ['Voltas mais rápidas na classificação', CS.flq], ['Vitórias em sprint', CS.swins], ['Chegadas nos pontos', CS.top], ['Abandonos', CS.dnf], ['Largadas', CS.starts], ['Melhor chegada', bestF ? ord(bestF) : '–'], ['Melhor largada', bestG ? ord(bestG) : '–'], ['Média de chegada', avg ?? '–']];
+  // gráfico leve de posições (SVG simples)
+  let chart = '';
+  if (rows.length > 1) {
+    const W = 640, H = 180, n = rows.length, maxP = Math.max(10, ...rows.flatMap(x => [x.q, x.rc]).filter(v => typeof v === 'number'));
+    const X = i => 30 + i * (W - 50) / (n - 1), Y = p => 14 + (p - 1) * (H - 40) / (maxP - 1);
+    const line = (k, col) => { const pts = rows.map((x,i) => typeof x[k] === 'number' ? [X(i), Y(x[k])] : null); const path = pts.filter(Boolean).map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      return `<path d="${path}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${pts.map(p => p ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${col}"/>` : '').join('')}`; };
+    chart = `<div class="dp-chart"><div class="lg"><span><i style="background:${esc(t.color || '#fff')}"></i>Chegada</span><span><i style="background:#ffffff80"></i>Largada</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posições de largada e chegada por etapa">
+      ${[1, Math.ceil(maxP/2), maxP].map(p => `<line x1="24" x2="${W-10}" y1="${Y(p)}" y2="${Y(p)}" stroke="#ffffff14"/><text x="0" y="${Y(p)+4}" fill="#a59fb6" font-size="11">${p}º</text>`).join('')}
+      ${rows.map((x,i) => `<text x="${X(i)}" y="${H-6}" fill="#a59fb6" font-size="11" text-anchor="middle">R${esc(x.r.round)}</text>`).join('')}
+      ${line('q', '#ffffff80')}${line('rc', t.color || '#fff')}</svg></div>`;
+  }
+  const cell = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
+  const anySp = rows.some(x => x.sp != null);
+  const table = rows.length ? `<div class="tbl scroll tp-rr" style="margin-top:20px"><table><thead><tr><th>Etapa</th><th>Largada</th>${anySp ? '<th>Sprint</th>' : ''}<th>Chegada</th><th class="r">Pts</th></tr></thead><tbody>${rows.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td><td class="p">${cell(x.q)}</td>${anySp ? `<td class="p">${cell(x.sp)}</td>` : ''}<td class="p">${cell(x.rc)}</td><td class="pts"><b>${x.pts}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="margin-top:20px">Os resultados aparecem aqui etapa por etapa assim que forem lançados no painel.</div>';
+  const seasonHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Temporada 2027<small>${rows.length ? `Depois de ${rows.length} etapa${rows.length > 1 ? 's' : ''} disputada${rows.length > 1 ? 's' : ''}.` : 'Pré-temporada: os números aparecem sozinhos quando os resultados forem lançados.'}</small></h2>
+    <div class="tp-stats">${stats.map(([l,b],i) => `<div class="tp-st rise" style="--c:${c};--i:${Math.min(i,10)}"><b>${esc(b ?? 0)}</b><span>${esc(l)}</span></div>`).join('')}</div>${chart}${table}</div></div>`;
+  const bar = (a, b) => { const tot = a + b || 1; return `<div class="bar"><i style="width:${a/tot*100}%;background:var(--c)"></i><i style="width:${b/tot*100}%;background:#ffffff55"></i></div>`; };
+  const h2hHtml = h2h.length ? `<div><h2>Duelo com o companheiro</h2>${h2h.map(x => `<div class="tp-info" style="padding:16px 18px;margin-bottom:12px"><div class="dp-h2h"><div class="who" style="justify-content:space-between"><b>${esc(d.name)}</b><a class="lnk" style="padding:0;border:0" href="#piloto-${esc(x.m.id)}">${esc(x.m.name)}</a></div>
+      <div class="row"><span>${x.q[0]}</span>${bar(x.q[0], x.q[1])}<span>${x.q[1]}</span><small>Classificação</small></div>
+      <div class="row"><span>${x.r[0]}</span>${bar(x.r[0], x.r[1])}<span>${x.r[1]}</span><small>Corrida</small></div></div></div>`).join('')}</div>` : '';
+  const fanHtml = `<div><h2>FRB Fantasy</h2><div class="tp-fan"><div class="hd"><div><h3>${esc(d.name)}</h3><p>${fk ? (fk === '0' ? 'Ratings da pré-temporada' : 'Ratings após a R' + esc(fk)) : 'Ainda sem ratings.'}</p></div>${o != null ? ovrB(o, po) : '<span class="ovr na">—</span>'}</div>
+    ${FR ? `<div class="tp-fd" style="grid-template-columns:1fr"><div class="at">${ATTRS.map(([a,l]) => { const v = +FR[a] || 0; return `<div title="${esc(ATTR_NAME[a])}"><span>${l}</span><span class="fr-bar"><i class="t-${tierOf(v)}" style="width:${Math.max(0, Math.min(100, v))}%"></i></span><em>${v || '–'}</em></div>`; }).join('')}</div></div>` : ''}
+    <a class="lnk" href="#fantasy" style="justify-self:start;border-color:var(--grn)">Ver o FRB Fantasy completo →</a></div></div>`;
+  const twoHtml = `<div class="sec alt tp-sec"><div class="wrap tp-two" style="--c:${c}">${fanHtml}${h2hHtml || `<div><h2>Equipe</h2><div class="tp-info"><dl><dt>Equipe</dt><dd>${tlogo(t)}<a href="#equipe-${esc(t.id)}">${esc(t.name)}</a></dd><dt>Função</dt><dd>${d.role === 'R' ? 'Reserva' : 'Titular'}</dd></dl></div></div>`}</div></div>`;
+  box.innerHTML = hero + seasonHtml + twoHtml;
+  document.title = `${d.name} · Globant FRB 2027`;
 }
 
 // ---------- mídia ----------
@@ -2195,7 +2330,7 @@ $('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.len
 $('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
 document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
 
-function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); }
+function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDriverPage(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;
@@ -2491,10 +2626,10 @@ function admFan(){
 /* --- dates --- */
 function admDates(){
   const box = newBox();
-  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data de cada evento. O "Próximo evento" da página inicial e o calendário mudam sozinhos conforme as datas passam.</p>
-    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th></tr></thead><tbody id="dBody">${events.map(e => `<tr data-k="${esc(e.key)}"><td><div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small></div></div></td><td style="max-width:200px"><input type="date" value="${esc(e.date||'')}" aria-label="Data"></td></tr>`).join('')}</tbody></table></div>
+  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia.</p>
+    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.map(e => `<tr data-k="${esc(e.key)}"><td><div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small></div></div></td><td style="max-width:200px"><input type="date" value="${esc(e.date||'')}" aria-label="Data"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(e.time) ? e.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`).join('')}</tbody></table></div>
     <div class="acts"><button class="btn w sm" id="dSave" type="button">Salvar datas</button><span class="msg" id="dMsg"></span></div>`;
-  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => o[r.dataset.k] = r.querySelector('input').value); doSave('dates', o, $('dMsg')); });
+  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); doSave('dates', o, $('dMsg')); });
 }
 
 /* --- links editor --- */
@@ -2753,20 +2888,21 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= routing ================= */
-const views = ['equipe','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
-  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (TITLE0) document.title = TITLE0;
+  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
+  if (v === 'piloto') renderDriverPage();
   if (v === 'painel') openPanel();
 };
 const route = first => {
