@@ -445,6 +445,8 @@ a.race{color:inherit}
 .nc .nv-lg img{width:auto;height:auto;max-width:25%;max-height:38%;object-fit:contain;filter:drop-shadow(0 6px 14px #0009)}
 .nc .nv-lg.n1 img{max-width:55%;max-height:68%}.nc .nv-lg.n2 img{max-width:36%;max-height:58%}.nc .nv-lg.n3 img{max-width:27%;max-height:52%}
 .nc .nv-lg i{font-style:normal;font-weight:800;font-size:14px;padding:6px 10px;border-radius:8px;background:#ffffff14}
+.imp-box{border:1px solid #e10600;background:#e1060014;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.imp-box p{margin:6px 0 0;color:var(--mute);font-size:14px}
 .an-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:10px 0 14px}
 .an-cats label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .an-cats input{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-height:0;padding:0;margin:2px 0 0;flex:none;accent-color:#e10600}
@@ -2715,6 +2717,22 @@ function setAdmin(ok, force){
   if (changed && location.hash === '#painel') show();
 }
 const MAIN_SITE = 'https://frb27-gilt.vercel.app';
+/* mudanças preparadas fora do painel (ex.: edições antigas do site do Claude): o admin aplica com um clique */
+async function checkImport(){
+  if (BACK !== 'supa' || ADMIN !== true) return;
+  let f; try { const r = await fetch('import-claude.json', { cache: 'no-store' }); if (!r.ok) return; f = await r.json(); } catch (e) { return; }
+  const same = k => !f[k] || JSON.stringify(f[k]) === JSON.stringify(ST[k]);
+  let box = $('impBox');
+  if (same('teams') && same('sponsors')) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'impBox'; box.className = 'imp-box'; $('admMain').prepend(box); }
+  box.innerHTML = `<b>Mudanças do site do Claude prontas para publicar</b><p>${esc(f.note || '')} Inclui ${[f.teams && 'equipes e pilotos', f.sponsors && 'patrocinadores'].filter(Boolean).join(' e ')}. Ao aplicar, elas substituem o que está hoje no site da Vercel.</p><div class="acts"><button class="btn w sm" id="impGo" type="button">Aplicar na Vercel</button><span class="msg" id="impMsg"></span></div>`;
+  $('impGo').addEventListener('click', async () => {
+    const m = $('impMsg');
+    if (f.teams && !(await doSave('teams', f.teams, m))) return;
+    if (f.sponsors && !(await doSave('sponsors', f.sponsors, m))) return;
+    TE = null; SE = null; runTab(admTab); checkImport();
+  });
+}
 function openPanel(){
   if (IN_CLAUDE) {
     $('admMain').hidden = true; $('admLock').hidden = false; $('lgOut').hidden = true; $('admLock').classList.remove('deny');
@@ -2724,7 +2742,7 @@ function openPanel(){
   }
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
-  if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); return; }
+  if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); checkImport(); return; }
   if (SUPA && ADMIN === false) { drawLogin(); return; }
   $('admLock').classList.toggle('deny', ADMIN === false);
   $('admLockT').textContent = ADMIN === null ? 'Verificando acesso…' : 'Área restrita aos administradores da liga';
