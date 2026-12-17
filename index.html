@@ -858,6 +858,95 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 @media(prefers-reduced-motion:reduce){.lgbg,.lgsweep,.lgring,.lgpulse,.lgbig{animation:none}}
 @media(max-width:620px){.tcard .band.lgband{height:150px}.lgcore{width:108px;height:108px}.lgbig{max-width:130px;max-height:80px}}
 
+
+/* ===== página individual da equipe ===== */
+a.portal,a.tcard{color:inherit;display:block}
+a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.portal .more,.tcard .more{position:absolute;z-index:3;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#fff;color:color-mix(in srgb,var(--c) 75%,#000);padding:7px 12px;border-radius:99px;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
+.portal .more{top:54px;right:18px}.tcard .more{top:18px;right:92px}
+.portal:hover .more,.portal:focus-visible .more,.tcard:hover .more,.tcard:focus-visible .more{opacity:1;transform:none}
+@media(hover:none){.portal .more,.tcard .more{opacity:1;transform:none}}
+.tp-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 40%,color-mix(in srgb,var(--c) 55%,#000) 100%);padding-block:clamp(26px,4vw,44px) 0}
+.tp-hero::before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-linear-gradient(-55deg,#ffffff12 0 40px,transparent 40px 110px)}
+.tp-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 55%,#0008),linear-gradient(90deg,#0006,#0000 60%)}
+.tp-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,30px)}
+.tp-nav a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;background:#0000004d;backdrop-filter:blur(6px);padding:8px 14px;border-radius:99px;transition:background .2s}
+.tp-nav a:hover{background:#00000080}
+.tp-nav .tp-pn{display:flex;gap:8px}
+.tp-nav .tp-pn img{width:22px;height:18px;object-fit:contain}
+.tp-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);gap:24px;align-items:center}
+.tp-top .eyebrow{color:#ffffffd9}
+.tp-top h1{font-size:clamp(34px,5.6vw,72px);line-height:1;letter-spacing:-.03em;text-shadow:0 6px 30px #0004;margin:10px 0 16px}
+.tp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.tp-chips span{display:inline-flex;align-items:center;gap:8px;background:#00000047;backdrop-filter:blur(6px);border-radius:99px;padding:7px 14px 7px 8px;font-size:14px;font-weight:600}
+.tp-chips span:not(:has(img,svg)){padding-left:14px}
+.tp-chips img{width:22px;height:22px;object-fit:contain}
+.tp-logo{position:relative;height:clamp(180px,22vw,250px)}
+.tp-logo .lgbg{inset:-30px;opacity:.12;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent)}
+.tp-logo .lgcore{width:clamp(130px,15vw,170px);height:clamp(130px,15vw,170px)}
+.tp-logo .lgbig{max-width:min(210px,80%);max-height:130px}
+.tp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(20px,3vw,34px);border-top:1px solid #ffffff38}
+.tp-kpis div{padding:18px 18px 20px;border-left:1px solid #ffffff26}
+.tp-kpis div:first-child{border-left:0;padding-left:0}
+.tp-kpis b{display:block;font-size:clamp(30px,4vw,50px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.tp-kpis span{display:block;font-size:13px;color:#ffffffd0;font-weight:600;margin-top:6px}
+@media(max-width:760px){.tp-top{grid-template-columns:minmax(0,1fr)}.tp-logo{order:-1;height:170px}.tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-kpis div:nth-child(3){border-left:0;padding-left:0}.tp-kpis div:nth-child(n+3){border-top:1px solid #ffffff26}}
+.tp-sec h2{font-size:clamp(24px,3vw,36px);margin-bottom:20px}
+.tp-sec h2 small{display:block;font-size:14px;color:var(--mute);font-weight:500;letter-spacing:0;margin-top:6px}
+.tp-drv{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tp-d{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;min-height:250px;padding:20px;display:flex;flex-direction:column;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 40%,color-mix(in srgb,var(--c) 45%,#000) 100%)}
+.tp-d::before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-linear-gradient(-55deg,#ffffff12 0 30px,transparent 30px 80px)}
+.tp-d .ph{position:absolute;right:-8px;bottom:0;width:58%;height:92%;z-index:-1}
+.tp-d .ph img,.tp-d .ph svg{width:100%;height:100%;object-fit:cover;object-position:top;filter:drop-shadow(0 10px 18px #0006)}
+.tp-d .ps{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.04em;text-shadow:0 4px 18px #0004}
+.tp-d .ps small{font-size:14px;font-weight:700;letter-spacing:0;margin-left:6px;opacity:.85}
+.tp-d h3{margin-top:auto;font-size:24px;letter-spacing:-.01em;text-shadow:0 2px 10px #0005;max-width:60%}
+.tp-d .nk{font-size:13px;color:#ffffffd9;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-d .ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tp-d .ft span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:#0000005c;padding:5px 10px;border-radius:99px}
+.tp-d .ft .ovr{height:24px;min-width:34px;font-size:13px;padding:0 6px;border-radius:6px}
+.tp-d.res{min-height:170px}.tp-d.res .ps{font-size:36px}
+.tp-d .rl{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#0000005c;padding:5px 9px;border-radius:6px}
+.tp-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.tp-st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.tp-st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.tp-st b{display:block;font-size:34px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.tp-st span{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-top:4px}
+.tp-st small{display:block;font-size:12px;color:#c9c2dc;margin-top:8px;line-height:1.4}
+.tp-cmp td,.tp-cmp th{text-align:center}
+.tp-cmp td:first-child,.tp-cmp th:first-child{text-align:left;color:var(--mute);font-weight:600}
+.tp-cmp th .who{justify-content:center;gap:8px}
+.tp-cmp .av{width:30px;height:30px}
+.tp-cmp td.tot{font-weight:800;color:#fff;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tp-cmp td.best{color:#fff;font-weight:800}
+.tp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.tp-two{grid-template-columns:minmax(0,1fr)}}
+.tp-info{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tp-info dl{margin:0;display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr)}
+.tp-info dt,.tp-info dd{margin:0;padding:13px 18px;border-top:1px solid var(--line);font-size:15px}
+.tp-info dt{color:var(--mute);font-weight:600}
+.tp-info dd{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tp-info dt:first-of-type,.tp-info dd:first-of-type{border-top:0}
+.tp-info dd img{width:26px;height:22px;object-fit:contain}
+.tp-fan{background:#101a15;border:1px solid #1f4a33;border-radius:16px;padding:18px;display:grid;gap:14px}
+.tp-fan .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tp-fan .hd p{margin:0;color:#b9d9c6;font-size:14px}
+.tp-fan .hd .ovr{font-size:22px;height:44px;min-width:58px}
+.tp-fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding-top:14px;border-top:1px solid #1f4a33}
+.tp-fd .who b{display:block}
+.tp-fd .at{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.tp-fd .at div{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;align-items:center;gap:8px;font-size:12px;color:#8fc7a6;font-weight:700}
+.tp-fd .at em{font-style:normal;color:#d7efe1;text-align:right}
+.tp-fd .fr-bar{min-width:0;height:6px}
+@media(max-width:520px){.tp-fd .at{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tp-mem{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.tp-m{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tp-m .av{width:48px;height:48px;background:color-mix(in srgb,var(--c) 40%,#0c0a12);font-weight:800;font-size:17px;color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 70%,#fff)}
+.tp-m b{display:block;font-size:16px;line-height:1.25}
+.tp-m small{display:block;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tp-rr td.p{font-weight:800}
+.tp-rr .st{color:var(--down);font-weight:700}
+.tp-rr .w{color:var(--gold)}
 </style>
 </style>
 </head>
@@ -1001,6 +1090,9 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
     <div class="tcars" id="teamCars" hidden></div>
   </div></div>
 </section>
+
+<!-- EQUIPE (página individual) -->
+<section class="view" id="v-equipe"><div id="teamPage"></div></section>
 
 <!-- PILOTOS -->
 <section class="view" id="v-pilotos">
@@ -1390,23 +1482,23 @@ $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('but
 /* ================= teams & drivers ================= */
 function renderTeams(){
   const titulars = t => (t.drivers||[]).filter(d => d.role!=='R');
-  const carCard = (t,i) => `<article class="tcard rise" style="--c:${esc(t.color)};--i:${Math.min(i,8)}">
+  const carCard = (t,i) => `<a class="tcard rise" href="#equipe-${esc(t.id)}" aria-label="Ver a página da ${esc(t.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,8)}"><span class="more">Ver equipe →</span>
     <div class="hd"><div><h3>${esc(t.name)}</h3><div class="ds">${titulars(t).map(d => `<span><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></span>`).join('')}</div></div><div class="lg">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</div></div>
     <div class="band lgband" aria-hidden="true">${safeSrc(t.logo)?`<div class="lgbg" style="--lg:url(&quot;${esc(safeSrc(t.logo).replace(/["\\\n\r]/g,''))}&quot;)"></div>`:''}<div class="lgsweep"></div><div class="lgcore"><span class="lgring r1"></span><span class="lgring r2"></span><span class="lgpulse"></span>${safeSrc(t.logo)?`<img class="lgbig" src="${esc(safeSrc(t.logo))}" alt="" loading="lazy" decoding="async">`:`<b class="lgtxt">${esc((t.short||t.name||'').slice(0,3).toUpperCase())}</b>`}</div></div>
       <div class="staff">${t.cc?`<span>${flag(t.cc)} Nacionalidade da equipe</span>`:''}${t.ceo?`<span><b>CEO:</b> ${esc(t.ceo)}</span>`:''}${t.chief?`<span><b>Chefe de equipe:</b> ${esc(t.chief)}</span>`:''}${(t.engineers||[]).length?`<span><b>Engenheiros:</b> ${t.engineers.map(esc).join(', ')}</span>`:''}<span><b>Reservas:</b> ${(t.drivers||[]).filter(d=>d.role==='R').map(r=>esc(r.name)).join(', ') || 'N/A'}</span></div>
-    </article>`;
+    </a>`;
   const cars = teams.map(carCard).join('');
   $('teamCars').innerHTML = cars; renderHomeTeams();
   $('teamsSub').textContent = `Os ${teams.length} carros do grid.`;
   $('teamPortals').innerHTML = teams.map((t,i) => {
     const ds = titulars(t).slice(0,2);
-    return `<article class="portal rise" style="--c:${esc(t.color)};--i:${Math.min(i,8)}" tabindex="0">
+    return `<a class="portal rise" href="#equipe-${esc(t.id)}" aria-label="Ver a página da ${esc(t.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,8)}"><span class="more">Ver equipe →</span>
       <div class="halves">${ds.map(d => `<div class="ph">${photo(d)}</div>`).join('')}</div>
       <div class="stripes"></div><div class="shade"></div>
       <div class="top"><span class="tn">${esc(t.name)}</span><img src="assets/logo-frb27.png" alt=""></div>
       <div class="mid">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="${esc(tname(t))}">`:''}</div>
       <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}</div>
-    </article>`;
+    </a>`;
   }).join('');
   const dc = (d,i) => { const t = team(d.team); return `<article class="dcard rise" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></article>`; };
   $('driverGrid').innerHTML = drivers.map(dc).join('');
@@ -1682,7 +1774,7 @@ const reveal = nodes => nodes.forEach(e => { if (reduced || !revObs) e.classList
 // ---------- equipes na página inicial ----------
 function renderHomeTeams(){
   const box = $('homeTeams'); if (!box) return;
-  box.innerHTML = teams.map((t,i) => `<a class="ht" href="#equipes" style="--c:${esc(t.color||'#555')};--d:${(i % 14) * 45}ms" title="${esc(t.name)}">
+  box.innerHTML = teams.map((t,i) => `<a class="ht" href="#equipe-${esc(t.id)}" style="--c:${esc(t.color||'#555')};--d:${(i % 14) * 45}ms" title="${esc(t.name)}">
     <span class="ht-lg">${safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt="" loading="lazy">` : `<b>${esc((tname(t)||'?').slice(0,3).toUpperCase())}</b>`}</span>
     <span class="ht-n">${esc(tname(t))}</span></a>`).join('') || '<div class="empty">Nenhuma equipe cadastrada.</div>';
   reveal(box.querySelectorAll('.ht'));
@@ -1739,6 +1831,90 @@ function renderStats(){
 }
 $('sxTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('sxTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sxTab = b.dataset.v; renderStats(); });
 
+
+// ---------- página individual da equipe ----------
+const CC_NAME = { GB:'Reino Unido', QA:'Catar', AU:'Austrália', JP:'Japão', SA:'Arábia Saudita', BR:'Brasil', IT:'Itália', ES:'Espanha', DE:'Alemanha', HU:'Hungria', US:'Estados Unidos', AE:'Emirados Árabes', CH:'Suíça', AO:'Angola', FR:'França', MC:'Mônaco', CN:'China' };
+const initials = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+let selTeam = null;
+function renderTeamPage(){
+  const box = $('teamPage'); if (!box || !selTeam) return;
+  const t = teams.find(x => x.id === selTeam);
+  if (!t) { box.innerHTML = `<div class="pagehead"><div class="wrap"><div class="eyebrow">Equipes</div><h1>Equipe não encontrada</h1><p>Essa equipe não está mais no grid.</p></div></div><div class="sec"><div class="wrap"><a class="lnk" href="#equipes">← Ver todas as equipes</a></div></div>`; return; }
+  if (!S) S = standings();
+  const c = esc(t.color || '#666');
+  const tit = (t.drivers||[]).filter(d => d.role !== 'R'), resv = (t.drivers||[]).filter(d => d.role === 'R');
+  const ids = (t.drivers||[]).map(d => d.id);
+  const { C, T } = seasonStats(), TS = T[t.id] || {};
+  const tPos = S.tl.findIndex(x => x.id === t.id), tRow = S.tl[tPos] || { pts: 0 };
+  const anyPts = S.tl.some(x => x.pts > 0);
+  const dRow = id => S.dl.find(x => x.id === id);
+  const dPos = id => { const i = S.dl.findIndex(x => x.id === id); return i >= 0 && S.dl[i].pts > 0 ? i + 1 : null; };
+  // fantasy
+  const ks = fanKeys(), fk = ks[ks.length-1], pk = ks[ks.length-2];
+  const FC = fk ? (ST.fantasy||{})[fk] || {} : {}, FP = pk ? (ST.fantasy||{})[pk] || {} : {};
+  const tRate = src => { const v = tit.map(d => ovrOf(src[d.id])).filter(x => x != null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null; };
+  const allRates = teams.map(x => { const v = (x.drivers||[]).filter(d => d.role!=='R').map(d => ovrOf(FC[d.id])).filter(n => n != null); return { id: x.id, o: v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null }; }).filter(x => x.o != null).sort((a,b) => b.o - a.o);
+  const tO = tRate(FC), tPO = tRate(FP), fRank = allRates.findIndex(x => x.id === t.id) + 1;
+  // corridas da equipe
+  const doneR = races.filter(r => raceDone(r.round));
+  let bestF = null, bestG = null; const perRace = [];
+  races.forEach(r => {
+    const s = (R[r.key]||{}).sessions || {}; if (!(s.race||[]).length && !(s.quali||[]).length && !(s.sprint||[]).length) return;
+    const pos = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); if (i < 0) return null; return arr[i].st ? arr[i].st : i + 1; };
+    const row = { r, d: {} };
+    ids.forEach(id => { const q = pos(s.quali, id), rc = pos(s.race, id), sp = pos(s.sprint, id); if (q == null && rc == null && sp == null) return; row.d[id] = { q, rc, sp };
+      if (typeof rc === 'number' && (bestF == null || rc < bestF.p)) bestF = { p: rc, n: 1 }; else if (typeof rc === 'number' && rc === bestF.p) bestF.n++;
+      if (typeof q === 'number' && (bestG == null || q < bestG.p)) bestG = { p: q, n: 1 }; else if (typeof q === 'number' && q === bestG.p) bestG.n++; });
+    if (Object.keys(row.d).length) perRace.push(row);
+  });
+  const lr = perfRounds(), pIx = lr.length ? perfIndex(lr[lr.length-1]) : {}, pOrd = Object.keys(pIx).sort((a,b) => pIx[a] - pIx[b]), pRank = pOrd.indexOf(t.id) + 1;
+  const eng = engines().find(e => e.id === t.engine);
+  // navegação
+  const ti = teams.indexOf(t), prv = teams[(ti - 1 + teams.length) % teams.length], nxt = teams[(ti + 1) % teams.length];
+  const navA = (x, dir) => `<a href="#equipe-${esc(x.id)}" aria-label="${dir < 0 ? 'Equipe anterior' : 'Próxima equipe'}: ${esc(x.name)}">${dir < 0 ? '←' : ''}${tlogo(x)}<span class="hide-s">${esc(tname(x))}</span>${dir > 0 ? '→' : ''}</a>`;
+  const lg = safeSrc(t.logo);
+  const kpi = [[anyPts && tPos >= 0 ? ord(tPos+1) : '–', 'no Mundial de Construtores'], [tRow.pts || 0, 'pontos'], [TS.wins || 0, 'vitórias'], [tO ?? '–', 'rating FRB Fantasy']];
+  const hero = `<div class="tp-hero" style="--c:${c}"><div class="wrap">
+    <div class="tp-nav"><a href="#equipes">← Todas as equipes</a>${teams.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
+    <div class="tp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · Equipe</div><h1>${esc(t.name)}</h1>
+      <div class="tp-chips">${t.cc ? `<span>${flag(t.cc)}${esc(CC_NAME[t.cc] || t.cc)}</span>` : ''}${eng ? `<span>${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}Motor ${esc(eng.name)}</span>` : ''}${t.chief ? `<span>Chefe: ${esc(t.chief)}</span>` : ''}</div></div>
+      <div class="tp-logo">${lg ? `<div class="lgbg" style="--lg:url(&quot;${esc(lg.replace(/["\\\n\r]/g,''))}&quot;)"></div>` : ''}<div class="lgsweep"></div><div class="lgcore"><span class="lgring r1"></span><span class="lgring r2"></span><span class="lgpulse"></span>${lg ? `<img class="lgbig" src="${esc(lg)}" alt="${esc(t.name)}">` : `<b class="lgtxt">${esc((tname(t)||'').slice(0,3).toUpperCase())}</b>`}</div></div></div>
+    <div class="tp-kpis">${kpi.map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+  </div></div>`;
+  // pilotos
+  const dCard = (d, isR) => { const p = dPos(d.id), row = dRow(d.id) || { pts: 0 }, o = ovrOf(FC[d.id]);
+    return `<article class="tp-d rise ${isR ? 'res' : ''}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
+      <div class="ps">${p ? ord(p) : 'P–'}<small>no campeonato</small></div>
+      <h3>${esc(d.name)}</h3><div class="nk">@${esc(d.nick||d.name)}</div>
+      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></article>`; };
+  const drvHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
+    <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
+  // estatísticas
+  const ST_DEF = [['wins','Vitórias'],['poles','Pole positions'],['pod','Pódios'],['flr','Voltas mais rápidas','na corrida'],['flq','Voltas mais rápidas','na classificação'],['swins','Vitórias em sprint'],['top','Chegadas nos pontos'],['dnf','Abandonos'],['starts','Largadas']];
+  const by = k => tit.concat(resv).filter(d => (C[d.id]||{})[k]).map(d => `${esc(d.name)} ${C[d.id][k]}`).join(' · ');
+  const stats = [[anyPts && tPos >= 0 ? ord(tPos+1) : '–', 'Posição no Construtores', `${tRow.pts || 0} pontos`], ...ST_DEF.map(([k,l,sub]) => [TS[k] || 0, l + (sub ? ' ' + sub : ''), by(k)]), [bestF ? ord(bestF.p) : '–', 'Melhor chegada', bestF && bestF.n > 1 ? `${bestF.n} vezes` : ''], [bestG ? ord(bestG.p) : '–', 'Melhor largada', bestG && bestG.n > 1 ? `${bestG.n} vezes` : '']];
+  const stHtml = `<div class="sec alt tp-sec"><div class="wrap"><h2>Temporada 2027<small>${doneR.length ? `Números da equipe e dos pilotos somados, após ${doneR.length} de ${races.length} etapas.` : 'Pré-temporada: os números aparecem sozinhos quando os resultados forem lançados.'}</small></h2>
+    <div class="tp-stats">${stats.map(([b,l,sm],i) => `<div class="tp-st rise" style="--c:${c};--i:${Math.min(i,10)}"><b>${esc(b)}</b><span>${esc(l)}</span>${sm ? `<small>${sm}</small>` : ''}</div>`).join('')}</div>
+    ${tit.length ? (() => { const L = tit.concat(resv.filter(d => C[d.id])); const rows = [['Posição no campeonato', d => dPos(d.id), 'min', () => anyPts && tPos >= 0 ? tPos + 1 : null, true], ['Pontos', d => (dRow(d.id)||{}).pts || 0, 'max', () => tRow.pts || 0], ['Vitórias', d => (C[d.id]||{}).wins || 0, 'max', () => TS.wins || 0], ['Pole positions', d => (C[d.id]||{}).poles || 0, 'max', () => TS.poles || 0], ['Pódios', d => (C[d.id]||{}).pod || 0, 'max', () => TS.pod || 0], ['Voltas mais rápidas · corrida', d => (C[d.id]||{}).flr || 0, 'max', () => TS.flr || 0], ['Voltas mais rápidas · classificação', d => (C[d.id]||{}).flq || 0, 'max', () => TS.flq || 0], ['Vitórias em sprint', d => (C[d.id]||{}).swins || 0, 'max', () => TS.swins || 0], ['Abandonos', d => (C[d.id]||{}).dnf || 0, 'none', () => TS.dnf || 0], ['Rating FRB Fantasy', d => ovrOf(FC[d.id]), 'max', () => tO]];
+      return `<div class="tbl scroll tp-cmp" style="--c:${c};margin-top:24px"><table><thead><tr><th>Piloto x piloto</th>${L.map(d => `<th><div class="who"><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></div></th>`).join('')}<th>Equipe</th></tr></thead><tbody>${rows.map(([l, f, m, tf, isPos]) => { const v = L.map(f), nums = v.filter(x => typeof x === 'number'); const best = m === 'max' ? Math.max(...nums) : m === 'min' ? Math.min(...nums) : null; const fmt = x => x == null ? '–' : isPos ? ord(x) : x; const tv = tf(); return `<tr><td>${l}</td>${v.map(x => `<td class="${best != null && x === best && nums.length > 1 && (m !== 'max' || best > 0) ? 'best' : ''}">${fmt(x)}</td>`).join('')}<td class="tot">${fmt(tv)}</td></tr>`; }).join('')}</tbody></table></div>`; })() : ''}
+  </div></div>`;
+  // ficha + fantasy
+  const info = [['Nome completo', esc(t.name)], ['Nacionalidade', t.cc ? `${flag(t.cc)} ${esc(CC_NAME[t.cc] || t.cc)}` : '–'], ['Motor', eng ? `${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}${esc(eng.name)}` : '–'], ['CEO', esc(t.ceo || '–')], ['Chefe de equipe', esc(t.chief || '–')], ['Engenheiros', (t.engineers||[]).length ? t.engineers.map(esc).join(', ') : '–'], ['Pilotos titulares', tit.map(d => esc(d.name)).join(', ') || '–'], ['Reservas', resv.map(d => esc(d.name)).join(', ') || '–'], ['Melhor chegada', bestF ? `${ord(bestF.p)}${bestF.n > 1 ? ` (x${bestF.n})` : ''}` : '–'], ['Melhor largada', bestG ? `${ord(bestG.p)}${bestG.n > 1 ? ` (x${bestG.n})` : ''}` : '–'], ['Índice de performance', pRank ? `${ord(pRank)} de ${pOrd.length} <small style="color:var(--mute);font-weight:500">(${pIx[t.id].toFixed(2)})</small>` : '–']];
+  const fanHtml = `<div class="tp-fan"><div class="hd"><div><h3>FRB Fantasy</h3><p>${fk ? (fk === '0' ? 'Ratings da pré-temporada' : 'Ratings após a R' + esc(fk)) + (fRank ? ` · ${ord(fRank)} melhor equipe de ${allRates.length}` : '') : 'Ainda sem ratings.'}</p></div>${tO != null ? ovrB(tO, tPO) : ''}</div>
+    ${tit.concat(resv.filter(d => FC[d.id])).map(d => { const r = FC[d.id], o = ovrOf(r), po = ovrOf(FP[d.id]); return `<div class="tp-fd"><div class="who"><span class="av">${photo(d)}</span><div><b>${esc(d.name)}</b><small>${d.role === 'R' ? 'Reserva' : 'Titular'}</small></div></div>${o != null ? ovrB(o, po) : '<span class="ovr na">—</span>'}${r ? `<div class="at">${ATTRS.map(([a,l]) => { const v = +r[a] || 0; return `<div title="${esc(ATTR_NAME[a])}"><span>${l}</span><span class="fr-bar"><i class="t-${tierOf(v)}" style="width:${Math.max(0, Math.min(100, v))}%"></i></span><em>${v || '–'}</em></div>`; }).join('')}</div>` : ''}</div>`; }).join('')}
+    <a class="lnk" href="#fantasy" style="justify-self:start;border-color:var(--grn)">Ver o FRB Fantasy completo →</a></div>`;
+  const infoHtml = `<div class="sec tp-sec"><div class="wrap tp-two"><div><h2>Ficha da equipe</h2><div class="tp-info"><dl>${info.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div><div><h2>Ratings</h2>${fanHtml}</div></div></div>`;
+  // membros
+  const mem = [...(t.ceo ? [['CEO', t.ceo]] : []), ...(t.chief ? [['Chefe de equipe', t.chief]] : []), ...(t.engineers||[]).map(e => ['Engenheiro', e])];
+  const mCard = (role, name, d) => `<div class="tp-m" style="--c:${c}"><span class="av">${d ? photo(d) : esc(initials(name))}</span><div><small>${esc(role)}</small><b>${esc(name)}</b>${d ? `<small style="text-transform:none;letter-spacing:0;font-weight:500">@${esc(d.nick||d.name)}</small>` : ''}</div></div>`;
+  const memHtml = `<div class="sec alt tp-sec"><div class="wrap"><h2>Membros da equipe<small>Quem faz a ${esc(tname(t))} funcionar.</small></h2><div class="tp-mem">${mem.map(([r,n]) => mCard(r, n)).join('')}${tit.map(d => mCard('Piloto titular', d.name, d)).join('')}${resv.map(d => mCard('Piloto reserva', d.name, d)).join('')}</div></div></div>`;
+  // etapa por etapa
+  const cellR = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
+  const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
+  box.innerHTML = hero + drvHtml + stHtml + infoHtml + memHtml + rrHtml;
+  document.title = `${t.name} · Globant FRB 2027`;
+}
+
 // ---------- mídia ----------
 const MD_KIND = { youtube: ['YouTube', '#ff0033'], twitch: ['Twitch', '#9146ff'], kick: ['Kick', '#53fc18'], tiktok: ['TikTok', '#ff2d6f'], link: ['Link', '#7c5cff'] };
 const evByKey = k => events.find(e => e.key === k);
@@ -1774,7 +1950,7 @@ $('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.len
 $('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
 document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
 
-function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); }
+function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;
@@ -2318,14 +2494,16 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= routing ================= */
-const views = ['inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
+  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+v));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy');
   document.documentElement.classList.toggle('lkpage', v==='links');
