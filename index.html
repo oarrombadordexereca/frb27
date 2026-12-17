@@ -1005,6 +1005,14 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 .winner.lt b,.winner.lt small,.winner.lt .ttl{color:#15151e;text-shadow:none}
 .pod.lt{color:#15151e}
 .pod.lt *{text-shadow:none}
+.tp-d.lt{color:#15151e}
+.tp-d.lt::before{background:repeating-linear-gradient(-55deg,#0000000a 0 30px,transparent 30px 80px)}
+.tp-d.lt .ps,.tp-d.lt h3{text-shadow:none;color:#15151e}
+.tp-d.lt .nk{color:#15151eb3}
+.tp-d.lt .ft span:not(.ovr),.tp-d.lt .rl{background:#0000001a;color:#15151e}
+.tp-d.lt .ph img,.tp-d.lt .ph svg{filter:drop-shadow(0 10px 18px #0003)}
+.tp-hero.lt .nk{color:#15151ebf}
+.tp-hero.lt .eyebrow{color:#15151ebf}
 </style>
 </style>
 </head>
@@ -2288,7 +2296,7 @@ async function robloxPhoto(nick){
 /* --- equipes de cor clara: marca com .lt para o CSS usar texto escuro --- */
 const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c||'').trim()); if (!m) return false; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x);
   const [r,g,b] = [0,2,4].map(k => { const v = parseInt(h.slice(k,k+2),16)/255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*r + .7152*g + .0722*b > .5; };
-const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
+const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
 { let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); }); }).observe(document.body, {childList: true, subtree: true}); }
 const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
