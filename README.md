@@ -36,3 +36,16 @@ Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático
 ## Site do Claude (cópia)
 
 O site oficial é o da Vercel, e os dados são editados só no painel dele. O site hospedado no Claude é uma cópia: o painel de lá manda para a Vercel, e uma tarefa agendada copia os dados do Supabase para o banco do Claude uma vez por dia, com `tools/sync-claude.py`.
+
+## Piloto do Dia (votação)
+
+Depois que o resultado da corrida é lançado, abre sozinha uma votação de 24 horas na home (ao vivo, com contagem regressiva) e na página de resultados da etapa. Entram 5 pilotos: o vencedor, o 2º, o 3º e os dois que mais ganharam posições (largada = ordem da classificação). Se ninguém ganhou posições, entram o 4º e o 5º.
+
+Cada corrida aceita só 1 voto por internet (IP) e por aparelho. Quem confere é o servidor (`api/piloto-do-dia.js`) e o banco, não a página.
+
+Para ligar (uma vez só):
+
+1. No Supabase, **SQL Editor > New query**, cole `supabase/piloto-do-dia.sql` e clique em **Run**. No fim aparece uma linha com a chave `VOTE_KEY`: copie.
+2. Na Vercel, **Settings > Environment Variables**, crie `VOTE_KEY` com essa chave (Production) e faça **Redeploy**.
+
+No site do Claude a votação não funciona (ele não acessa a Vercel); lá aparece um botão para votar no site oficial.
