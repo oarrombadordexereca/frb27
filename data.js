@@ -770,8 +770,225 @@ window.FRB = {
   },
   "fantasy": {
     "0": {
-      "capyvaradoo": {
-        "ult": 32
+      "jcnrll": {
+        "cla": 76,
+        "con": 78,
+        "def": 72,
+        "ger": 70,
+        "rit": 74,
+        "ult": 76
+      },
+      "welbhr": {
+        "cla": 58,
+        "con": 66,
+        "def": 64,
+        "ger": 58,
+        "rit": 64,
+        "ult": 68
+      },
+      "refloyx": {
+        "cla": 74,
+        "con": 64,
+        "def": 64,
+        "ger": 68,
+        "rit": 64,
+        "ult": 68
+      },
+      "nietata2": {
+        "cla": 90,
+        "con": 68,
+        "def": 72,
+        "ger": 80,
+        "rit": 80,
+        "ult": 80
+      },
+      "ntnetooh": {
+        "cla": 96,
+        "con": 80,
+        "def": 76,
+        "ger": 96,
+        "rit": 94,
+        "ult": 92
+      },
+      "crispigou": {
+        "cla": 58,
+        "con": 58,
+        "def": 48,
+        "ger": 52,
+        "rit": 44,
+        "ult": 56
+      },
+      "muritop04": {
+        "cla": 78,
+        "con": 66,
+        "def": 60,
+        "ger": 74,
+        "rit": 66,
+        "ult": 68
+      },
+      "pudim3114": {
+        "cla": 84,
+        "con": 84,
+        "def": 74,
+        "ger": 82,
+        "rit": 86,
+        "ult": 88
+      },
+      "vectratur": {
+        "cla": 84,
+        "con": 78,
+        "def": 70,
+        "ger": 80,
+        "rit": 86,
+        "ult": 72
+      },
+      "belseerion": {
+        "cla": 74,
+        "con": 88,
+        "def": 74,
+        "ger": 78,
+        "rit": 80,
+        "ult": 82
+      },
+      "breno40805": {
+        "cla": 62,
+        "con": 48,
+        "def": 52,
+        "ger": 54,
+        "rit": 68,
+        "ult": 68
+      },
+      "akeidoverse": {
+        "cla": 60,
+        "con": 56,
+        "def": 60,
+        "ger": 64,
+        "rit": 64,
+        "ult": 66
+      },
+      "dteixeiraa7": {
+        "cla": 82,
+        "con": 76,
+        "def": 68,
+        "ger": 82,
+        "rit": 76,
+        "ult": 78
+      },
+      "henryrei467": {
+        "cla": 60,
+        "con": 60,
+        "def": 66,
+        "ger": 62,
+        "rit": 68,
+        "ult": 62
+      },
+      "iiiegalterm": {
+        "cla": 88,
+        "con": 86,
+        "def": 70,
+        "ger": 78,
+        "rit": 80,
+        "ult": 84
+      },
+      "umgamerprox": {
+        "cla": 92,
+        "con": 84,
+        "def": 84,
+        "ger": 88,
+        "rit": 88,
+        "ult": 86
+      },
+      "userciber13": {
+        "cla": 78,
+        "con": 74,
+        "def": 66,
+        "ger": 68,
+        "rit": 66,
+        "ult": 68
+      },
+      "vinicui0102": {
+        "cla": 76,
+        "con": 78,
+        "def": 74,
+        "ger": 78,
+        "rit": 76,
+        "ult": 70
+      },
+      "art123prozin": {
+        "cla": 84,
+        "con": 80,
+        "def": 78,
+        "ger": 82,
+        "rit": 86,
+        "ult": 88
+      },
+      "fabinhopower": {
+        "cla": 48,
+        "con": 56,
+        "def": 52,
+        "ger": 36,
+        "rit": 40,
+        "ult": 46
+      },
+      "ilucasg4mer2": {
+        "cla": 78,
+        "con": 62,
+        "def": 58,
+        "ger": 64,
+        "rit": 62,
+        "ult": 66
+      },
+      "sinho2099900": {
+        "cla": 80,
+        "con": 72,
+        "def": 62,
+        "ger": 76,
+        "rit": 72,
+        "ult": 74
+      },
+      "altdaaltdoxaca": {
+        "cla": 74,
+        "rit": 66
+      },
+      "henryribeiro14": {
+        "cla": 88,
+        "con": 88,
+        "def": 94,
+        "ger": 80,
+        "rit": 80,
+        "ult": 78
+      },
+      "foldupjarl16279": {
+        "cla": 92,
+        "con": 92,
+        "def": 80,
+        "ger": 88,
+        "rit": 88,
+        "ult": 88
+      },
+      "brunogamer112458": {
+        "cla": 82,
+        "con": 64,
+        "def": 58,
+        "ger": 74,
+        "rit": 68,
+        "ult": 74
+      },
+      "lucasgabriel3103": {
+        "cla": 74,
+        "con": 78,
+        "def": 80,
+        "ger": 80,
+        "rit": 80,
+        "ult": 76
+      },
+      "bruninhogamer44322": {
+        "cla": 84,
+        "con": 88,
+        "def": 80,
+        "ger": 88,
+        "rit": 88,
+        "ult": 78
       }
     }
   },
