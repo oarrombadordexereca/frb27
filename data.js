@@ -771,224 +771,224 @@ window.FRB = {
   "fantasy": {
     "0": {
       "jcnrll": {
-        "cla": 73,
-        "con": 75,
-        "def": 68,
-        "ger": 66,
-        "rit": 70,
-        "ult": 73
-      },
-      "welbhr": {
-        "cla": 51,
-        "con": 61,
-        "def": 58,
-        "ger": 51,
-        "rit": 58,
-        "ult": 63
-      },
-      "refloyx": {
-        "cla": 70,
-        "con": 58,
-        "def": 58,
-        "ger": 63,
-        "rit": 58,
-        "ult": 63
-      },
-      "nietata2": {
-        "cla": 90,
-        "con": 63,
-        "def": 68,
-        "ger": 78,
-        "rit": 78,
+        "cla": 78,
+        "con": 80,
+        "def": 73,
+        "ger": 71,
+        "rit": 75,
         "ult": 78
       },
-      "ntnetooh": {
-        "cla": 97,
-        "con": 78,
-        "def": 73,
-        "ger": 97,
-        "rit": 94,
-        "ult": 92
-      },
-      "crispigou": {
-        "cla": 51,
-        "con": 51,
-        "def": 39,
-        "ger": 44,
-        "rit": 34,
-        "ult": 49
-      },
-      "muritop04": {
-        "cla": 75,
-        "con": 61,
-        "def": 54,
-        "ger": 70,
-        "rit": 61,
-        "ult": 63
-      },
-      "pudim3114": {
-        "cla": 82,
-        "con": 82,
-        "def": 70,
-        "ger": 80,
-        "rit": 85,
-        "ult": 87
-      },
-      "vectratur": {
-        "cla": 82,
-        "con": 75,
-        "def": 66,
-        "ger": 78,
-        "rit": 85,
+      "welbhr": {
+        "cla": 56,
+        "con": 66,
+        "def": 63,
+        "ger": 56,
+        "rit": 63,
         "ult": 68
       },
-      "belseerion": {
-        "cla": 70,
-        "con": 87,
-        "def": 70,
+      "refloyx": {
+        "cla": 75,
+        "con": 63,
+        "def": 63,
+        "ger": 68,
+        "rit": 63,
+        "ult": 68
+      },
+      "nietata2": {
+        "cla": 95,
+        "con": 68,
+        "def": 73,
+        "ger": 83,
+        "rit": 83,
+        "ult": 83
+      },
+      "ntnetooh": {
+        "cla": 99,
+        "con": 83,
+        "def": 78,
+        "ger": 99,
+        "rit": 99,
+        "ult": 97
+      },
+      "crispigou": {
+        "cla": 56,
+        "con": 56,
+        "def": 44,
+        "ger": 49,
+        "rit": 39,
+        "ult": 54
+      },
+      "muritop04": {
+        "cla": 80,
+        "con": 66,
+        "def": 59,
         "ger": 75,
+        "rit": 66,
+        "ult": 68
+      },
+      "pudim3114": {
+        "cla": 87,
+        "con": 87,
+        "def": 75,
+        "ger": 85,
+        "rit": 90,
+        "ult": 92
+      },
+      "vectratur": {
+        "cla": 87,
+        "con": 80,
+        "def": 71,
+        "ger": 83,
+        "rit": 90,
+        "ult": 73
+      },
+      "belseerion": {
+        "cla": 75,
+        "con": 92,
+        "def": 75,
+        "ger": 80,
+        "rit": 83,
+        "ult": 85
+      },
+      "breno40805": {
+        "cla": 61,
+        "con": 44,
+        "def": 49,
+        "ger": 51,
+        "rit": 68,
+        "ult": 68
+      },
+      "akeidoverse": {
+        "cla": 59,
+        "con": 54,
+        "def": 59,
+        "ger": 63,
+        "rit": 63,
+        "ult": 66
+      },
+      "dteixeiraa7": {
+        "cla": 85,
+        "con": 78,
+        "def": 68,
+        "ger": 85,
         "rit": 78,
         "ult": 80
       },
-      "breno40805": {
-        "cla": 56,
-        "con": 39,
-        "def": 44,
-        "ger": 46,
-        "rit": 63,
-        "ult": 63
-      },
-      "akeidoverse": {
-        "cla": 54,
-        "con": 49,
-        "def": 54,
-        "ger": 58,
-        "rit": 58,
-        "ult": 61
-      },
-      "dteixeiraa7": {
-        "cla": 80,
-        "con": 73,
-        "def": 63,
-        "ger": 80,
-        "rit": 73,
-        "ult": 75
-      },
       "henryrei467": {
-        "cla": 54,
-        "con": 54,
-        "def": 61,
-        "ger": 56,
-        "rit": 63,
-        "ult": 56
+        "cla": 59,
+        "con": 59,
+        "def": 66,
+        "ger": 61,
+        "rit": 68,
+        "ult": 61
       },
       "iiiegalterm": {
-        "cla": 87,
-        "con": 85,
-        "def": 66,
-        "ger": 75,
-        "rit": 78,
-        "ult": 82
+        "cla": 92,
+        "con": 90,
+        "def": 71,
+        "ger": 80,
+        "rit": 83,
+        "ult": 87
       },
       "umgamerprox": {
-        "cla": 92,
-        "con": 82,
-        "def": 82,
-        "ger": 87,
-        "rit": 87,
-        "ult": 85
+        "cla": 97,
+        "con": 87,
+        "def": 87,
+        "ger": 92,
+        "rit": 92,
+        "ult": 90
       },
       "userciber13": {
-        "cla": 75,
-        "con": 70,
-        "def": 61,
-        "ger": 63,
-        "rit": 61,
-        "ult": 63
+        "cla": 80,
+        "con": 75,
+        "def": 66,
+        "ger": 68,
+        "rit": 66,
+        "ult": 68
       },
       "vinicui0102": {
-        "cla": 73,
-        "con": 75,
-        "def": 70,
-        "ger": 75,
-        "rit": 73,
-        "ult": 66
-      },
-      "art123prozin": {
-        "cla": 82,
-        "con": 78,
+        "cla": 78,
+        "con": 80,
         "def": 75,
         "ger": 80,
-        "rit": 85,
-        "ult": 87
+        "rit": 78,
+        "ult": 71
+      },
+      "art123prozin": {
+        "cla": 87,
+        "con": 83,
+        "def": 80,
+        "ger": 85,
+        "rit": 90,
+        "ult": 92
       },
       "fabinhopower": {
-        "cla": 39,
-        "con": 49,
-        "def": 44,
-        "ger": 25,
-        "rit": 30,
-        "ult": 37
+        "cla": 44,
+        "con": 54,
+        "def": 49,
+        "ger": 30,
+        "rit": 35,
+        "ult": 42
       },
       "ilucasg4mer2": {
-        "cla": 75,
-        "con": 56,
-        "def": 51,
-        "ger": 58,
-        "rit": 56,
-        "ult": 61
+        "cla": 80,
+        "con": 61,
+        "def": 56,
+        "ger": 63,
+        "rit": 61,
+        "ult": 66
       },
       "sinho2099900": {
-        "cla": 78,
-        "con": 68,
-        "def": 56,
-        "ger": 73,
-        "rit": 68,
-        "ult": 70
+        "cla": 83,
+        "con": 73,
+        "def": 61,
+        "ger": 78,
+        "rit": 73,
+        "ult": 75
       },
       "altdaaltdoxaca": {
-        "cla": 70,
-        "rit": 61
+        "cla": 75,
+        "rit": 66
       },
       "henryribeiro14": {
-        "cla": 87,
-        "con": 87,
-        "def": 94,
-        "ger": 78,
-        "rit": 78,
-        "ult": 75
-      },
-      "foldupjarl16279": {
         "cla": 92,
         "con": 92,
-        "def": 78,
-        "ger": 87,
-        "rit": 87,
-        "ult": 87
+        "def": 99,
+        "ger": 83,
+        "rit": 83,
+        "ult": 80
+      },
+      "foldupjarl16279": {
+        "cla": 97,
+        "con": 97,
+        "def": 83,
+        "ger": 92,
+        "rit": 92,
+        "ult": 92
       },
       "brunogamer112458": {
-        "cla": 80,
-        "con": 58,
-        "def": 51,
-        "ger": 70,
-        "rit": 63,
-        "ult": 70
+        "cla": 85,
+        "con": 63,
+        "def": 56,
+        "ger": 75,
+        "rit": 68,
+        "ult": 75
       },
       "lucasgabriel3103": {
-        "cla": 70,
-        "con": 75,
-        "def": 78,
-        "ger": 78,
-        "rit": 78,
-        "ult": 73
+        "cla": 75,
+        "con": 80,
+        "def": 83,
+        "ger": 83,
+        "rit": 83,
+        "ult": 78
       },
       "bruninhogamer44322": {
-        "cla": 82,
-        "con": 87,
-        "def": 78,
-        "ger": 87,
-        "rit": 87,
-        "ult": 75
+        "cla": 87,
+        "con": 92,
+        "def": 83,
+        "ger": 92,
+        "rit": 92,
+        "ult": 80
       }
     }
   },
