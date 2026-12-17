@@ -833,6 +833,7 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 .fan-sort select{min-height:38px;border-radius:10px;border:1px solid #1f4a33;background:#101a15;color:#fff;padding:0 10px;font:inherit;font-weight:700}
 .fr-bar i.t-gold{background:linear-gradient(90deg,#b8860b,#f5c542,#fff3b0)}.fr-bar i.t-silver{background:linear-gradient(90deg,#8a96a5,#cfd6df,#fff)}.fr-bar i.t-bronze{background:linear-gradient(90deg,#8a4b17,#cd7f32,#ffd2a8)}
 @media(max-width:700px){.fan-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.fan-cats button{flex:none}.fan-sort{width:100%}.fan-sort select{flex:1}}
+.draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
 
 </style>
 </style>
@@ -1815,7 +1816,7 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m) => { try { msg(m, true, 'Salvando…'); await save(key, val); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
+const doSave = async (key, val, m) => { try { msg(m, true, 'Salvando…'); await save(key, val); draftDone(key); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
 const newBox = () => { const box = $('admBox'); const nb = box.cloneNode(false); box.replaceWith(nb); return nb; };
 const evLabel = e => `${e.kind==='test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`;
 
@@ -1826,7 +1827,10 @@ function admRes(){
   if (!RE) { const e = events.find(x => !x._done) || events[0]; RE = { ev: e.key, ss: sessFor(e)[0] }; }
   const e = events.find(x => x.key === RE.ev); if (!sessFor(e).includes(RE.ss)) RE.ss = sessFor(e)[0];
   const stored = (((R[RE.ev]||{}).sessions||{})[RE.ss]) || [];
-  RE.rows = clone(stored); RE.fl = (R[RE.ev]||{}).fl || '';
+  const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
+  RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -1836,6 +1840,7 @@ function admRes(){
       <div><div class="order ${isRace ? 'm-race' : isPrac ? 'm-prac' : 'm-q'}" id="reOrder"></div>
         ${RE.ss==='race'?`<label class="fld" style="margin-top:12px">Volta mais rápida (automático pela melhor volta, ou escolha)<select id="reFl"></select></label>`:''}</div>
     </div>
+    ${rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
@@ -1848,21 +1853,21 @@ function admRes(){
     if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (byId[r.d]||{}).name || r.d, r.d === RE.fl)).join('');
   };
   drawPool(); drawOrder();
-  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); drawPool(); drawOrder(); });
-  $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; });
+  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); touch(); drawPool(); drawOrder(); });
+  $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
-    if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); drawPool(); drawOrder(); });
-  if ($('reFl')) $('reFl').addEventListener('change', ev => RE.fl = ev.target.value);
+    if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); touch(); drawPool(); drawOrder(); });
+  if ($('reFl')) $('reFl').addEventListener('change', ev => { RE.fl = ev.target.value; touch(); });
   $('reEv').addEventListener('change', ev => { RE.ev = ev.target.value; RE.ss = sessFor(events.find(x => x.key===RE.ev))[0]; admRes(); });
   $('reSess').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; RE.ss = b.dataset.s; admRes(); });
-  $('reClear').addEventListener('click', () => { RE.rows = []; drawPool(); drawOrder(); });
+  $('reClear').addEventListener('click', () => { RE.rows = []; touch(); drawPool(); drawOrder(); });
   $('reSave').addEventListener('click', async () => {
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
     const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     pfIdx = -1;
-    if (await doSave('results', all, $('reMsg'))) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
+    if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
 }
 
@@ -1914,7 +1919,7 @@ function admTeams(){
 /* --- track info editor --- */
 function admTrack(){
   const box = newBox();
-  const k = box.dataset.k || (next ? next.key : events[0].key); box.dataset.k = k;
+  const k = DRAFT.ctx.track || (next ? next.key : events[0].key); DRAFT.ctx.track = k; box.dataset.k = k;
   const e = events.find(x => x.key === k), t = (ST.track||{})[k] || {};
   const wsel = (v,i) => `<select data-w="${i}" aria-label="Clima ${i+1}">${['', ...Object.keys(WX)].map(w => opt(w, w ? WX[w][0] : '—', (v||'')===w)).join('')}</select>`;
   box.innerHTML = `<h3>Track Info</h3><p class="d">As informações de pista que aparecem na página de resultados de cada etapa.</p>
@@ -1926,7 +1931,7 @@ function admTrack(){
     <div class="row" style="margin-top:12px"><label class="fld">Chance de chuva<input id="tiRain" value="${esc(t.rain||'')}" placeholder="0% a 5%"></label><label class="fld">Umidade<input id="tiHum" value="${esc(t.humidity||'')}" placeholder="30% a 50%"></label><label class="fld">Informações compartilhadas por<input id="tiSrc" value="${esc(t.source||'')}" placeholder="DHL"></label></div>
     <div class="fld" style="margin-top:12px">Pneus<div class="tyrepick" id="tiTy">${Object.keys(TY).map(y => `<label style="--t:${TY[y][1]}"><input type="checkbox" value="${y}" ${(t.tyres||[]).includes(y)?'checked':''}><span class="tyre"><i></i>${TY[y][0]}</span></label>`).join('')}</div></div>
     <div class="acts"><button class="btn w sm" id="tiSave" type="button">Salvar Track Info</button><span class="msg" id="tiMsg"></span></div>`;
-  $('tiEv').addEventListener('change', ev => { box.dataset.k = ev.target.value; admTrack(); });
+  $('tiEv').addEventListener('change', ev => { DRAFT.ctx.track = ev.target.value; runTab('track'); });
   $('tiSave').addEventListener('click', () => {
     const all = clone(ST.track || {});
     all[k] = { appearance: $('tiApp').value.trim(), straight: $('tiStr').value.trim(), overtake: $('tiOv').value.trim(), battery: $('tiBat').value, batteryLabel: $('tiBl').value.trim(), batteryNote: $('tiBn').value.trim(),
@@ -1938,8 +1943,8 @@ function admTrack(){
 /* --- news editor --- */
 function admNews(){
   const box = newBox();
-  const list = newsList(); const editId = box.dataset.id || ''; const n = list.find(x => x.id === editId) || {date: todayStr};
-  let img = n.img || '';
+  const list = newsList(); const editId = DRAFT.ctx.news || ''; const n = list.find(x => x.id === editId) || {date: todayStr};
+  let img = DRAFT.newsImg[editId || 'new'] ?? (n.img || '');
   box.innerHTML = `<h3>Notícias</h3><p class="d">Publique e edite notícias. A mais recente aparece primeiro na página inicial.</p>
     <div class="nlist">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
     <h3 style="font-size:17px">${editId ? 'Editando notícia' : 'Nova notícia'}</h3>
@@ -1949,16 +1954,16 @@ function admNews(){
     <div class="acts"><button class="btn w sm" id="nSave" type="button">${editId ? 'Salvar alterações' : 'Publicar notícia'}</button>${editId?'<button class="btn sm" id="nNew" type="button">Nova notícia</button>':''}<span class="msg" id="nMsg"></span></div>`;
   box.querySelector('.nlist').addEventListener('click', async ev => {
     const e = ev.target.closest('[data-e]'), r = ev.target.closest('[data-r]');
-    if (e) { box.dataset.id = e.dataset.e; admNews(); }
-    if (r) { if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = '?'; r.title = 'Toque de novo para apagar'; return; } const all = clone(ST.news || []).filter(x => x.id !== r.dataset.r); if (await doSave('news', all, $('nMsg'))) { delete box.dataset.id; admNews(); } }
+    if (e) { DRAFT.ctx.news = e.dataset.e; runTab('news'); }
+    if (r) { if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = '?'; r.title = 'Toque de novo para apagar'; return; } const all = clone(ST.news || []).filter(x => x.id !== r.dataset.r); if (await doSave('news', all, $('nMsg'))) { DRAFT.ctx.news = ''; runTab('news'); } }
   });
-  $('nImg').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('nMsg'), true, 'Enviando imagem…'); img = await uploadImg(f, 1200, 'image/jpeg'); $('nImgBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(img))}" alt="" style="max-width:100%;max-height:100%;object-fit:cover">`; msg($('nMsg'), true, 'Imagem pronta.'); } catch (e) { msg($('nMsg'), false, 'Não deu para enviar a imagem: ' + (e.message||'erro')); } });
-  if ($('nNew')) $('nNew').addEventListener('click', () => { delete box.dataset.id; admNews(); });
+  $('nImg').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('nMsg'), true, 'Enviando imagem…'); img = await uploadImg(f, 1200, 'image/jpeg'); DRAFT.newsImg[editId || 'new'] = img; draftSave(); $('nImgBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(img))}" alt="" style="max-width:100%;max-height:100%;object-fit:cover">`; msg($('nMsg'), true, 'Imagem pronta.'); } catch (e) { msg($('nMsg'), false, 'Não deu para enviar a imagem: ' + (e.message||'erro')); } });
+  if ($('nNew')) $('nNew').addEventListener('click', () => { DRAFT.ctx.news = ''; runTab('news'); });
   $('nSave').addEventListener('click', async () => {
     const title = $('nTitle').value.trim(); if (!title) { msg($('nMsg'), false, 'Coloque um título.'); return; }
     const item = { id: editId || uid('n'), title, tag: $('nTag').value.trim(), date: $('nDate').value || todayStr, text: $('nText').value.trim(), img };
     const all = clone(ST.news || []).filter(x => x.id !== item.id); all.push(item);
-    if (await doSave('news', all, $('nMsg'))) { delete box.dataset.id; admNews(); }
+    if (await doSave('news', all, $('nMsg'))) { DRAFT.ctx.news = ''; runTab('news'); }
   });
 }
 
@@ -1966,7 +1971,7 @@ function admNews(){
 function admFan(){
   const box = newBox();
   const keys = ['0', ...races.map(r => String(r.round))];
-  const k = box.dataset.k || (fanKeys().slice(-1)[0] || '0'); box.dataset.k = k;
+  const k = DRAFT.ctx.fan || (fanKeys().slice(-1)[0] || '0'); DRAFT.ctx.fan = k; box.dataset.k = k;
   const cur = (ST.fantasy||{})[k] || {};
   box.innerHTML = `<h3>FRB Fantasy</h3><p class="d">Dê as notas de 0 a 99 em cada atributo. O OVR é a média e é calculado sozinho, assim como o rating das equipes, a ordem do ranking e a variação em relação à etapa anterior.</p>
     <div class="row"><label class="fld">Etapa<select id="fRound">${keys.map(x => opt(x, x==='0' ? 'Pré-temporada' : 'Após R' + x + ' · ' + races.find(r => String(r.round)===x).country, x===k)).join('')}</select></label>
@@ -1978,7 +1983,7 @@ function admFan(){
   const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
   $('fBody').querySelectorAll('tr').forEach(upd);
   $('fBody').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) upd(tr); });
-  $('fRound').addEventListener('change', e => { box.dataset.k = e.target.value; admFan(); });
+  $('fRound').addEventListener('change', e => { DRAFT.ctx.fan = e.target.value; runTab('fan'); });
   $('fCopy').addEventListener('click', () => { const i = keys.indexOf(k); const prevK = keys.slice(0,i).reverse().find(x => (ST.fantasy||{})[x]); if (!prevK) { msg($('fMsg'), false, 'Não há etapa anterior com notas.'); return; } const p = ST.fantasy[prevK]; $('fBody').querySelectorAll('tr').forEach(tr => { const r = p[tr.dataset.id] || {}; tr.querySelectorAll('input').forEach(inp => inp.value = r[inp.dataset.a] ?? ''); upd(tr); }); msg($('fMsg'), true, 'Notas copiadas. Ajuste e salve.'); });
   $('fSave').addEventListener('click', () => {
     const out = {}; $('fBody').querySelectorAll('tr').forEach(tr => { const r = {}; tr.querySelectorAll('input').forEach(i => { const v = parseInt(i.value, 10); if (isFinite(v)) r[i.dataset.a] = Math.max(0, Math.min(99, v)); }); if (Object.keys(r).length) out[tr.dataset.id] = r; });
@@ -2162,8 +2167,49 @@ function admExp(){
   $('xTx').value = exportData();
   $('xCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('xTx').value); msg($('xMsg'), true, 'Copiado.'); } catch (e) { $('xTx').select(); msg($('xMsg'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
 }
+/* --- rascunhos do painel: nada se perde ao trocar de aba, sair da página ou recarregar --- */
+const DRAFT_KEY = 'frb-draft-' + (IN_CLAUDE ? 'c' : SUPA ? 'v' : 'l');
+let DRAFT = { res: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
+try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) DRAFT = Object.assign(DRAFT, d); } catch (e) {}
+const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates' };
+const SAVE_TAB = { track: 'track', news: 'news', fantasy: 'fan', dates: 'dates' };
+let draftT = null, restoring = false;
+function draftSave(now){
+  DRAFT.st = { teams: TE, links: LE, spons: SE, media: ME }; DRAFT.tab = admTab;
+  if (RE) { DRAFT.ctx.resEv = RE.ev; DRAFT.ctx.resSs = RE.ss; }
+  const w = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(DRAFT)); } catch (e) {} };
+  clearTimeout(draftT); if (now) w(); else draftT = setTimeout(w, 250);
+}
+function draftDone(key){
+  const t = SAVE_TAB[key]; if (t && FORM_TABS[t]) { delete DRAFT.forms[FORM_TABS[t]()]; if (t === 'news') delete DRAFT.newsImg[DRAFT.ctx.news || 'new']; }
+  draftSave();
+}
+const formFields = box => [...box.querySelectorAll('input,textarea,select')].filter(el => el.type !== 'file' && !['tiEv','fRound'].includes(el.id) && !el.readOnly);
+const fieldKey = (el, i) => i + ':' + (el.id || el.dataset.a || el.dataset.w || el.dataset.f || el.name || el.type);
+function draftRestoreForm(tab, box){
+  const fk = FORM_TABS[tab] && FORM_TABS[tab](); if (!fk) return;
+  const saved = DRAFT.forms[fk];
+  if (saved && Object.keys(saved).length) {
+    restoring = true;
+    formFields(box).forEach((el, i) => { const k = fieldKey(el, i); if (saved[k] === undefined) return; if (el.type === 'checkbox') el.checked = saved[k]; else el.value = saved[k]; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    restoring = false;
+    const h = box.querySelector('h3'); if (h && !box.querySelector('.draft-note')) h.insertAdjacentHTML('afterend', '<div class="draft-note">Rascunho não salvo restaurado. Clique em Salvar para publicar.</div>');
+  }
+  const grab = () => { const o = {}; formFields(box).forEach((el, i) => o[fieldKey(el, i)] = el.type === 'checkbox' ? el.checked : el.value); DRAFT.forms[fk] = o; draftSave(); };
+  box.addEventListener('input', () => { if (!restoring) grab(); }); box.addEventListener('change', () => { if (!restoring) grab(); });
+}
+if (DRAFT.st) { TE = DRAFT.st.teams || null; LE = DRAFT.st.links || null; SE = DRAFT.st.spons || null; ME = DRAFT.st.media || null; }
+if (DRAFT.ctx.resEv) RE = { ev: DRAFT.ctx.resEv, ss: DRAFT.ctx.resSs };
+if (DRAFT.tab) admTab = DRAFT.tab;
+const STATE_TABS = ['teams','links','spons','media'];
+['input','change'].forEach(t => document.addEventListener(t, ev => { if (ev.target.closest && ev.target.closest('#admBox') && STATE_TABS.includes(admTab)) draftSave(); }, true));
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#admBox') && STATE_TABS.includes(admTab)) setTimeout(draftSave, 0); }, true);
+window.addEventListener('pagehide', () => draftSave(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftSave(true); });
+const runTab = t => { ADM[t](); draftRestoreForm(t, $('admBox')); draftSave(); };
+
 const ADM = { res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
-$('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; ADM[admTab](); });
+$('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; runTab(admTab); });
 
 /* ================= access ================= */
 let ADMIN = null, SB_SIGNED = false;
@@ -2175,7 +2221,7 @@ function setAdmin(ok, force){
 function openPanel(){
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
-  if (ok) { ADM[admTab](); return; }
+  if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); return; }
   if (SUPA && ADMIN === false) { drawLogin(); return; }
   $('admLock').classList.toggle('deny', ADMIN === false);
   $('admLockT').textContent = ADMIN === null ? 'Verificando acesso…' : 'Área restrita aos administradores da liga';
