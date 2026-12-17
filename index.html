@@ -834,6 +834,9 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 .fr-bar i.t-gold{background:linear-gradient(90deg,#b8860b,#f5c542,#fff3b0)}.fr-bar i.t-silver{background:linear-gradient(90deg,#8a96a5,#cfd6df,#fff)}.fr-bar i.t-bronze{background:linear-gradient(90deg,#8a4b17,#cd7f32,#ffd2a8)}
 @media(max-width:700px){.fan-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.fan-cats button{flex:none}.fan-sort{width:100%}.fan-sort select{flex:1}}
 .draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
+.drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
+.drvE .rbx{font-size:17px;font-weight:800}.drvE .rbx:disabled{opacity:.6;cursor:wait}
+@media(max-width:700px){.drvE:has(.rbx){grid-template-columns:48px minmax(0,1fr) 40px 40px}.drvE:has(.rbx)>input:nth-of-type(2),.drvE:has(.rbx)>select{grid-column:2/3}}
 
 </style>
 </style>
@@ -1782,6 +1785,26 @@ async function uploadImg(file, max, type){
   }
   return s.url;
 }
+/* --- foto automática do Roblox (só no site da Vercel: lá existe /api/roblox) --- */
+const ROBLOX_OK = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+const RB_NAME = /^[A-Za-z0-9_]{3,20}$/;
+async function robloxPhoto(nick){
+  nick = String(nick || '').trim().replace(/^@/, '');
+  if (!RB_NAME.test(nick)) throw new Error('usuário do Roblox inválido');
+  const r = await fetch('/api/roblox?u=' + encodeURIComponent(nick));
+  if (!r.ok) { let m = 'não encontrei esse usuário no Roblox'; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+  const src = await createImageBitmap(await r.blob());
+  // recorte da cintura para cima, igual às fotos do site: quadrado 1000×1000, fundo transparente
+  const c0 = document.createElement('canvas'); c0.width = src.width; c0.height = src.height; const x0 = c0.getContext('2d'); x0.drawImage(src, 0, 0);
+  const px = x0.getImageData(0, 0, c0.width, c0.height).data; let l = c0.width, t = c0.height, rr = 0, b = 0;
+  for (let y = 0; y < c0.height; y++) for (let x = 0; x < c0.width; x++) if (px[(y * c0.width + x) * 4 + 3] > 24) { if (x < l) l = x; if (x > rr) rr = x; if (y < t) t = y; if (y > b) b = y; }
+  if (rr <= l || b <= t) throw new Error('o avatar veio vazio');
+  const h = b - t, S = Math.max(h * 0.66, (rr - l) * 0.9), cx = (l + rr) / 2, top = t - S * 0.05;
+  const c = document.createElement('canvas'); c.width = c.height = 1000; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(c0, cx - S / 2, top, S, S, 0, 0, 1000, 1000);
+  const blob = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('falha ao gerar a imagem')), 'image/png'));
+  return uploadImg(blob, 1000, 'image/png');
+}
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
@@ -1876,15 +1899,15 @@ let TE = null;
 function admTeams(){
   const box = newBox();
   if (!TE) TE = clone(teams);
-  const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox"><select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
-  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.</p>
+  const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
+  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' A foto automática do Roblox funciona no site da Vercel; aqui, toque na foto para enviar uma imagem.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="2" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld">CEO<input data-tf="ceo" value="${esc(t.ceo||'')}"></label><label class="fld">Chefe de equipe<input data-tf="chief" value="${esc(t.chief||'')}"></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
-    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button><span class="msg" id="teMsg"></span></div>`;
+    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>`;
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
@@ -1895,12 +1918,15 @@ function admTeams(){
     const el = ev.target; if (!el.dataset.up || !el.files || !el.files[0]) return;
     const card = el.closest('.tcardE'), t = TE[+card.dataset.t];
     try { msg($('teMsg'), true, 'Enviando imagem…'); const url = await uploadImg(el.files[0], el.dataset.up === 'logo' ? 320 : 480, 'image/png');
-      if (el.dataset.up === 'logo') t.logo = url; else t.drivers[+el.closest('.drvE').dataset.d].photo = url;
+      if (el.dataset.up === 'logo') t.logo = url; else { const dd = t.drivers[+el.closest('.drvE').dataset.d]; dd.photo = url; delete dd.photoAuto; }
       el.parentElement.innerHTML = `<img src="${esc(safeSrc(url))}" alt=""><input type="file" accept="image/*" data-up="${el.dataset.up}">`; msg($('teMsg'), true, 'Imagem pronta. Salve para publicar.'); }
     catch (e) { msg($('teMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); }
   });
   L.addEventListener('click', ev => {
     const b = ev.target.closest('[data-x]'); if (!b) return; const card = b.closest('.tcardE'); const ti = +card.dataset.t; const x = b.dataset.x;
+    if (x === 'rbx') { const d = TE[ti].drivers[+b.closest('.drvE').dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
+      robloxPhoto(d.nick).then(url => { d.photo = url; d.photoAuto = d.nick.trim(); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
+        .catch(e => { b.disabled = false; b.textContent = '⟳'; msg($('teMsg'), false, `${d.nick || d.name}: ${e.message}`); }); return; }
     if (x === 'addd') TE[ti].drivers.push({id: uid('p'), name:'', nick:'', photo:'', role:'T'});
     if (x === 'rmd') TE[ti].drivers.splice(+b.closest('.drvE').dataset.d, 1);
     if (x === 'up' && ti > 0) [TE[ti-1], TE[ti]] = [TE[ti], TE[ti-1]];
@@ -1910,7 +1936,20 @@ function admTeams(){
   });
   $('teAdd').addEventListener('click', () => { TE.push({id: uid('t'), name:'Nova equipe', short:'Nova', color:'#888888', logo:'', cc:'', ceo:'', chief:'', engineers:[], drivers:[{id: uid('p'), name:'', nick:'', photo:'', role:'T'},{id: uid('p'), name:'', nick:'', photo:'', role:'T'}]}); admTeams(); });
   $('teReset').addEventListener('click', () => { TE = null; admTeams(); });
+  if ($('teRbx')) $('teRbx').addEventListener('click', async () => {
+    const need = TE.flatMap(t => t.drivers || []).filter(d => !safeSrc(d.photo) && RB_NAME.test((d.nick||'').trim().replace(/^@/,'')));
+    if (!need.length) { msg($('teMsg'), true, 'Todos os pilotos com usuário do Roblox já têm foto.'); return; }
+    let n = 0; const bad = [];
+    for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
+    draftSave(); admTeams(); msg($('teMsg'), !bad.length, (need.length - bad.length) + ' foto(s) prontas. ' + (bad.length ? 'Não achei: ' + bad.join(', ') + '. ' : '') + 'Salve para publicar.');
+  });
   $('teSave').addEventListener('click', async () => {
+    if (ROBLOX_OK) {
+      const need = TE.flatMap(t => t.drivers || []).filter(d => RB_NAME.test((d.nick||'').trim().replace(/^@/,'')) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== d.nick.trim())));
+      let n = 0, bad = [];
+      for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
+      if (bad.length) msg($('teMsg'), false, 'Sem foto do Roblox para: ' + bad.join(', ') + '. Salvando o resto…');
+    }
     const out = clone(TE); out.forEach(t => { t.drivers = (t.drivers||[]).filter(d => (d.name||'').trim() || (d.nick||'').trim()).map(d => ({...d, name: (d.name||'').trim() || d.nick.trim(), nick: (d.nick||'').trim()})); if (!t.short) t.short = t.name; });
     if (await doSave('teams', out, $('teMsg'))) TE = null;
   });
@@ -2250,6 +2289,7 @@ async function drawLogin(){
 $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 (async () => {
   if (SUPA) return;
+  await null;
   let ok = false;
   try { if (IN_CLAUDE) { const u = await window.claude.use('user'); ok = u ? !!(await u.canEdit()) : false; } } catch (e) { ok = false; }
   setAdmin(ok);
