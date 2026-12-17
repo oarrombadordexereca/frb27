@@ -837,6 +837,16 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 .drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
 .drvE .rbx{font-size:17px;font-weight:800}.drvE .rbx:disabled{opacity:.6;cursor:wait}
 @media(max-width:700px){.drvE:has(.rbx){grid-template-columns:48px minmax(0,1fr) 40px 40px}.drvE:has(.rbx)>input:nth-of-type(2),.drvE:has(.rbx)>select{grid-column:2/3}}
+/* foto real do carro da equipe */
+.tcard .band.has-img{height:175px}
+.tcard .band.has-img::before{inset:24px 0 6px}
+.tcard .carImg{position:absolute;left:2%;bottom:4px;width:min(84%,640px);max-height:calc(100% - 8px);object-fit:contain;object-position:left bottom;filter:drop-shadow(0 12px 12px #0008);transition:transform .7s var(--ease)}
+.tcard:hover .carImg{transform:translateX(4%)}
+@media(max-width:620px){.tcard .carImg{width:92%;left:4%}}
+.carE{display:flex;align-items:center;gap:8px;margin:10px 0}
+.carBox{position:relative;flex:1;height:96px;border:1px dashed #ffffff40;border-radius:10px;display:grid;place-items:center;cursor:pointer;overflow:hidden;background:#0000002e;font-size:13px;color:#ffffffa0;text-align:center;padding:4px}
+.carBox img{max-width:100%;max-height:88px;object-fit:contain}
+.carBox input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
 </style>
 </style>
@@ -1370,7 +1380,7 @@ function renderTeams(){
   const titulars = t => (t.drivers||[]).filter(d => d.role!=='R');
   const carCard = (t,i) => `<article class="tcard rise" style="--c:${esc(t.color)};--i:${Math.min(i,8)}">
     <div class="hd"><div><h3>${esc(t.name)}</h3><div class="ds">${titulars(t).map(d => `<span><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></span>`).join('')}</div></div><div class="lg">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</div></div>
-    <div class="band">${car(esc(t.color), '')}</div>
+    <div class="band${safeSrc(t.car)?' has-img':''}">${safeSrc(t.car)?`<img class="carImg" src="${esc(safeSrc(t.car))}" alt="Carro ${esc(t.short||t.name)}" loading="lazy" decoding="async">`:car(esc(t.color), '')}</div>
       <div class="staff">${t.cc?`<span>${flag(t.cc)} Nacionalidade da equipe</span>`:''}${t.ceo?`<span><b>CEO:</b> ${esc(t.ceo)}</span>`:''}${t.chief?`<span><b>Chefe de equipe:</b> ${esc(t.chief)}</span>`:''}${(t.engineers||[]).length?`<span><b>Engenheiros:</b> ${t.engineers.map(esc).join(', ')}</span>`:''}<span><b>Reservas:</b> ${(t.drivers||[]).filter(d=>d.role==='R').map(r=>esc(r.name)).join(', ') || 'N/A'}</span></div>
     </article>`;
   const cars = teams.map(carCard).join('');
@@ -1904,6 +1914,7 @@ function admTeams(){
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="2" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld">CEO<input data-tf="ceo" value="${esc(t.ceo||'')}"></label><label class="fld">Chefe de equipe<input data-tf="chief" value="${esc(t.chief||'')}"></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
+      <div class="carE"><label class="carBox" title="Trocar foto do carro">${safeSrc(t.car)?`<img src="${esc(safeSrc(t.car))}" alt="">`:'<span>Enviar foto do carro (fundo transparente fica melhor)</span>'}<input type="file" accept="image/*" data-up="car" aria-label="Foto do carro"></label>${safeSrc(t.car)?'<button type="button" class="mini" data-x="rmcar" aria-label="Remover foto do carro" title="Voltar ao desenho padrão">✕</button>':''}</div>
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
@@ -1917,8 +1928,8 @@ function admTeams(){
   L.addEventListener('change', async ev => {
     const el = ev.target; if (!el.dataset.up || !el.files || !el.files[0]) return;
     const card = el.closest('.tcardE'), t = TE[+card.dataset.t];
-    try { msg($('teMsg'), true, 'Enviando imagem…'); const url = await uploadImg(el.files[0], el.dataset.up === 'logo' ? 320 : 480, 'image/png');
-      if (el.dataset.up === 'logo') t.logo = url; else { const dd = t.drivers[+el.closest('.drvE').dataset.d]; dd.photo = url; delete dd.photoAuto; }
+    try { msg($('teMsg'), true, 'Enviando imagem…'); const url = await uploadImg(el.files[0], el.dataset.up === 'logo' ? 320 : el.dataset.up === 'car' ? 1600 : 480, 'image/png');
+      if (el.dataset.up === 'logo') t.logo = url; else if (el.dataset.up === 'car') t.car = url; else { const dd = t.drivers[+el.closest('.drvE').dataset.d]; dd.photo = url; delete dd.photoAuto; }
       el.parentElement.innerHTML = `<img src="${esc(safeSrc(url))}" alt=""><input type="file" accept="image/*" data-up="${el.dataset.up}">`; msg($('teMsg'), true, 'Imagem pronta. Salve para publicar.'); }
     catch (e) { msg($('teMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); }
   });
@@ -1927,6 +1938,7 @@ function admTeams(){
     if (x === 'rbx') { const d = TE[ti].drivers[+b.closest('.drvE').dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
       robloxPhoto(d.nick).then(url => { d.photo = url; d.photoAuto = d.nick.trim(); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
         .catch(e => { b.disabled = false; b.textContent = '⟳'; msg($('teMsg'), false, `${d.nick || d.name}: ${e.message}`); }); return; }
+    if (x === 'rmcar') delete TE[ti].car;
     if (x === 'addd') TE[ti].drivers.push({id: uid('p'), name:'', nick:'', photo:'', role:'T'});
     if (x === 'rmd') TE[ti].drivers.splice(+b.closest('.drvE').dataset.d, 1);
     if (x === 'up' && ti > 0) [TE[ti-1], TE[ti]] = [TE[ti], TE[ti-1]];
