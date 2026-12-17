@@ -392,37 +392,36 @@ a.race{color:inherit}
 .fastest h3{text-align:center;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}
 .fastest p{text-align:center;color:#d7ff6b;font-weight:800;letter-spacing:.2em;font-size:13px;margin:4px 0 14px}
 /* piloto do dia (Driver of the Day) */
-.dotd{--n1:#0a1446;--n2:#14268a;position:relative;overflow:hidden;border-radius:14px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2a47d6 0%,transparent 55%),linear-gradient(160deg,var(--n2) 0%,var(--n1) 70%);border:1px solid #ffffff1f;padding:clamp(18px,3vw,30px);isolation:isolate}
-.dotd::after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,#ffffff07 0 2px,transparent 2px 18px);pointer-events:none}
+.dotd{--n1:#0a1446;--n2:#14268a;position:relative;overflow:hidden;border-radius:16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2a47d6 0%,transparent 55%),linear-gradient(160deg,var(--n2) 0%,var(--n1) 70%);border:1px solid #ffffff1f;padding:clamp(18px,3vw,30px);isolation:isolate}
 .dotd .dh{display:flex;gap:18px 28px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
-.dotd .loc{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#dfe5ff;margin-bottom:8px}
+.dotd .loc{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#c9d1ff;margin-bottom:10px}
 .dotd .loc .flag{width:22px;height:15px;border-radius:2px}
-.dotd h2{font-size:clamp(34px,5.4vw,64px);line-height:.88;font-weight:800;font-style:italic;letter-spacing:-.035em;text-transform:uppercase}
+.dotd h2{font-size:clamp(26px,3.2vw,42px)}
 .dotd .ev{font-size:14px;color:#c9d1ff;margin-top:8px;font-weight:600}
 .dotd .clk{display:grid;justify-items:end;gap:6px;text-align:right}
-.dotd .live{display:inline-flex;align-items:center;gap:8px;background:#e8102a;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:800;letter-spacing:.12em}
+.dotd .live{display:inline-flex;align-items:center;gap:8px;background:#e8102a;border-radius:4px;padding:3px 9px;font-size:12px;font-weight:700;line-height:1.35}
 .dotd .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 2s infinite}
 .dotd .live.end{background:#ffffff26}
-.dotd .cd{font-size:clamp(26px,3.6vw,40px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
-.dotd .cdl{font-size:12px;color:#c9d1ff;font-weight:600}
+.dotd .cd{font-size:clamp(24px,3vw,34px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.025em;line-height:1}
+.dotd .cdl{font-size:13px;color:#c9d1ff;font-weight:500}
 .dotd .by{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d1ff;margin-top:18px;font-weight:600}
 .dotd .by b{color:#fff;font-weight:800}
 .dotd .dn{font-size:12px;color:#aab4e8;margin:14px 0 0}
 /* escolha */
 .dv-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 @media(max-width:900px){.dv-pick{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
-.dv-c{position:relative;overflow:hidden;border-radius:10px;border:2px solid #ffffff26;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#0a1446) 0%,#0a1446 92%);aspect-ratio:3/4;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:0;isolation:isolate;transition:transform .25s var(--ease),border-color .2s,box-shadow .2s}
+.dv-c{position:relative;overflow:hidden;border-radius:14px;border:2px solid #ffffff26;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#0a1446) 0%,#0a1446 92%);aspect-ratio:3/4;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:0;isolation:isolate;transition:transform .25s var(--ease),border-color .2s,box-shadow .2s}
 .dv-c:hover{transform:translateY(-3px);border-color:#ffffff80}
 .dv-c[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #ffffff55,0 12px 30px #0008}
 .dv-c .pic{position:absolute;inset:26px 0 54px;z-index:-1;display:flex;justify-content:center}
 .dv-c .pic img,.dv-c .pic svg{height:100%;width:100%;object-fit:contain;object-position:bottom}
-.dv-c .why{position:absolute;top:8px;left:8px;background:#fff;color:#0a1446;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.dv-c .why{position:absolute;top:10px;left:10px;background:#fff;color:#0a1446;font-size:12px;font-weight:700;line-height:1.35;padding:3px 9px;border-radius:4px}
 .dv-c .why.g{background:#3ee089;color:#062615}
 .dv-c .ck{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:14px;font-weight:800;background:#0006}
 .dv-c[aria-pressed=true] .ck{background:#fff;color:#0a1446}
 .dv-c .nm{padding:10px 10px 12px;background:linear-gradient(180deg,transparent,#000a 40%);display:grid;gap:2px}
-.dv-c .nm b{font-size:clamp(14px,1.5vw,17px);font-weight:800;text-transform:uppercase;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dv-c .nm small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#dfe5ff;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.dv-c .nm b{font-size:clamp(15px,1.5vw,18px);font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-c .nm small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#dfe5ff;white-space:nowrap;overflow:hidden}
 .dv-c .nm small img{height:14px;width:auto;max-width:30px;object-fit:contain;flex:none}
 .dv-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
 .dv-act .btn{background:#fff;color:#0a1446;border-color:#fff}
@@ -433,25 +432,25 @@ a.race{color:inherit}
 .dv-res{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:18px;align-items:stretch}
 @media(max-width:820px){.dv-res{grid-template-columns:minmax(0,1fr)}}
 .dv-rows{display:grid;gap:8px}
-.dv-r{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 34px minmax(0,1fr) 64px;align-items:center;gap:12px;min-height:64px;padding:0 0 0 16px;border-radius:6px;background:#0b0f2b;isolation:isolate}
+.dv-r{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 34px minmax(0,1fr) 64px;align-items:center;gap:12px;min-height:64px;padding:0 0 0 16px;border-radius:10px;background:#0b0f2b;isolation:isolate}
 .dv-r .bar{position:absolute;inset:0 auto 0 0;z-index:-1;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));transform-origin:left;transition:width .8s var(--ease)}
-.dv-r .pct{font-size:clamp(24px,3vw,34px);font-weight:800;font-style:italic;letter-spacing:-.03em;min-width:3.2ch;text-shadow:0 2px 8px #0006}
+.dv-r .pct{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.025em;min-width:3.2ch;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #0006}
 .dv-r .lg{height:24px;width:34px;object-fit:contain}
-.dv-r .nm{font-size:13px;font-weight:800;text-transform:uppercase;line-height:1.1;text-shadow:0 1px 6px #0008}
-.dv-r .nm small{display:block;font-size:11px;font-weight:600;opacity:.85}
+.dv-r .nm{font-size:15px;font-weight:700;line-height:1.2;text-shadow:0 1px 6px #0008}
+.dv-r .nm small{display:block;font-size:12px;font-weight:500;opacity:.85}
 .dv-r .ph{position:relative;height:64px;width:64px;align-self:end;overflow:hidden}
 .dv-r .ph img,.dv-r .ph svg{width:100%;height:100%;object-fit:cover;object-position:top}
 .dv-r.me{box-shadow:inset 0 0 0 2px #fff}
-.dv-r.me .nm::after{content:'Seu voto';display:inline-block;margin-left:8px;font-size:10px;background:#fff;color:#0a1446;border-radius:3px;padding:1px 5px;vertical-align:middle}
-.dv-win{position:relative;overflow:hidden;border-radius:12px;background:#fff;color:#0a1446;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;padding:18px;isolation:isolate}
-.dv-win .tg{position:absolute;top:16px;left:16px;background:#dce6ff;color:#0a1446;font-weight:800;font-size:13px;letter-spacing:.06em;padding:6px 12px;border-radius:4px}
+.dv-r.me .nm::after{content:'Seu voto';display:inline-block;margin-left:8px;font-size:11px;font-weight:700;background:#fff;color:#0a1446;border-radius:4px;padding:1px 7px;vertical-align:middle}
+.dv-win{position:relative;overflow:hidden;border-radius:14px;background:#fff;color:#0a1446;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px;padding:18px;isolation:isolate}
+.dv-win .tg{position:absolute;top:16px;left:16px;background:#dce6ff;color:#0a1446;font-weight:700;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:4px}
 .dv-win .pic{position:absolute;right:0;bottom:0;top:12px;width:46%;z-index:-1;display:flex;justify-content:flex-end}
 .dv-win .pic img,.dv-win .pic svg{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom right}
 .dv-win .pic svg path,.dv-win .pic svg ellipse{fill:#0a144622}
 .dv-win b{font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1;max-width:52%;overflow-wrap:anywhere}
 .dv-win small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:6px;max-width:52%}
 .dv-win small img{height:16px;width:auto;max-width:32px;object-fit:contain}
-.dv-win .pc{font-size:13px;font-weight:800;color:#e8102a;margin-top:6px;max-width:52%}
+.dv-win .pc{font-size:13px;font-weight:700;color:#14268a;margin-top:6px;max-width:52%}
 .dv-tot{font-size:13px;color:#c9d1ff;margin-top:12px;font-weight:600}
 .dv-ext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .dv-ext .btn{background:#fff;color:#0a1446;border-color:#fff}
@@ -2934,8 +2933,8 @@ function dotdBlock(p, where){
   const tot = cands.reduce((s,c) => s + ((p.votes||{})[c.d]||0), 0);
   const pct = c => tot ? Math.round(((p.votes||{})[c.d]||0) * 100 / tot) : 0;
   const ranked = [...cands].sort((a,b) => ((p.votes||{})[b.d]||0) - ((p.votes||{})[a.d]||0));
-  const head = `<div class="dh"><div><div class="loc">${flag(e.cc)}${esc(e.country)} · Rodada ${esc(e.round)}</div><h2>Piloto<br>do dia</h2><div class="ev">${esc(e.name)}</div></div>
-    <div class="clk">${open ? `<span class="live"><i></i>AO VIVO</span><span class="cd" data-dvcd="${esc(p.race)}">${dvCd(dvLeft(p))}</span><span class="cdl">para a votação terminar</span>` : `<span class="live end">VOTAÇÃO ENCERRADA</span><span class="cdl">${tot} voto${tot===1?'':'s'}</span>`}</div></div>`;
+  const head = `<div class="dh"><div><div class="loc">${flag(e.cc)}${esc(e.country)} · Rodada ${esc(e.round)}</div><h2>Piloto do Dia</h2><div class="ev">${esc(e.name)}</div></div>
+    <div class="clk">${open ? `<span class="live"><i></i>Ao vivo</span><span class="cd" data-dvcd="${esc(p.race)}">${dvCd(dvLeft(p))}</span><span class="cdl">para a votação terminar</span>` : `<span class="live end">Votação encerrada</span><span class="cdl">${tot} voto${tot===1?'':'s'}</span>`}</div></div>`;
   const by = e.host ? `<div class="by">Apresentado por <b>${esc(e.host)}®</b></div>` : '';
   let body;
   if (open && !voted) {
@@ -2946,8 +2945,8 @@ function dotdBlock(p, where){
   } else {
     const w = ranked[0], wt = w && team(w.drv.team);
     const rows = `<div class="dv-rows">${ranked.map(c => { const t = team(c.drv.team); return `<div class="dv-r ${mine===c.d?'me':''}" style="--c:${esc(t.color)}"><span class="bar" style="width:${Math.max(pct(c), 4)}%"></span><span class="pct">${pct(c)}%</span>${safeSrc(t.logo) ? `<img class="lg" src="${esc(safeSrc(t.logo))}" alt="">` : '<span></span>'}<span class="nm">${esc(c.drv.name)}<small>${esc(tname(t))} · ${esc(dvWhy(c))}</small></span><span class="ph">${dvPhoto(c.drv)}</span></div>`; }).join('')}</div>`;
-    const side = !open && w && tot ? `<div class="dv-win"><span class="tg">VENCEDOR</span><div class="pic">${dvPhoto(w.drv)}</div><b>${esc(w.drv.name)}</b><small>${tlogo(wt)}${esc(wt.name)}</small><span class="pc">${pct(w)}% dos votos</span></div>`
-      : open ? (() => { const md = cands.find(c => c.d === mine); const mt = md && team(md.drv.team); return `<div class="dv-win"><span class="tg">VOTO REGISTRADO</span>${md ? `<div class="pic">${dvPhoto(md.drv)}</div><b>${esc(md.drv.name)}</b><small>${tlogo(mt)}${esc(mt.name)}</small>` : '<b>Esta conexão já votou</b><small>Só vale 1 voto por internet (IP) e por aparelho em cada corrida.</small>'}<span class="pc">Parcial ao vivo até o fim da votação</span></div>`; })() : '';
+    const side = !open && w && tot ? `<div class="dv-win"><span class="tg">Vencedor</span><div class="pic">${dvPhoto(w.drv)}</div><b>${esc(w.drv.name)}</b><small>${tlogo(wt)}${esc(wt.name)}</small><span class="pc">${pct(w)}% dos votos</span></div>`
+      : open ? (() => { const md = cands.find(c => c.d === mine); const mt = md && team(md.drv.team); return `<div class="dv-win"><span class="tg">Voto registrado</span>${md ? `<div class="pic">${dvPhoto(md.drv)}</div><b>${esc(md.drv.name)}</b><small>${tlogo(mt)}${esc(mt.name)}</small>` : '<b>Esta conexão já votou</b><small>Só vale 1 voto por internet (IP) e por aparelho em cada corrida.</small>'}<span class="pc">Parcial ao vivo até o fim da votação</span></div>`; })() : '';
     body = tot || open ? `<div class="dv-res">${rows}${side}</div><div class="dv-tot">${tot} voto${tot===1?'':'s'} no total${open ? ' · parcial ao vivo' : ' · resultado final'}</div>` : `<p class="dn">Ninguém votou nesta corrida.</p>`;
   }
   const more = where === 'home' ? `<div class="dv-ext" style="margin-top:14px"><span></span><a class="lnk" href="#etapa-${esc(p.race)}">Resultados da corrida →</a></div>` : '';
@@ -2964,7 +2963,7 @@ function renderDotd(){
 function dotdShowRace(e){
   const box = $('dotdRace'); if (!box) return;
   if (!e || e.kind !== 'race' || !raceDone(e.round)) { box.innerHTML = ''; return; }
-  if (!DOTD_API) { const last = races.filter(r => raceDone(r.round)).slice(-1)[0]; box.innerHTML = last && last.key === e.key ? `<div class="dotd"><div class="dv-ext"><div><div class="loc">${flag(e.cc)}${esc(e.country)}</div><h2>Piloto do dia</h2></div><a class="btn" href="${MAIN_SITE}/#etapa-${esc(e.key)}" target="_blank" rel="noopener">Votar no site oficial</a></div></div>` : ''; return; }
+  if (!DOTD_API) { const last = races.filter(r => raceDone(r.round)).slice(-1)[0]; box.innerHTML = last && last.key === e.key ? `<div class="dotd"><div class="dv-ext"><div><div class="loc">${flag(e.cc)}${esc(e.country)}</div><h2>Piloto do Dia</h2></div><a class="btn" href="${MAIN_SITE}/#etapa-${esc(e.key)}" target="_blank" rel="noopener">Votar no site oficial</a></div></div>` : ''; return; }
   const p = DOTD.byRace[e.key];
   if (p === 'none') { box.innerHTML = ''; return; }
   if (!p) { box.innerHTML = ''; dotdFetch(e.key).then(x => { if (x && selEv === e.key) box.innerHTML = dotdBlock(x, 'race'); }); return; }
