@@ -1039,6 +1039,150 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 .tp-rr td.p{font-weight:800}
 .tp-rr .st{color:var(--down);font-weight:700}
 .tp-rr .w{color:var(--gold)}
+/* contagem regressiva */
+.cd{display:grid;gap:8px}
+.cd .cdl{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.cd .cdn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd .cdn div{background:#ffffff12;border:1px solid #ffffff1f;border-radius:12px;padding:10px 4px 8px;text-align:center}
+.cd .cdn b{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cd .cdn span{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.cd .cdt{font-size:13px;color:#ddd5f5}
+.cd .cdt small{color:var(--mute)}
+.cd-live{display:inline-flex;align-items:center;gap:10px;align-self:start;background:var(--red);color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:9px 16px;font-size:15px}
+.cd-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.cd.big .cd-live{font-size:clamp(18px,2.4vw,24px);padding:12px 22px}
+.cdm{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px;background:#ffffff12;border:1px solid #ffffff1f;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cdm.live{background:var(--red);border-color:var(--red);color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.cdm.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+/* perfil do piloto */
+a.dcard,a.tp-d,a.plink{color:inherit;text-decoration:none}
+a.plink{display:block}a.plink:hover b{text-decoration:underline}
+a.tp-d{transition:transform .3s var(--ease)}a.tp-d:hover{transform:translateY(-4px)}
+.dp-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(200px,.7fr);gap:24px;align-items:end}
+.dp-top h1{font-size:clamp(34px,5.6vw,72px);line-height:1;letter-spacing:-.03em;text-shadow:0 6px 30px #0004;margin:10px 0 6px}
+.dp-top .nk{font-size:16px;color:#ffffffd9;margin-bottom:14px}
+.dp-ph{height:clamp(200px,24vw,280px);display:flex;justify-content:center}
+.dp-ph img,.dp-ph svg{height:100%;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 24px #0007)}
+.dp-tm{display:flex;align-items:center;gap:8px;color:inherit}
+.dp-chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:20px}
+.dp-chart svg{width:100%;height:auto;display:block}
+.dp-chart .lg{display:flex;gap:16px;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.dp-chart .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:760px){.dp-top{grid-template-columns:minmax(0,1fr)}.dp-ph{order:-1;height:190px}}
+/* fundo do perfil: foto em fade e logo grande da equipe */
+.dp-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.dp-bgph{position:absolute;top:-6%;right:-4%;width:min(70%,900px);height:118%;opacity:.34;mix-blend-mode:luminosity;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 75%,transparent 100%),linear-gradient(180deg,#000 55%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 75%,transparent 100%),linear-gradient(180deg,#000 55%,transparent);mask-composite:intersect}
+.dp-bgph img{width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:grayscale(.2) contrast(1.05)}
+.dp-bglg{position:absolute;left:50%;top:50%;width:clamp(240px,34vw,480px);aspect-ratio:1;translate:-50% -50%;opacity:.16;display:grid;place-items:center}
+.dp-bglg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 40px #0005)}
+.dp-hero.lt .dp-bglg{opacity:.12}.dp-hero.lt .dp-bgph{mix-blend-mode:multiply;opacity:.22}
+@media(prefers-reduced-motion:no-preference){
+  .dp-bgph{animation:dpIn 1.1s var(--ease) both,dpPan 22s ease-in-out 1.1s infinite alternate}
+  .dp-bglg{animation:dpIn 1.3s var(--ease) .15s both}
+  .dp-bglg img{animation:dpFloat 9s ease-in-out infinite}
+}
+@keyframes dpIn{from{opacity:0;transform:translateX(40px) scale(1.04)}}
+@keyframes dpPan{from{transform:scale(1)}to{transform:scale(1.08) translateX(-2%)}}
+@keyframes dpFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+@media(max-width:760px){.dp-bgph{width:100%;right:-20%;opacity:.25}.dp-bglg{left:50%;top:28%;width:70vw}}
+/* visuais animados: foto em fade + logo grande (pódio, pole, líder, duelo, capa) */
+.fx{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;color:#fff;text-decoration:none;background:linear-gradient(115deg,color-mix(in srgb,var(--c) 88%,#fff) 0%,var(--c) 36%,color-mix(in srgb,var(--c) 38%,#0c0a12) 100%)}
+.fx::before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-linear-gradient(-55deg,#ffffff10 0 40px,transparent 40px 110px)}
+.fx::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000b 0%,#0005 42%,#0000 72%),linear-gradient(0deg,#0007,#0000 50%)}
+.fx-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fx-ph{position:absolute;top:-8%;right:-4%;width:min(64%,760px);height:120%;opacity:.32;mix-blend-mode:luminosity;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 78%,transparent 100%)}
+.fx-ph img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.fx-lg{position:absolute;right:18%;top:50%;width:clamp(150px,24vw,330px);aspect-ratio:1;translate:0 -50%;opacity:.18;display:grid;place-items:center}
+.fx-lg img{max-width:100%;max-height:100%;object-fit:contain}
+.fx-pic{position:absolute;bottom:0;right:3%;height:100%;width:44%;display:flex;justify-content:center;align-items:flex-end;z-index:0;pointer-events:none}
+.fx-pic img,.fx-pic svg{height:94%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 22px #0008)}
+.fx .ey{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffffffc7}
+.fx .nm{display:block;font-size:clamp(28px,4.2vw,54px);font-weight:800;line-height:1;letter-spacing:-.03em;text-shadow:0 6px 30px #0005;overflow-wrap:anywhere}
+.fx .tm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#ffffffe0}
+.fx.lt{color:#15151e}.fx.lt::after{background:linear-gradient(90deg,#fffc 0%,#fff6 45%,#fff0 75%)}.fx.lt::before{background:repeating-linear-gradient(-55deg,#0000000a 0 40px,transparent 40px 110px)}
+.fx.lt .ey,.fx.lt .tm{color:#15151ec7}.fx.lt .nm{text-shadow:none}.fx.lt .fx-ph{mix-blend-mode:multiply;opacity:.2}
+/* banner (pole position e líder do campeonato) */
+.fxb{display:grid;align-content:center;gap:10px;min-height:clamp(240px,26vw,320px);padding:clamp(20px,3vw,36px);padding-right:46%;margin-bottom:24px}
+.fxb .st{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.fxb .st div{background:#0000004d;border:1px solid #ffffff26;border-radius:12px;padding:10px 14px;min-width:110px}
+.fxb .st b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fxb .st span{display:block;font-size:12px;font-weight:700;color:#ffffffbf;margin-top:5px}
+.fx.lt .st div{background:#ffffff73;border-color:#0000001f}.fx.lt .st span{color:#15151ebf}
+a.fxb:hover .nm{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+/* pódio */
+.fxpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:24px}
+.fxp{display:flex;flex-direction:column;justify-content:flex-end;padding:16px;min-height:300px;border-radius:16px}
+.fxp.p1{min-height:380px}.fxp.p2{min-height:340px}
+.fxp::after{background:linear-gradient(0deg,#000c 0%,#0006 34%,#0000 60%)}
+.fxp .fx-ph{top:0;right:auto;left:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 85%);mask-image:linear-gradient(180deg,#000 30%,transparent 85%);opacity:.28}
+.fxp .fx-lg{right:auto;left:50%;top:38%;width:72%;translate:-50% -50%;opacity:.2}
+.fxp .gh{position:absolute;top:2px;left:12px;font-size:clamp(70px,9vw,130px);font-weight:800;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px #ffffff59;z-index:-1}
+.fxp .fx-pic{left:0;right:0;width:100%;height:78%;bottom:64px}
+.fxp .tx{position:relative;display:grid;gap:4px}
+.fxp .nm{font-size:clamp(17px,2vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxp .tm{font-size:13px}.fxp .tm img{width:22px;height:18px}
+.fxp em{font-style:normal;font-size:13px;font-weight:700;color:#ffffffd9;font-variant-numeric:tabular-nums}
+.fxp.lt::after{background:linear-gradient(0deg,#fffd 0%,#fff8 34%,#fff0 60%)}.fxp.lt em{color:#15151ed9}.fxp.lt .gh{-webkit-text-stroke-color:#0000003d}
+/* duelo de companheiros */
+.fxd{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.9fr) minmax(0,1fr);min-height:clamp(260px,28vw,340px);margin-bottom:24px}
+.fxd::after{background:linear-gradient(90deg,#0009 0%,#0000 30%,#0000 70%,#0009 100%),linear-gradient(0deg,#000a,#0000 45%)}
+.fxd .fx-lg{right:auto;left:50%;top:50%;width:clamp(150px,22vw,280px);translate:-50% -50%;opacity:.16}
+.fxd .sd{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px;min-width:0;overflow:hidden;color:inherit;text-decoration:none}
+.fxd .sd .fx-pic{position:absolute;inset:6% 0 56px;width:auto;height:auto;right:0}
+.fxd .sd .bgp{position:absolute;inset:-10% -20%;z-index:-1;opacity:.28;mix-blend-mode:luminosity}
+.fxd .sd .bgp img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.fxd .sd.l .bgp{-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent);mask-image:linear-gradient(90deg,#000 30%,transparent)}
+.fxd .sd.r .bgp{-webkit-mask-image:linear-gradient(270deg,#000 30%,transparent);mask-image:linear-gradient(270deg,#000 30%,transparent)}
+.fxd .sd.r{text-align:right}
+.fxd .sd .nm{position:relative;font-size:clamp(17px,2.2vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxd .sd small{position:relative;font-size:12px;font-weight:700;color:#ffffffbf}
+a.fxd-a:hover .nm{text-decoration:underline}
+.fxd .mid{position:relative;display:grid;align-content:center;gap:10px;padding:16px 6px;text-align:center}
+.fxd .mid .ey{margin-bottom:2px}
+.fxd .sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#0000005c;border:1px solid #ffffff24;border-radius:12px;padding:8px 10px}
+.fxd .sc b{font-size:clamp(22px,2.8vw,34px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.fxd .sc b.w{color:#d7ff6b}
+.fxd .sc span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffffffbf}
+.fxd.lt .sc{background:#ffffff80;border-color:#0000001f}.fxd.lt .sc span,.fxd.lt .sd small{color:#15151ebf}.fxd.lt .sc b.w{color:#0a7a3a}
+.fxd.lt::after{background:linear-gradient(0deg,#fff9,#fff0 45%)}
+/* capa da notícia principal */
+.news.hc{grid-template-columns:repeat(3,minmax(0,1fr))}
+#homeFx:not(:empty){padding-top:clamp(28px,4vw,48px)}#homeFx .fxb{margin-bottom:0}
+.nc.cover{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);min-height:clamp(300px,30vw,420px);position:relative;isolation:isolate;background:linear-gradient(115deg,color-mix(in srgb,var(--c,#6a00f4) 55%,#0c0a12) 0%,#14002e 70%)}
+.nc.cover .im{order:2;aspect-ratio:auto;position:relative;background:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 26%);mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}
+.nc.cover .im>img{position:absolute;inset:0}
+.nc.cover .nv{background:none}.nc.cover .nv::after{display:none}
+.nc.cover .nv-ph{inset:8% 6% 0}.nc.cover .nv-ph.n1 span{max-width:56%}
+.nc.cover .fx-ph{width:90%;opacity:.3}.nc.cover .fx-lg{right:30%;opacity:.2;width:clamp(160px,22vw,300px)}
+.nc.cover .tx{align-content:center;padding:clamp(22px,3vw,40px);gap:12px}
+.nc.cover h3{font-size:clamp(26px,3.2vw,42px);line-height:1.08;letter-spacing:-.025em}
+.nc.cover p{color:#ddd5f5;-webkit-line-clamp:4}
+.nc.cover .mt{color:#ffffffb3}
+@media(max-width:980px){.news.hc{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+  .fxb{padding-right:20px;padding-bottom:58%;align-content:start}.fxb .fx-pic{width:62%;height:58%;right:50%;translate:50% 0}.fxb .fx-ph{width:100%;right:0}.fxb .fx-lg{right:50%;translate:50% -10%;top:auto;bottom:6%;width:60%}
+  .fx::after{background:linear-gradient(180deg,#000a 0%,#0004 45%,#0000 70%)}.fx.lt::after{background:linear-gradient(180deg,#fffc 0%,#fff6 45%,#fff0 70%)}
+  .fxpod{gap:6px}.fxp{padding:10px 8px;min-height:220px;border-radius:12px}.fxp.p1{min-height:270px}.fxp.p2{min-height:245px}.fxp .fx-pic{bottom:56px}.fxp em{font-size:11px}.fxp .tm span{display:none}.fxp .ey{font-size:10px;letter-spacing:.04em}.fxp .nm{font-size:15px}.fxp .gh{font-size:64px;left:6px}
+  .fxb .st{flex-wrap:nowrap;gap:6px}.fxb .st div{min-width:0;flex:1;padding:8px 10px}.fxb .st b{font-size:20px}
+  .fxd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto}.fxd .mid{grid-column:1/-1;grid-row:2;gap:8px;padding:4px 14px 16px}.fxd .sd{min-height:230px;padding:12px}.fxd .sd .fx-pic{bottom:48px}.fxd .fx-lg{top:34%}
+  .nc.cover{grid-template-columns:1fr}.nc.cover .im{order:0;aspect-ratio:16/10;-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 30%);mask-image:linear-gradient(0deg,transparent 0%,#000 30%)}
+}
+@media(max-width:600px){.news.hc{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+  .view.on .fx .fx-ph,.view.on .nc.cover .fx-ph{animation:dpIn 1.1s var(--ease) both}
+  .view.on .fx .fx-lg,.view.on .nc.cover .fx-lg{animation:fxIn 1.3s var(--ease) .15s both}
+  .fx-on .fx-lg img{animation:dpFloat 9s ease-in-out infinite}
+  .view.on .fx-pic{animation:fxUp .8s var(--ease) .1s both}
+  .view.on .fxp{animation:fxUp .7s var(--ease) both;animation-delay:calc(var(--i,0) * 140ms)}
+  .view.on .fxd .sd.l{animation:fxL .8s var(--ease) both}.view.on .fxd .sd.r{animation:fxR .8s var(--ease) both}
+  .view.on .fxd .sc{animation:fxIn .6s var(--ease) both;animation-delay:calc(.3s + var(--i,0) * 90ms)}
+  .nc.cover.fx-on .im>img{animation:fxKb 18s ease-in-out infinite alternate}
+}
+@keyframes fxIn{from{opacity:0;scale:.85}}
+@keyframes fxUp{from{opacity:0;transform:translateY(30px)}}
+@keyframes fxL{from{opacity:0;transform:translateX(-50px)}}
+@keyframes fxR{from{opacity:0;transform:translateX(50px)}}
+@keyframes fxKb{from{transform:scale(1)}to{transform:scale(1.08)}}
 /* equipes de cor clara (ex.: BYD branca): texto escuro para dar contraste */
 .lt{--ink:#15151e}
 .tcard.lt h3,.tcard.lt .ds span,.tcard.lt .staff,.tcard.lt .staff b,.tcard.lt .more{color:#15151e;text-shadow:none}
@@ -1126,6 +1270,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
   </div>
   <div class="figs"><div class="wrap" id="figs"></div></div>
   <div class="wrap" id="dotdHome" aria-live="polite"></div>
+  <div class="wrap" id="homeFx"></div>
   <div class="sec">
     <div class="wrap">
       <div class="shead"><div><h2>Calendário 2027</h2><p>Toque em uma etapa para ver o Track Info e os resultados.</p></div>
@@ -1136,6 +1281,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
   <div class="sec alt">
     <div class="wrap">
       <div class="shead"><div><h2>Campeonato</h2><p id="champSub"></p></div><a class="lnk" href="#classificacao">Classificação completa →</a></div>
+      <div id="champFx"></div>
       <div class="two">
         <div class="panel"><div class="ph"><h3>Pilotos</h3><span class="tag">Top 10</span></div><div class="scroll" id="homeD"></div></div>
         <div class="panel"><div class="ph"><h3>Construtores</h3><span class="tag">Top 10</span></div><div class="scroll" id="homeT"></div></div>
@@ -1145,7 +1291,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
   <div class="sec">
     <div class="wrap">
       <div class="shead"><h2>Últimas notícias</h2><a class="lnk" href="#noticias">Todas as notícias →</a></div>
-      <div class="news" id="homeNews"></div>
+      <div class="news hc" id="homeNews"></div>
     </div>
   </div>
   <div class="partners" id="partners" aria-labelledby="ptH">
@@ -1212,6 +1358,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
       <div class="step"><button id="sPrev" type="button" aria-label="Rodada anterior">‹</button><span id="sLbl"></span><button id="sNext" type="button" aria-label="Próxima rodada">›</button></div>
     </div>
     <p class="st-note" id="sNote"></p>
+    <div id="standFx"></div>
     <div class="tbl scroll" id="standings"></div>
     <p class="hint" id="ptsHint"></p>
   </div></div>
@@ -1229,6 +1376,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 
 <!-- EQUIPE (página individual) -->
 <section class="view" id="v-equipe"><div id="teamPage"></div></section>
+<section class="view" id="v-piloto"><div id="driverPage"></div></section>
 
 <!-- PILOTOS -->
 <section class="view" id="v-pilotos">
@@ -1261,7 +1409,7 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 <!-- NOTÍCIAS -->
 <section class="view" id="v-noticias">
   <div class="pagehead hasdeco"><div class="deco d-news" aria-hidden="true"><span class="big">NEWS</span><svg class="p2" viewBox="0 0 300 380"><rect width="300" height="380" rx="4" fill="#f4f1ea"/><text x="150" y="40" text-anchor="middle" font-size="24" font-weight="800" fill="#1a1625" letter-spacing="3">FORMULA PRO NEWS</text><rect x="20" y="52" width="260" height="3" fill="#1a1625"/><rect x="20" y="58" width="260" height="1" fill="#1a1625"/><text x="20" y="92" font-size="22" font-weight="800" fill="#1a1625">GRID 2027 CONFIRMADO</text><rect x="20" y="104" width="125" height="86" fill="#cfc8db"/><path d="M20 190l40-40 30 25 25-20 30 35z" fill="#a79fbb"/><g fill="#8b8499"><rect x="155" y="106" width="125" height="4" rx="2"/><rect x="155" y="117" width="125" height="4" rx="2"/><rect x="155" y="128" width="125" height="4" rx="2"/><rect x="155" y="139" width="115" height="4" rx="2"/><rect x="155" y="150" width="125" height="4" rx="2"/><rect x="155" y="161" width="125" height="4" rx="2"/><rect x="155" y="172" width="125" height="4" rx="2"/><rect x="155" y="183" width="121" height="4" rx="2"/><rect x="20" y="204" width="125" height="4" rx="2"/><rect x="20" y="215" width="125" height="4" rx="2"/><rect x="20" y="226" width="125" height="4" rx="2"/><rect x="20" y="237" width="115" height="4" rx="2"/><rect x="20" y="248" width="125" height="4" rx="2"/><rect x="20" y="259" width="125" height="4" rx="2"/><rect x="20" y="270" width="125" height="4" rx="2"/><rect x="20" y="281" width="121" height="4" rx="2"/><rect x="20" y="292" width="125" height="4" rx="2"/><rect x="20" y="303" width="125" height="4" rx="2"/><rect x="20" y="314" width="125" height="4" rx="2"/><rect x="20" y="325" width="98" height="4" rx="2"/><rect x="20" y="336" width="125" height="4" rx="2"/><rect x="20" y="347" width="125" height="4" rx="2"/><rect x="155" y="204" width="125" height="4" rx="2"/><rect x="155" y="215" width="125" height="4" rx="2"/><rect x="155" y="226" width="125" height="4" rx="2"/><rect x="155" y="237" width="115" height="4" rx="2"/><rect x="155" y="248" width="125" height="4" rx="2"/><rect x="155" y="259" width="125" height="4" rx="2"/><rect x="155" y="270" width="125" height="4" rx="2"/><rect x="155" y="281" width="121" height="4" rx="2"/><rect x="155" y="292" width="125" height="4" rx="2"/><rect x="155" y="303" width="125" height="4" rx="2"/><rect x="155" y="314" width="125" height="4" rx="2"/><rect x="155" y="325" width="98" height="4" rx="2"/><rect x="155" y="336" width="125" height="4" rx="2"/><rect x="155" y="347" width="125" height="4" rx="2"/></g></svg><svg class="p1" viewBox="0 0 300 380"><rect width="300" height="380" rx="4" fill="#f4f1ea"/><text x="150" y="40" text-anchor="middle" font-size="24" font-weight="800" fill="#1a1625" letter-spacing="3">FORMULA PRO NEWS</text><rect x="20" y="52" width="260" height="3" fill="#1a1625"/><rect x="20" y="58" width="260" height="1" fill="#1a1625"/><text x="20" y="92" font-size="22" font-weight="800" fill="#1a1625">GRID 2027 CONFIRMADO</text><rect x="20" y="104" width="125" height="86" fill="#cfc8db"/><path d="M20 190l40-40 30 25 25-20 30 35z" fill="#a79fbb"/><g fill="#8b8499"><rect x="155" y="106" width="125" height="4" rx="2"/><rect x="155" y="117" width="125" height="4" rx="2"/><rect x="155" y="128" width="125" height="4" rx="2"/><rect x="155" y="139" width="115" height="4" rx="2"/><rect x="155" y="150" width="125" height="4" rx="2"/><rect x="155" y="161" width="125" height="4" rx="2"/><rect x="155" y="172" width="125" height="4" rx="2"/><rect x="155" y="183" width="121" height="4" rx="2"/><rect x="20" y="204" width="125" height="4" rx="2"/><rect x="20" y="215" width="125" height="4" rx="2"/><rect x="20" y="226" width="125" height="4" rx="2"/><rect x="20" y="237" width="115" height="4" rx="2"/><rect x="20" y="248" width="125" height="4" rx="2"/><rect x="20" y="259" width="125" height="4" rx="2"/><rect x="20" y="270" width="125" height="4" rx="2"/><rect x="20" y="281" width="121" height="4" rx="2"/><rect x="20" y="292" width="125" height="4" rx="2"/><rect x="20" y="303" width="125" height="4" rx="2"/><rect x="20" y="314" width="125" height="4" rx="2"/><rect x="20" y="325" width="98" height="4" rx="2"/><rect x="20" y="336" width="125" height="4" rx="2"/><rect x="20" y="347" width="125" height="4" rx="2"/><rect x="155" y="204" width="125" height="4" rx="2"/><rect x="155" y="215" width="125" height="4" rx="2"/><rect x="155" y="226" width="125" height="4" rx="2"/><rect x="155" y="237" width="115" height="4" rx="2"/><rect x="155" y="248" width="125" height="4" rx="2"/><rect x="155" y="259" width="125" height="4" rx="2"/><rect x="155" y="270" width="125" height="4" rx="2"/><rect x="155" y="281" width="121" height="4" rx="2"/><rect x="155" y="292" width="125" height="4" rx="2"/><rect x="155" y="303" width="125" height="4" rx="2"/><rect x="155" y="314" width="125" height="4" rx="2"/><rect x="155" y="325" width="98" height="4" rx="2"/><rect x="155" y="336" width="125" height="4" rx="2"/><rect x="155" y="347" width="125" height="4" rx="2"/></g></svg></div><div class="wrap rise"><div class="eyebrow">Formula Pro News</div><h1>Notícias</h1></div></div>
-  <div class="sec"><div class="wrap news" id="newsGrid"></div></div>
+  <div class="sec"><div class="wrap news hc" id="newsGrid"></div></div>
 </section>
 
 <!-- ESTATÍSTICAS -->
@@ -1377,6 +1525,35 @@ const t0 = new Date(); const today = t0.getFullYear()*10000 + (t0.getMonth()+1)*
 const todayStr = `${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,'0')}-${String(t0.getDate()).padStart(2,'0')}`;
 const dnum = s => { const p = parse(s); return p.d ? p.y*10000 + p.m*100 + p.d : 0; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- contagem regressiva (horários em Brasília, UTC-3) ----------
+const okTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t||''));
+const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] = okTime(e.time) ? e.time.split(':').map(Number) : [0,0]; return Date.UTC(p.y, p.m-1, p.d, h + 3, m); };
+const evEnd = e => { const p = parse(e.date); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
+const p2 = n => String(n).padStart(2,'0');
+const cdAttrs = e => `data-cd="${evStart(e)}" data-end="${evEnd(e)}" data-t="${okTime(e.time) ? 1 : 0}"`;
+const localWhen = e => { if (!okTime(e.time)) return ''; const d = new Date(evStart(e)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const brt = `${e.time} (Brasília)`; const off = -d.getTimezoneOffset() / 60;
+  return off === -3 ? brt : `${brt} · ${d.toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })} no seu horário`; };
+function cdTick(){
+  const now = Date.now();
+  document.querySelectorAll('[data-cd]').forEach(el => {
+    const st = +el.dataset.cd, en = +el.dataset.end, hasT = el.dataset.t === '1', big = el.classList.contains('cd');
+    if (!st || now >= en) { if (el.dataset.s !== 'x') { el.dataset.s = 'x'; el.hidden = true; } return; }
+    if (now >= st) {
+      if (el.dataset.s === 'live') return; el.dataset.s = 'live'; el.hidden = false;
+      const txt = 'Sessão hoje';
+      if (big) el.innerHTML = `<span class="cd-live"><i></i>${txt}</span>`; else { el.className = 'cdm live'; el.innerHTML = `<i></i>${txt}`; }
+      return;
+    }
+    let r = Math.floor((st - now) / 1000); const d = Math.floor(r / 86400); r %= 86400; const h = Math.floor(r / 3600); r %= 3600; const m = Math.floor(r / 60), sc = r % 60;
+    el.dataset.s = 'cd'; el.hidden = false;
+    if (big) {
+      if (!el.querySelector('.cdn')) el.insertAdjacentHTML('afterbegin', `<span class="cdl">Começa em</span><div class="cdn"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>seg</span></div></div>`);
+      const b = el.querySelectorAll('.cdn b'); [d, p2(h), p2(m), p2(sc)].forEach((v,i) => { if (b[i].textContent !== String(v)) b[i].textContent = v; });
+    } else el.textContent = (d ? `Faltam ${d}d ` : 'Faltam ') + `${p2(h)}:${p2(m)}:${p2(sc)}`;
+  });
+}
+setInterval(() => { if (!document.hidden) cdTick(); }, 1000);
 const ATTRS = [['rit','RIT'],['cla','CLA'],['ult','ULT'],['def','DEF'],['con','CON'],['ger','GER']];
 const uid = p => p + Math.random().toString(36).slice(2,8);
 const safeSrc = s => { s = String(s||''); return /^(assets\/|\/_blob\/|https:\/\/|data:image\/)/.test(s) ? s : ''; };
@@ -1446,7 +1623,7 @@ function applyState(){
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
   ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
   const dates = src('dates');
-  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; });
+  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
 }
 let teams, people, drivers, byId, cal, events, races, R, next;
 const team = id => teams.find(t => t.id === id) || {name:'—', short:'—', color:'#666', logo:''};
@@ -1505,7 +1682,7 @@ function standings(upTo = 99){
 }
 const who = d => { const t = team(d.team); return `<div class="who">${tlogo(t)}<div><b>${esc(d.name)}</b><small>${esc(tname(t))}${d.role==='R'?' · reserva':''}</small></div></div>`; };
 const mv = (a, b) => a == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
-const tD = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Piloto</th>${full?'<th class="hide-s">Equipe</th><th class="hide-s">Vitórias</th><th class="hide-s">Pódios</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((d,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[d.id], i+1)}</td>`:''}<td>${who(d)}</td>${full?`<td class="hide-s">${esc(team(d.team).name)}</td><td class="hide-s">${d.wins}</td><td class="hide-s">${d.pod}</td>`:''}<td class="pts"><b>${d.pts}</b></td></tr>`).join('')}</tbody></table>`;
+const tD = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Piloto</th>${full?'<th class="hide-s">Equipe</th><th class="hide-s">Vitórias</th><th class="hide-s">Pódios</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((d,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[d.id], i+1)}</td>`:''}<td><a class="plink" href="#piloto-${esc(d.id)}">${who(d)}</a></td>${full?`<td class="hide-s">${esc(team(d.team).name)}</td><td class="hide-s">${d.wins}</td><td class="hide-s">${d.pod}</td>`:''}<td class="pts"><b>${d.pts}</b></td></tr>`).join('')}</tbody></table>`;
 const tT = (l,full,prev) => `<table><thead><tr><th>Pos</th>${prev?'<th class="hide-s">Var.</th>':''}<th>Equipe</th>${full?'<th class="hide-s">Pilotos</th><th class="hide-s">Vitórias</th>':''}<th class="r">Pts</th></tr></thead><tbody>${l.map((t,i) => `<tr><td class="pos">${i+1}</td>${prev?`<td class="hide-s">${mv(prev[t.id], i+1)}</td>`:''}<td><div class="who">${tlogo(t)}<div><b>${esc(t.name)}</b>${full?'':`<small>${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</small>`}</div></div></td>${full?`<td class="hide-s">${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</td><td class="hide-s">${t.wins}</td>`:''}<td class="pts"><b>${t.pts}</b></td></tr>`).join('')}</tbody></table>`;
 let standTab = 'd', S = null;
 let sIdx = -1;
@@ -1514,6 +1691,7 @@ function renderStandings(){
   $('homeD').innerHTML = tD(S.dl.slice(0,10), false);
   $('homeT').innerHTML = tT(S.tl.slice(0,10), false);
   $('champSub').textContent = n ? `Após ${n} de ${races.length} etapas.` : 'Pré-temporada: todos começam com 0 pontos.';
+  $('champFx').innerHTML = fxLeader(S.dl, n ? `após ${n} de ${races.length} etapas` : '');
   const steps = [0, ...races.filter(r => raceDone(r.round)).map(r => r.round)];
   if (sIdx < 0 || sIdx >= steps.length) sIdx = steps.length - 1;
   const rd = steps[sIdx], cur = standings(rd), pv = sIdx > 0 ? standings(steps[sIdx-1]) : null;
@@ -1522,6 +1700,7 @@ function renderStandings(){
   $('sLbl').textContent = rd ? `Após R${rd}` : 'Início';
   $('sPrev').disabled = sIdx <= 0; $('sNext').disabled = sIdx >= steps.length - 1;
   $('sNote').innerHTML = rd ? `Classificação depois da Rodada ${esc(rd)}${re ? ' · ' + esc(re.country) : ''}${sIdx < steps.length - 1 ? ' <span class="hist">Vendo uma rodada antiga</span>' : ''}` : 'Antes da primeira corrida, todos com 0 pontos.';
+  $('standFx').innerHTML = standTab === 'd' ? fxLeader(cur.dl, rd ? `após R${rd}` : '') : '';
   $('standings').innerHTML = standTab==='d' ? tD(cur.dl, true, pv && pmap(pv.dl)) : tT(cur.tl, true, pv && pmap(pv.tl));
   $('ptsHint').textContent = `Pontuação: ${(ST.points||[]).join('-')} na corrida e ${(ST.sprintPoints||[]).join('-')} na sprint. Abandono e desclassificação não pontuam. Desempate: vitórias, depois pole positions, depois melhor média de chegada. Use as setas para rever a tabela de rodadas anteriores.`;
 }
@@ -1541,7 +1720,7 @@ const raceCard = (e,i=0) => {
   return `<a class="race rise ${cls}" style="--i:${i}" href="#etapa-${esc(e.key)}"><span class="bgnum">${isT ? 'T'+esc(String(e.round).replace(/\D/g,'')) : esc(e.round)}</span>
     <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(shortDate(e.date))}</span></div>
     <div class="cty">${flag(e.cc,'lg')}<h3>${esc(e.country)}</h3></div>
-    <div class="ev">${esc(e.name)}</div>
+    <div class="ev">${esc(e.name)}</div>${!e._done && evStart(e) ? `<span class="cdm" ${cdAttrs(e)} hidden></span>` : ''}
     <div class="ft">${win ? `<span class="win">${tlogo(team(win.team),'sm')}${isT?'Mais rápido':'Vencedor'}: <b>${esc(win.name)}</b></span>` : ''}<span class="cir">${esc(e.circuit)} · Hosted by ${esc(e.host)}®</span>${tags}<span class="go" style="flex-basis:100%">${e._has ? 'Ver resultados e Track Info →' : 'Ver Track Info →'}</span></div></a>`;
 };
 let calFilter = 'all';
@@ -1557,10 +1736,12 @@ function renderCalendar(){
     $('nextCard').innerHTML = `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
     <div class="cty">${flag(next.cc,'lg')}<h3>${esc(next.country)}</h3></div>
     <div class="ev">${esc(next.name)}</div>
-    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
+    ${evStart(next) ? `<div class="cd big" ${cdAttrs(next)}><div class="cdt">${okTime(next.time) ? esc(localWhen(next)) : 'Horário a definir · a contagem vai até o início do dia (Brasília)'}</div></div>` : ''}
+    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}${okTime(next.time) ? ' · ' + esc(next.time) : ''}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
     <a class="lnk" href="#etapa-${esc(next.key)}">Track Info →</a>`;
     $('nextCard').hidden = false;
   } else $('nextCard').hidden = true;
+  cdTick();
   $('figs').innerHTML = [[races.length,'etapas oficiais'],[races.filter(r=>r.sprint).length,'fins de semana com sprint'],[races.filter(r=>r.custom).length,'circuitos exclusivos FRB'],[teams.length,'equipes no grid'],[drivers.length,'pilotos titulares']]
     .map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
 }
@@ -1600,7 +1781,8 @@ function renderResults(){
       const orderP = [1,0,2].map(i => top[i]).filter(Boolean);
       side = `<div class="fastest"><h3>MAIS RÁPIDOS</h3><p>${esc(SESS[selSess].toUpperCase())}</p><div class="podium">${orderP.map(o => { const t = team(o.d.team); return `<div class="pod ${o.i===0?'p1':''}" style="--c:${esc(t.color)}"><span class="ps">${enOrd(o.i+1)}</span><div class="pic">${photo(o.d)}</div><div class="nm">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}<span>${esc(o.d.name)}</span></div></div>`; }).join('')}</div></div>`;
     }
-    $('sessBody').innerHTML = `<div class="rs-grid">${tbl}<div>${side}</div></div>`;
+    const fxTop = isRace ? fxPodium(rows, P) : selSess === 'quali' ? fxPole(e) : '';
+    $('sessBody').innerHTML = `${fxTop}<div class="rs-grid">${tbl}<div>${side}</div></div>`;
   }
   const ti = (ST.track||{})[e.key];
   if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
@@ -1637,7 +1819,7 @@ function renderTeams(){
       <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}</div>
     </a>`;
   }).join('');
-  const dc = (d,i) => { const t = team(d.team); return `<article class="dcard rise" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></article>`; };
+  const dc = (d,i) => { const t = team(d.team); return `<a class="dcard rise" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></a>`; };
   $('driverGrid').innerHTML = drivers.map(dc).join('');
   const res = people.filter(d => d.role==='R');
   $('reserveGrid').innerHTML = res.length ? res.map(dc).join('') : '<div class="empty">Nenhum reserva cadastrado.</div>';
@@ -1981,12 +2163,16 @@ const nVis = v => {
     return `<div class="nv" style="--c:${esc(ts[0].color)}"><b class="nv-k">${esc(v.k||'')}</b><div class="nv-lg n${Math.min(ts.length, 6)}">${ts.map(t => safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt="${esc(tname(t))}">` : `<i>${esc(tname(t))}</i>`).join('')}</div></div>`; }
   return '';
 };
-const nc = (n,i) => `<button type="button" class="nc rise" style="--i:${Math.min(i,8)}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : n.vis ? nVis(n.vis) : ''}</div><div class="tx"><div class="mt">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}<time>${esc(longDate(n.date))}</time></div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="more">Ler mais</span></div></button>`;
+const ncCover = n => { const v = n.vis || {}, d = (v.d||[]).map(id => byId[id]).find(Boolean), t = d ? team(d.team) : (v.t||[]).map(id => teams.find(x => x.id === id)).find(Boolean);
+  return `<button type="button" class="nc cover rise" style="--c:${esc(t ? t.color : '#6a00f4')}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : fxBg(d, t) + (n.vis ? nVis(n.vis) : '')}</div>${ncTx(n)}</button>`; };
+const nc = (n,i) => `<button type="button" class="nc rise" style="--i:${Math.min(i,8)}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : n.vis ? nVis(n.vis) : ''}</div>${ncTx(n)}</button>`;
+const ncTx = n => `<div class="tx"><div class="mt">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}<time>${esc(longDate(n.date))}</time></div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="more">Ler mais</span></div>`;
 function renderNews(){
   try { AUTO_NEWS = autoNewsAll(); } catch (e) { console.warn('FRB: notícias automáticas', e); AUTO_NEWS = []; }
   const l = allNews();
-  $('homeNews').innerHTML = l.slice(0,3).map(nc).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
-  $('newsGrid').innerHTML = l.map(nc).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
+  const nl = (n,i) => i ? nc(n,i) : ncCover(n);
+  $('homeNews').innerHTML = l.slice(0,4).map(nl).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
+  $('newsGrid').innerHTML = l.map(nl).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
 }
 document.addEventListener('click', ev => { const c = ev.target.closest('.nc'); if (!c) return; c.classList.toggle('open'); const m = c.querySelector('.more'); if (m) m.textContent = c.classList.contains('open') ? 'Mostrar menos' : 'Ler mais'; });
 
@@ -2243,10 +2429,10 @@ function renderTeamPage(){
   </div></div>`;
   // pilotos
   const dCard = (d, isR) => { const p = dPos(d.id), row = dRow(d.id) || { pts: 0 }, o = ovrOf(FC[d.id]);
-    return `<article class="tp-d rise ${isR ? 'res' : ''}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
+    return `<a class="tp-d rise ${isR ? 'res' : ''}" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
       <div class="ps">${p ? ord(p) : 'P–'}<small>no campeonato</small></div>
       <h3>${esc(d.name)}</h3><div class="nk">@${esc(d.nick||d.name)}</div>
-      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></article>`; };
+      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></a>`; };
   const drvHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
     <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
   // estatísticas
@@ -2271,8 +2457,124 @@ function renderTeamPage(){
   // etapa por etapa
   const cellR = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
   const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
-  box.innerHTML = hero + drvHtml + stHtml + infoHtml + memHtml + rrHtml;
+  const duelHtml = tit.length >= 2 ? `<div class="sec tp-sec" style="padding-top:0"><div class="wrap"><h2>Duelo de companheiros<small>Quem largou e chegou na frente em cada etapa, e os pontos de cada um.</small></h2>${fxDuel(tit[0], tit[1])}</div></div>` : '';
+  box.innerHTML = hero + drvHtml + duelHtml + stHtml + infoHtml + memHtml + rrHtml;
   document.title = `${t.name} · Globant FRB 2027`;
+}
+
+// ---------- visuais animados: foto em fade + logo grande (pódio, pole, líder, duelo, capa) ----------
+const fxImg = s => `<img src="${esc(s)}" alt="" decoding="async" loading="lazy">`;
+const fxBg = (d, t) => `<div class="fx-bg" aria-hidden="true">${d && safeSrc(d.photo) ? `<div class="fx-ph">${fxImg(safeSrc(d.photo))}</div>` : ''}${t && safeSrc(t.logo) ? `<div class="fx-lg">${fxImg(safeSrc(t.logo))}</div>` : ''}</div>`;
+const fxTeam = t => `<span class="tm">${tlogo(t,'sm')}<span>${esc(t.name)}</span></span>`;
+// ey e os rótulos de st já chegam escapados
+const fxBanner = (d, ey, st) => { const t = team(d.team);
+  return `<a class="fx fxb" href="#piloto-${esc(d.id)}" style="--c:${esc(t.color || '#666')}">${fxBg(d, t)}<div class="fx-pic" aria-hidden="true">${photo(d)}</div>
+    <span class="ey">${ey}</span><b class="nm">${esc(d.name)}</b>${fxTeam(t)}<div class="st">${st.filter(Boolean).map(([b,s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div></a>`; };
+function fxPodium(rows, P){
+  const tm = timing(rows), top = rows.slice(0,3).map((x,i) => ({ x, i, d: byId[x.d] })).filter(o => o.d && !o.x.st);
+  if (!top.length) return '';
+  return `<div class="fxpod" role="list" aria-label="Pódio">${[1,0,2].map(i => top.find(o => o.i === i)).filter(Boolean).map(o => { const t = team(o.d.team), pts = P[o.i] || 0, tt = o.i ? tm[o.i].g : tm[o.i].t;
+    return `<a class="fx fxp p${o.i+1}" role="listitem" href="#piloto-${esc(o.d.id)}" style="--c:${esc(t.color || '#666')};--i:${2 - o.i}"><span class="gh" aria-hidden="true">${o.i+1}</span>${fxBg(o.d, t)}<div class="fx-pic" aria-hidden="true">${photo(o.d)}</div>
+      <div class="tx"><span class="ey">${o.i+1}º lugar</span><b class="nm">${esc(o.d.name)}</b>${fxTeam(t)}${tt || pts ? `<em>${esc(tt || '')}${tt && pts ? ' · ' : ''}${pts ? `+${pts} pts` : ''}</em>` : ''}</div></a>`; }).join('')}</div>`;
+}
+function fxPole(e){
+  const q = ((R[e.key]||{}).sessions||{}).quali || [], d = q[0] && !q[0].st && byId[q[0].d]; if (!d) return '';
+  const tm = timing(q), d2 = q[1] && !q[1].st && byId[q[1].d], lap = tm[0].t || q[0].best || '', poles = (seasonStats().C[d.id] || {}).poles || 0;
+  return fxBanner(d, `Pole position · ${e.kind === 'test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`,
+    [lap && [lap, 'volta da pole'], d2 && tm[1].g && [tm[1].g.replace(/^\+/, '') + 's', `à frente de ${esc(d2.name)}`], [poles, poles === 1 ? 'pole na temporada' : 'poles na temporada']]);
+}
+function fxLeader(l, after){
+  const a = l[0], b = l[1], d = a && a.pts > 0 && byId[a.id]; if (!d) return '';
+  const gap = b ? a.pts - b.pts : 0;
+  return fxBanner(d, `Líder do campeonato${after ? ' · ' + after : ''}`, [[a.pts, 'pontos'], b && [gap ? '+' + gap : 'Empate', gap ? `de vantagem para ${esc(b.name)}` : `em pontos com ${esc(b.name)}`], [a.wins || 0, a.wins === 1 ? 'vitória' : 'vitórias']]);
+}
+// placar entre dois pilotos: quem largou e chegou na frente em cada etapa, e os pontos
+function duelOf(a, b){
+  const at = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); return i < 0 ? null : arr[i].st ? 999 : i; };
+  const h = { q: [0,0], r: [0,0], p: [0,0] };
+  races.forEach(r => { const s = (R[r.key]||{}).sessions || {};
+    [['q', s.quali], ['r', s.race]].forEach(([k, rows]) => { const x = at(rows, a), y = at(rows, b); if (x != null && y != null && x !== y) h[k][x < y ? 0 : 1]++; }); });
+  if (!S) S = standings();
+  h.p = [a, b].map(id => (S.dl.find(x => x.id === id) || {}).pts || 0);
+  return h;
+}
+function fxDuel(a, b){
+  a = byId[a.id] || a; b = byId[b.id] || b;
+  const t = team(a.team), h = duelOf(a.id, b.id);
+  const side = (d, cls) => `<a class="sd ${cls} fxd-a" href="#piloto-${esc(d.id)}">${safeSrc(d.photo) ? `<div class="bgp" aria-hidden="true">${fxImg(safeSrc(d.photo))}</div>` : ''}<div class="fx-pic" aria-hidden="true">${photo(d)}</div><b class="nm">${esc(d.name)}</b><small>@${esc(d.nick || d.name)}</small></a>`;
+  const sc = ([x,y], l, i) => `<div class="sc" style="--i:${i}"><b class="${x > y ? 'w' : ''}">${x}</b><span>${l}</span><b class="${y > x ? 'w' : ''}">${y}</b></div>`;
+  return `<div class="fx fxd" style="--c:${esc(t.color || '#666')}">${fxBg(null, t)}${side(a, 'l')}<div class="mid"><span class="ey">Duelo de companheiros</span>${sc(h.q, 'Classificação', 0)}${sc(h.r, 'Corrida', 1)}${sc(h.p, 'Pontos', 2)}</div>${side(b, 'r')}</div>`;
+}
+// pole na página inicial só entre a classificação e a corrida
+function renderHomeFx(){
+  const box = $('homeFx'); if (!box) return;
+  const e = races.filter(r => { const s = (R[r.key]||{}).sessions || {}; return (s.quali||[]).length && !(s.race||[]).length; }).slice(-1)[0];
+  box.innerHTML = e ? fxPole(e) : '';
+}
+// animações contínuas (logo flutuando, zoom da capa) só rodam com o card na tela
+const fxIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('fx-on', x.isIntersecting)), { rootMargin: '60px' }) : null;
+const fxWatch = () => document.querySelectorAll('.fx:not([data-fxo]),.nc.cover:not([data-fxo])').forEach(el => { el.dataset.fxo = 1; if (fxIO) fxIO.observe(el); else el.classList.add('fx-on'); });
+
+// ---------- perfil do piloto (versão leve: só monta quando a página é aberta) ----------
+let selDrv = null;
+function renderDriverPage(){
+  const box = $('driverPage'); if (!box || !selDrv || !$('v-piloto').classList.contains('on')) return;
+  const d = byId[selDrv];
+  if (!d) { box.innerHTML = `<div class="pagehead"><div class="wrap"><div class="eyebrow">Pilotos</div><h1>Piloto não encontrado</h1><p>Esse piloto não está mais no grid.</p></div></div><div class="sec"><div class="wrap"><a class="lnk" href="#pilotos">← Ver todos os pilotos</a></div></div>`; return; }
+  if (!S) S = standings();
+  const t = team(d.team), c = esc(t.color || '#666'), CS = seasonStats().C[d.id] || {};
+  const i0 = S.dl.findIndex(x => x.id === d.id), row = S.dl[i0] || { pts: 0 }, pos = i0 >= 0 && row.pts > 0 ? i0 + 1 : null;
+  const ks = fanKeys(), fk = ks[ks.length-1], pk = ks[ks.length-2];
+  const FR = fk ? ((ST.fantasy||{})[fk] || {})[d.id] : null, FPR = pk ? ((ST.fantasy||{})[pk] || {})[d.id] : null, o = ovrOf(FR), po = ovrOf(FPR);
+  const P = ST.points || [], SP = ST.sprintPoints || [];
+  const at = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); return i < 0 ? null : arr[i].st ? arr[i].st : i + 1; };
+  const mates = (t.drivers||[]).filter(x => x.id !== d.id && x.role !== 'R');
+  const rows = []; let bestF = null, bestG = null;
+  races.forEach(r => {
+    const s = (R[r.key]||{}).sessions || {}, q = at(s.quali, d.id), rc = at(s.race, d.id), sp = at(s.sprint, d.id);
+    if (q == null && rc == null && sp == null) return;
+    const pts = (typeof rc === 'number' ? P[rc-1] || 0 : 0) + (typeof sp === 'number' ? SP[sp-1] || 0 : 0);
+    rows.push({ r, q, rc, sp, pts });
+    if (typeof rc === 'number' && (bestF == null || rc < bestF)) bestF = rc;
+    if (typeof q === 'number' && (bestG == null || q < bestG)) bestG = q;
+  });
+  const fins = rows.map(x => x.rc).filter(v => typeof v === 'number'), avg = fins.length ? (fins.reduce((a,b) => a+b, 0) / fins.length).toFixed(1) : null;
+  const all = people, ix = all.findIndex(x => x.id === d.id), prv = all[(ix - 1 + all.length) % all.length], nxt = all[(ix + 1) % all.length];
+  const navA = (x, dir) => `<a href="#piloto-${esc(x.id)}" aria-label="${dir < 0 ? 'Piloto anterior' : 'Próximo piloto'}: ${esc(x.name)}">${dir < 0 ? '← ' : ''}<span class="hide-s">${esc(x.name)}</span>${dir > 0 ? ' →' : ''}</a>`;
+  const kpi = [[pos ? ord(pos) : 'P–', 'no campeonato'], [row.pts || 0, 'pontos'], [CS.wins || 0, CS.wins === 1 ? 'vitória' : 'vitórias'], [o ?? '–', 'rating FRB Fantasy']];
+  const hero = `<div class="tp-hero dp-hero" style="--c:${c}"><div class="dp-bg" aria-hidden="true">${safeSrc(d.photo) ? `<div class="dp-bgph"><img src="${esc(safeSrc(d.photo))}" alt="" decoding="async"></div>` : ''}${safeSrc(t.logo) ? `<div class="dp-bglg"><img src="${esc(safeSrc(t.logo))}" alt="" decoding="async"></div>` : ''}</div><div class="wrap">
+    <div class="tp-nav"><a href="#pilotos">← Todos os pilotos</a>${all.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
+    <div class="dp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · ${d.role === 'R' ? 'Piloto reserva' : 'Piloto titular'}</div><h1>${esc(d.name)}</h1><div class="nk">@${esc(d.nick||d.name)}</div>
+      <div class="tp-chips"><span><a class="dp-tm" href="#equipe-${esc(t.id)}">${tlogo(t)}${esc(t.name)}</a></span>${mates.map(m => `<span><a class="dp-tm" href="#piloto-${esc(m.id)}">Companheiro: ${esc(m.name)}</a></span>`).join('')}</div></div>
+      <div class="dp-ph">${photo(d)}</div></div>
+    <div class="tp-kpis">${kpi.map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+  </div></div>`;
+  const stats = [['Pódios', CS.pod], ['Pole positions', CS.poles], ['Voltas mais rápidas na corrida', CS.flr], ['Voltas mais rápidas na classificação', CS.flq], ['Vitórias em sprint', CS.swins], ['Chegadas nos pontos', CS.top], ['Abandonos', CS.dnf], ['Largadas', CS.starts], ['Melhor chegada', bestF ? ord(bestF) : '–'], ['Melhor largada', bestG ? ord(bestG) : '–'], ['Média de chegada', avg ?? '–']];
+  // gráfico leve de posições (SVG simples)
+  let chart = '';
+  if (rows.length > 1) {
+    const W = 640, H = 180, n = rows.length, maxP = Math.max(10, ...rows.flatMap(x => [x.q, x.rc]).filter(v => typeof v === 'number'));
+    const X = i => 30 + i * (W - 50) / (n - 1), Y = p => 14 + (p - 1) * (H - 40) / (maxP - 1);
+    const line = (k, col) => { const pts = rows.map((x,i) => typeof x[k] === 'number' ? [X(i), Y(x[k])] : null); const path = pts.filter(Boolean).map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      return `<path d="${path}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>${pts.map(p => p ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${col}"/>` : '').join('')}`; };
+    chart = `<div class="dp-chart"><div class="lg"><span><i style="background:${esc(t.color || '#fff')}"></i>Chegada</span><span><i style="background:#ffffff80"></i>Largada</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posições de largada e chegada por etapa">
+      ${[1, Math.ceil(maxP/2), maxP].map(p => `<line x1="24" x2="${W-10}" y1="${Y(p)}" y2="${Y(p)}" stroke="#ffffff14"/><text x="0" y="${Y(p)+4}" fill="#a59fb6" font-size="11">${p}º</text>`).join('')}
+      ${rows.map((x,i) => `<text x="${X(i)}" y="${H-6}" fill="#a59fb6" font-size="11" text-anchor="middle">R${esc(x.r.round)}</text>`).join('')}
+      ${line('q', '#ffffff80')}${line('rc', t.color || '#fff')}</svg></div>`;
+  }
+  const cell = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
+  const anySp = rows.some(x => x.sp != null);
+  const table = rows.length ? `<div class="tbl scroll tp-rr" style="margin-top:20px"><table><thead><tr><th>Etapa</th><th>Largada</th>${anySp ? '<th>Sprint</th>' : ''}<th>Chegada</th><th class="r">Pts</th></tr></thead><tbody>${rows.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td><td class="p">${cell(x.q)}</td>${anySp ? `<td class="p">${cell(x.sp)}</td>` : ''}<td class="p">${cell(x.rc)}</td><td class="pts"><b>${x.pts}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="margin-top:20px">Os resultados aparecem aqui etapa por etapa assim que forem lançados no painel.</div>';
+  const seasonHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Temporada 2027<small>${rows.length ? `Depois de ${rows.length} etapa${rows.length > 1 ? 's' : ''} disputada${rows.length > 1 ? 's' : ''}.` : 'Pré-temporada: os números aparecem sozinhos quando os resultados forem lançados.'}</small></h2>
+    <div class="tp-stats">${stats.map(([l,b],i) => `<div class="tp-st rise" style="--c:${c};--i:${Math.min(i,10)}"><b>${esc(b ?? 0)}</b><span>${esc(l)}</span></div>`).join('')}</div>${chart}${table}</div></div>`;
+  const bar = (a, b) => { const tot = a + b || 1; return `<div class="bar"><i style="width:${a/tot*100}%;background:var(--c)"></i><i style="width:${b/tot*100}%;background:#ffffff55"></i></div>`; };
+  const fanHtml = `<div><h2>FRB Fantasy</h2><div class="tp-fan"><div class="hd"><div><h3>${esc(d.name)}</h3><p>${fk ? (fk === '0' ? 'Ratings da pré-temporada' : 'Ratings após a R' + esc(fk)) : 'Ainda sem ratings.'}</p></div>${o != null ? ovrB(o, po) : '<span class="ovr na">—</span>'}</div>
+    ${FR ? `<div class="tp-fd" style="grid-template-columns:1fr"><div class="at">${ATTRS.map(([a,l]) => { const v = +FR[a] || 0; return `<div title="${esc(ATTR_NAME[a])}"><span>${l}</span><span class="fr-bar"><i class="t-${tierOf(v)}" style="width:${Math.max(0, Math.min(100, v))}%"></i></span><em>${v || '–'}</em></div>`; }).join('')}</div></div>` : ''}
+    <a class="lnk" href="#fantasy" style="justify-self:start;border-color:var(--grn)">Ver o FRB Fantasy completo →</a></div></div>`;
+  const duelHtml = mates.length ? `<div class="sec tp-sec" style="padding-top:0"><div class="wrap"><h2>Duelo com o companheiro<small>Quem largou e chegou na frente em cada etapa, e os pontos de cada um.</small></h2>${mates.map(m => fxDuel(d, m)).join('')}</div></div>` : '';
+  const twoHtml = `<div class="sec alt tp-sec"><div class="wrap tp-two" style="--c:${c}">${fanHtml}${`<div><h2>Equipe</h2><div class="tp-info"><dl><dt>Equipe</dt><dd>${tlogo(t)}<a href="#equipe-${esc(t.id)}">${esc(t.name)}</a></dd><dt>Função</dt><dd>${d.role === 'R' ? 'Reserva' : 'Titular'}</dd></dl></div></div>`}</div></div>`;
+  box.innerHTML = hero + seasonHtml + duelHtml + twoHtml;
+  document.title = `${d.name} · Globant FRB 2027`;
 }
 
 // ---------- mídia ----------
@@ -2310,7 +2612,7 @@ $('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.len
 $('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
 document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
 
-function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); }
+function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;
@@ -2367,8 +2669,8 @@ async function robloxPhoto(nick){
 /* --- equipes de cor clara: marca com .lt para o CSS usar texto escuro --- */
 const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c||'').trim()); if (!m) return false; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x);
   const [r,g,b] = [0,2,4].map(k => { const v = parseInt(h.slice(k,k+2),16)/255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*r + .7152*g + .0722*b > .5; };
-const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
-{ let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); }); }).observe(document.body, {childList: true, subtree: true}); }
+const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"],.fx[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
+{ let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); fxWatch(); }); }).observe(document.body, {childList: true, subtree: true}); }
 const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
@@ -2613,10 +2915,10 @@ function admFan(){
 /* --- dates --- */
 function admDates(){
   const box = newBox();
-  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data de cada evento. O "Próximo evento" da página inicial e o calendário mudam sozinhos conforme as datas passam.</p>
-    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th></tr></thead><tbody id="dBody">${events.map(e => `<tr data-k="${esc(e.key)}"><td><div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small></div></div></td><td style="max-width:200px"><input type="date" value="${esc(e.date||'')}" aria-label="Data"></td></tr>`).join('')}</tbody></table></div>
+  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia.</p>
+    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.map(e => `<tr data-k="${esc(e.key)}"><td><div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small></div></div></td><td style="max-width:200px"><input type="date" value="${esc(e.date||'')}" aria-label="Data"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(e.time) ? e.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`).join('')}</tbody></table></div>
     <div class="acts"><button class="btn w sm" id="dSave" type="button">Salvar datas</button><span class="msg" id="dMsg"></span></div>`;
-  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => o[r.dataset.k] = r.querySelector('input').value); doSave('dates', o, $('dMsg')); });
+  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); doSave('dates', o, $('dMsg')); });
 }
 
 /* --- links editor --- */
@@ -3009,20 +3311,21 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
-  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (TITLE0) document.title = TITLE0;
+  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
+  if (v === 'piloto') renderDriverPage();
   if (v === 'painel') openPanel();
 };
 const route = first => {
