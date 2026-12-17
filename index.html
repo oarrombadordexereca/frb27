@@ -971,6 +971,40 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 .tp-rr td.p{font-weight:800}
 .tp-rr .st{color:var(--down);font-weight:700}
 .tp-rr .w{color:var(--gold)}
+/* equipes de cor clara (ex.: BYD branca): texto escuro para dar contraste */
+.lt{--ink:#15151e}
+.tcard.lt h3,.tcard.lt .ds span,.tcard.lt .staff,.tcard.lt .staff b,.tcard.lt .more{color:#15151e;text-shadow:none}
+.tcard.lt .staff{background:#0000000d}
+.tcard.lt .lg{background:#00000014}
+.lt .band::before,.lt .lgbg{filter:none}
+.tcard.lt .band::before{background-image:radial-gradient(#0000002e 1.1px,transparent 1.7px)}
+.lt .lgring{background:conic-gradient(from 0deg,#0000,#00000070,#0000 40%) border-box}
+.lt .lgpulse{background:radial-gradient(circle,#0000001a,#0000 70%)}
+.lt .lgbg{filter:grayscale(1) brightness(.3);opacity:.07}
+.lt .lgtxt{color:#15151e;text-shadow:none}
+.lt .lgbig{filter:drop-shadow(0 6px 14px #0003)}
+.portal.lt .tn{background:#ffffffb3;color:#15151e}
+.portal.lt .pd b{color:#15151e;text-shadow:none}
+.portal.lt .pd small,.portal.lt .more{color:#15151ecc}
+.portal.lt .pd span{color:#15151e;background:#fff;box-shadow:0 0 0 1px #0000001f}
+.portal.lt .top img{filter:brightness(0);opacity:.75}
+.ht.lt{color:#15151e;box-shadow:inset 0 0 0 1px #00000014}
+.ht.lt .ht-n{text-shadow:none}
+.ht.lt .ht-lg img{filter:drop-shadow(0 2px 6px #0002)}
+.ht.lt::before{background:repeating-linear-gradient(115deg,#0000000a 0 2px,transparent 2px 14px)}
+.tp-hero.lt{color:#15151e}
+.tp-hero.lt::after{background:linear-gradient(180deg,#0000 60%,#0000000f)}
+.tp-hero.lt::before{background:repeating-linear-gradient(-55deg,#0000000a 0 40px,transparent 40px 110px)}
+.tp-hero.lt h1{text-shadow:none}
+.tp-hero.lt .tp-top .eyebrow{color:#15151ebf}
+.tp-hero.lt .tp-nav a,.tp-hero.lt .tp-chips span{background:#0000000f;color:#15151e}
+.tp-hero.lt .tp-nav a:hover{background:#00000021}
+.tp-hero.lt .tp-kpis{border-top-color:#00000026}
+.tp-hero.lt .tp-kpis div{border-left-color:#0000001f}
+.tp-hero.lt .tp-kpis span{color:#15151ebf}
+.winner.lt b,.winner.lt small,.winner.lt .ttl{color:#15151e;text-shadow:none}
+.pod.lt{color:#15151e}
+.pod.lt *{text-shadow:none}
 </style>
 </style>
 </head>
@@ -2250,6 +2284,13 @@ async function robloxPhoto(nick){
   const blob = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('falha ao gerar a imagem')), 'image/png'));
   return uploadImg(blob, 1000, 'image/png');
 }
+
+/* --- equipes de cor clara: marca com .lt para o CSS usar texto escuro --- */
+const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c||'').trim()); if (!m) return false; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x);
+  const [r,g,b] = [0,2,4].map(k => { const v = parseInt(h.slice(k,k+2),16)/255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*r + .7152*g + .0722*b > .5; };
+const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
+{ let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); }); }).observe(document.body, {childList: true, subtree: true}); }
+const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
@@ -2348,7 +2389,7 @@ function admTeams(){
   box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' A foto automática do Roblox funciona no site da Vercel; aqui, toque na foto para enviar uma imagem.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
-        <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="2" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld">CEO<input data-tf="ceo" value="${esc(t.ceo||'')}"></label><label class="fld">Chefe de equipe<input data-tf="chief" value="${esc(t.chief||'')}"></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
+        <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld">CEO<input data-tf="ceo" value="${esc(t.ceo||'')}"></label><label class="fld">Chefe de equipe<input data-tf="chief" value="${esc(t.chief||'')}"></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
@@ -2356,7 +2397,7 @@ function admTeams(){
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
-    if (el.dataset.tf) { t[el.dataset.tf] = el.dataset.tf === 'engineers' ? el.value.split(',').map(s => s.trim()).filter(Boolean) : el.dataset.tf === 'cc' ? el.value.toUpperCase() : el.value; if (el.dataset.tf === 'color') card.style.setProperty('--c', el.value); }
+    if (el.dataset.tf) { t[el.dataset.tf] = el.dataset.tf === 'engineers' ? el.value.split(',').map(s => s.trim()).filter(Boolean) : el.dataset.tf === 'cc' ? normCC(el.value) : el.value; if (el.dataset.tf === 'color') card.style.setProperty('--c', el.value); }
     const dr = el.closest('.drvE'); if (dr && el.dataset.f) t.drivers[+dr.dataset.d][el.dataset.f] = el.value;
   });
   L.addEventListener('change', async ev => {
