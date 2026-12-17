@@ -2714,7 +2714,14 @@ function setAdmin(ok, force){
   document.documentElement.classList.toggle('is-admin', ok);
   if (changed && location.hash === '#painel') show();
 }
+const MAIN_SITE = 'https://frb27-gilt.vercel.app';
 function openPanel(){
+  if (IN_CLAUDE) {
+    $('admMain').hidden = true; $('admLock').hidden = false; $('lgOut').hidden = true; $('admLock').classList.remove('deny');
+    $('admLockT').textContent = 'O painel da liga fica no site principal';
+    $('admLockP').innerHTML = `Os dados são editados só no site da Vercel, que é o link oficial da liga. Esta versão recebe uma cópia dos dados uma vez por dia. <a class="btn w sm" style="margin-top:12px;display:inline-flex" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">Abrir o painel na Vercel →</a>`;
+    return;
+  }
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
   if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); return; }

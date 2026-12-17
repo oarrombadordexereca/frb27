@@ -32,3 +32,7 @@ Os dados ficam em `data.js`. O Painel da liga (dentro do site hospedado no Claud
 Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático (por exemplo `npx serve .`).
 
 > Sem o `config.js` preenchido, o site funciona só com os dados do `data.js` e o painel não abre.
+
+## Site do Claude (cópia)
+
+O site oficial é o da Vercel, e os dados são editados só no painel dele. O site hospedado no Claude é uma cópia: o painel de lá manda para a Vercel, e uma tarefa agendada copia os dados do Supabase para o banco do Claude uma vez por dia, com `tools/sync-claude.py`.
