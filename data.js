@@ -60,7 +60,7 @@ window.FRB = {
       "engine": "honda",
       "engineers": [],
       "id": "aston",
-      "car": "assets/car-aston.webp",
+      "car": "assets/car-aston-v2.webp",
       "logo": "assets/u-062476b8c6347da230ae8f653afe39a9.png",
       "name": "Aston Martin FRB Team",
       "short": "Aston Martin"
@@ -108,7 +108,7 @@ window.FRB = {
         "Iuri Amorim"
       ],
       "id": "porsche",
-      "car": "assets/car-porsche.webp",
+      "car": "assets/car-porsche-v2.webp",
       "logo": "assets/t-porsche.png",
       "name": "TAG Heuer Porsche FRB Team",
       "short": "Porsche"
@@ -148,7 +148,7 @@ window.FRB = {
         "matheuscain21"
       ],
       "id": "byd",
-      "car": "assets/car-byd.webp",
+      "car": "assets/car-byd-v2.webp",
       "logo": "assets/u-56fbf7bbaf6054d39881be55003560e0.png",
       "name": "BYD Allianz FRB Racing Team",
       "short": "BYD"
@@ -240,7 +240,7 @@ window.FRB = {
         "Secretário: Xinin (cheiroso123)"
       ],
       "id": "honda",
-      "car": "assets/car-honda.webp",
+      "car": "assets/car-honda-v2.webp",
       "logo": "assets/u-410d04a0297376b16f74804f77b24adf.png",
       "name": "Honda Castrol Racing",
       "short": "Honda Castrol"
@@ -280,7 +280,7 @@ window.FRB = {
         "lmcaio"
       ],
       "id": "ferrari",
-      "car": "assets/car-ferrari.webp",
+      "car": "assets/car-ferrari-v2.webp",
       "logo": "assets/t-ferrari.png",
       "name": "Scuderia Ferrari HP",
       "short": "Ferrari"
@@ -311,7 +311,7 @@ window.FRB = {
         "pedrogeimerrr"
       ],
       "id": "mercedes",
-      "car": "assets/car-mercedes.webp",
+      "car": "assets/car-mercedes-v2.webp",
       "logo": "assets/t-mercedes.png",
       "name": "Mercedes AMG Brightline Racing Team",
       "short": "Mercedes Brightline"
@@ -342,7 +342,7 @@ window.FRB = {
         "vanderzande6"
       ],
       "id": "velkyn",
-      "car": "assets/car-velkyn.webp",
+      "car": "assets/car-velkyn-v2.webp",
       "logo": "assets/t-velkyn.png",
       "name": "Velkyn Racing",
       "short": "Velkyn"
@@ -418,7 +418,7 @@ window.FRB = {
         "Heifer"
       ],
       "id": "williams",
-      "car": "assets/car-williams.webp",
+      "car": "assets/car-williams-v2.webp",
       "logo": "assets/t-williams.png",
       "name": "Leone Williams FRB Team",
       "short": "Williams"
@@ -532,7 +532,7 @@ window.FRB = {
         "alegames257play"
       ],
       "id": "stake",
-      "car": "assets/car-stake.webp",
+      "car": "assets/car-stake-v2.webp",
       "logo": "assets/t-stake.png",
       "name": "KICK Stake Sauber",
       "short": "Sauber"
