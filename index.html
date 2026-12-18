@@ -1240,6 +1240,9 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .trk .sf{stroke:#e8102a;stroke-width:4;stroke-linecap:round}
 .trk .car{fill:#e8102a;filter:drop-shadow(0 0 6px #e8102a)}
 .trk image{opacity:.95}
+.trk-img{display:block;object-fit:contain;filter:drop-shadow(0 0 6px #ffffff88)}
+.trk-img.an{animation:trWipe 2s .25s var(--ease) both}
+@keyframes trWipe{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0 0 0 0);opacity:1}}
 @keyframes trDraw{to{stroke-dashoffset:0}}
 .nextc .lbl,.nextc .cty,.nextc .ev,.nextc .cd,.nextc .meta,.nextc .lnk{position:relative}
 .nextc .meta div{background:#130a32e6}
@@ -2063,7 +2066,7 @@ function renderResults(){
     $('sessBody').innerHTML = `${fxTop}<div class="rs-grid">${tbl}<div>${side}</div></div>`;
   }
   const ti = (ST.track||{})[e.key];
-  const tiMap = `<div class="ti-wide ti-map">${trackSvg(e, false)}<p>${safeSrc((ti||{}).map) ? 'Traçado oficial' : 'Desenho ilustrativo do traçado'} · ${esc(e.circuit)}</p></div>`;
+  const tiSvg = trackSvg(e, false), tiMap = tiSvg ? `<div class="ti-wide ti-map">${tiSvg}<p>Traçado · ${esc(e.circuit)}</p></div>` : '';
   if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
   const b = Math.max(0, Math.min(5, +ti.battery || 0));
   $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3><span>${esc(ti.appearance||'')}</span></div>
@@ -2550,41 +2553,45 @@ $('fNext').addEventListener('click', () => { fIdx++; renderFantasy(); });
 
 
 /* ================= traçados dos circuitos (desenho ilustrativo) ================= */
-const TRK_PTS = {
-  lusail: [[30,60],[45,35],[80,25],[130,22],[165,30],[182,50],[170,62],[150,58],[140,72],[160,88],[150,105],[120,112],[90,100],[70,108],[45,100],[35,85],[50,75]],
-  silverstone: [[60,110],[40,100],[30,85],[45,75],[35,60],[50,45],[75,30],[95,20],[110,28],[125,18],[140,25],[150,40],[165,35],[180,45],[175,60],[160,70],[170,85],[165,100],[140,105],[120,95],[100,105],[80,112]],
-  albert: [[30,70],[35,40],[55,25],[90,20],[120,22],[150,30],[175,40],[185,60],[178,80],[160,95],[130,108],[100,112],[70,105],[60,92],[45,95],[30,88]],
-  suzuka: [[30,90],[50,105],[80,110],[100,95],[110,70],[125,50],[150,35],[175,30],[185,45],[170,60],[140,65],[115,75],[95,85],[70,80],[55,65],[70,50],[95,40],[110,30],[90,20],[60,25],[35,45],[25,70]],
-  jeddah: [[20,110],[30,95],[60,80],[70,85],[90,70],[110,62],[125,50],[140,40],[160,25],[180,15],[188,22],[175,35],[155,52],[140,58],[120,75],[100,88],[80,100],[55,112],[35,118]],
-  monza: [[40,110],[150,110],[160,106],[155,100],[170,92],[178,70],[172,45],[160,30],[150,25],[140,32],[125,22],[105,28],[90,45],[80,50],[70,62],[55,70],[35,80],[25,95]],
-  barcelona: [[30,30],[150,30],[170,40],[165,58],[140,55],[125,70],[150,90],[160,110],[130,115],[110,100],[90,105],[70,95],[60,80],[45,75],[35,60],[22,45]],
-  nurburgring: [[30,40],[50,25],[70,35],[80,55],[110,50],[140,40],[175,45],[185,65],[170,85],[150,95],[120,100],[80,110],[45,105],[25,85],[40,70]],
-  hungaroring: [[40,30],[140,25],[165,35],[160,55],[130,60],[120,75],[145,85],[160,105],[130,115],[100,100],[80,110],[55,105],[60,85],[40,75],[50,55],[30,45]],
-  yas: [[25,100],[40,80],[70,70],[110,72],[150,60],[175,40],[185,25],[170,20],[145,35],[120,30],[100,40],[85,30],[60,35],[50,55],[30,50],[15,70],[15,95]],
-  rio: [[30,90],[25,60],[45,40],[70,45],[85,30],[110,22],[140,30],[165,25],[185,45],[175,70],[150,80],[160,100],[130,112],[100,100],[70,110],[45,108]],
-  ampezzo: [[20,110],[60,105],[100,112],[150,105],[180,95],[170,80],[120,82],[70,78],[40,70],[45,58],[100,55],[150,50],[175,38],[160,25],[110,28],[60,22],[30,30],[25,50],[15,80]],
-  minneapolis: [[30,80],[30,45],[55,25],[95,30],[120,20],[160,25],[182,50],[175,75],[150,85],[135,100],[105,108],[80,95],[60,110],[38,100]]
+// traçados reais: só aparecem pistas com desenho real (tirado da imagem oficial) ou com imagem enviada no admin
+const TRK_REAL = {
+  lusail: { vb: '0 0 200 149', d: 'M112.6 141.2 L32.5 140.7 L30.1 140.5 L27.8 139.7 L24.4 137.4 L22.5 134.5 L21.8 131.9 L22.0 128.3 L23.5 124.8 L25.9 122.7 L41.3 114.7 L48.2 110.7 L50.3 108.0 L50.9 106.1 L51.0 104.1 L50.0 100.8 L48.1 98.6 L27.9 87.6 L25.4 85.2 L24.1 83.4 L18.5 67.7 L8.3 36.9 L8.0 34.4 L8.3 32.3 L8.9 30.7 L10.7 28.3 L12.1 27.1 L14.4 26.0 L26.2 22.1 L29.2 22.4 L32.8 24.3 L35.2 26.8 L36.8 30.0 L45.3 55.9 L47.8 58.5 L49.0 59.1 L50.3 59.0 L52.3 57.6 L52.8 56.3 L58.8 13.5 L59.5 12.2 L61.3 10.3 L64.8 8.3 L67.8 8.0 L70.1 8.4 L71.9 9.2 L74.7 11.5 L76.2 14.1 L78.3 23.0 L81.9 30.5 L83.8 33.2 L92.4 41.0 L94.0 43.1 L95.1 45.4 L95.4 48.5 L90.2 65.9 L89.2 70.3 L89.2 72.1 L90.1 74.3 L91.3 75.7 L93.7 76.5 L97.3 76.5 L101.7 75.4 L106.3 73.7 L112.9 70.2 L118.9 65.3 L124.3 59.5 L127.1 55.4 L130.1 49.1 L140.2 23.8 L142.3 20.0 L144.7 17.5 L147.9 15.8 L151.2 14.8 L169.5 14.8 L172.6 15.9 L175.0 17.7 L186.8 38.6 L187.2 40.6 L187.0 44.2 L185.4 46.9 L162.6 73.4 L161.2 76.0 L160.5 79.8 L161.2 82.2 L175.3 104.4 L182.9 116.1 L191.0 127.4 L191.7 129.2 L192.0 132.2 L191.6 134.3 L190.7 136.2 L188.3 138.9 L186.6 139.9 L184.4 140.5Z' }
 };
 const TRK_KEY = c => { c = String(c||'').toLowerCase();
   return /lusail/.test(c) ? 'lusail' : /silverstone/.test(c) ? 'silverstone' : /albert/.test(c) ? 'albert' : /suzuka/.test(c) ? 'suzuka' : /jeddah|cornich/.test(c) ? 'jeddah'
     : /monza|nazionale/.test(c) ? 'monza' : /barcelona|catalunya/.test(c) ? 'barcelona' : /n[uü]rburg/.test(c) ? 'nurburgring' : /hungaroring/.test(c) ? 'hungaroring' : /yas/.test(c) ? 'yas'
     : /rio|betano/.test(c) ? 'rio' : /ampezzo|dolomit/.test(c) ? 'ampezzo' : /minneapolis|meadows/.test(c) ? 'minneapolis' : ''; };
-const genTrack = name => { let h = 7; for (const ch of String(name||'x')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
-  return Array.from({length: 14}, (_, i) => { const a = i / 14 * Math.PI * 2, k = .62 + rnd() * .38; return [Math.round(100 + Math.cos(a) * 84 * k), Math.round(66 + Math.sin(a) * 50 * k)]; }); };
-const crPath = pts => { const n = pts.length; let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 0; i < n; i++) { const p0 = pts[(i-1+n)%n], p1 = pts[i], p2 = pts[(i+1)%n], p3 = pts[(i+2)%n];
-    d += `C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`; }
-  return d + 'Z'; };
 const trackSvg = (e, anim = true) => {
   const ti = (ST.track||{})[e.key] || {};
-  if (safeSrc(ti.map)) return `<img class="trk trk-img" src="${esc(safeSrc(ti.map))}" alt="Traçado do ${esc(e.circuit)}" loading="lazy">`;
-  const pts = TRK_PTS[TRK_KEY(e.circuit)] || genTrack(e.circuit), d = crPath(pts);
-  const [a, b] = pts, dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L*7, ny = dx/L*7;
-  return `<svg class="trk" viewBox="0 0 200 130" role="img" aria-label="Traçado do ${esc(e.circuit)}"><path class="tb" d="${d}"/><path class="tl" pathLength="1000" style="--len:1000" d="${d}"/>
+  if (safeSrc(ti.map)) return `<img class="trk trk-img${anim && !reduced ? ' an' : ''}" src="${esc(safeSrc(ti.map))}" alt="Traçado do ${esc(e.circuit)}" loading="lazy">`;
+  const T = TRK_REAL[TRK_KEY(e.circuit)];
+  if (!T) return '';
+  const m = T.d.match(/-?[\d.]+/g).map(Number), a = [m[0], m[1]], b = [m[2], m[3]], dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L*7, ny = dx/L*7;
+  return `<svg class="trk" viewBox="${T.vb}" role="img" aria-label="Traçado do ${esc(e.circuit)}"><path class="tb" d="${T.d}"/><path class="tl" pathLength="1000" style="--len:1000" d="${T.d}"/>
     <line class="sf" x1="${(a[0]-nx).toFixed(1)}" y1="${(a[1]-ny).toFixed(1)}" x2="${(a[0]+nx).toFixed(1)}" y2="${(a[1]+ny).toFixed(1)}"/>
-    ${anim && !reduced ? `<circle class="car" r="3.4" opacity="0"><set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/><animateMotion dur="11s" begin="2.6s" repeatCount="indefinite" path="${d}"/></circle>` : ''}</svg>`;
+    ${anim && !reduced ? `<circle class="car" r="3.4" opacity="0"><set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/><animateMotion dur="14s" begin="2.6s" repeatCount="indefinite" path="${T.d}"/></circle>` : ''}</svg>`;
 };
-const nxBg = e => `<div class="nx-bg" aria-hidden="true"><div class="nx-fl">${flag(e.cc)}</div><div class="nx-tr">${trackSvg(e)}</div></div>`;
+const nxBg = e => { const t = trackSvg(e); return `<div class="nx-bg" aria-hidden="true"><div class="nx-fl">${flag(e.cc)}</div>${t ? `<div class="nx-tr">${t}</div>` : ''}</div>`; };
+// imagem de traçado enviada no admin: vira linha branca com fundo transparente (some o fundo branco, números finos ficam leves)
+async function trackPng(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), W = Math.round(img.width * k), H = Math.round(img.height * k);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    const D = x.getImageData(0, 0, W, H), p = D.data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let i = 0; i < p.length; i += 4) { const l = .3*p[i] + .59*p[i+1] + .11*p[i+2], dark = Math.max(0, Math.min(255, (200 - l) * 2.2));
+      p[i] = p[i+1] = p[i+2] = 255; p[i+3] = dark;
+      if (dark > 60) { const q = i / 4, px = q % W, py = (q / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+    x.putImageData(D, 0, 0);
+    if (x1 <= x0) throw new Error('Não achei o traçado na imagem. Use uma imagem com a pista escura em fundo claro.');
+    const o = document.createElement('canvas'), pad = 6; o.width = x1 - x0 + pad*2; o.height = y1 - y0 + pad*2;
+    o.getContext('2d').drawImage(c, x0 - pad, y0 - pad, o.width, o.height, 0, 0, o.width, o.height);
+    const blob = await new Promise(ok => o.toBlob(ok, 'image/png'));
+    return new File([blob], 'tracado.png', { type: 'image/png' });
+  } finally { URL.revokeObjectURL(url); }
+}
 
 /* ================= cartas FIFA do FRB Fantasy ================= */
 const FCM_D = 'M0 12Q9 12 11 4Q30 6 50 0Q70 6 89 4Q91 12 100 12L100 114Q100 122 92 126L56 139.5Q50 142 44 139.5L8 126Q0 122 0 114Z';
@@ -3483,11 +3490,11 @@ function admTrack(){
     <div class="fld" style="margin-top:12px">Clima recente (5 dias)<div class="wxpick" id="tiWx">${[0,1,2,3,4].map(i => wsel((t.weather||[])[i], i)).join('')}</div></div>
     <div class="row" style="margin-top:12px"><label class="fld">Chance de chuva<input id="tiRain" value="${esc(t.rain||'')}" placeholder="0% a 5%"></label><label class="fld">Umidade<input id="tiHum" value="${esc(t.humidity||'')}" placeholder="30% a 50%"></label><label class="fld">Informações compartilhadas por<input id="tiSrc" value="${esc(t.source||'')}" placeholder="DHL"></label></div>
     <div class="fld" style="margin-top:12px">Pneus<div class="tyrepick" id="tiTy">${Object.keys(TY).map(y => `<label style="--t:${TY[y][1]}"><input type="checkbox" value="${y}" ${(t.tyres||[]).includes(y)?'checked':''}><span class="tyre"><i></i>${TY[y][0]}</span></label>`).join('')}</div></div>
-    <div class="row" style="margin-top:12px;align-items:center"><label class="logoBox" style="width:200px;height:130px;border-radius:10px" id="tiMapBox">${safeSrc(t.map) ? `<img src="${esc(safeSrc(t.map))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">` : '<span>Enviar traçado</span>'}<input type="file" accept="image/*" id="tiMap" aria-label="Imagem do traçado"></label><span style="flex:3;color:var(--mute);font-size:14px">Imagem do traçado (opcional). Use um PNG com fundo transparente e a pista em branco. Sem imagem, o site mostra um desenho ilustrativo do circuito no card do próximo GP e no Track Info.${safeSrc(t.map) ? ' <button type="button" class="btn sm" id="tiMapRm" style="margin-left:8px">Remover imagem</button>' : ''}</span></div>
+    <div class="row" style="margin-top:12px;align-items:center"><label class="logoBox" style="width:200px;height:130px;border-radius:10px;background:#14121b" id="tiMapBox">${safeSrc(t.map) ? `<img src="${esc(safeSrc(t.map))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">` : '<span>Enviar traçado</span>'}<input type="file" accept="image/*" id="tiMap" aria-label="Imagem do traçado"></label><span style="flex:3;color:var(--mute);font-size:14px">Imagem do traçado. Pode mandar o mapa comum, com a pista escura em fundo claro: o site tira o fundo e deixa a linha branca. Ela aparece no card do próximo GP e no Track Info. Sem imagem, só aparece o traçado se a pista já tiver um desenho real (hoje: Lusail).${safeSrc(t.map) ? ' <button type="button" class="btn sm" id="tiMapRm" style="margin-left:8px">Remover imagem</button>' : ''}</span></div>
     <div class="acts"><button class="btn w sm" id="tiSave" type="button">Salvar Track Info</button><span class="msg" id="tiMsg"></span></div>`;
   $('tiEv').addEventListener('change', ev => { DRAFT.ctx.track = ev.target.value; runTab('track'); });
   let tiMap = t.map || '';
-  $('tiMap').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('tiMsg'), true, 'Enviando imagem…'); tiMap = await uploadImg(f, 900, 'image/png'); $('tiMapBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(tiMap))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`; msg($('tiMsg'), true, 'Imagem pronta. Clique em Salvar Track Info.'); } catch (e) { msg($('tiMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); } });
+  $('tiMap').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('tiMsg'), true, 'Enviando imagem…'); tiMap = await uploadImg(await trackPng(f), 1200, 'image/png'); $('tiMapBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(tiMap))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`; msg($('tiMsg'), true, 'Imagem pronta. Clique em Salvar Track Info.'); } catch (e) { msg($('tiMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); } });
   if ($('tiMapRm')) $('tiMapRm').addEventListener('click', ev => { ev.preventDefault(); tiMap = ''; $('tiMapBox').querySelector('img').outerHTML = '<span>Enviar traçado</span>'; msg($('tiMsg'), true, 'Imagem removida. Clique em Salvar Track Info.'); });
   $('tiSave').addEventListener('click', () => {
     const all = clone(ST.track || {});
