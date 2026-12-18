@@ -912,6 +912,7 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 @keyframes pwFloat{50%{transform:translateY(-3px)}}
 @keyframes pwGlow{50%{filter:drop-shadow(0 0 8px #3dff8c99)}}
 .pw-at{color:#3dff8c;font-weight:800;font-size:10px;margin-left:2px}
+.pw-at.dn{color:#ff6b7a}
 .fan tr.gain td:first-child{box-shadow:inset 3px 0 0 #3dff8c}
 .fan th.hot{color:#3dff8c}.fan td.at.hot{color:#fff;font-weight:800}
 .fan-filt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px}
@@ -1724,7 +1725,7 @@ html.pk-open{overflow:hidden}
   <div class="fan-top"><div class="wrap"><span>FRB FANTASY RATINGS</span><span>2027</span></div></div>
   <div class="fan-head"><div class="wrap rise">
     <div class="fan-badge"><img src="assets/logo-frb27.png" alt=""></div>
-    <div><h1><span>FRB Fantasy</span>Top Ratings</h1><p>Um segundo campeonato, decidido pelos ratings. A nota de cada piloto e de cada equipe é atualizada a cada etapa.</p></div>
+    <div><h1><span>FRB Fantasy</span>Top Ratings</h1><p>Um segundo campeonato, decidido pelos ratings. A nota de cada piloto e de cada equipe é atualizada sozinha depois de cada corrida, com o desempenho na pista.</p></div>
   </div></div>
   <div class="sec"><div class="wrap">
     <div class="fan-bar">
@@ -1925,6 +1926,69 @@ function timing(rows){
   });
 }
 const flOf = (key, ss='race') => { const E = R[key] || {}; if (ss === 'race' && E.fl) return E.fl; const rows = (E.sessions||{})[ss] || []; let best = null; rows.forEach(x => { const p = pT(x.best); if (p && !p.rel && (!best || p.v < best.v)) best = { d: x.d, v: p.v }; }); return best ? best.d : ''; };
+/* ================= FRB Fantasy automático =================
+   Depois de cada corrida, as notas de quem correu andam sozinhas na direção do desempenho:
+   RIT = volta mais rápida e posição final · CLA = posição na classificação · ULT = posições ganhas da largada ao fim
+   DEF = perder poucas posições · CON = terminar bem a prova (abandono tira 3) · GER = terminar à frente do próprio ritmo de volta.
+   Cada nota compara o lugar do piloto no grid naquele atributo com o lugar que ele teve na corrida: quem vai melhor do que
+   a nota dizia sobe, quem vai pior desce, no máximo 3 pontos por etapa. Notas digitadas no painel valem por cima. */
+let FAN = {}, FAN_PRE = {}, FAN_AUTO = {};
+const FAN_STEP = 3;
+function fanAuto(r, prev){
+  const s = (R[r.key]||{}).sessions || {}, race = (s.race||[]).filter(x => x.d), q = (s.quali||[]).filter(x => x.d), N = race.length, out = {};
+  if (!N) return out;
+  const pct = (i, n) => n > 1 ? 1 - i / (n - 1) : 1, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  // percentil (1 = melhor) de cada piloto numa lista de [id, valor], maior valor = melhor; empates dividem o lugar
+  const pr = list => { const o = {}, n = list.length; list.forEach(([id, v]) => { const better = list.filter(y => y[1] > v).length, eq = list.filter(y => y[1] === v).length; o[id] = n > 1 ? 1 - (better + (eq - 1) / 2) / (n - 1) : 1; }); return o; };
+  const qPos = {}; q.forEach((x, i) => qPos[x.d] = i);
+  const laps = race.map(x => ({ d: x.d, p: pT(x.best) })).filter(x => x.p && !x.p.rel).sort((a, b) => a.p.v - b.p.v), lapPos = {};
+  laps.forEach((x, i) => lapPos[x.d] = i);
+  const fin = race.map((x, i) => ({ id: x.d, i, dnf: !!x.st, fp: pct(i, N), lp: lapPos[x.d], st: qPos[x.d] })), ok = fin.filter(f => !f.dnf);
+  // desempenho medido na corrida, por atributo
+  const P = {
+    rit: pr(fin.filter(f => f.lp != null || !f.dnf).map(f => [f.id, f.lp != null ? .6 * pct(f.lp, laps.length) + .4 * (f.dnf ? 0 : f.fp) : f.fp])),
+    cla: pr(fin.filter(f => f.st != null).map(f => [f.id, -f.st])),
+    ult: pr(ok.filter(f => f.st != null).map(f => [f.id, f.st - f.i])),
+    def: pr(ok.filter(f => f.st != null).map(f => [f.id, -Math.max(0, f.i - f.st)])),
+    con: pr(ok.map(f => [f.id, -f.i])),
+    ger: pr(ok.map(f => [f.id, (f.lp != null ? f.lp : f.i) - f.i + f.fp]))
+  };
+  fin.forEach(f => {
+    const b0 = prev[f.id] || {}, a = {};
+    ATTRS.forEach(([k]) => {
+      const b = +b0[k] || 70; let d = null;
+      const act = P[k][f.id];
+      if (act != null) {
+        const ids = Object.keys(P[k]), exp = pr(ids.map(id => [id, +((prev[id] || {})[k]) || 70]))[f.id];
+        d = Math.round((act - exp) * 8);
+        if ((k === 'rit' || k === 'cla') && act === 1 && d < 1) d = 1;
+        if ((k === 'rit' || k === 'cla') && act === 0 && ids.length > 2 && d > -1) d = -1;
+        if (k === 'con') d = cl(d, -1, 2);
+      }
+      if (f.dnf && k === 'con') d = -FAN_STEP;
+      if (f.dnf && k === 'ger') d = -2;
+      if (d == null || !d) return;
+      a[k] = cl(b + cl(d, -FAN_STEP, FAN_STEP), 40, 99);
+    });
+    out[f.id] = a;
+  });
+  return out;
+}
+function buildFan(){
+  const M = ST.fantasy || {}, out = {}, pre = {}, auto = {};
+  let prev = {};
+  if (M['0'] && Object.keys(M['0']).length) { out['0'] = JSON.parse(JSON.stringify(M['0'])); prev = out['0']; }
+  races.forEach(r => {
+    const k = String(r.round), man = M[k] || {}, A = fanAuto(r, prev);
+    if (!Object.keys(A).length && !Object.keys(man).length) return;
+    const cur = {}; Object.keys(prev).forEach(id => cur[id] = { ...prev[id] });
+    Object.entries(A).forEach(([id, a]) => cur[id] = { ...(cur[id] || {}), ...a });
+    pre[k] = JSON.parse(JSON.stringify(cur)); auto[k] = A;
+    Object.entries(man).forEach(([id, a]) => { const m = {}; Object.entries(a || {}).forEach(([x, v]) => { if (isFinite(+v) && String(v) !== '') m[x] = +v; }); cur[id] = { ...(cur[id] || {}), ...m }; });
+    out[k] = cur; prev = cur;
+  });
+  FAN = out; FAN_PRE = pre; FAN_AUTO = auto;
+}
 const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1','fp2','fp3','quali', ...(e.sprint ? ['sprint'] : []), 'race'];
 const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
 function derive(){
@@ -1941,6 +2005,7 @@ function derive(){
   const isDone = e => e.kind === 'race' ? raceDone(e.round) : (hasAny(e) || (dnum(e.date) && dnum(e.date) < today));
   events.forEach(e => { e._done = isDone(e); e._has = hasAny(e); });
   next = events.find(e => !e._done && (!dnum(e.date) || dnum(e.date) >= today));
+  buildFan();
 }
 
 /* ================= standings ================= */
@@ -2363,7 +2428,7 @@ function autoNewsAll(){
   });
 
   /* ---------- FRB Fantasy ---------- */
-  const fks = fanKeys(), F = ST.fantasy || {};
+  const fks = fanKeys(), F = FAN;
   const teamOvr = (src, t) => { const v = (t.drivers || []).filter(d => d.role !== 'R').map(d => ovrOf(src[d.id])).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
   fks.forEach((k, i) => {
     const cur = F[k] || {}, prv = i ? F[fks[i - 1]] || {} : null;
@@ -2496,7 +2561,7 @@ function renderNews(){
 document.addEventListener('click', ev => { const c = ev.target.closest('.nc'); if (!c) return; c.classList.toggle('open'); const m = c.querySelector('.more'); if (m) m.textContent = c.classList.contains('open') ? 'Mostrar menos' : 'Ler mais'; });
 
 /* ================= fantasy ================= */
-const fanKeys = () => ['0', ...races.map(r => String(r.round))].filter(k => { const f = (ST.fantasy||{})[k]; return f && Object.keys(f).length; });
+const fanKeys = () => ['0', ...races.map(r => String(r.round))].filter(k => { const f = FAN[k]; return f && Object.keys(f).length; });
 const ovrOf = r => { if (!r) return null; const v = ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
 let fIdx = -1, fTab = 'd', fCat = 'all', fSort = 'o';
 const TIERS = [['gold','Ouro','80–100'],['silver','Prata','70–79'],['bronze','Bronze','0–69']];
@@ -2506,7 +2571,7 @@ const ovrB = (o, po) => {
   const up = po != null && o > po ? o - po : 0;
   return `<span class="ovr t-${tierOf(o)}${up ? ' pw' : ''}">${o}${up ? `<b class="pwr" title="Ganhou ${up} de overall em relação ao GP anterior">+${up}</b>` : ''}</span>`;
 };
-const atB = (v, pv) => { const n = +v, p = +pv; if (!v) return '—'; return esc(v) + (pv && n > p ? `<sup class="pw-at">+${n - p}</sup>` : ''); };
+const atB = (v, pv) => { const n = +v, p = +pv; if (!v) return '—'; return esc(v) + (pv && n > p ? `<sup class="pw-at">+${n - p}</sup>` : pv && n < p ? `<sup class="pw-at dn">−${p - n}</sup>` : ''); };
 function renderFantasy(){
   const ks = fanKeys();
   if (fIdx < 0 || fIdx >= ks.length) fIdx = ks.length - 1;
@@ -2515,7 +2580,7 @@ function renderFantasy(){
   $('fLbl').textContent = ks.length ? (k === '0' ? 'Pré-temporada' : 'Após R' + k) : 'Sem ratings';
   if (fTab === 'c' || fTab === 's') { renderFanCards(k, pk); return; }
   $('fSort').closest('label').hidden = false; $('fanTable').classList.add('tbl', 'scroll');
-  const cur = (ST.fantasy||{})[k] || {}, prv = pk ? (ST.fantasy||{})[pk] || {} : {};
+  const cur = FAN[k] || {}, prv = pk ? FAN[pk] || {} : {};
   const dlt = (a,b) => a == null || b == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
   let rows, count = {gold:0, silver:0, bronze:0};
   if (fTab === 'd') {
@@ -2613,7 +2678,7 @@ const SPT = {
 };
 const SPT_ORDER = Object.keys(SPT);
 // rating que o piloto tinha ao chegar na etapa (a última etapa com notas antes dela)
-const fanAt = (id, round) => { const ks = fanKeys(); let k = null; ks.forEach(x => { if (+x < round) k = x; }); if (k == null) k = ks[0]; return k != null ? ((ST.fantasy||{})[k] || {})[id] || null : null; };
+const fanAt = (id, round) => { const ks = fanKeys(); let k = null; ks.forEach(x => { if (+x < round) k = x; }); if (k == null) k = ks[0]; return k != null ? (FAN[k] || {})[id] || null : null; };
 let SPECS = [];
 function specials(){
   const out = [], P = ST.points || [], SPp = ST.sprintPoints || [], scored = {}, won = {};
@@ -2660,7 +2725,7 @@ function fcard(d, r, o = {}){
 }
 const fanLbl = k => k === '0' ? 'Pré-temporada' : 'Após R' + k;
 // item da lista do pacote: { d, r, pr, sp, k }
-const fcItem = (d, k) => { const ks = fanKeys(), i = ks.indexOf(k); return { d, k, r: ((ST.fantasy||{})[k] || {})[d.id], pr: i > 0 ? ((ST.fantasy||{})[ks[i-1]] || {})[d.id] : null }; };
+const fcItem = (d, k) => { const ks = fanKeys(), i = ks.indexOf(k); return { d, k, r: (FAN[k] || {})[d.id], pr: i > 0 ? (FAN[ks[i-1]] || {})[d.id] : null }; };
 const spItem = c => ({ d: byId[c.id], r: c.r, sp: c, k: String(c.e.round) });
 const fcBtn = (it, i, demo) => { const T = it.sp && SPT[it.sp.type];
   return `<button type="button" class="fcb${demo ? ' demo' : ''}" data-i="${i}" aria-label="Abrir carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(it.d.name)}">${fcard(it.d, it.r, { pr: it.pr, sp: it.sp })}<span class="cap"><b>${esc(it.d.name)}</b>${T ? `${esc(T.name)} · R${esc(it.sp.e.round)} ${esc(it.sp.e.country)}` : `${esc(tname(team(it.d.team)))} · ${TIER_NAME[tierOf(ovrOf(it.r))]}`}</span></button>`; };
@@ -2670,7 +2735,7 @@ function renderFanCards(k, pk){
   $('fSort').closest('label').hidden = isS;
   box.classList.remove('tbl', 'scroll');
   if (!isS) {
-    const cur = (ST.fantasy||{})[k] || {}, prv = pk ? (ST.fantasy||{})[pk] || {} : {};
+    const cur = FAN[k] || {}, prv = pk ? FAN[pk] || {} : {};
     let rows = people.filter(d => ovrOf(cur[d.id]) != null).map(d => ({ d, o: ovrOf(cur[d.id]), po: ovrOf(prv[d.id]) }));
     const count = { gold: 0, silver: 0, bronze: 0 }; rows.forEach(x => count[tierOf(x.o)]++);
     $('fCats').innerHTML = `<button type="button" data-c="all" class="${fCat==='all'?'on':''}">Todas <small>${rows.length}</small></button>` + TIERS.map(([c,l,rg]) => `<button type="button" data-c="${c}" class="fc-${c} ${fCat===c?'on':''}"><i></i>${l} <small>${rg} · ${count[c]}</small></button>`).join('');
@@ -2770,7 +2835,7 @@ function drvNums(id, C){
   const fins = [], grids = [];
   races.forEach(r => { const s = (R[r.key] || {}).sessions || {}; const fi = (s.race || []).findIndex(x => x.d === id); if (fi >= 0 && !(s.race[fi].st)) fins.push(fi + 1); const gi = (s.quali || []).findIndex(x => x.d === id); if (gi >= 0) grids.push(gi + 1); });
   const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
-  const ks = fanKeys(), fk = ks[ks.length-1], fr = fk ? ((ST.fantasy||{})[fk] || {})[id] : null;
+  const ks = fanKeys(), fk = ks[ks.length-1], fr = fk ? (FAN[fk] || {})[id] : null;
   return { pos: i >= 0 && pts > 0 ? i + 1 : null, pts, wins: c.wins || 0, pod: c.pod || 0, poles: c.poles || 0, flr: c.flr || 0, swins: c.swins || 0, top: c.top || 0, dnf: c.dnf || 0, starts: c.starts || 0,
     best: fins.length ? Math.min(...fins) : null, avgF: avg(fins), avgG: avg(grids), fr, o: ovrOf(fr), fk, sp: spOf(id).length };
 }
@@ -2781,8 +2846,8 @@ function h2h(a, b, ss){ let A = 0, B = 0;
 function renderCompare(){
   const box = $('cmpBox'); if (!box || !$('v-comparar').classList.contains('on')) return;
   if (!S) S = standings();
-  const pool = people.filter(d => d.role !== 'R' || S.dl.some(x => x.id === d.id && x.pts > 0) || ovrOf(((ST.fantasy||{})[fanKeys().slice(-1)[0]] || {})[d.id]) != null);
-  const started = S.dl.some(x => x.pts > 0), ks = fanKeys(), cur = ks.length ? (ST.fantasy||{})[ks[ks.length-1]] || {} : {};
+  const pool = people.filter(d => d.role !== 'R' || S.dl.some(x => x.id === d.id && x.pts > 0) || ovrOf((FAN[fanKeys().slice(-1)[0]] || {})[d.id]) != null);
+  const started = S.dl.some(x => x.pts > 0), ks = fanKeys(), cur = ks.length ? FAN[ks[ks.length-1]] || {} : {};
   const ranked = started ? S.dl.map(x => x.id) : pool.slice().sort((a, b) => (ovrOf(cur[b.id]) ?? -1) - (ovrOf(cur[a.id]) ?? -1)).map(x => x.id);
   if (!byId[CMP[0]]) CMP[0] = ranked.find(id => id !== CMP[1]) || (pool[0] || {}).id;
   if (!byId[CMP[1]] || CMP[1] === CMP[0]) CMP[1] = ranked.find(id => id !== CMP[0]) || (pool[1] || {}).id;
@@ -3045,7 +3110,7 @@ function renderTeamPage(){
   const dPos = id => { const i = S.dl.findIndex(x => x.id === id); return i >= 0 && S.dl[i].pts > 0 ? i + 1 : null; };
   // fantasy
   const ks = fanKeys(), fk = ks[ks.length-1], pk = ks[ks.length-2];
-  const FC = fk ? (ST.fantasy||{})[fk] || {} : {}, FP = pk ? (ST.fantasy||{})[pk] || {} : {};
+  const FC = fk ? FAN[fk] || {} : {}, FP = pk ? FAN[pk] || {} : {};
   const tRate = src => { const v = tit.map(d => ovrOf(src[d.id])).filter(x => x != null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null; };
   const allRates = teams.map(x => { const v = (x.drivers||[]).filter(d => d.role!=='R').map(d => ovrOf(FC[d.id])).filter(n => n != null); return { id: x.id, o: v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : null }; }).filter(x => x.o != null).sort((a,b) => b.o - a.o);
   const tO = tRate(FC), tPO = tRate(FP), fRank = allRates.findIndex(x => x.id === t.id) + 1;
@@ -3173,7 +3238,7 @@ function renderDriverPage(){
   const t = team(d.team), c = esc(t.color || '#666'), CS = seasonStats().C[d.id] || {};
   const i0 = S.dl.findIndex(x => x.id === d.id), row = S.dl[i0] || { pts: 0 }, pos = i0 >= 0 && row.pts > 0 ? i0 + 1 : null;
   const ks = fanKeys(), fk = ks[ks.length-1], pk = ks[ks.length-2];
-  const FR = fk ? ((ST.fantasy||{})[fk] || {})[d.id] : null, FPR = pk ? ((ST.fantasy||{})[pk] || {})[d.id] : null, o = ovrOf(FR), po = ovrOf(FPR);
+  const FR = fk ? (FAN[fk] || {})[d.id] : null, FPR = pk ? (FAN[pk] || {})[d.id] : null, o = ovrOf(FR), po = ovrOf(FPR);
   const P = ST.points || [], SP = ST.sprintPoints || [];
   const at = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); return i < 0 ? null : arr[i].st ? arr[i].st : i + 1; };
   const mates = (t.drivers||[]).filter(x => x.id !== d.id && x.role !== 'R');
@@ -3547,19 +3612,22 @@ function admFan(){
   const box = newBox();
   const keys = ['0', ...races.map(r => String(r.round))];
   const k = DRAFT.ctx.fan || (fanKeys().slice(-1)[0] || '0'); DRAFT.ctx.fan = k; box.dataset.k = k;
-  const cur = (ST.fantasy||{})[k] || {};
-  box.innerHTML = `<h3>FRB Fantasy</h3><p class="d">Dê as notas de 0 a 99 em cada atributo. O OVR é a média e é calculado sozinho, assim como o rating das equipes, a ordem do ranking e a variação em relação à etapa anterior.</p>
+  const cur = (ST.fantasy||{})[k] || {}, auto = k !== '0';
+  const phK = Object.keys(FAN).filter(x => +x < +k).pop(), ph = auto ? (FAN_PRE[k] || (phK != null ? FAN[phK] : {}) || {}) : {};
+  const nAuto = Object.keys(FAN_AUTO[k] || {}).length;
+  box.innerHTML = `<h3>FRB Fantasy</h3><p class="d">${auto ? `As notas de cada etapa são calculadas sozinhas com os resultados da corrida: Ritmo pela volta mais rápida e posição final, Classificação pela posição no quali, Ultrapassagem pelas posições ganhas, Defesa pelas posições perdidas, Consistência por terminar a prova e Gestão por terminar à frente do próprio ritmo. Cada nota anda no máximo ${FAN_STEP} pontos por corrida. Os números cinza são o automático. Digite só onde quiser mudar: o que você digitar vale por cima do automático e segue para as próximas etapas.${nAuto ? ` Nesta etapa, ${nAuto} piloto${nAuto > 1 ? 's' : ''} tiveram notas calculadas.` : ' Esta etapa ainda não tem resultado de corrida.'}` : 'Notas de pré-temporada, de 0 a 99, em cada atributo. Elas são o ponto de partida: depois de cada corrida, as notas de quem correu mudam sozinhas com os resultados.'} O OVR é a média e é calculado sozinho, assim como o rating das equipes, a ordem do ranking e a variação em relação à etapa anterior.</p>
     <div class="row"><label class="fld">Etapa<select id="fRound">${keys.map(x => opt(x, x==='0' ? 'Pré-temporada' : 'Após R' + x + ' · ' + races.find(r => String(r.round)===x).country, x===k)).join('')}</select></label>
-    <div style="flex:0 0 auto"><button class="btn sm" id="fCopy" type="button">Copiar notas da etapa anterior</button></div></div>
+    <div style="flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="fCopy" type="button">Copiar notas da etapa anterior</button>${auto ? '<button class="btn sm" id="fAuto" type="button">Voltar tudo para o automático</button>' : ''}</div></div>
     <div class="scroll" style="margin-top:16px"><table><thead><tr><th>Piloto</th>${ATTRS.map(([,l]) => `<th class="at">${l}</th>`).join('')}<th class="at">OVR</th></tr></thead><tbody id="fBody">
-    ${people.map(d => `<tr data-id="${esc(d.id)}"><td>${who(d)}</td>${ATTRS.map(([a]) => `<td><input type="number" min="0" max="99" inputmode="numeric" data-a="${a}" value="${esc((cur[d.id]||{})[a] ?? '')}" aria-label="${esc(d.name)} ${a}"></td>`).join('')}<td class="at"><span class="ovr na">—</span></td></tr>`).join('')}
+    ${people.map(d => `<tr data-id="${esc(d.id)}"><td>${who(d)}</td>${ATTRS.map(([a]) => `<td><input type="number" min="0" max="99" inputmode="numeric" data-a="${a}" value="${esc((cur[d.id]||{})[a] ?? '')}" placeholder="${esc((ph[d.id]||{})[a] ?? '')}" aria-label="${esc(d.name)} ${a}"></td>`).join('')}<td class="at"><span class="ovr na">—</span></td></tr>`).join('')}
     </tbody></table></div>
     <div class="acts"><button class="btn w sm" id="fSave" type="button">Salvar ratings</button><span class="msg" id="fMsg"></span></div>`;
-  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
+  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value || i.placeholder); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
   $('fBody').querySelectorAll('tr').forEach(upd);
   $('fBody').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) upd(tr); });
   $('fRound').addEventListener('change', e => { DRAFT.ctx.fan = e.target.value; runTab('fan'); });
-  $('fCopy').addEventListener('click', () => { const i = keys.indexOf(k); const prevK = keys.slice(0,i).reverse().find(x => (ST.fantasy||{})[x]); if (!prevK) { msg($('fMsg'), false, 'Não há etapa anterior com notas.'); return; } const p = ST.fantasy[prevK]; $('fBody').querySelectorAll('tr').forEach(tr => { const r = p[tr.dataset.id] || {}; tr.querySelectorAll('input').forEach(inp => inp.value = r[inp.dataset.a] ?? ''); upd(tr); }); msg($('fMsg'), true, 'Notas copiadas. Ajuste e salve.'); });
+  $('fCopy').addEventListener('click', () => { const i = keys.indexOf(k); const prevK = keys.slice(0,i).reverse().find(x => FAN[x]); if (!prevK) { msg($('fMsg'), false, 'Não há etapa anterior com notas.'); return; } const p = FAN[prevK]; $('fBody').querySelectorAll('tr').forEach(tr => { const r = p[tr.dataset.id] || {}; tr.querySelectorAll('input').forEach(inp => inp.value = r[inp.dataset.a] ?? ''); upd(tr); }); msg($('fMsg'), true, 'Notas copiadas. Ajuste e salve.'); });
+  if ($('fAuto')) $('fAuto').addEventListener('click', () => { $('fBody').querySelectorAll('input').forEach(i => i.value = ''); $('fBody').querySelectorAll('tr').forEach(upd); msg($('fMsg'), true, 'Tudo no automático. Clique em Salvar ratings para valer.'); });
   $('fSave').addEventListener('click', () => {
     const out = {}; $('fBody').querySelectorAll('tr').forEach(tr => { const r = {}; tr.querySelectorAll('input').forEach(i => { const v = parseInt(i.value, 10); if (isFinite(v)) r[i.dataset.a] = Math.max(0, Math.min(99, v)); }); if (Object.keys(r).length) out[tr.dataset.id] = r; });
     const all = clone(ST.fantasy || {}); if (Object.keys(out).length) all[k] = out; else delete all[k];
