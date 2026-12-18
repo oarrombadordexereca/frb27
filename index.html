@@ -2120,6 +2120,39 @@ function autoNewsAll(){
     }
   }
 
+  /* ---------- pré-temporada: duelos internos, reservas e guia do calendário ---------- */
+  if (!doneRaces.length && firstDated) {
+    const pd = addDays(firstDated.date, -2);
+    const src = fks.length ? F[fks[fks.length - 1]] || {} : {};
+    const ov = d => ovrOf(src[d.id]);
+    // duelos internos
+    const duels = teams.map(t => { const ts = (t.drivers || []).filter(d => d.role !== 'R' && ov(d) != null); if (ts.length < 2) return null; const [a, b] = ts.slice(0, 2).sort((x, y) => ov(y) - ov(x)); return { t, a, b, g: ov(a) - ov(b) }; }).filter(Boolean);
+    if (duels.length >= 3) {
+      const close = duels.slice().sort((x, y) => x.g - y.g), far = close[close.length - 1], c0 = close[0];
+      const diffAt = ATTRS.map(([k]) => ({ k, n: (+(src[c0.a.id] || {})[k] || 0) - (+(src[c0.b.id] || {})[k] || 0) })).filter(x => x.n).sort((x, y) => Math.abs(y.n) - Math.abs(x.n))[0];
+      add('fantasy', 'pre-duel', { o: 5, date: pd, tag: 'Duelo interno', vis: { d: [c0.a.id, c0.b.id], k: 'VS' },
+        title: `Duelos internos: ${c0.a.name} e ${c0.b.name} têm a briga mais equilibrada do grid`,
+        text: `Antes de enfrentar os rivais, cada piloto precisa bater o próprio companheiro de equipe. Pelos ratings do FRB Fantasy, nenhuma dupla começa 2027 tão parelha quanto a da ${c0.t.name}: ${c0.a.name} tem overall ${ov(c0.a)} e ${c0.b.name}, ${ov(c0.b)}.${diffAt ? ` A diferença aparece em ${ATTR_NAME[diffAt.k].toLowerCase()}, onde ${diffAt.n > 0 ? c0.a.name : c0.b.name} leva ${Math.abs(diffAt.n)} ${Math.abs(diffAt.n) > 1 ? 'pontos' : 'ponto'} de vantagem.` : ''}\n\nOutros duelos apertados:\n${close.slice(1, 4).map(x => `${tname(x.t)}: ${x.a.name} (${ov(x.a)}) x ${x.b.name} (${ov(x.b)})`).join('\n')}\n\nNo outro extremo está a ${tname(far.t)}, onde ${far.a.name} (${ov(far.a)}) começa ${far.g} ${far.g > 1 ? 'pontos' : 'ponto'} à frente de ${far.b.name} (${ov(far.b)}). A pista vai dizer se essa distância é real.` });
+    }
+    // reservas de luxo
+    const tit = people.filter(d => d.role !== 'R' && ov(d) != null);
+    const res = people.filter(d => d.role === 'R' && ov(d) != null).sort((a, b) => ov(b) - ov(a));
+    if (res.length && tit.length) {
+      const r0 = res[0], below = tit.filter(d => ov(d) < ov(r0)).length, own = tit.filter(d => d.team === r0.team);
+      add('pilotos', 'pre-res', { o: 4, date: pd, tag: 'Reservas', vis: { d: res.slice(0, Math.min(3, res.length)).map(d => d.id), k: 'RES' },
+        title: below >= 2 ? `Reservas de luxo: ${r0.name} tem overall maior que ${below} titulares do grid` : `${r0.name} é o reserva mais bem avaliado de 2027`,
+        text: `Nem todo talento do grid começa a temporada como titular. ${r0.name}, reserva da ${tname(team(r0.team))}, aparece no FRB Fantasy com overall ${ov(r0)}, acima de ${below} dos ${tit.length} titulares da liga.${own.length ? ` Na própria equipe, os titulares são ${listPt(own.map(d => `${d.name} (${ov(d)})`))}.` : ''}\n\nReservas mais bem avaliados:\n${res.slice(0, 5).map((d, i) => `${posW(i + 1)} ${d.name} (${tname(team(d.team))}) · ${ov(d)}`).join('\n')}\n\n${res.length} reservas estão inscritos para 2027. Com o Direct Market abrindo depois da R3, alguns deles podem virar peças valiosas no mercado.` });
+    }
+    // guia: contagem regressiva para o início
+    const tests = events.filter(e => e.kind === 'test'), sprints = races.filter(r => r.sprint), customs = races.filter(r => r.custom);
+    const laps = races.reduce((s, r) => s + (+r.laps || 0), 0), r1 = races[0];
+    const days = Math.round((Date.parse(firstDated.date) - Date.parse(pd)) / 864e5);
+    const notes = cal.map((e, i) => { if (e.kind !== 'note' || e.tone !== 'gold') return null; const pr = cal.slice(0, i).filter(x => x.kind === 'race').pop(); return e.text + (pr ? ` depois da R${pr.round}` : ''); }).filter(Boolean);
+    add('paddock', 'pre-guide', { o: 3, date: pd, tag: 'Temporada 2027', vis: { t: shuf(rngOf('guide'), teams).slice(0, 6).map(t => t.id), k: 'T-' + days },
+      title: `Faltam ${days} dias: o guia da temporada 2027 da FRB`,
+      text: `A contagem regressiva começou. Em ${days} dias, as ${teams.length} equipes vão para a pista pela primeira vez em 2027, no ${firstDated.name} (${firstDated.circuit}).\n\nPré-temporada: ${tests.length} dias de testes, ${listPt([...new Set(tests.map(inC))])}.${r1 ? `\n\nA temporada abre ${inC(r1)}, no ${r1.circuit}${r1.laps ? `, com ${r1.laps} voltas` : ''}.` : ''} São ${races.length} etapas e ${laps} voltas no total.${sprints.length ? `\n\nSprints: ${listPt(sprints.map(r => `R${r.round} (${r.country})`))}.` : ''}${customs.length ? `\n\nCircuitos exclusivos da FRB: ${listPt(customs.map(r => r.circuit))}.` : ''}${notes.length ? `\n\nMercado:\n${notes.join('\n')}` : ''}\n\nO calendário completo, com datas e Track Info de cada pista, está na aba Calendário.` });
+  }
+
   /* ---------- paddock (role-play) ---------- */
   const prevOf = e => { const i = events.indexOf(e); return i > 0 ? events[i - 1] : null; };
   events.filter(e => dnum(e.date)).forEach(e => {
@@ -2144,8 +2177,10 @@ function autoNewsAll(){
       text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${PART[(hashS(t.id + e.key) + i) % PART.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos dos treinos livres e na Team Performance depois da corrida.'}` });
   });
 
-  return out;
+  return out.filter(n => !AN_RETIRED.has(n.id));
 }
+/* notícias automáticas aposentadas (substituídas por outras, a pedido da liga) */
+const AN_RETIRED = new Set(['auto-fan-0', 'auto-perf-0', 'auto-arr-t1']);
 let AUTO_NEWS = [];
 const anCfg = () => ST.newsAuto || {};
 function autoNewsVisible(){
