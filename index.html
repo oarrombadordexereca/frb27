@@ -313,6 +313,7 @@ th.at{text-align:center}
 .adm .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
 .adm h3{font-size:20px;margin-bottom:6px}
 .adm p.d{margin:0 0 16px;color:var(--mute);font-size:15px}
+.adm ul.d{margin:0 0 16px;padding-left:20px;color:var(--mute);font-size:15px}.adm ul.d li{margin:2px 0}
 .fld{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
 .adm input,.adm select,.adm textarea{width:100%;min-height:42px;padding:8px 10px;border-radius:8px;border:1px solid #3a3150;background:#100c1a;font-size:16px;color:#fff}
 .adm input:focus,.adm select:focus,.adm textarea:focus{outline:2px solid #8b5cf6;outline-offset:0;border-color:transparent}
@@ -1490,6 +1491,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
       <button type="button" data-a="spons">Patrocínios</button>
       <button type="button" data-a="media">Mídia</button>
       <button type="button" data-a="exp">Exportar</button>
+      <button type="button" data-a="sync" id="admSyncTab" hidden>Claude ⇄ Vercel</button>
     </div>
     <div class="box" id="admBox"></div>
   </div></div>
@@ -2650,12 +2652,12 @@ document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev
 function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); }
 
 /* ================= database & uploads ================= */
-let db = null, assets = null, sb = null, BACK = null;
+let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {};
 const setStat = (ok, tx) => { $('admStat').classList.toggle('ok', ok); $('admStatTx').textContent = tx; };
 setStat(false, 'Sem conexão com o banco de dados do site: o que você salvar fica só neste navegador. Use a aba Exportar para gerar o data.js.');
 const friendly = e => { const m = String(e && e.message || e || ''); return /row-level|permission|not authorized|jwt/i.test(m) ? 'esta conta não tem permissão de administrador' : m || 'erro desconhecido'; };
 async function save(key, value){
-  if (BACK === 'claude') { await db.doc('league/' + key).set({ data: value, at: Date.now() }); DBD[key] = value; }
+  if (BACK === 'claude') { const at = Date.now(); await db.doc('league/' + key).set({ data: value, at, src: 'claude' }); DBD[key] = value; CL_EDIT[key] = at; }
   else if (BACK === 'supa') { const { error } = await sb.from('league').upsert({ key, data: value, at: new Date().toISOString() }); if (error) throw new Error(friendly(error)); DBD[key] = value; }
   else { LOCAL[key] = value; try { localStorage.setItem('frb-local5', JSON.stringify(LOCAL)); } catch (e) { throw new Error('o navegador não tem espaço para guardar (imagens grandes?)'); } }
   applyState(); renderAll();
@@ -2715,10 +2717,10 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
       const d = await window.claude.use('db');
       if (!d) return;
       db = d; BACK = 'claude';
-      setStat(true, 'Conectado ao banco de dados do site: o que você salvar aparece para todos que abrem o link do site logados.');
+      setStat(true, 'Você está editando no site do Claude: o que salvar aparece aqui na hora. Para levar as mudanças ao site da Vercel, use a aba Enviar para a Vercel.');
       db.collection('league').onSnapshot(snap => {
-        const n = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) n[s.id] = v.data; });
-        DBD = n; applyState(); renderAll();
+        const n = {}, ce = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) { n[s.id] = v.data; if (v.src === 'claude') ce[s.id] = v.at || 0; } });
+        DBD = n; CL_EDIT = ce; applyState(); renderAll();
       }, () => {});
       try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
       return;
@@ -3122,6 +3124,82 @@ function admExp(){
   $('xTx').value = exportData();
   $('xCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('xTx').value); msg($('xMsg'), true, 'Copiado.'); } catch (e) { $('xTx').select(); msg($('xMsg'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
 }
+
+/* --- Claude ⇄ Vercel: o site do Claude edita e manda as mudanças para a Vercel (copiar e colar) --- */
+const SYNC_KEYS = ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media','dates'];
+const SYNC_NAME = { results:'Resultados', fantasy:'Fantasy', track:'Track Info', news:'Notícias', newsAuto:'Notícias automáticas', teams:'Equipes e pilotos', links:'Links', sponsors:'Patrocínios', media:'Mídia', dates:'Datas' };
+async function mapStr(v, f, memo = new Map()){
+  if (Array.isArray(v)) { const o = []; for (const x of v) o.push(await mapStr(x, f, memo)); return o; }
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = await mapStr(v[k], f, memo); return o; }
+  if (typeof v !== 'string') return v;
+  if (!memo.has(v)) memo.set(v, await f(v));
+  return memo.get(v);
+}
+const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+function admSync(){
+  const box = newBox();
+  if (IN_CLAUDE) {
+    const keys = SYNC_KEYS.filter(k => CL_EDIT[k] && DBD[k] !== undefined);
+    const when = t => t ? new Date(t).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    box.innerHTML = `<h3>Enviar para a Vercel</h3><p class="d">O que você salva aqui aparece na hora no site do Claude. Para o site oficial (Vercel) ficar igual, gere o código abaixo, abra o <a class="lnk" style="padding:0;border:0" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">painel da Vercel</a>, vá na aba <b>Importar do Claude</b>, cole e clique em Aplicar. As imagens enviadas aqui vão junto.</p>
+      ${keys.length ? `<p class="d"><b>Mudanças feitas no Claude ainda não copiadas da Vercel:</b></p><ul class="d">${keys.map(k => `<li>${esc(SYNC_NAME[k] || k)} <small class="mute">· salvo em ${esc(when(CL_EDIT[k]))}</small></li>`).join('')}</ul>
+      <p class="d">A cópia diária da Vercel não apaga estas mudanças enquanto elas forem mais novas que as da Vercel.</p>
+      <div class="acts"><button class="btn w sm" id="syGen" type="button">Gerar código para a Vercel</button><span class="msg" id="syMsg"></span></div>
+      <textarea id="syTx" readonly hidden aria-label="Código para colar no painel da Vercel"></textarea>
+      <div class="acts" id="syActs" hidden><button class="btn w sm" id="syCopy" type="button">Copiar código</button><a class="btn sm" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">Abrir o painel na Vercel →</a><span class="msg" id="syMsg2"></span></div>`
+      : '<div class="empty">Nenhuma mudança feita aqui no Claude. Tudo o que está no site veio da Vercel.</div>'}`;
+    if (!keys.length) return;
+    $('syGen').addEventListener('click', async () => {
+      const m = $('syMsg'); msg(m, true, 'Preparando (incluindo imagens)…'); $('syGen').disabled = true;
+      let miss = 0;
+      const conv = async s => { if (!s.startsWith('/_blob/')) return s; try { const r = await fetch(s); if (!r.ok) throw 0; return await blobToData(await r.blob()); } catch (e) { miss++; return s; } };
+      try {
+        const out = { frb: 'claude-import', v: 1, at: Date.now(), keys: {} };
+        const memo = new Map();
+        for (const k of keys) out.keys[k] = await mapStr(DBD[k], conv, memo);
+        $('syTx').value = JSON.stringify(out); $('syTx').hidden = false; $('syActs').hidden = false;
+        msg(m, !miss, miss ? `Pronto, mas ${miss} imagem(ns) não puderam ir junto: envie de novo pela Vercel.` : 'Pronto. Copie e cole no painel da Vercel.');
+      } catch (e) { msg(m, false, 'Não deu para gerar: ' + (e && e.message || 'erro desconhecido') + '.'); }
+      $('syGen').disabled = false;
+    });
+    box.addEventListener('click', async ev => { if (!ev.target.closest('#syCopy')) return; try { await navigator.clipboard.writeText($('syTx').value); msg($('syMsg2'), true, 'Copiado.'); } catch (e) { $('syTx').select(); msg($('syMsg2'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
+    return;
+  }
+  box.innerHTML = `<h3>Importar do Claude</h3><p class="d">Cole aqui o código gerado na aba <b>Enviar para a Vercel</b> do painel do site do Claude. Antes de aplicar você vê quais partes do site serão trocadas.</p>
+    <textarea id="imTx" aria-label="Código do site do Claude" placeholder='{"frb":"claude-import", …}'></textarea>
+    <div class="acts"><button class="btn sm" id="imChk" type="button">Conferir</button><span class="msg" id="imMsg"></span></div><div id="imPrev"></div>`;
+  let P = null;
+  $('imChk').addEventListener('click', () => {
+    const m = $('imMsg'); $('imPrev').innerHTML = ''; P = null;
+    try { P = JSON.parse($('imTx').value.trim()); } catch (e) { msg(m, false, 'Isso não parece o código do Claude. Copie de novo pelo botão Copiar código.'); return; }
+    if (!P || P.frb !== 'claude-import' || !P.keys || typeof P.keys !== 'object') { P = null; msg(m, false, 'Isso não parece o código do Claude.'); return; }
+    const keys = Object.keys(P.keys).filter(k => SYNC_KEYS.includes(k) && P.keys[k] && typeof P.keys[k] === 'object');
+    if (!keys.length) { P = null; msg(m, false, 'O código não tem nenhuma parte do site.'); return; }
+    P.list = keys;
+    const ch = keys.map(k => ({ k, same: JSON.stringify(P.keys[k]) === JSON.stringify(DBD[k]) }));
+    msg(m, true, 'Código conferido.');
+    $('imPrev').innerHTML = `<p class="d">Gerado no Claude em ${esc(new Date(P.at || 0).toLocaleString('pt-BR'))}. Ao aplicar, estas partes do site da Vercel são substituídas pela versão do Claude:</p><ul class="d">${ch.map(x => `<li>${esc(SYNC_NAME[x.k])}${x.same ? ' <small class="mute">(já está igual)</small>' : ''}</li>`).join('')}</ul>
+      <div class="acts"><button class="btn w sm" id="imGo" type="button">Aplicar na Vercel</button><span class="msg" id="imMsg2"></span></div>`;
+    $('imGo').addEventListener('click', async () => {
+      const m2 = $('imMsg2'); $('imGo').disabled = true;
+      const base = CFG.supabaseUrl.replace(/\/+$/, '') + '/storage/v1/object/public/midia/img/';
+      let up = 0;
+      const conv = async s => {
+        if (s.startsWith('assets/sb/')) return base + s.slice(10);
+        if (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(s)) { const b = await (await fetch(s)).blob(); up++; msg(m2, true, `Enviando imagens… (${up})`); return uploadImg(b, 2000, b.type === 'image/png' ? 'image/png' : 'image/jpeg'); }
+        return s;
+      };
+      try {
+        const memo = new Map();
+        for (const k of P.list) { const v = await mapStr(P.keys[k], conv, memo); msg(m2, true, 'Salvando ' + SYNC_NAME[k] + '…'); await save(k, v); draftDone(k); }
+        TE = null; LE = null; SE = null; ME = null;
+        msg(m2, true, 'Aplicado. O site da Vercel já mostra as mudanças, e o site do Claude recebe a cópia na próxima sincronização diária.');
+        $('imTx').value = '';
+      } catch (e) { msg(m2, false, 'Parou no meio: ' + (e && e.message || 'erro desconhecido') + '. O que já foi salvo continua salvo; tente de novo.'); }
+      $('imGo').disabled = false;
+    });
+  });
+}
 /* --- rascunhos do painel: nada se perde ao trocar de aba, sair da página ou recarregar --- */
 const DRAFT_KEY = 'frb-draft-' + (IN_CLAUDE ? 'c' : SUPA ? 'v' : 'l');
 let DRAFT = { res: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
@@ -3163,7 +3241,7 @@ window.addEventListener('pagehide', () => draftSave(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftSave(true); });
 const runTab = t => { ADM[t](); draftRestoreForm(t, $('admBox')); draftSave(); };
 
-const ADM = { res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
+const ADM = { sync: admSync, res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
 $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; runTab(admTab); });
 
 /* ================= access ================= */
@@ -3191,12 +3269,9 @@ async function checkImport(){
   });
 }
 function openPanel(){
-  if (IN_CLAUDE) {
-    $('admMain').hidden = true; $('admLock').hidden = false; $('lgOut').hidden = true; $('admLock').classList.remove('deny');
-    $('admLockT').textContent = 'O painel da liga fica no site principal';
-    $('admLockP').innerHTML = `Os dados são editados só no site da Vercel, que é o link oficial da liga. Esta versão recebe uma cópia dos dados uma vez por dia. <a class="btn w sm" style="margin-top:12px;display:inline-flex" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">Abrir o painel na Vercel →</a>`;
-    return;
-  }
+  $('admSyncTab').hidden = !IN_CLAUDE && !SUPA;
+  $('admSyncTab').textContent = IN_CLAUDE ? 'Enviar para a Vercel' : 'Importar do Claude';
+  if (admTab === 'sync' && $('admSyncTab').hidden) admTab = 'res';
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
   if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); checkImport(); return; }

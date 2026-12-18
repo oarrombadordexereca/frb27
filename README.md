@@ -23,6 +23,10 @@ O painel fica em `seusite.vercel.app/#painel`. Não existe link para ele no site
 
 Para tirar um admin, apague o e-mail dele da tabela `admins` (Table Editor) e o usuário em Authentication.
 
+## Editar pelo site do Claude
+
+O painel também abre no site hospedado no Claude (`#painel`), só para o dono do artefato. O que é salvo lá aparece na hora no site do Claude. Para levar ao site da Vercel: no Claude, aba **Enviar para a Vercel** > **Gerar código** > **Copiar código**; na Vercel, aba **Importar do Claude** > colar > **Conferir** > **Aplicar na Vercel**. As imagens enviadas no Claude vão junto e são enviadas ao Supabase. A cópia diária Vercel → Claude não apaga um bloco editado no Claude enquanto ele for mais novo que o da Vercel.
+
 ## Como atualizar
 
 Os dados ficam em `data.js`. O Painel da liga (dentro do site hospedado no Claude) gera um `data.js` novo na aba **Exportar**: substitua o arquivo aqui e publique.
