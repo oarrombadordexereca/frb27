@@ -2689,13 +2689,8 @@ function renderFanCards(k, pk){
   const types = `<div class="sp-types">${SPT_ORDER.map(tp => `<div><i style="--a:${SPT[tp].a};--b:${SPT[tp].b}"></i><span><b>${esc(SPT[tp].name)}</b>${esc(SPT[tp].desc)} Bônus: +${SPT[tp].all} em tudo${Object.entries(SPT[tp].ex).map(([a,n]) => `, +${n} ${ATTRS.find(x => x[0]===a)[1]}`).join('')}.</span></div>`).join('')}</div>`;
   const note = `<p class="fan-note">Cartas especiais são extras: o piloto ganha uma nova carta, com overall e atributos maiores, quando consegue um grande resultado. A carta original dele não muda. O bônus parte das notas que ele tinha ao chegar naquele GP.</p>`;
   if (list.length) { FC_LIST = list.map(spItem); box.innerHTML = note + `<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div><h3 style="margin:34px 0 12px;font-size:18px">Tipos de carta especial</h3>${types}`; return; }
-  // ainda sem resultados: mostra um exemplo de cada tipo, com o melhor piloto do Fantasy
-  const ks = fanKeys(), lk = ks[ks.length-1], cur = lk ? (ST.fantasy||{})[lk] || {} : {};
-  const top = people.filter(d => ovrOf(cur[d.id]) != null).sort((a, b) => ovrOf(cur[b.id]) - ovrOf(cur[a.id]));
-  const ev = races[0];
-  FC_LIST = ev ? SPT_ORDER.filter(tp => fSp === 'all' || tp === fSp).map((tp, i) => { const d = top[i % Math.max(1, top.length)]; if (!d) return null; const base = cur[d.id], T = SPT[tp], r = {};
-    ATTRS.forEach(([a]) => { const v = +base[a] || 0; r[a] = v ? Math.min(99, v + T.all + (T.ex[a] || 0)) : 0; }); return { d, r, sp: { type: tp, e: ev, base, r, id: d.id, demo: 1 }, demo: 1 }; }).filter(Boolean) : [];
-  box.innerHTML = note + `<div class="empty" style="margin-bottom:22px"><b>Nenhuma carta especial ainda.</b>Elas aparecem sozinhas quando os resultados forem lançados no painel. Abaixo, um exemplo de como fica cada tipo.</div>${FC_LIST.length ? `<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i, true)).join('')}</div>` : ''}<h3 style="margin:34px 0 12px;font-size:18px">Tipos de carta especial</h3>${types}`;
+  FC_LIST = [];
+  box.innerHTML = note + `<div class="empty" style="margin-bottom:22px"><b>Nenhuma carta especial ainda.</b>Elas aparecem sozinhas quando os resultados forem lançados no painel.</div><h3 style="margin:34px 0 12px;font-size:18px">Tipos de carta especial</h3>${types}`;
 }
 
 /* ---------- abertura do pacote em tela cheia ---------- */
