@@ -1393,6 +1393,8 @@ tr.fcrow:hover td{background:#ffffff06}
 .pk.rev .pk-acts{opacity:1}
 .pk-acts .btn{min-height:40px;font-size:14px}
 .pk .fc.lg{cursor:grab;transition:transform .15s}
+.pk .fc.lg{--w:min(330px,76vw,max(170px,calc((100dvh - 250px) / 1.42)))}
+.pk{overflow-y:auto}
 .pk-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:8;font-size:13px;color:#ffffffa0;background:none;border:0;cursor:pointer;text-decoration:underline}
 .pk.rev .pk-skip{display:none}
 @keyframes pkSpin{to{rotate:1turn}}
@@ -2640,7 +2642,7 @@ function fcard(d, r, o = {}){
     <div class="fc-sh"><div class="fc-tc"></div><span class="fc-wm">27</span></div>
     <svg class="fc-rim" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="${FCM_D}" transform="translate(3.4 4.6) scale(.932)"/></svg>
     ${sp ? `<div class="fc-ev"><span>${flag(sp.e.cc)}${esc(T.tag)} · R${esc(sp.e.round)}</span></div>` : ''}${up ? `<span class="fc-up">▲ +${up}</span>` : ''}
-    <div class="fc-l"><b class="fc-ovr" data-v="${ov}">${ov || '–'}</b><span class="fc-pos">${T ? esc(T.pos) : d.role === 'R' ? 'RES' : 'PIL'}</span>${tlogo(t, 'tl')}<img class="lg27" src="assets/logo-frb27.png" alt=""></div>
+    <div class="fc-l"><b class="fc-ovr" data-v="${ov}">${ov || '–'}</b><span class="fc-pos">OVR</span>${tlogo(t, 'tl')}<img class="lg27" src="assets/logo-frb27.png" alt=""></div>
     <div class="fc-ph">${ph}</div>
     <div class="fc-nm">${esc(d.name)}</div>
     <div class="fc-at">${at}<i></i></div>
@@ -2737,6 +2739,7 @@ function openPack(list, i, anim = true){
   $('pk').hidden = false; document.documentElement.classList.add('pk-open');
   pkRender(anim); $('pkX').focus();
 }
+['pk','lbx'].forEach(id => { const el = $(id); if (el && el.parentElement !== document.body) document.body.appendChild(el); });
 function closePack(){ pkClear(); $('pk').hidden = true; document.documentElement.classList.remove('pk-open'); if (PK.last && PK.last.focus) PK.last.focus(); }
 const pkGo = dir => { PK.i = (PK.i + dir + PK.list.length) % PK.list.length; pkRender(false); };
 $('pkX').addEventListener('click', closePack);
