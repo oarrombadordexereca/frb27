@@ -1225,6 +1225,271 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .tp-d.lt .ph img,.tp-d.lt .ph svg{filter:drop-shadow(0 10px 18px #0003)}
 .tp-hero.lt .nk{color:#15151ebf}
 .tp-hero.lt .eyebrow{color:#15151ebf}
+
+/* ===== Próximo GP: traçado + bandeira ao fundo ===== */
+.nextc{position:relative;overflow:hidden;isolation:isolate}
+.nx-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.nx-fl{position:absolute;right:-18%;top:-12%;width:92%;height:70%;opacity:.2;transform:skewX(-14deg) rotate(-6deg);-webkit-mask-image:linear-gradient(200deg,#000 20%,transparent 78%);mask-image:linear-gradient(200deg,#000 20%,transparent 78%);filter:saturate(1.2)}
+.nx-fl svg{width:100%;height:100%}
+.nx-fl::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 6px,#0d062466 6px 8px)}
+.nx-tr{position:absolute;right:16px;top:52px;width:44%;opacity:.92}
+.nextc>.ev,.nextc>.cty{max-width:54%}
+.nx-tr .trk{width:100%;height:auto;overflow:visible}
+.trk .tb{fill:none;stroke:#ffffff1c;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.trk .tl{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:trDraw 2.4s .25s var(--ease) forwards;filter:drop-shadow(0 0 6px #ffffff88)}
+.trk .sf{stroke:#e8102a;stroke-width:4;stroke-linecap:round}
+.trk .car{fill:#e8102a;filter:drop-shadow(0 0 6px #e8102a)}
+.trk image{opacity:.95}
+@keyframes trDraw{to{stroke-dashoffset:0}}
+.nextc .lbl,.nextc .cty,.nextc .ev,.nextc .cd,.nextc .meta,.nextc .lnk{position:relative}
+.nextc .meta div{background:#130a32e6}
+.nx-cap{position:absolute;right:16px;top:calc(6% + 6px);font-size:11px;font-weight:700;letter-spacing:.08em;color:#ffffff73;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.trk .tl{animation:none;stroke-dashoffset:0}.trk .car{display:none}}
+.cal-next{margin-bottom:28px}
+.cal-next .nextc{max-width:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:32px;padding:clamp(20px,3vw,32px)}
+.cal-next .nextc>*{grid-column:1}
+.cal-next .nx-tr{right:3%;top:50%;width:min(42%,500px);transform:translateY(-50%)}
+.cal-next .nextc>.ev,.cal-next .nextc>.cty{max-width:none}
+.cal-next .nx-fl{width:60%;height:100%;top:0;right:-8%}
+.cal-next .nx-cap{top:18px;right:24px}
+@media(max-width:760px){.cal-next .nextc{grid-template-columns:1fr}.cal-next .nx-tr{top:56px;transform:none;width:44%;right:16px}.cal-next .nextc>.ev,.cal-next .nextc>.cty{max-width:54%}}
+.ti-map{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;background:radial-gradient(circle at 70% 50%,#6a00f41f,transparent 60%),#14121b!important}
+.ti-map .trk{width:min(100%,330px);height:auto;justify-self:center}
+.ti-map .trk .tl{stroke-width:3}
+.ti-map p{font-size:12.5px!important;color:var(--mute)!important}
+@media(max-width:700px){.ti-map{grid-template-columns:1fr}}
+
+/* ===== Carta FIFA do Fantasy ===== */
+.fc{--w:236px;--ink:#3b2a0a;--ink2:#5c4413;--bgA:#fbedb6;--bgB:#e2be62;--bgC:#b98d35;--rim:#fff4c4;--glow:#f5c54266;
+  position:relative;width:var(--w);aspect-ratio:100/142;flex:none;font-size:calc(var(--w) * 16 / 236);color:var(--ink);user-select:none;filter:drop-shadow(0 calc(var(--w)*.04) calc(var(--w)*.07) #0008)}
+.fc-sh{position:absolute;inset:0;-webkit-mask:var(--fcm) center/100% 100% no-repeat;mask:var(--fcm) center/100% 100% no-repeat;overflow:hidden;
+  background:linear-gradient(158deg,var(--bgA) 0%,var(--bgB) 38%,var(--bgC) 70%,var(--bgA) 100%)}
+.fc-sh::before{content:"";position:absolute;inset:-20%;background:
+   repeating-linear-gradient(118deg,#ffffff00 0 10%,#ffffff2a 10% 11%,#ffffff00 11% 18%,#00000012 18% 19%),
+   radial-gradient(ellipse at 75% 18%,#ffffff6b,transparent 45%);mix-blend-mode:overlay}
+.fc-sh::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff8c 45%,transparent 60%);background-size:260% 100%;background-position:160% 0;transition:background-position .9s var(--ease)}
+.fc:hover .fc-sh::after,.fc.shine .fc-sh::after{background-position:-60% 0}
+.fc-wm{position:absolute;left:-8%;bottom:16%;font:900 calc(var(--w)*.5)/1 'Nunito',var(--f);letter-spacing:-.06em;color:#ffffff22;transform:skewX(-10deg);pointer-events:none}
+.fc-tc{position:absolute;right:-12%;top:4%;width:62%;height:56%;background:var(--tc,#888);opacity:.28;transform:skewX(-16deg);-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+.fc-rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fc-rim path{fill:none;stroke:var(--rim);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.fc-rim path+path{stroke:#00000026;stroke-width:1}
+.fc-l{position:absolute;left:10.5%;top:11%;display:grid;justify-items:center;gap:.18em;width:22%;z-index:2}
+.fc-ovr{font:800 2.9em/0.92 var(--f);letter-spacing:-.05em}
+.fc-pos{font-weight:800;font-size:1.05em;letter-spacing:.02em;margin-top:.1em}
+.fc-l .tl{width:1.9em;height:1.9em;object-fit:contain;margin-top:.35em;filter:drop-shadow(0 1px 2px #0004)}
+.fc-l .lg27{width:2.3em;height:auto;opacity:.85;margin-top:.15em}
+.fc-l .lgfl{width:1.9em;height:1.25em;border-radius:2px;margin-top:.3em;box-shadow:0 0 0 1px #0002}
+.fc-ph{position:absolute;right:3%;top:5%;width:72%;height:46%;display:grid;align-items:end;justify-items:center;z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 99%);mask-image:linear-gradient(180deg,#000 72%,transparent 99%)}
+.fc-ph img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 8px #0005)}
+.fc-ph svg{width:72%;height:auto;opacity:.75}
+.fc-ph .ini{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 2.6em/1 var(--f);background:#0000001a;color:var(--ink2);margin-bottom:12%}
+.fc-nm{position:absolute;left:8%;right:8%;top:51.5%;text-align:center;font:800 1.42em/1 var(--f);letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.32em;z-index:2}
+.fc-nm::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;background:currentColor;opacity:.3}
+.fc-at{position:absolute;left:12%;right:12%;top:61%;display:grid;grid-template-columns:1fr 1px 1fr;column-gap:7%;z-index:2}
+.fc-at>i{background:currentColor;opacity:.25;grid-row:1/4;grid-column:2}
+.fc-at div{display:flex;align-items:baseline;gap:.32em;font-size:1.04em;line-height:1.36}
+.fc-at div:nth-of-type(3n+1){grid-row:1}.fc-at div:nth-of-type(3n+2){grid-row:2}.fc-at div:nth-of-type(3n){grid-row:3}
+.fc-at div:nth-of-type(-n+3){grid-column:1}.fc-at div:nth-of-type(n+4){grid-column:3}
+.fc-at b{font-weight:800;min-width:1.35em;text-align:right;font-variant-numeric:tabular-nums}
+.fc-at span{font-weight:500;opacity:.9}
+.fc-at sup{font-size:.6em;font-weight:800;color:#0a7a3a;margin-left:.05em}
+.fc-ft{position:absolute;left:0;right:0;bottom:7.4%;display:flex;justify-content:center;align-items:center;gap:.4em;font-weight:800;font-size:.62em;letter-spacing:.1em;text-transform:uppercase;opacity:.75;z-index:2}
+.fc-ft img{height:1.6em;width:auto}
+.fc-up{position:absolute;right:9%;top:6.5%;z-index:3;background:#0a8a44;color:#fff;font-weight:800;font-size:.72em;padding:.18em .5em;border-radius:99px;box-shadow:0 2px 8px #0005}
+/* tiers */
+.fc.t-silver{--ink:#262b33;--ink2:#4c5563;--bgA:#f7f9fc;--bgB:#cfd6df;--bgC:#9aa5b3;--rim:#ffffff;--glow:#d9e2ee66}
+.fc.t-bronze{--ink:#3b200c;--ink2:#6a3e1c;--bgA:#f6d2ae;--bgB:#d39a68;--bgC:#9b5c2f;--rim:#ffe1c2;--glow:#d39a6866}
+/* especiais */
+.fc.sp{--ink:#fff;--ink2:#ffffffcc}
+.fc.sp .fc-sh::before{background:
+   repeating-linear-gradient(118deg,#ffffff00 0 7%,#ffffff14 7% 7.6%,#ffffff00 7.6% 15%),
+   radial-gradient(ellipse at 70% 22%,var(--hl,#ffffff55),transparent 50%),
+   radial-gradient(ellipse at 20% 100%,var(--hl2,#0000),transparent 55%);mix-blend-mode:screen}
+.fc.sp .fc-at sup{color:var(--acc,#fff)}
+.fc.sp .fc-nm::after{background:var(--acc,#fff);opacity:.8}
+.fc.sp .fc-ovr,.fc.sp .fc-pos{color:var(--acc,#fff)}
+.fc.sp .fc-ft{opacity:1;color:var(--acc,#fff)}
+.fc.sp .fc-wm{color:#ffffff10}
+.fc.s-win{--bgA:#2a2418;--bgB:#0e0d0b;--bgC:#050505;--rim:#f5d37a;--acc:#f5d37a;--hl:#f5c54255;--hl2:#f5c54233;--glow:#f5c54299}
+.fc.s-hat{--bgA:#6b0010;--bgB:#14070a;--bgC:#000;--rim:#ffd75e;--acc:#ffd75e;--hl:#ff2a4d66;--hl2:#ffd75e40;--glow:#ff2a4d99}
+.fc.s-pole{--bgA:#8a3dff;--bgB:#3a00b0;--bgC:#12003d;--rim:#d6b8ff;--acc:#e8d7ff;--hl:#c39bff77;--glow:#8a3dff99}
+.fc.s-pod{--bgA:#2a8bd6;--bgB:#0b3f73;--bgC:#061a33;--rim:#bfe6ff;--acc:#d6f0ff;--hl:#7fd3ff66;--glow:#2a8bd699}
+.fc.s-fl{--bgA:#ff4fb8;--bgB:#a0005e;--bgC:#33001f;--rim:#ffc2e6;--acc:#ffe0f2;--hl:#ff9bd766;--glow:#ff4fb899}
+.fc.s-hero{--bgA:#ff9a1f;--bgB:#c43b00;--bgC:#3a0e00;--rim:#ffd29a;--acc:#fff0d6;--hl:#ffd16b77;--glow:#ff7a0099}
+.fc.s-first{--bgA:#6df0a8;--bgB:#119a55;--bgC:#043019;--rim:#c9ffe0;--acc:#eafff3;--hl:#b6ffd666;--glow:#3ee08999}
+.fc.s-sprint{--bgA:#3fe0ff;--bgB:#0077a8;--bgC:#00233a;--rim:#c4f4ff;--acc:#e6fbff;--hl:#9cf0ff66;--glow:#00c8ff99}
+.fc.sp .fc-ev{position:absolute;left:10%;right:10%;top:-1%;z-index:3;display:flex;justify-content:center}
+.fc-ev span{display:inline-flex;align-items:center;gap:.35em;font-weight:800;font-size:.6em;letter-spacing:.08em;text-transform:uppercase;padding:.3em .8em;border-radius:99px;background:var(--rim);color:#111;white-space:nowrap;box-shadow:0 2px 10px #0006}
+.fc-ev .flag{width:1.5em;height:1em;border-radius:1px}
+.fc.sm{--w:176px}
+.fc.xs{--w:132px}
+.fc.lg{--w:min(330px,76vw)}
+/* galeria */
+.fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:26px 18px;justify-items:center;margin-top:8px}
+.fcg .fc{--w:184px;cursor:pointer;transition:transform .35s var(--ease)}
+.fcg .fc:hover{transform:translateY(-6px) rotate(-1deg)}
+button.fcb{all:unset;cursor:pointer;display:grid;justify-items:center;gap:8px;border-radius:12px}
+button.fcb:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.fcb .cap{font-size:12.5px;color:#bfe9d0;text-align:center;line-height:1.3}
+.fcb .cap b{display:block;color:#fff;font-size:13.5px}
+.fcg .demo{opacity:.86}
+.fcg .demo .cap::before{content:"Exemplo";display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#ffffff1f;border-radius:99px;padding:2px 8px;margin-bottom:4px}
+.sp-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:6px 0 26px}
+.sp-types div{display:grid;grid-template-columns:14px 1fr;gap:4px 10px;align-items:start;background:#101a15;border:1px solid #1f4a33;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#cfeedd}
+.sp-types i{width:14px;height:14px;border-radius:4px;margin-top:3px;background:linear-gradient(135deg,var(--a),var(--b))}
+.sp-types b{color:#fff;font-size:14.5px;display:block}
+.fan-note{color:#9fd8b8;font-size:14px;margin:-6px 0 18px;max-width:80ch}
+.fan .tabs{flex-wrap:wrap}
+tr.fcrow{cursor:pointer}
+tr.fcrow:hover td{background:#ffffff06}
+.fc-open{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:30px;height:38px;border-radius:5px;background:linear-gradient(160deg,#c9ffd9,#3ee089);color:#062615;font-size:11px;font-weight:800;box-shadow:0 2px 8px #0005;transition:transform .2s var(--ease)}
+.fc-open:hover{transform:translateY(-2px) rotate(-4deg)}
+.fc-open:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.spb{display:inline-flex;gap:3px;margin-right:10px;vertical-align:middle}
+.spb i{width:9px;height:12px;border-radius:2px;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 0 0 1px #0006}
+
+/* ===== Abertura do pacote (tela cheia) ===== */
+.pk{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,var(--glow,#3ee08955),transparent 55%),#050807f2;backdrop-filter:blur(6px);overflow:hidden}
+.pk[hidden]{display:none}
+.pk-rays{position:absolute;left:50%;top:46%;width:180vmax;height:180vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,#ffffff10 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%);opacity:0;animation:pkSpin 40s linear infinite}
+.pk.rev .pk-rays{opacity:1;transition:opacity .8s}
+.pk-stage{position:relative;display:grid;justify-items:center;gap:22px;perspective:1200px}
+.pk-flip{position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.9,.25,1.15)}
+.pk-flip.back{transform:rotateY(180deg) scale(.85)}
+.pk-flip.hide{opacity:0;transform:rotateY(180deg) scale(.5)}
+.pk-flip{transition:transform 1s cubic-bezier(.2,.9,.25,1.15),opacity .35s}
+.pk-flip>.fc{backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:none}
+.pk-flip.done>.fc{filter:drop-shadow(0 20px 40px #000c)}
+.pk-cb{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-mask:var(--fcm) center/100% 100% no-repeat;mask:var(--fcm) center/100% 100% no-repeat;background:radial-gradient(circle at 50% 40%,#2a1a6a,#0b0620 70%);display:grid;place-items:center}
+.pk-cb img{width:52%;opacity:.9;filter:drop-shadow(0 0 14px #7b00ff)}
+.pk-cb::before{content:"";position:absolute;inset:6%;border:2px solid #7b00ff88;-webkit-mask:var(--fcm) center/100% 100% no-repeat;mask:var(--fcm) center/100% 100% no-repeat}
+.pk-pack{position:absolute;left:50%;top:50%;width:min(270px,64vw);aspect-ratio:3/4.4;translate:-50% -54%;border-radius:14px;z-index:5;
+  background:linear-gradient(160deg,var(--pa,#fbedb6),var(--pb,#c9a24a) 55%,var(--pa,#fbedb6));box-shadow:0 30px 80px #000a,inset 0 0 0 2px #ffffff55;display:grid;place-items:center;overflow:hidden}
+.pk-pack::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffffaa 48%,transparent 60%);background-size:250% 100%;animation:ovShine 1.6s infinite}
+.pk-pack::after{content:"";position:absolute;left:0;right:0;top:14%;height:6px;background:repeating-linear-gradient(90deg,#0003 0 8px,transparent 8px 14px)}
+.pk-pack img{width:58%;filter:drop-shadow(0 4px 12px #0006);position:relative}
+.pk-pack b{position:absolute;bottom:9%;font-size:13px;font-weight:800;letter-spacing:.14em;color:#1a1206;text-transform:uppercase}
+.pk-pack.in{animation:pkDrop .7s cubic-bezier(.2,.9,.3,1.3) both,pkShake .5s .75s ease-in-out 2}
+.pk-pack.out{animation:pkOut .45s ease-in forwards}
+.pk-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff,var(--glow,#fff0) 35%,transparent 70%);opacity:0;pointer-events:none;z-index:6}
+.pk-flash.on{animation:pkFlash .9s ease-out}
+.pk-wo{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
+.pk-wo>div{position:absolute;display:grid;justify-items:center;gap:10px;opacity:0;font-weight:800;color:#fff;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:-.02em}
+.pk-wo .flag{width:min(160px,40vw);height:auto;border-radius:6px;box-shadow:0 10px 40px #000a}
+.pk-wo img{width:min(150px,38vw);height:min(150px,38vw);object-fit:contain;filter:drop-shadow(0 8px 30px #000)}
+.pk-wo small{display:block;font-size:.5em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.pk-wo>div.on{animation:pkWo 1.1s var(--ease) both}
+.pk-info{text-align:center;color:#fff;opacity:0;transition:opacity .5s .3s;max-width:min(520px,90vw)}
+.pk.rev .pk-info{opacity:1}
+.pk-info h3{font-size:clamp(20px,3vw,28px)}
+.pk-info p{margin:6px 0 0;color:#d5e7dc;font-size:14.5px}
+.pk-x,.pk-nav{position:absolute;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.pk-x:hover,.pk-nav:hover{background:#ffffff30}
+.pk-x{top:max(16px,env(safe-area-inset-top));right:16px}
+.pk-nav{top:50%;translate:0 -50%}.pk-nav.p{left:max(12px,2vw)}.pk-nav.n{right:max(12px,2vw)}
+.pk-nav[hidden]{display:none}
+.pk-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;transition:opacity .4s .5s}
+.pk.rev .pk-acts{opacity:1}
+.pk-acts .btn{min-height:40px;font-size:14px}
+.pk .fc.lg{cursor:grab;transition:transform .15s}
+.pk-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:8;font-size:13px;color:#ffffffa0;background:none;border:0;cursor:pointer;text-decoration:underline}
+.pk.rev .pk-skip{display:none}
+@keyframes pkSpin{to{rotate:1turn}}
+@keyframes pkDrop{from{transform:translateY(-70vh) rotate(-12deg) scale(.7);opacity:0}}
+@keyframes pkShake{25%{transform:rotate(-3deg) scale(1.02)}75%{transform:rotate(3deg) scale(1.03)}}
+@keyframes pkOut{to{transform:scale(1.35);opacity:0;filter:brightness(3)}}
+@keyframes pkFlash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes pkWo{0%{opacity:0;transform:scale(.6) translateY(20px)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.25)}}
+html.pk-open{overflow:hidden}
+
+/* ===== Comparador de pilotos ===== */
+.cmp-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end;margin-bottom:22px}
+.cmp-pick label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.cmp-pick select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
+.cmp-pick .sw{all:unset;cursor:pointer;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:18px}
+.cmp-pick .sw:hover{background:#fff;color:#1d0753}
+.cmp-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;min-height:clamp(220px,30vw,340px);isolation:isolate}
+.cmp-side{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#000));padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;justify-content:flex-end;color:var(--fg,#fff)}
+.cmp-side.b{text-align:right;align-items:flex-end;background:linear-gradient(225deg,var(--c),color-mix(in srgb,var(--c) 45%,#000))}
+.cmp-side .ph{position:absolute;bottom:0;width:62%;height:96%;z-index:-1;display:grid;align-items:end;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+.cmp-side.a .ph{right:2%}.cmp-side.b .ph{left:2%}
+.cmp-side .ph img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.cmp-side .ph svg{width:80%;margin-inline:auto}
+.cmp-side .lg{position:absolute;top:8%;width:38%;opacity:.16;z-index:-2}
+.cmp-side.a .lg{left:-4%}.cmp-side.b .lg{right:-4%}
+.cmp-side .lg img{width:100%}
+.cmp-side h2{font-size:clamp(26px,4.4vw,54px)}
+.cmp-side .tm{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-top:6px;opacity:.9}
+.cmp-side .tm .tlogo{height:22px;width:auto}
+.cmp-side .big{font:800 clamp(30px,4vw,48px)/1 var(--f);letter-spacing:-.04em;margin-bottom:8px}
+.cmp-side .big small{font-size:.38em;font-weight:700;letter-spacing:0;opacity:.8;margin-left:6px}
+.cmp-vs{position:absolute;left:50%;top:50%;translate:-50% -50%;width:clamp(54px,7vw,84px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#0c0a12;border:3px solid #fff;font:800 clamp(18px,2.4vw,28px)/1 var(--f);z-index:2;box-shadow:0 10px 40px #000a}
+.cmp-tbl{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cmp-sec{padding:12px 18px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:#ffffff06;border-bottom:1px solid var(--line)}
+.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(0,1fr);align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #ffffff0d}
+.cmp-row:last-child{border-bottom:0}
+.cmp-row .l{font-size:13.5px;color:var(--mute);text-align:center;font-weight:600}
+.cmp-row .v{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.cmp-row .v.b{grid-template-columns:1fr auto}
+.cmp-row .v b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;min-width:2.6ch;text-align:center}
+.cmp-row .v.a{grid-template-columns:1fr auto}.cmp-row .v.a b{order:2}.cmp-row .v.a .bar{order:1;justify-self:end}
+.cmp-row .bar{height:8px;border-radius:99px;background:#ffffff10;width:100%;display:flex;overflow:hidden}
+.cmp-row .v.a .bar{justify-content:flex-end}
+.cmp-row .bar i{display:block;height:100%;border-radius:99px;background:var(--c);opacity:.5;transition:width .8s var(--ease)}
+.cmp-row .v.win b{color:#fff}.cmp-row .v.win .bar i{opacity:1;box-shadow:0 0 12px var(--c)}
+.cmp-row .v:not(.win) b{color:#ffffffa8}
+.cmp-cards{display:flex;justify-content:center;gap:clamp(14px,4vw,48px);flex-wrap:wrap;margin-top:26px}
+.cmp-cards>div{display:grid;justify-items:center;gap:10px}
+.cmp-cards .btn{min-height:38px;font-size:13.5px}
+.cmp-h2h{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.cmp-h2h>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.cmp-h2h h4{font-size:14px;color:var(--mute);font-weight:700;margin-bottom:10px}
+.cmp-h2h .sc{display:flex;justify-content:space-between;align-items:baseline;font:800 34px/1 var(--f)}
+.cmp-h2h .sc span{font-size:13px;color:var(--mute);font-weight:600}
+.cmp-h2h .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff10;margin-top:10px}
+.cmp-h2h .bar i{display:block;height:100%}
+.cmp-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:9px 16px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff30;transition:background .2s}
+.cmp-link:hover{background:#ffffff26}
+@media(max-width:700px){.cmp-pick{grid-template-columns:1fr 1fr}.cmp-pick .sw{display:none}.cmp-side .ph{width:86%;opacity:.55}.cmp-side h2{font-size:22px}.cmp-row{grid-template-columns:1fr auto 1fr;padding:10px 12px;gap:8px}.cmp-row .l{font-size:12px;max-width:96px}.cmp-row .bar{display:none}.cmp-h2h{grid-template-columns:1fr}}
+
+/* ===== Gráfico do campeonato ===== */
+.cc{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.cc-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cc-hd h2{font-size:clamp(22px,2.6vw,30px)}
+.cc-hd p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.cc .tabs{margin:0}
+.cc-lg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.cc-lg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:#fff;transition:opacity .2s,background .2s}
+.cc-lg button img{width:18px;height:18px;object-fit:contain}
+.cc-lg button i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+.cc-lg button i.ds{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 6px)}
+.cc-lg button.off{opacity:.38}
+.cc-lg button:not(.off){background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.cc-lg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cc-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cc-tools button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--mute);padding:4px 10px;border-radius:99px;background:#ffffff0d}
+.cc-tools button:hover{color:#fff}
+.cc-cv{position:relative}
+.cc-cv svg{width:100%;height:auto;display:block;overflow:visible}
+.cc-cv .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s,stroke-width .2s}
+.cc-cv.hl .ln{opacity:.14}.cc-cv.hl .ln.hot{opacity:1;stroke-width:4}
+.cc-cv .dt{transition:opacity .2s}.cc-cv.hl .dt{opacity:.14}.cc-cv.hl .dt.hot{opacity:1}
+.cc-cv .ln.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:trDraw 1.4s var(--ease) forwards}
+.cc-tip{position:absolute;pointer-events:none;background:#0c0a12f2;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;min-width:180px;box-shadow:0 10px 30px #0009;z-index:3}
+.cc-tip h5{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:700}
+.cc-tip div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;line-height:1.55}
+.cc-tip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.cc-tip b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.cc-cv .ln.draw{animation:none;stroke-dashoffset:0}.pk-pack,.pk-flip{animation:none!important;transition:none!important}}
+.fc-open.t-gold{background:linear-gradient(160deg,#fbedb6,#c9a24a);color:#3b2a0a}
+.fc-open.t-silver{background:linear-gradient(160deg,#f7f9fc,#9aa5b3);color:#262b33}
+.fc-open.t-bronze{background:linear-gradient(160deg,#f6d2ae,#9b5c2f);color:#3b200c}
+.fc-open{-webkit-mask:var(--fcm) center/100% 100% no-repeat;mask:var(--fcm) center/100% 100% no-repeat;border-radius:0}
+
+.nx-fl .flag{width:100%;height:100%;border-radius:0;box-shadow:none}
+.fc:not(.sp) .lg27{filter:brightness(0);opacity:.5}
+.fc.sp .lg27{opacity:.9}
 </style>
 </style>
 </head>
@@ -1324,6 +1589,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
 <g class="orbit" transform="rotate(-18 200 200)"><ellipse cx="200" cy="200" rx="196" ry="64" fill="none" stroke="#ffffff38" stroke-dasharray="3 6"/><circle r="5" fill="#fff"><animateMotion dur="9s" repeatCount="indefinite" path="M4 200a196 64 0 1 0 392 0a196 64 0 1 0 -392 0" rotate="0"/></circle></g>
 </svg></div><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Calendário</h1><p>Três dias de testes de pré-temporada e 13 etapas oficiais, com sprints em Suzuka, Silverstone e Nürburgring. Toque em uma etapa para ver o Track Info e os resultados.</p></div></div>
   <div class="sec"><div class="wrap">
+    <div class="cal-next" id="calNext"></div>
     <div class="tabs" id="calTabs">
       <button type="button" data-f="all" class="on">Tudo</button>
       <button type="button" data-f="race">Etapas</button>
@@ -1361,6 +1627,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
     <div id="standFx"></div>
     <div class="tbl scroll" id="standings"></div>
     <p class="hint" id="ptsHint"></p>
+    <div class="cc" id="champChart"></div>
   </div></div>
 </section>
 
@@ -1380,12 +1647,18 @@ a.fxd-a:hover .nm{text-decoration:underline}
 
 <!-- PILOTOS -->
 <section class="view" id="v-pilotos">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Pilotos</h1><p>Os titulares do grid e os reservas de cada equipe.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Pilotos</h1><p>Os titulares do grid e os reservas de cada equipe.</p><p style="margin-top:18px"><a class="cmp-link" href="#comparar">⇄ Comparar dois pilotos</a></p></div></div>
   <div class="sec"><div class="wrap">
     <div class="drivers" id="driverGrid"></div>
     <div class="shead" style="margin-top:48px"><h2>Reservas</h2></div>
     <div class="drivers" id="reserveGrid"></div>
   </div></div>
+</section>
+
+<!-- COMPARADOR -->
+<section class="view" id="v-comparar">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Comparar pilotos</h1><p>Escolha dois pilotos e veja a temporada lado a lado: campeonato, duelos diretos e as notas do FRB Fantasy.</p></div></div>
+  <div class="sec"><div class="wrap" id="cmpBox"></div></div>
 </section>
 
 <!-- TEAM PERFORMANCE -->
@@ -1437,6 +1710,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
     <div class="md-grid" id="mdGal"></div>
   </div></div>
 </section>
+<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Carta do FRB Fantasy"><div class="pk-rays" aria-hidden="true"></div><div class="pk-flash" id="pkFlash" aria-hidden="true"></div><div class="pk-wo" id="pkWo" aria-hidden="true"></div><div class="pk-pack" id="pkPack" hidden aria-hidden="true"><img src="assets/logo-frb27.png" alt=""><b></b></div><button type="button" class="pk-x" id="pkX" aria-label="Fechar">✕</button><button type="button" class="pk-nav p" id="pkP" aria-label="Carta anterior">‹</button><button type="button" class="pk-nav n" id="pkN" aria-label="Próxima carta">›</button><div class="pk-stage" id="pkStage"></div><button type="button" class="pk-skip" id="pkSkip">Pular animação</button></div>
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true" aria-label="Foto"><button type="button" class="lbx-x" id="lbxX" aria-label="Fechar">✕</button><button type="button" class="lbx-p" id="lbxP" aria-label="Foto anterior">‹</button><figure><img id="lbxImg" alt=""><figcaption id="lbxCap"></figcaption></figure><button type="button" class="lbx-n" id="lbxN" aria-label="Próxima foto">›</button></div>
 
 <!-- FANTASY -->
@@ -1448,7 +1722,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
   </div></div>
   <div class="sec"><div class="wrap">
     <div class="fan-bar">
-      <div class="tabs" style="margin:0"><button id="ftab-d" type="button" class="on">Pilotos</button><button id="ftab-t" type="button">Equipes</button></div>
+      <div class="tabs" style="margin:0" id="fTabs"><button id="ftab-d" type="button" data-t="d" class="on">Pilotos</button><button id="ftab-t" type="button" data-t="t">Equipes</button><button id="ftab-c" type="button" data-t="c">Cartas</button><button id="ftab-s" type="button" data-t="s">Especiais</button></div>
       <div class="step"><button id="fPrev" type="button" aria-label="Etapa anterior">‹</button><span id="fLbl"></span><button id="fNext" type="button" aria-label="Próxima etapa">›</button></div>
     </div>
     <div class="fan-filt">
@@ -1501,7 +1775,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
       <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
-      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
+      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
     <div class="fbot"><span class="fpn">FORMULA PRO NEWS</span><span style="display:flex;align-items:center;gap:10px">Patrocínio master <img src="assets/globant.png" alt="Globant" style="height:18px"></span></div>
@@ -1702,6 +1976,7 @@ function renderStandings(){
   $('sNote').innerHTML = rd ? `Classificação depois da Rodada ${esc(rd)}${re ? ' · ' + esc(re.country) : ''}${sIdx < steps.length - 1 ? ' <span class="hist">Vendo uma rodada antiga</span>' : ''}` : 'Antes da primeira corrida, todos com 0 pontos.';
   $('standFx').innerHTML = standTab === 'd' ? fxLeader(cur.dl, rd ? `após R${rd}` : '') : '';
   $('standings').innerHTML = standTab==='d' ? tD(cur.dl, true, pv && pmap(pv.dl)) : tT(cur.tl, true, pv && pmap(pv.tl));
+  renderChampChart();
   $('ptsHint').textContent = `Pontuação: ${(ST.points||[]).join('-')} na corrida e ${(ST.sprintPoints||[]).join('-')} na sprint. Abandono e desclassificação não pontuam. Desempate: vitórias, depois pole positions, depois melhor média de chegada. Use as setas para rever a tabela de rodadas anteriores.`;
 }
 $('sPrev').addEventListener('click', () => { sIdx--; renderStandings(); });
@@ -1733,14 +2008,15 @@ function renderCalendar(){
     return ok ? raceCard(e, Math.min(i++, 8)) : '';
   }).join('');
   if (next) {
-    $('nextCard').innerHTML = `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
+    $('nextCard').innerHTML = nxBg(next) + `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
     <div class="cty">${flag(next.cc,'lg')}<h3>${esc(next.country)}</h3></div>
     <div class="ev">${esc(next.name)}</div>
     ${evStart(next) ? `<div class="cd big" ${cdAttrs(next)}><div class="cdt">${okTime(next.time) ? esc(localWhen(next)) : 'Horário a definir · a contagem vai até o início do dia (Brasília)'}</div></div>` : ''}
     <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}${okTime(next.time) ? ' · ' + esc(next.time) : ''}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
     <a class="lnk" href="#etapa-${esc(next.key)}">Track Info →</a>`;
     $('nextCard').hidden = false;
-  } else $('nextCard').hidden = true;
+    $('calNext').innerHTML = `<div class="nextc">${$('nextCard').innerHTML}</div>`; $('calNext').hidden = false;
+  } else { $('nextCard').hidden = true; $('calNext').hidden = true; }
   cdTick();
   $('figs').innerHTML = [[races.length,'etapas oficiais'],[races.filter(r=>r.sprint).length,'fins de semana com sprint'],[races.filter(r=>r.custom).length,'circuitos exclusivos FRB'],[teams.length,'equipes no grid'],[drivers.length,'pilotos titulares']]
     .map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -1785,10 +2061,11 @@ function renderResults(){
     $('sessBody').innerHTML = `${fxTop}<div class="rs-grid">${tbl}<div>${side}</div></div>`;
   }
   const ti = (ST.track||{})[e.key];
-  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
+  const tiMap = `<div class="ti-wide ti-map">${trackSvg(e, false)}<p>${safeSrc((ti||{}).map) ? 'Traçado oficial' : 'Desenho ilustrativo do traçado'} · ${esc(e.circuit)}</p></div>`;
+  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
   const b = Math.max(0, Math.min(5, +ti.battery || 0));
   $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3><span>${esc(ti.appearance||'')}</span></div>
-    <div class="ti-grid">
+    <div class="ti-grid">${tiMap}
       <div><h4>Straight Mode Zones (auto)</h4><span class="big">${esc(ti.straight ?? '—')}</span></div>
       <div><h4>Overtake Activation Zone</h4><span class="big">${esc(ti.overtake ?? '—')}</span></div>
       <div><h4>Uso de bateria (1 a 5)</h4><div class="batt l${b}">${[1,2,3,4,5].map(n => `<i class="${n<=b?'f':''}"></i>`).join('')}</div><p><b>${b}${ti.batteryLabel ? ' · ' + esc(ti.batteryLabel) : ''}</b></p>${ti.batteryNote?`<p>${esc(ti.batteryNote)}</p>`:''}</div>
@@ -2229,6 +2506,8 @@ function renderFantasy(){
   const k = ks[fIdx], pk = fIdx > 0 ? ks[fIdx-1] : null;
   $('fPrev').disabled = fIdx <= 0; $('fNext').disabled = fIdx >= ks.length - 1;
   $('fLbl').textContent = ks.length ? (k === '0' ? 'Pré-temporada' : 'Após R' + k) : 'Sem ratings';
+  if (fTab === 'c' || fTab === 's') { renderFanCards(k, pk); return; }
+  $('fSort').closest('label').hidden = false; $('fanTable').classList.add('tbl', 'scroll');
   const cur = (ST.fantasy||{})[k] || {}, prv = pk ? (ST.fantasy||{})[pk] || {} : {};
   const dlt = (a,b) => a == null || b == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
   let rows, count = {gold:0, silver:0, bronze:0};
@@ -2252,17 +2531,344 @@ function renderFantasy(){
   const empty = `<tr><td colspan="10"><div class="empty" style="margin:8px 0">Nenhum ${fTab==='d'?'piloto':'time'} nesta categoria${k ? ' nesta etapa' : ''}.</div></td></tr>`;
   const hot = a => fSort === a ? ' hot' : '';
   if (fTab === 'd') {
-    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Piloto</th><th class="${hot('o')}">OVR</th>${ATTRS.map(([a,l]) => `<th class="at hide-s${hot(a)}">${l}</th>`).join('')}<th class="r">Variação</th></tr></thead><tbody>${rows.map(d => `<tr class="${d.o != null && d.po != null && d.o > d.po ? 'gain' : ''}"><td class="pos">${d.rank ?? '—'}</td><td>${who(d)}</td><td>${ovrB(d.o, d.po)}</td>${ATTRS.map(([a]) => `<td class="at hide-s${hot(a)}">${d.r ? atB(d.r[a], d.pr && d.pr[a]) : '—'}</td>`).join('')}<td class="pts">${dlt(d.o, d.po)}</td></tr>`).join('') || empty}</tbody></table>`;
+    const upTo = k === '0' ? 0 : +k || 99;
+    FC_LIST = rows.filter(d => d.r).map(d => fcItem(d, k));
+    $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Piloto</th><th class="${hot('o')}">OVR</th>${ATTRS.map(([a,l]) => `<th class="at hide-s${hot(a)}">${l}</th>`).join('')}<th class="r">Variação</th><th class="r">Carta</th></tr></thead><tbody>${rows.map(d => `<tr class="${d.o != null && d.po != null && d.o > d.po ? 'gain' : ''}${d.r ? ' fcrow' : ''}" ${d.r ? `data-fc="${esc(d.id)}"` : ''}><td class="pos">${d.rank ?? '—'}</td><td>${who(d)}</td><td>${ovrB(d.o, d.po)}</td>${ATTRS.map(([a]) => `<td class="at hide-s${hot(a)}">${d.r ? atB(d.r[a], d.pr && d.pr[a]) : '—'}</td>`).join('')}<td class="pts">${dlt(d.o, d.po)}</td><td class="r" style="white-space:nowrap">${spBadges(d.id, upTo)}${d.r ? `<button type="button" class="fc-open t-${tierOf(d.o)}" data-fc="${esc(d.id)}" aria-label="Abrir a carta de ${esc(d.name)}">${d.o}</button>` : ''}</td></tr>`).join('') || empty}</tbody></table>`;
   } else {
     $('fanTable').innerHTML = `<table><thead><tr><th>Pos</th><th>Equipe</th><th>Rating</th><th class="hide-s" style="width:40%"></th><th class="r">Variação</th></tr></thead><tbody>${rows.map(t => `<tr class="${t.o != null && t.po != null && t.o > t.po ? 'gain' : ''}"><td class="pos">${t.rank ?? '—'}</td><td><div class="who">${tlogo(t)}<div><b>${esc(t.name)}</b><small>${(t.drivers||[]).filter(d=>d.role!=='R').map(d=>esc(d.name)).join(' · ')}</small></div></div></td><td>${ovrB(t.o, t.po)}</td><td class="hide-s"><div class="fr-bar"><i class="${t.o != null ? 't-' + tierOf(t.o) : ''}" style="width:${t.o ?? 0}%"></i></div></td><td class="pts">${dlt(t.o, t.po)}</td></tr>`).join('') || empty}</tbody></table>`;
   }
 }
 const ATTR_NAME = { rit:'Ritmo', cla:'Classificação', ult:'Ultrapassagem', def:'Defesa', con:'Consistência', ger:'Gestão' };
-$('fCats').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; fCat = b.dataset.c; renderFantasy(); });
+$('fCats').addEventListener('click', ev => { const s2 = ev.target.closest('[data-s]'); if (s2) { fSp = s2.dataset.s; renderFantasy(); return; } const b = ev.target.closest('[data-c]'); if (!b) return; fCat = b.dataset.c; renderFantasy(); });
+$('fanTable').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-fc]'); if (!tr) return; const i = FC_LIST.findIndex(x => x.d.id === tr.dataset.fc); if (i >= 0) openPack(FC_LIST, i, true); });
 $('fSort').addEventListener('change', ev => { fSort = ev.target.value; renderFantasy(); });
-pair('ftab-d','ftab-t', d => { fTab = d ? 'd' : 't'; renderFantasy(); });
+$('fTabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b) return; $('fTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fTab = b.dataset.t; renderFantasy(); });
 $('fPrev').addEventListener('click', () => { fIdx--; renderFantasy(); });
 $('fNext').addEventListener('click', () => { fIdx++; renderFantasy(); });
+
+
+/* ================= traçados dos circuitos (desenho ilustrativo) ================= */
+const TRK_PTS = {
+  lusail: [[30,60],[45,35],[80,25],[130,22],[165,30],[182,50],[170,62],[150,58],[140,72],[160,88],[150,105],[120,112],[90,100],[70,108],[45,100],[35,85],[50,75]],
+  silverstone: [[60,110],[40,100],[30,85],[45,75],[35,60],[50,45],[75,30],[95,20],[110,28],[125,18],[140,25],[150,40],[165,35],[180,45],[175,60],[160,70],[170,85],[165,100],[140,105],[120,95],[100,105],[80,112]],
+  albert: [[30,70],[35,40],[55,25],[90,20],[120,22],[150,30],[175,40],[185,60],[178,80],[160,95],[130,108],[100,112],[70,105],[60,92],[45,95],[30,88]],
+  suzuka: [[30,90],[50,105],[80,110],[100,95],[110,70],[125,50],[150,35],[175,30],[185,45],[170,60],[140,65],[115,75],[95,85],[70,80],[55,65],[70,50],[95,40],[110,30],[90,20],[60,25],[35,45],[25,70]],
+  jeddah: [[20,110],[30,95],[60,80],[70,85],[90,70],[110,62],[125,50],[140,40],[160,25],[180,15],[188,22],[175,35],[155,52],[140,58],[120,75],[100,88],[80,100],[55,112],[35,118]],
+  monza: [[40,110],[150,110],[160,106],[155,100],[170,92],[178,70],[172,45],[160,30],[150,25],[140,32],[125,22],[105,28],[90,45],[80,50],[70,62],[55,70],[35,80],[25,95]],
+  barcelona: [[30,30],[150,30],[170,40],[165,58],[140,55],[125,70],[150,90],[160,110],[130,115],[110,100],[90,105],[70,95],[60,80],[45,75],[35,60],[22,45]],
+  nurburgring: [[30,40],[50,25],[70,35],[80,55],[110,50],[140,40],[175,45],[185,65],[170,85],[150,95],[120,100],[80,110],[45,105],[25,85],[40,70]],
+  hungaroring: [[40,30],[140,25],[165,35],[160,55],[130,60],[120,75],[145,85],[160,105],[130,115],[100,100],[80,110],[55,105],[60,85],[40,75],[50,55],[30,45]],
+  yas: [[25,100],[40,80],[70,70],[110,72],[150,60],[175,40],[185,25],[170,20],[145,35],[120,30],[100,40],[85,30],[60,35],[50,55],[30,50],[15,70],[15,95]],
+  rio: [[30,90],[25,60],[45,40],[70,45],[85,30],[110,22],[140,30],[165,25],[185,45],[175,70],[150,80],[160,100],[130,112],[100,100],[70,110],[45,108]],
+  ampezzo: [[20,110],[60,105],[100,112],[150,105],[180,95],[170,80],[120,82],[70,78],[40,70],[45,58],[100,55],[150,50],[175,38],[160,25],[110,28],[60,22],[30,30],[25,50],[15,80]],
+  minneapolis: [[30,80],[30,45],[55,25],[95,30],[120,20],[160,25],[182,50],[175,75],[150,85],[135,100],[105,108],[80,95],[60,110],[38,100]]
+};
+const TRK_KEY = c => { c = String(c||'').toLowerCase();
+  return /lusail/.test(c) ? 'lusail' : /silverstone/.test(c) ? 'silverstone' : /albert/.test(c) ? 'albert' : /suzuka/.test(c) ? 'suzuka' : /jeddah|cornich/.test(c) ? 'jeddah'
+    : /monza|nazionale/.test(c) ? 'monza' : /barcelona|catalunya/.test(c) ? 'barcelona' : /n[uü]rburg/.test(c) ? 'nurburgring' : /hungaroring/.test(c) ? 'hungaroring' : /yas/.test(c) ? 'yas'
+    : /rio|betano/.test(c) ? 'rio' : /ampezzo|dolomit/.test(c) ? 'ampezzo' : /minneapolis|meadows/.test(c) ? 'minneapolis' : ''; };
+const genTrack = name => { let h = 7; for (const ch of String(name||'x')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  return Array.from({length: 14}, (_, i) => { const a = i / 14 * Math.PI * 2, k = .62 + rnd() * .38; return [Math.round(100 + Math.cos(a) * 84 * k), Math.round(66 + Math.sin(a) * 50 * k)]; }); };
+const crPath = pts => { const n = pts.length; let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < n; i++) { const p0 = pts[(i-1+n)%n], p1 = pts[i], p2 = pts[(i+1)%n], p3 = pts[(i+2)%n];
+    d += `C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`; }
+  return d + 'Z'; };
+const trackSvg = (e, anim = true) => {
+  const ti = (ST.track||{})[e.key] || {};
+  if (safeSrc(ti.map)) return `<img class="trk trk-img" src="${esc(safeSrc(ti.map))}" alt="Traçado do ${esc(e.circuit)}" loading="lazy">`;
+  const pts = TRK_PTS[TRK_KEY(e.circuit)] || genTrack(e.circuit), d = crPath(pts);
+  const [a, b] = pts, dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L*7, ny = dx/L*7;
+  return `<svg class="trk" viewBox="0 0 200 130" role="img" aria-label="Traçado do ${esc(e.circuit)}"><path class="tb" d="${d}"/><path class="tl" pathLength="1000" style="--len:1000" d="${d}"/>
+    <line class="sf" x1="${(a[0]-nx).toFixed(1)}" y1="${(a[1]-ny).toFixed(1)}" x2="${(a[0]+nx).toFixed(1)}" y2="${(a[1]+ny).toFixed(1)}"/>
+    ${anim && !reduced ? `<circle class="car" r="3.4" opacity="0"><set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/><animateMotion dur="11s" begin="2.6s" repeatCount="indefinite" path="${d}"/></circle>` : ''}</svg>`;
+};
+const nxBg = e => `<div class="nx-bg" aria-hidden="true"><div class="nx-fl">${flag(e.cc)}</div><div class="nx-tr">${trackSvg(e)}</div></div>`;
+
+/* ================= cartas FIFA do FRB Fantasy ================= */
+const FCM_D = 'M0 12Q9 12 11 4Q30 6 50 0Q70 6 89 4Q91 12 100 12L100 114Q100 122 92 126L56 139.5Q50 142 44 139.5L8 126Q0 122 0 114Z';
+document.documentElement.style.setProperty('--fcm', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 142' preserveAspectRatio='none'><path d='${FCM_D}'/></svg>`)}")`);
+const TIER_NAME = { gold: 'Ouro', silver: 'Prata', bronze: 'Bronze' };
+const TIER_PACK = { gold: ['#fbedb6', '#c9a24a', '#f5c54266'], silver: ['#f7f9fc', '#9aa5b3', '#d9e2ee55'], bronze: ['#f6d2ae', '#9b5c2f', '#d39a6855'] };
+// cartas especiais: extras, ganhas por resultado. Não mudam a carta original do piloto.
+const SPT = {
+  hat:    { name: 'Hat-trick',          tag: 'Hat-trick',    pos: 'HAT',  a: '#ff2a4d', b: '#ffd75e', all: 7, ex: { rit: 3, cla: 3 }, desc: 'Pole position, vitória e volta mais rápida no mesmo Grande Prêmio.' },
+  win:    { name: 'Vencedor do GP',     tag: 'Vitória',      pos: 'P1',   a: '#2a2418', b: '#f5d37a', all: 5, ex: { rit: 3, ult: 2 }, desc: 'Venceu a corrida. A primeira vitória da carreira ganha +1 extra.' },
+  pole:   { name: 'Pole Position',      tag: 'Pole',         pos: 'POLE', a: '#3a00b0', b: '#c39bff', all: 3, ex: { cla: 7 },        desc: 'Fez a pole position na classificação.' },
+  pod:    { name: 'Pódio',              tag: 'Pódio',        pos: 'TOP3', a: '#0b3f73', b: '#7fd3ff', all: 3, ex: { con: 3 },        desc: 'Terminou a corrida em 2º ou 3º.' },
+  fl:     { name: 'Volta Mais Rápida',  tag: 'Volta rápida', pos: 'FL',   a: '#a0005e', b: '#ff9bd7', all: 2, ex: { rit: 6 },        desc: 'Fez a volta mais rápida da corrida.' },
+  hero:   { name: 'Herói da Corrida',   tag: 'Recuperação',  pos: '+POS', a: '#c43b00', b: '#ffd16b', all: 3, ex: { ult: 6, def: 2 }, desc: 'Ganhou 5 ou mais posições entre a largada e a chegada.' },
+  sprint: { name: 'Vencedor da Sprint', tag: 'Sprint',       pos: 'SPR',  a: '#0077a8', b: '#9cf0ff', all: 2, ex: { ult: 3, rit: 2 }, desc: 'Venceu a corrida sprint.' },
+  first:  { name: 'Primeiros Pontos',   tag: '1º ponto',     pos: 'PTS',  a: '#119a55', b: '#b6ffd6', all: 2, ex: { con: 4 },        desc: 'Marcou os primeiros pontos no campeonato.' }
+};
+const SPT_ORDER = Object.keys(SPT);
+// rating que o piloto tinha ao chegar na etapa (a última etapa com notas antes dela)
+const fanAt = (id, round) => { const ks = fanKeys(); let k = null; ks.forEach(x => { if (+x < round) k = x; }); if (k == null) k = ks[0]; return k != null ? ((ST.fantasy||{})[k] || {})[id] || null : null; };
+let SPECS = [];
+function specials(){
+  const out = [], P = ST.points || [], SPp = ST.sprintPoints || [], scored = {}, won = {};
+  races.forEach(e => {
+    const s = (R[e.key] || {}).sessions || {}, race = s.race || [], q = s.quali || [], spr = s.sprint || [];
+    if (!race.length && !spr.length && !q.length) return;
+    const got = {};
+    const add = (id, type, extra = 0, note = '') => {
+      if (!id || !byId[id]) return; const base = fanAt(id, e.round); if (!base || ovrOf(base) == null) return;
+      const T = SPT[type], r = {};
+      ATTRS.forEach(([a]) => { const v = +base[a] || 0; r[a] = v ? Math.min(99, v + T.all + (T.ex[a] || 0) + extra) : 0; });
+      out.push({ uid: `${type}-${e.key}-${id}`, type, id, e, base, r, note }); (got[id] = got[id] || []).push(type);
+    };
+    const pole = q[0] && q[0].d || '', win = race[0] && !race[0].st ? race[0].d : '', fl = race.length ? flOf(e.key) : '';
+    if (win && win === pole && win === fl) add(win, 'hat', won[win] ? 0 : 1, won[win] ? '' : 'Primeira vitória');
+    else { if (win) add(win, 'win', won[win] ? 0 : 1, won[win] ? '' : 'Primeira vitória'); if (pole) add(pole, 'pole'); if (fl) add(fl, 'fl'); }
+    if (win) won[win] = 1;
+    race.forEach((x, i) => { if (i > 0 && i < 3 && x.d && !x.st) add(x.d, 'pod', 0, `${i + 1}º lugar`); });
+    race.forEach((x, i) => { if (!x.d || x.st) return; const qi = q.findIndex(y => y.d === x.d); if (qi >= 0 && qi - i >= 5) add(x.d, 'hero', Math.min(3, Math.floor((qi - i - 5) / 3)), `Largou em ${qi + 1}º e chegou em ${i + 1}º`); });
+    if (spr[0] && spr[0].d && !spr[0].st) add(spr[0].d, 'sprint');
+    const earned = {}; race.forEach((x, i) => { if (x.d && !x.st && P[i]) earned[x.d] = 1; }); spr.forEach((x, i) => { if (x.d && !x.st && SPp[i]) earned[x.d] = 1; });
+    Object.keys(earned).forEach(id => { if (!scored[id]) { if (!(got[id] || []).length) add(id, 'first'); scored[id] = 1; } });
+  });
+  return out;
+}
+const spOf = (id, upTo = 99) => SPECS.filter(c => c.id === id && c.e.round <= upTo);
+const spBadges = (id, upTo) => { const l = spOf(id, upTo); return l.length ? `<span class="spb" title="${l.length} carta${l.length > 1 ? 's' : ''} especial${l.length > 1 ? 'is' : ''}">${l.slice(-6).map(c => `<i style="--a:${SPT[c.type].a};--b:${SPT[c.type].b}"></i>`).join('')}</span>` : ''; };
+function fcard(d, r, o = {}){
+  const t = team(d.team), sp = o.sp, ov = ovrOf(r) ?? 0, tier = tierOf(ov), T = sp ? SPT[sp.type] : null;
+  const pov = !sp && o.pr ? ovrOf(o.pr) : null, up = pov != null && ov > pov ? ov - pov : 0;
+  const ph = safeSrc(d.photo) ? `<img src="${esc(safeSrc(d.photo))}" alt="" loading="lazy" decoding="async">` : `<span class="ini">${esc(initials(d.name))}</span>`;
+  const at = ATTRS.map(([a, l]) => { const v = +r[a] || 0, ref = sp ? +sp.base[a] || 0 : o.pr ? +o.pr[a] || 0 : 0, boost = ref && v > ref ? v - ref : 0;
+    return `<div><b data-v="${v}">${v || '–'}</b><span>${l}</span>${boost ? `<sup>+${boost}</sup>` : ''}</div>`; }).join('');
+  return `<div class="fc ${sp ? 'sp s-' + sp.type : 't-' + tier} ${o.size || ''}" style="--tc:${esc(t.color || '#888')}" role="img" aria-label="Carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(d.name)}, overall ${ov}">
+    <div class="fc-sh"><div class="fc-tc"></div><span class="fc-wm">27</span></div>
+    <svg class="fc-rim" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="${FCM_D}" transform="translate(3.4 4.6) scale(.932)"/></svg>
+    ${sp ? `<div class="fc-ev"><span>${flag(sp.e.cc)}${esc(T.tag)} · R${esc(sp.e.round)}</span></div>` : ''}${up ? `<span class="fc-up">▲ +${up}</span>` : ''}
+    <div class="fc-l"><b class="fc-ovr" data-v="${ov}">${ov || '–'}</b><span class="fc-pos">${T ? esc(T.pos) : d.role === 'R' ? 'RES' : 'PIL'}</span>${tlogo(t, 'tl')}<img class="lg27" src="assets/logo-frb27.png" alt=""></div>
+    <div class="fc-ph">${ph}</div>
+    <div class="fc-nm">${esc(d.name)}</div>
+    <div class="fc-at">${at}<i></i></div>
+    <div class="fc-ft">${T ? esc(T.name) : 'FRB Fantasy 27'}</div>
+  </div>`;
+}
+const fanLbl = k => k === '0' ? 'Pré-temporada' : 'Após R' + k;
+// item da lista do pacote: { d, r, pr, sp, k }
+const fcItem = (d, k) => { const ks = fanKeys(), i = ks.indexOf(k); return { d, k, r: ((ST.fantasy||{})[k] || {})[d.id], pr: i > 0 ? ((ST.fantasy||{})[ks[i-1]] || {})[d.id] : null }; };
+const spItem = c => ({ d: byId[c.id], r: c.r, sp: c, k: String(c.e.round) });
+const fcBtn = (it, i, demo) => { const T = it.sp && SPT[it.sp.type];
+  return `<button type="button" class="fcb${demo ? ' demo' : ''}" data-i="${i}" aria-label="Abrir carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(it.d.name)}">${fcard(it.d, it.r, { pr: it.pr, sp: it.sp })}<span class="cap"><b>${esc(it.d.name)}</b>${T ? `${esc(T.name)} · R${esc(it.sp.e.round)} ${esc(it.sp.e.country)}` : `${esc(tname(team(it.d.team)))} · ${TIER_NAME[tierOf(ovrOf(it.r))]}`}</span></button>`; };
+let FC_LIST = [], fSp = 'all';
+function renderFanCards(k, pk){
+  const box = $('fanTable'), isS = fTab === 's';
+  $('fSort').closest('label').hidden = isS;
+  box.classList.remove('tbl', 'scroll');
+  if (!isS) {
+    const cur = (ST.fantasy||{})[k] || {}, prv = pk ? (ST.fantasy||{})[pk] || {} : {};
+    let rows = people.filter(d => ovrOf(cur[d.id]) != null).map(d => ({ d, o: ovrOf(cur[d.id]), po: ovrOf(prv[d.id]) }));
+    const count = { gold: 0, silver: 0, bronze: 0 }; rows.forEach(x => count[tierOf(x.o)]++);
+    $('fCats').innerHTML = `<button type="button" data-c="all" class="${fCat==='all'?'on':''}">Todas <small>${rows.length}</small></button>` + TIERS.map(([c,l,rg]) => `<button type="button" data-c="${c}" class="fc-${c} ${fCat===c?'on':''}"><i></i>${l} <small>${rg} · ${count[c]}</small></button>`).join('');
+    const opts = [['o','Overall (OVR)'], ...ATTRS.map(([a,l]) => [a, ATTR_NAME[a] + ' (' + l + ')']), ['up','Maior evolução']];
+    if (!opts.some(x => x[0] === fSort)) fSort = 'o';
+    $('fSort').innerHTML = opts.map(([v,l]) => opt(v, l, v === fSort)).join('');
+    if (fCat !== 'all') rows = rows.filter(x => tierOf(x.o) === fCat);
+    const key = x => fSort === 'o' ? x.o : fSort === 'up' ? (x.po != null ? x.o - x.po : -99) : +(cur[x.d.id] || {})[fSort] || 0;
+    rows.sort((a, b) => key(b) - key(a) || b.o - a.o);
+    FC_LIST = rows.map(x => fcItem(x.d, k));
+    box.innerHTML = rows.length ? `<p class="fan-note">Toque em uma carta para abrir o pacote. ${k ? 'Notas de: ' + fanLbl(k) + '.' : ''}</p><div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div>` : `<div class="empty">Nenhuma carta nesta categoria.</div>`;
+    return;
+  }
+  const upTo = k === '0' ? 0 : +k || 99, all = SPECS.filter(c => c.e.round <= upTo);
+  const cnt = {}; all.forEach(c => cnt[c.type] = (cnt[c.type] || 0) + 1);
+  $('fCats').innerHTML = `<button type="button" data-s="all" class="${fSp==='all'?'on':''}">Todas <small>${all.length}</small></button>` + SPT_ORDER.map(tp => `<button type="button" data-s="${tp}" class="${fSp===tp?'on':''}" style="--a:${SPT[tp].a};--b:${SPT[tp].b}"><i style="background:linear-gradient(135deg,${SPT[tp].a},${SPT[tp].b})"></i>${esc(SPT[tp].name)} <small>${cnt[tp] || 0}</small></button>`).join('');
+  const list = all.filter(c => fSp === 'all' || c.type === fSp).slice().reverse();
+  const types = `<div class="sp-types">${SPT_ORDER.map(tp => `<div><i style="--a:${SPT[tp].a};--b:${SPT[tp].b}"></i><span><b>${esc(SPT[tp].name)}</b>${esc(SPT[tp].desc)} Bônus: +${SPT[tp].all} em tudo${Object.entries(SPT[tp].ex).map(([a,n]) => `, +${n} ${ATTRS.find(x => x[0]===a)[1]}`).join('')}.</span></div>`).join('')}</div>`;
+  const note = `<p class="fan-note">Cartas especiais são extras: o piloto ganha uma nova carta, com overall e atributos maiores, quando consegue um grande resultado. A carta original dele não muda. O bônus parte das notas que ele tinha ao chegar naquele GP.</p>`;
+  if (list.length) { FC_LIST = list.map(spItem); box.innerHTML = note + `<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div><h3 style="margin:34px 0 12px;font-size:18px">Tipos de carta especial</h3>${types}`; return; }
+  // ainda sem resultados: mostra um exemplo de cada tipo, com o melhor piloto do Fantasy
+  const ks = fanKeys(), lk = ks[ks.length-1], cur = lk ? (ST.fantasy||{})[lk] || {} : {};
+  const top = people.filter(d => ovrOf(cur[d.id]) != null).sort((a, b) => ovrOf(cur[b.id]) - ovrOf(cur[a.id]));
+  const ev = races[0];
+  FC_LIST = ev ? SPT_ORDER.filter(tp => fSp === 'all' || tp === fSp).map((tp, i) => { const d = top[i % Math.max(1, top.length)]; if (!d) return null; const base = cur[d.id], T = SPT[tp], r = {};
+    ATTRS.forEach(([a]) => { const v = +base[a] || 0; r[a] = v ? Math.min(99, v + T.all + (T.ex[a] || 0)) : 0; }); return { d, r, sp: { type: tp, e: ev, base, r, id: d.id, demo: 1 }, demo: 1 }; }).filter(Boolean) : [];
+  box.innerHTML = note + `<div class="empty" style="margin-bottom:22px"><b>Nenhuma carta especial ainda.</b>Elas aparecem sozinhas quando os resultados forem lançados no painel. Abaixo, um exemplo de como fica cada tipo.</div>${FC_LIST.length ? `<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i, true)).join('')}</div>` : ''}<h3 style="margin:34px 0 12px;font-size:18px">Tipos de carta especial</h3>${types}`;
+}
+
+/* ---------- abertura do pacote em tela cheia ---------- */
+let PK = { list: [], i: 0, tm: [], last: null };
+const pkClear = () => { PK.tm.forEach(clearTimeout); PK.tm = []; };
+const pkAt = (ms, fn) => PK.tm.push(setTimeout(fn, ms));
+function countUp(root){
+  const els = [...root.querySelectorAll('b[data-v]')];
+  if (reduced) return;
+  const t0 = performance.now(), D = 900;
+  els.forEach(b => b.textContent = '0');
+  const step = now => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); els.forEach(b => { const v = +b.dataset.v; b.textContent = v ? Math.round(v * e) : '–'; }); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function pkRender(anim){
+  pkClear();
+  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = ovrOf(it.r), tier = tierOf(ov);
+  box.style.setProperty('--glow', T ? `color-mix(in srgb, ${T.b} 45%, transparent)` : TIER_PACK[tier][2]);
+  box.classList.remove('rev');
+  const info = T ? `<h3>${esc(T.name)} · ${esc(d.name)}</h3><p>${flag(sp.e.cc)} R${esc(sp.e.round)} · ${esc(sp.e.name)}${sp.note ? ' · ' + esc(sp.note) : ''}</p><p>${sp.demo ? 'Exemplo de carta. ' : ''}Overall ${ovrOf(sp.base)} → <b>${ov}</b>. A carta original do piloto continua igual.</p>`
+    : `<h3>${esc(d.name)}</h3><p>${esc(t.name)} · Carta ${TIER_NAME[tier]} · ${esc(fanLbl(it.k))}</p>`;
+  const others = !sp ? spOf(d.id).length : 0;
+  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { pr: it.pr, sp, size: 'lg' })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
+    <div class="pk-info">${info}</div>
+    <div class="pk-acts"><a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button></div>`;
+  $('pkP').hidden = $('pkN').hidden = PK.list.length < 2;
+  const wo = $('pkWo'); wo.innerHTML = '';
+  const doRev = () => { box.classList.add('rev'); const f = $('pkFlip'); if (f) { f.classList.remove('back', 'hide'); pkAt(anim && !reduced ? 1050 : 0, () => f.classList.add('done')); } const c = box.querySelector('.fc'); if (c) { c.classList.add('shine'); countUp(c); } };
+  if (!anim || reduced) { const pp = $('pkPack'); pp.hidden = true; doRev(); return; }
+  const pack = $('pkPack'), [pa, pb] = T ? [T.b, T.a] : TIER_PACK[tier];
+  pack.style.setProperty('--pa', pa); pack.style.setProperty('--pb', pb);
+  pack.querySelector('b').textContent = T ? T.name : 'Carta ' + TIER_NAME[tier];
+  pack.hidden = false; pack.className = 'pk-pack'; void pack.offsetWidth; pack.classList.add('in');
+  let tt = 1700;
+  pkAt(tt, () => { pack.classList.add('out'); const fl = $('pkFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); });
+  tt += 450;
+  if (T) { // "walkout": bandeira do GP, depois a logo da equipe
+    wo.innerHTML = `<div>${flag(sp.e.cc)}<span><small>R${esc(sp.e.round)} · ${esc(sp.e.country)}</small>${esc(T.name)}</span></div><div>${safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt="">` : ''}<span><small>${esc(tname(t))}</small>${esc(d.name)}</span></div>`;
+    const [w1, w2] = wo.children;
+    pkAt(tt, () => w1.classList.add('on')); tt += 1050; pkAt(tt, () => w2.classList.add('on')); tt += 1000;
+  }
+  pkAt(tt, () => { pack.hidden = true; const f = $('pkFlip'); if (f) f.classList.remove('hide'); });
+  pkAt(tt + 550, doRev);
+}
+function openPack(list, i, anim = true){
+  if (!list.length) return;
+  PK.list = list; PK.i = Math.max(0, Math.min(i, list.length - 1)); PK.last = document.activeElement;
+  $('pk').hidden = false; document.documentElement.classList.add('pk-open');
+  pkRender(anim); $('pkX').focus();
+}
+function closePack(){ pkClear(); $('pk').hidden = true; document.documentElement.classList.remove('pk-open'); if (PK.last && PK.last.focus) PK.last.focus(); }
+const pkGo = dir => { PK.i = (PK.i + dir + PK.list.length) % PK.list.length; pkRender(false); };
+$('pkX').addEventListener('click', closePack);
+$('pkP').addEventListener('click', () => pkGo(-1));
+$('pkN').addEventListener('click', () => pkGo(1));
+$('pkSkip').addEventListener('click', () => pkRender(false));
+$('pk').addEventListener('click', ev => {
+  if (ev.target.closest('a')) { closePack(); return; }
+  if (ev.target.id === 'pkAgain') { pkRender(true); return; }
+  if (ev.target.id === 'pkSp') { const d = PK.list[PK.i].d; openPack(spOf(d.id).map(spItem), 0, true); return; }
+  if (ev.target === $('pk') || ev.target.classList.contains('pk-stage')) closePack();
+});
+document.addEventListener('keydown', ev => { if ($('pk').hidden) return; if (ev.key === 'Escape') closePack(); else if (ev.key === 'ArrowLeft' && PK.list.length > 1) pkGo(-1); else if (ev.key === 'ArrowRight' && PK.list.length > 1) pkGo(1);
+  else if (ev.key === 'Tab') { const f = [...$('pk').querySelectorAll('button:not([hidden]),a[href]')].filter(x => x.offsetParent); if (!f.length) return; const a = f[0], z = f[f.length-1]; if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); } } });
+$('pkStage').addEventListener('pointermove', ev => { if (reduced || !$('pk').classList.contains('rev')) return; const c = ev.target.closest('.fc'); if (!c) return; const b = c.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width - .5, y = (ev.clientY - b.top) / b.height - .5; c.style.transform = `rotateY(${(x * 18).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg)`; });
+$('pkStage').addEventListener('pointerleave', () => { const c = $('pkStage').querySelector('.fc'); if (c) c.style.transform = ''; });
+document.addEventListener('click', ev => { const b = ev.target.closest('.fcb[data-i]'); if (!b || b.closest('#pk')) return; const g = b.closest('[data-fcl]'); const list = g ? (FC_SETS[g.dataset.fcl] || []) : FC_LIST; openPack(list, +b.dataset.i, true); });
+const FC_SETS = {};
+
+/* ================= comparador de pilotos ================= */
+let CMP = [null, null];
+function drvNums(id, C){
+  const c = C[id] || {}, i = S.dl.findIndex(x => x.id === id), pts = i >= 0 ? S.dl[i].pts : 0;
+  const fins = [], grids = [];
+  races.forEach(r => { const s = (R[r.key] || {}).sessions || {}; const fi = (s.race || []).findIndex(x => x.d === id); if (fi >= 0 && !(s.race[fi].st)) fins.push(fi + 1); const gi = (s.quali || []).findIndex(x => x.d === id); if (gi >= 0) grids.push(gi + 1); });
+  const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
+  const ks = fanKeys(), fk = ks[ks.length-1], fr = fk ? ((ST.fantasy||{})[fk] || {})[id] : null;
+  return { pos: i >= 0 && pts > 0 ? i + 1 : null, pts, wins: c.wins || 0, pod: c.pod || 0, poles: c.poles || 0, flr: c.flr || 0, swins: c.swins || 0, top: c.top || 0, dnf: c.dnf || 0, starts: c.starts || 0,
+    best: fins.length ? Math.min(...fins) : null, avgF: avg(fins), avgG: avg(grids), fr, o: ovrOf(fr), fk, sp: spOf(id).length };
+}
+function h2h(a, b, ss){ let A = 0, B = 0;
+  races.forEach(r => { const l = ((R[r.key] || {}).sessions || {})[ss] || [], ia = l.findIndex(x => x.d === a), ib = l.findIndex(x => x.d === b); if (ia < 0 || ib < 0) return;
+    const sa = ss === 'race' && l[ia].st, sb = ss === 'race' && l[ib].st; if (sa && sb) return; if (sb || (!sa && ia < ib)) A++; else B++; });
+  return [A, B]; }
+function renderCompare(){
+  const box = $('cmpBox'); if (!box || !$('v-comparar').classList.contains('on')) return;
+  if (!S) S = standings();
+  const pool = people.filter(d => d.role !== 'R' || S.dl.some(x => x.id === d.id && x.pts > 0) || ovrOf(((ST.fantasy||{})[fanKeys().slice(-1)[0]] || {})[d.id]) != null);
+  const started = S.dl.some(x => x.pts > 0), ks = fanKeys(), cur = ks.length ? (ST.fantasy||{})[ks[ks.length-1]] || {} : {};
+  const ranked = started ? S.dl.map(x => x.id) : pool.slice().sort((a, b) => (ovrOf(cur[b.id]) ?? -1) - (ovrOf(cur[a.id]) ?? -1)).map(x => x.id);
+  if (!byId[CMP[0]]) CMP[0] = ranked.find(id => id !== CMP[1]) || (pool[0] || {}).id;
+  if (!byId[CMP[1]] || CMP[1] === CMP[0]) CMP[1] = ranked.find(id => id !== CMP[0]) || (pool[1] || {}).id;
+  const A = byId[CMP[0]], B = byId[CMP[1]];
+  if (!A || !B) { box.innerHTML = '<div class="empty">Cadastre pelo menos dois pilotos no painel para comparar.</div>'; return; }
+  const sel = (n, cur) => `<label>Piloto ${n}<select data-n="${n - 1}">${teams.map(t => `<optgroup label="${esc(tname(t))}">${(t.drivers || []).map(d => opt(d.id, d.name + (d.role === 'R' ? ' (reserva)' : ''), d.id === cur)).join('')}</optgroup>`).join('')}</select></label>`;
+  const C = seasonStats().C, a = drvNums(A.id, C), b = drvNums(B.id, C), ta = team(A.team), tb = team(B.team);
+  const side = (d, n, t, cls) => { const lt = isLightColor(t.color || ''); return `<div class="cmp-side ${cls}" style="--c:${esc(t.color || '#555')};--fg:${lt ? '#15151e' : '#fff'}">
+    ${safeSrc(t.logo) ? `<div class="lg" aria-hidden="true"><img src="${esc(safeSrc(t.logo))}" alt=""></div>` : ''}<div class="ph" aria-hidden="true">${photo(d)}</div>
+    <div class="big">${n.pos ? 'P' + n.pos : 'P–'}<small>${n.pts} pts</small></div><h2><a href="#piloto-${esc(d.id)}">${esc(d.name)}</a></h2><span class="tm">${tlogo(t)}${esc(tname(t))}</span></div>`; };
+  const fmt = v => v == null ? '–' : v;
+  const row = (l, x, y, better = 'hi', f = fmt) => {
+    const nx = typeof x === 'number', ny = typeof y === 'number';
+    let wa = 0, wb = 0, winA = false, winB = false;
+    if (nx || ny) { if (better === 'hi') { const m = Math.max(nx ? x : 0, ny ? y : 0) || 1; wa = nx ? x / m : 0; wb = ny ? y / m : 0; winA = nx && (!ny || x > y); winB = ny && (!nx || y > x); }
+      else { const m = Math.min(...[x, y].filter(v => typeof v === 'number' && v > 0)) || 1; wa = nx && x > 0 ? m / x : nx ? 1 : 0; wb = ny && y > 0 ? m / y : ny ? 1 : 0; winA = nx && (!ny || x < y); winB = ny && (!nx || y < x); } }
+    if (x === y) winA = winB = false;
+    return `<div class="cmp-row"><div class="v a${winA ? ' win' : ''}" style="--c:${esc(ta.color || '#888')}"><b>${f(x)}</b><span class="bar"><i style="width:${(wa * 100).toFixed(0)}%"></i></span></div><div class="l">${esc(l)}</div><div class="v b${winB ? ' win' : ''}" style="--c:${esc(tb.color || '#888')}"><span class="bar"><i style="width:${(wb * 100).toFixed(0)}%"></i></span><b>${f(y)}</b></div></div>`;
+  };
+  const ord2 = v => v == null ? '–' : v + 'º';
+  const hr = h2h(A.id, B.id, 'race'), hq = h2h(A.id, B.id, 'quali');
+  const hbox = (title, [x, y]) => `<div><h4>${title}</h4><div class="sc"><span style="color:#fff">${x}</span><span>${x + y ? `${x + y} etapa${x + y > 1 ? 's' : ''} juntos` : 'ainda sem etapas juntos'}</span><span style="color:#fff">${y}</span></div><div class="bar"><i style="width:${x + y ? x / (x + y) * 100 : 50}%;background:${esc(ta.color || '#888')}"></i><i style="width:${x + y ? y / (x + y) * 100 : 50}%;background:${esc(tb.color || '#888')}"></i></div></div>`;
+  const fa = a.fr || {}, fb = b.fr || {};
+  const fanRows = ATTRS.map(([k, l]) => row(`${ATTR_NAME[k]} (${l})`, +fa[k] || null, +fb[k] || null)).join('');
+  FC_SETS.cmp = [a.fr ? fcItem(A, a.fk) : null, b.fr ? fcItem(B, b.fk) : null].filter(Boolean);
+  box.innerHTML = `<div class="cmp-pick">${sel(1, A.id)}<button type="button" class="sw" id="cmpSw" aria-label="Trocar os lados">⇄</button>${sel(2, B.id)}</div>
+    <div class="cmp-hero">${side(A, a, ta, 'a')}${side(B, b, tb, 'b')}<div class="cmp-vs">VS</div></div>
+    <div class="cmp-h2h">${hbox('Duelo nas corridas: quem chegou na frente', hr)}${hbox('Duelo na classificação: quem largou na frente', hq)}</div>
+    <div class="cmp-tbl"><div class="cmp-sec">Temporada 2027${started ? '' : ' · pré-temporada, os números aparecem com os resultados'}</div>
+      ${row('Posição no campeonato', a.pos, b.pos, 'lo', ord2)}${row('Pontos', a.pts, b.pts)}${row('Vitórias', a.wins, b.wins)}${row('Pódios', a.pod, b.pod)}${row('Pole positions', a.poles, b.poles)}
+      ${row('Voltas mais rápidas', a.flr, b.flr)}${row('Vitórias em sprint', a.swins, b.swins)}${row('Chegadas nos pontos', a.top, b.top)}${row('Melhor chegada', a.best, b.best, 'lo', ord2)}
+      ${row('Média de chegada', a.avgF, b.avgF, 'lo')}${row('Média de largada', a.avgG, b.avgG, 'lo')}${row('Abandonos', a.dnf, b.dnf, 'lo')}
+      <div class="cmp-sec">FRB Fantasy${a.fk ? ' · ' + esc(fanLbl(a.fk)) : ''}</div>${row('Overall (OVR)', a.o, b.o)}${fanRows}${row('Cartas especiais', a.sp, b.sp)}</div>
+    ${FC_SETS.cmp.length ? `<div class="cmp-cards" data-fcl="cmp">${FC_SETS.cmp.map((it, i) => `<div>${fcBtn(it, i)}</div>`).join('')}</div>` : ''}`;
+  document.title = `${A.name} x ${B.name} · Globant FRB 2027`;
+}
+document.addEventListener('change', ev => { const s = ev.target.closest('#cmpBox select[data-n]'); if (!s) return; CMP[+s.dataset.n] = s.value; location.hash = 'comparar-' + CMP.map(encodeURIComponent).join(','); });
+document.addEventListener('click', ev => { if (!ev.target.closest('#cmpSw')) return; CMP.reverse(); location.hash = 'comparar-' + CMP.map(encodeURIComponent).join(','); });
+
+/* ================= gráfico do campeonato ================= */
+let ccMode = 'pts', ccOn = { d: null, t: null }, ccHot = null;
+function renderChampChart(){
+  const box = $('champChart'); if (!box) return;
+  const isD = standTab === 'd', steps = [0, ...races.filter(r => raceDone(r.round)).map(r => r.round)];
+  const head = `<div class="cc-hd"><div><h2>Evolução do campeonato</h2><p>${isD ? 'Pilotos' : 'Construtores'}: ${ccMode === 'pts' ? 'pontos acumulados' : 'posição na tabela'} depois de cada etapa. Toque nos nomes para mostrar ou esconder.</p></div>
+    <div class="tabs" id="ccMode"><button type="button" data-m="pts" class="${ccMode==='pts'?'on':''}">Pontos</button><button type="button" data-m="pos" class="${ccMode==='pos'?'on':''}">Posição</button></div></div>`;
+  if (steps.length < 2) { box.innerHTML = head + '<div class="empty">O gráfico aparece sozinho depois da primeira corrida lançada no painel.</div>'; return; }
+  const snaps = steps.map(r => { const s = standings(r || 0); const l = isD ? s.dl : s.tl; const m = {}; l.forEach((x, i) => m[x.id] = { p: x.pts, pos: i + 1 }); return m; });
+  const fin = isD ? standings().dl : standings().tl;
+  const ser = fin.filter(x => !isD || snaps.some(m => m[x.id] && m[x.id].p > 0) || x.role !== 'R').map(x => {
+    const t = isD ? team(x.team) : x, mates = isD ? fin.filter(y => y.team === x.team) : [], dash = isD && mates.indexOf(x) > 0;
+    return { id: x.id, name: isD ? x.name : tname(x), c: t.color || '#888', logo: t, dash, v: snaps.map(m => m[x.id] ? (ccMode === 'pts' ? m[x.id].p : m[x.id].pos) : null) };
+  });
+  if (!ccOn[standTab]) ccOn[standTab] = new Set(ser.slice(0, isD ? 8 : ser.length).map(s => s.id));
+  const on = ccOn[standTab], vis = ser.filter(s => on.has(s.id));
+  const W = 1000, H = 430, pl = 46, pr = 120, pt = 14, pb = 34, n = steps.length;
+  const maxV = ccMode === 'pts' ? Math.max(10, ...vis.flatMap(s => s.v.filter(v => v != null))) : Math.max(...ser.map(s => Math.max(...s.v.filter(v => v != null))), 2);
+  const nice = ccMode === 'pts' ? Math.ceil(maxV / 25) * 25 : maxV;
+  const X = i => pl + i * (W - pl - pr) / (n - 1), Y = v => ccMode === 'pts' ? pt + (1 - v / nice) * (H - pt - pb) : pt + (v - 1) / Math.max(1, nice - 1) * (H - pt - pb);
+  const ticks = ccMode === 'pts' ? Array.from({ length: 6 }, (_, i) => Math.round(nice * i / 5)) : [...new Set([1, Math.ceil(nice / 4), Math.ceil(nice / 2), Math.ceil(nice * 3 / 4), nice])];
+  const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#ffffff12"/><text x="${pl - 8}" y="${(Y(v) + 4).toFixed(1)}" fill="#a59fb6" font-size="12" text-anchor="end">${ccMode === 'pts' ? v : v + 'º'}</text>`).join('')
+    + steps.map((r, i) => `<text x="${X(i).toFixed(1)}" y="${H - 10}" fill="#a59fb6" font-size="12" text-anchor="middle">${r ? 'R' + r : 'Início'}</text>`).join('');
+  const lines = vis.map(s => { const p = s.v.map((v, i) => v == null ? null : [X(i), Y(v)]); const d = p.filter(Boolean).map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    return `<path class="ln draw${ccHot === s.id ? ' hot' : ''}" data-id="${esc(s.id)}" d="${d}" stroke="${esc(s.c)}" pathLength="1000" style="--len:1000${s.dash ? ';stroke-dasharray:7 5;animation:none' : ''}"/>${p.map(q => q ? `<circle class="dt${ccHot === s.id ? ' hot' : ''}" data-id="${esc(s.id)}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.2" fill="${esc(s.c)}"/>` : '').join('')}`; }).join('');
+  // nomes no fim das linhas, sem sobrepor
+  const ends = vis.map(s => { const li = s.v.length - 1; return { s, y: s.v[li] != null ? Y(s.v[li]) : null }; }).filter(x => x.y != null).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 15) ends[i].y = ends[i-1].y + 15;
+  const labels = ends.map(x => `<text class="dt" data-id="${esc(x.s.id)}" x="${W - pr + 10}" y="${(x.y + 4).toFixed(1)}" fill="${esc(x.s.c)}" font-size="12.5" font-weight="700">${esc(x.s.name)}</text>`).join('');
+  const cur = races.find(r => r.round === steps[Math.min(sIdx, steps.length - 1)]), mk = sIdx >= 0 && sIdx < steps.length - 1 ? `<line x1="${X(sIdx)}" x2="${X(sIdx)}" y1="${pt}" y2="${H - pb}" stroke="#ffffff40" stroke-dasharray="4 4"/>` : '';
+  box.innerHTML = head + `<div class="cc-tools"><button type="button" data-q="5">Top 5</button><button type="button" data-q="10">Top 10</button><button type="button" data-q="all">Todos</button><button type="button" data-q="0">Limpar</button></div>
+    <div class="cc-lg">${ser.map(s => `<button type="button" data-id="${esc(s.id)}" class="${on.has(s.id) ? '' : 'off'}" style="--c:${esc(s.c)}" aria-pressed="${on.has(s.id)}">${safeSrc(s.logo.logo) ? `<img src="${esc(safeSrc(s.logo.logo))}" alt="">` : ''}<i class="${s.dash ? 'ds' : ''}"></i>${esc(s.name)}</button>`).join('')}</div>
+    <div class="cc-cv${ccHot ? ' hl' : ''}" id="ccCv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do campeonato por etapa">${grid}${mk}${lines}${labels}<line id="ccGuide" y1="${pt}" y2="${H - pb}" stroke="#ffffff55" visibility="hidden"/><rect id="ccHit" x="${pl}" y="0" width="${W - pl - pr}" height="${H}" fill="transparent"/></svg><div class="cc-tip" id="ccTip" hidden></div></div>`;
+  const cv = $('ccCv'), svg = cv.querySelector('svg'), tip = $('ccTip'), guide = $('ccGuide');
+  const move = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * W; const i = Math.max(0, Math.min(n - 1, Math.round((x - pl) / ((W - pl - pr) / (n - 1)))));
+    guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('visibility', 'visible');
+    const rows = vis.filter(s => s.v[i] != null).sort((p, q) => ccMode === 'pts' ? q.v[i] - p.v[i] : p.v[i] - q.v[i]).slice(0, 12);
+    tip.innerHTML = `<h5>${steps[i] ? `Depois da R${steps[i]} · ${esc((races.find(r => r.round === steps[i]) || {}).country || '')}` : 'Início da temporada'}</h5>${rows.map(s => `<div style="--c:${esc(s.c)}"><i></i><span>${esc(s.name)}</span><b>${ccMode === 'pts' ? s.v[i] + ' pts' : s.v[i] + 'º'}</b></div>`).join('')}`;
+    tip.hidden = false; const px = X(i) / W * b.width; tip.style.left = Math.min(b.width - tip.offsetWidth - 4, Math.max(0, px + (px > b.width / 2 ? -tip.offsetWidth - 14 : 14))) + 'px'; tip.style.top = '8px'; };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerleave', () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); });
+  const hot = id => { ccHot = id; cv.classList.toggle('hl', !!id); cv.querySelectorAll('[data-id]').forEach(el => el.classList.toggle('hot', el.dataset.id === id)); };
+  box.querySelector('.cc-lg').addEventListener('pointerover', ev => { const b = ev.target.closest('button'); if (b && on.has(b.dataset.id)) hot(b.dataset.id); });
+  box.querySelector('.cc-lg').addEventListener('pointerleave', () => hot(null));
+  svg.addEventListener('pointerover', ev => { const el = ev.target.closest('[data-id]'); if (el) hot(el.dataset.id); });
+  svg.addEventListener('pointerout', ev => { if (ev.target.closest('[data-id]')) hot(null); });
+  ccHot = null;
+}
+document.addEventListener('click', ev => {
+  const box = ev.target.closest('#champChart'); if (!box) return;
+  const m = ev.target.closest('#ccMode button'); if (m) { ccMode = m.dataset.m; renderChampChart(); return; }
+  const lg = ev.target.closest('.cc-lg button'); const set = ccOn[standTab];
+  if (lg && set) { set.has(lg.dataset.id) ? set.delete(lg.dataset.id) : set.add(lg.dataset.id); renderChampChart(); return; }
+  const q = ev.target.closest('.cc-tools button'); if (q && set) { const ids = [...box.querySelectorAll('.cc-lg button')].map(b => b.dataset.id); set.clear(); (q.dataset.q === 'all' ? ids : ids.slice(0, +q.dataset.q)).forEach(id => set.add(id)); renderChampChart(); }
+});
 
 /* ================= render all ================= */
 /* ================= links & regulamento ================= */
@@ -2578,7 +3184,7 @@ function renderDriverPage(){
   const navA = (x, dir) => `<a href="#piloto-${esc(x.id)}" aria-label="${dir < 0 ? 'Piloto anterior' : 'Próximo piloto'}: ${esc(x.name)}">${dir < 0 ? '← ' : ''}<span class="hide-s">${esc(x.name)}</span>${dir > 0 ? ' →' : ''}</a>`;
   const kpi = [[pos ? ord(pos) : 'P–', 'no campeonato'], [row.pts || 0, 'pontos'], [CS.wins || 0, CS.wins === 1 ? 'vitória' : 'vitórias'], [o ?? '–', 'rating FRB Fantasy']];
   const hero = `<div class="tp-hero dp-hero" style="--c:${c}"><div class="dp-bg" aria-hidden="true">${safeSrc(d.photo) ? `<div class="dp-bgph"><img src="${esc(safeSrc(d.photo))}" alt="" decoding="async"></div>` : ''}${safeSrc(t.logo) ? `<div class="dp-bglg"><img src="${esc(safeSrc(t.logo))}" alt="" decoding="async"></div>` : ''}</div><div class="wrap">
-    <div class="tp-nav"><a href="#pilotos">← Todos os pilotos</a>${all.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
+    <div class="tp-nav"><span style="display:flex;gap:8px;flex-wrap:wrap"><a href="#pilotos">← Todos os pilotos</a><a href="#comparar-${encodeURIComponent(d.id)}">⇄ Comparar</a></span>${all.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
     <div class="dp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · ${d.role === 'R' ? 'Piloto reserva' : 'Piloto titular'}</div><h1>${esc(d.name)}</h1><div class="nk">@${esc(d.nick||d.name)}</div>
       <div class="tp-chips"><span><a class="dp-tm" href="#equipe-${esc(t.id)}">${tlogo(t)}${esc(t.name)}</a></span>${mates.map(m => `<span><a class="dp-tm" href="#piloto-${esc(m.id)}">Companheiro: ${esc(m.name)}</a></span>`).join('')}</div></div>
       <div class="dp-ph">${photo(d)}</div></div>
@@ -2608,7 +3214,10 @@ function renderDriverPage(){
     <a class="lnk" href="#fantasy" style="justify-self:start;border-color:var(--grn)">Ver o FRB Fantasy completo →</a></div></div>`;
   const duelHtml = mates.length ? `<div class="sec tp-sec" style="padding-top:0"><div class="wrap"><h2>Duelo com o companheiro<small>Quem largou e chegou na frente em cada etapa, e os pontos de cada um.</small></h2>${mates.map(m => fxDuel(d, m)).join('')}</div></div>` : '';
   const twoHtml = `<div class="sec alt tp-sec"><div class="wrap tp-two" style="--c:${c}">${fanHtml}${`<div><h2>Equipe</h2><div class="tp-info"><dl><dt>Equipe</dt><dd>${tlogo(t)}<a href="#equipe-${esc(t.id)}">${esc(t.name)}</a></dd><dt>Função</dt><dd>${d.role === 'R' ? 'Reserva' : 'Titular'}</dd></dl></div></div>`}</div></div>`;
-  box.innerHTML = hero + seasonHtml + duelHtml + twoHtml;
+  const myCards = [...(FR ? [fcItem(d, fk)] : []), ...spOf(d.id).slice().reverse().map(spItem)];
+  FC_SETS.drv = myCards;
+  const cardsHtml = myCards.length ? `<div class="sec tp-sec fan" style="background:linear-gradient(180deg,#0a1a12,#0c0a12)"><div class="wrap"><h2>Cartas do FRB Fantasy<small>${myCards.length > 1 ? `A carta do piloto e ${myCards.length - 1} carta${myCards.length > 2 ? 's' : ''} especial${myCards.length > 2 ? 'is' : ''} ganha${myCards.length > 2 ? 's' : ''} com resultados.` : 'Toque na carta para abrir o pacote. As cartas especiais aparecem quando ele conseguir grandes resultados.'}</small></h2><div class="fcg" data-fcl="drv" style="justify-content:start">${myCards.map((it, i) => fcBtn(it, i)).join('')}</div></div></div>` : '';
+  box.innerHTML = hero + seasonHtml + duelHtml + twoHtml + cardsHtml;
   document.title = `${d.name} · Globant FRB 2027`;
 }
 
@@ -2647,7 +3256,7 @@ $('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.len
 $('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
 document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
 
-function renderAll(){ derive(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); }
+function renderAll(){ derive(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null;
@@ -2871,12 +3480,16 @@ function admTrack(){
     <div class="fld" style="margin-top:12px">Clima recente (5 dias)<div class="wxpick" id="tiWx">${[0,1,2,3,4].map(i => wsel((t.weather||[])[i], i)).join('')}</div></div>
     <div class="row" style="margin-top:12px"><label class="fld">Chance de chuva<input id="tiRain" value="${esc(t.rain||'')}" placeholder="0% a 5%"></label><label class="fld">Umidade<input id="tiHum" value="${esc(t.humidity||'')}" placeholder="30% a 50%"></label><label class="fld">Informações compartilhadas por<input id="tiSrc" value="${esc(t.source||'')}" placeholder="DHL"></label></div>
     <div class="fld" style="margin-top:12px">Pneus<div class="tyrepick" id="tiTy">${Object.keys(TY).map(y => `<label style="--t:${TY[y][1]}"><input type="checkbox" value="${y}" ${(t.tyres||[]).includes(y)?'checked':''}><span class="tyre"><i></i>${TY[y][0]}</span></label>`).join('')}</div></div>
+    <div class="row" style="margin-top:12px;align-items:center"><label class="logoBox" style="width:200px;height:130px;border-radius:10px" id="tiMapBox">${safeSrc(t.map) ? `<img src="${esc(safeSrc(t.map))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">` : '<span>Enviar traçado</span>'}<input type="file" accept="image/*" id="tiMap" aria-label="Imagem do traçado"></label><span style="flex:3;color:var(--mute);font-size:14px">Imagem do traçado (opcional). Use um PNG com fundo transparente e a pista em branco. Sem imagem, o site mostra um desenho ilustrativo do circuito no card do próximo GP e no Track Info.${safeSrc(t.map) ? ' <button type="button" class="btn sm" id="tiMapRm" style="margin-left:8px">Remover imagem</button>' : ''}</span></div>
     <div class="acts"><button class="btn w sm" id="tiSave" type="button">Salvar Track Info</button><span class="msg" id="tiMsg"></span></div>`;
   $('tiEv').addEventListener('change', ev => { DRAFT.ctx.track = ev.target.value; runTab('track'); });
+  let tiMap = t.map || '';
+  $('tiMap').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('tiMsg'), true, 'Enviando imagem…'); tiMap = await uploadImg(f, 900, 'image/png'); $('tiMapBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(tiMap))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`; msg($('tiMsg'), true, 'Imagem pronta. Clique em Salvar Track Info.'); } catch (e) { msg($('tiMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); } });
+  if ($('tiMapRm')) $('tiMapRm').addEventListener('click', ev => { ev.preventDefault(); tiMap = ''; $('tiMapBox').querySelector('img').outerHTML = '<span>Enviar traçado</span>'; msg($('tiMsg'), true, 'Imagem removida. Clique em Salvar Track Info.'); });
   $('tiSave').addEventListener('click', () => {
     const all = clone(ST.track || {});
     all[k] = { appearance: $('tiApp').value.trim(), straight: $('tiStr').value.trim(), overtake: $('tiOv').value.trim(), battery: $('tiBat').value, batteryLabel: $('tiBl').value.trim(), batteryNote: $('tiBn').value.trim(),
-      weather: [...$('tiWx').querySelectorAll('select')].map(s => s.value).filter(Boolean), rain: $('tiRain').value.trim(), humidity: $('tiHum').value.trim(), source: $('tiSrc').value.trim(), tyres: [...$('tiTy').querySelectorAll('input:checked')].map(i => i.value) };
+      weather: [...$('tiWx').querySelectorAll('select')].map(s => s.value).filter(Boolean), rain: $('tiRain').value.trim(), humidity: $('tiHum').value.trim(), source: $('tiSrc').value.trim(), tyres: [...$('tiTy').querySelectorAll('input:checked')].map(i => i.value), ...(tiMap ? { map: tiMap } : {}) };
     doSave('track', all, $('tiMsg'));
   });
 }
@@ -3346,21 +3959,22 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
-  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (TITLE0) document.title = TITLE0;
+  if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'?'pilotos':v)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
   if (v === 'piloto') renderDriverPage();
+  if (v === 'comparar') renderCompare();
   if (v === 'painel') openPanel();
 };
 const route = first => {
