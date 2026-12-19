@@ -1929,6 +1929,8 @@ function applyState(){
   ST = clone(BASE);
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
   ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
+  // CEO/chefe com usuário do Roblox: equipe salva antes dessa lista existir usa a do data.js (line-ups 19/12) até o painel salvar a sua
+  (ST.teams || []).forEach(t => { if (Array.isArray(t.staff)) return; const b = (BASE.teams || []).find(x => x.id === t.id); if (b && Array.isArray(b.staff) && b.staff.length) { t.staff = clone(b.staff); t.ceo = b.ceo; t.chief = b.chief; } });
   const dates = src('dates');
   if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
 }
