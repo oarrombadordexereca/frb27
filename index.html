@@ -215,6 +215,9 @@ td.pts b{display:inline-block;min-width:46px;text-align:center;padding:3px 8px;b
 .portal .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px}
 .portal .top img{height:22px;opacity:.95;flex:none}
 .portal .top .tl{display:grid;justify-items:start;gap:6px;min-width:0}
+.portal .pstf{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:-6px;padding-top:8px;border-top:1px solid #ffffff2e}
+.portal .pstf small{font-size:12px;color:#ffffffd9;font-weight:500;white-space:nowrap}
+.portal .pstf em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-right:3px}
 .portal .pst{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.15;background:#0000004d;backdrop-filter:blur(4px);padding:4px 10px 4px 4px;border-radius:99px;max-width:100%}
 .portal .pst .av{width:24px;height:24px;background:#ffffff26}
 .portal .pst>span:last-child{display:grid;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2215,9 +2218,9 @@ function renderTeams(){
     return `<a class="portal rise" href="#equipe-${esc(t.id)}" aria-label="Ver a página da ${esc(t.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,8)}"><span class="more">Ver equipe →</span>
       <div class="halves">${ds.map(d => `<div class="ph">${photo(d)}</div>`).join('')}</div>
       <div class="stripes"></div><div class="shade"></div>
-      <div class="top"><div class="tl"><span class="tn">${esc(t.name)}</span>${staffOf(t).map(x => `<span class="pst"><span class="av">${photo(x)}</span><span><small>${esc(staffRoleTxt(x))}</small>${esc(x.name)}</span></span>`).join('')}</div><img src="assets/logo-frb27.png" alt=""></div>
+      <div class="top"><div class="tl"><span class="tn">${esc(t.name)}</span></div><img src="assets/logo-frb27.png" alt=""></div>
       <div class="mid">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="${esc(tname(t))}">`:''}</div>
-      <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}</div>
+      <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}${staffOf(t).length ? `<div class="pstf">${staffOf(t).map(x => `<small><em>${esc(staffRoleTxt(x))}</em> ${esc(x.name)}</small>`).join('')}</div>` : ''}</div>
     </a>`;
   }).join('');
   const dc = (d,i) => { const t = team(d.team); return `<a class="dcard rise" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,10)}"><div class="ph">${photo(d)}</div><div class="tl">${tlogo(t)}<span class="n">${champPos(d.id)}</span></div><h3>${esc(d.name)}</h3><p>${esc(tname(t))}</p><p style="font-size:13px">@${esc(d.nick||d.name)}</p></a>`; };
@@ -3202,9 +3205,8 @@ function renderTeamPage(){
   const SF = staffOf(t);
   const sCard = x => { const inner = `<div class="ph">${photo(x)}</div><div class="ps sf">${esc(staffRoleTxt(x))}</div><h3>${esc(x.name)}</h3>${x.nick ? `<div class="nk">@${esc(x.nick)}</div>` : ''}${x.driver ? `<div class="ft"><span>Também é piloto ${x.driver.role === 'R' ? 'reserva' : 'titular'}</span></div>` : ''}`;
     return x.driver ? `<a class="tp-d tp-s rise" href="#piloto-${esc(x.driver.id)}" aria-label="Ver o perfil de ${esc(x.name)}" style="--c:${c}">${inner}</a>` : `<div class="tp-d tp-s rise" style="--c:${c}">${inner}</div>`; };
-  const drvHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
-    <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div>
-    ${SF.length ? `<h2 style="margin-top:36px">Direção<small>${SF.length === 1 && SF[0].roles.length > 1 ? 'O CEO e chefe de equipe' : 'O CEO e o chefe de equipe'} da ${esc(tname(t))}.</small></h2><div class="tp-drv">${SF.map(sCard).join('')}</div>` : ''}</div></div>`;
+  const drvHtml = `<div class="sec tp-sec"><div class="wrap">${SF.length ? `<h2>Direção<small>${SF.length === 1 && SF[0].roles.length > 1 ? 'O CEO e chefe de equipe' : 'O CEO e o chefe de equipe'} da ${esc(tname(t))}.</small></h2><div class="tp-drv" style="margin-bottom:36px">${SF.map(sCard).join('')}</div>` : ''}<h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
+    <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
   // estatísticas
   const ST_DEF = [['wins','Vitórias'],['poles','Pole positions'],['pod','Pódios'],['flr','Voltas mais rápidas','na corrida'],['flq','Voltas mais rápidas','na classificação'],['swins','Vitórias em sprint'],['top','Chegadas nos pontos'],['dnf','Abandonos'],['starts','Largadas']];
   const by = k => tit.concat(resv).filter(d => (C[d.id]||{})[k]).map(d => `${esc(d.name)} ${C[d.id][k]}`).join(' · ');
