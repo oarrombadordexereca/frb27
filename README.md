@@ -53,3 +53,13 @@ Para ligar (uma vez só):
 2. Na Vercel, **Settings > Environment Variables**, crie `VOTE_KEY` com essa chave (Production) e faça **Redeploy**.
 
 No site do Claude a votação não funciona (ele não acessa a Vercel); lá aparece um botão para votar no site oficial.
+
+## Notícias no Discord
+
+O site posta as notícias novas (automáticas e manuais) no canal da liga por um webhook do Discord.
+
+1. No Discord, abra as configurações do canal: **Integrações > Webhooks > Novo webhook**. Dê o nome "Formula Pro News" e clique em **Copiar URL do webhook**.
+2. Na Vercel, abra o projeto **frb27 > Settings > Environment Variables**, crie `DISCORD_WEBHOOK_URL` com essa URL (ambiente Production) e salve. Depois, em **Deployments**, use **Redeploy** no último deploy.
+3. Entre no painel do site da Vercel. As 6 notícias mais recentes vão para o canal e, daí em diante, cada notícia nova é postada assim que aparece no site para um admin logado (por exemplo, logo depois de salvar um resultado).
+
+O envio passa por `api/discord-news.js`, que só aceita pedidos de contas administradoras. As notícias já enviadas ficam marcadas no bloco `newsSent` do banco, então nada é postado duas vezes.

@@ -1167,7 +1167,13 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .fxd.lt .sc{background:#ffffff80;border-color:#0000001f}.fxd.lt .sc span,.fxd.lt .sd small{color:#15151ebf}.fxd.lt .sc b.w{color:#0a7a3a}
 .fxd.lt::after{background:linear-gradient(0deg,#fff9,#fff0 45%)}
 /* capa da notícia principal */
-.news.hc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.news.hc{grid-template-columns:repeat(6,minmax(0,1fr))}
+.news.hc .nc{grid-column:span 2}.news.hc .nc.cover{grid-column:1/-1}.news.hc .nc.w3{grid-column:span 3}
+.nc.fxc .im{position:relative;isolation:isolate;background:linear-gradient(135deg,color-mix(in srgb,var(--c,#6a00f4) 42%,#0b0016),#14002e 80%)}
+.nc.fxc .nv{background:radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%)}
+.nc.fxc .fx-ph{top:0;right:0;width:100%;height:100%;opacity:.28}
+.nc.fxc .fx-lg{right:50%;translate:50% -50%;width:58%;opacity:.16}
+.nc.fxc.w3 .im{aspect-ratio:16/8}
 #homeFx:not(:empty){padding-top:clamp(28px,4vw,48px)}#homeFx .fxb{margin-bottom:0}
 .nc.cover{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);min-height:clamp(300px,30vw,420px);position:relative;isolation:isolate;background:linear-gradient(115deg,color-mix(in srgb,var(--c,#6a00f4) 55%,#0c0a12) 0%,#14002e 70%)}
 .nc.cover .im{order:2;aspect-ratio:auto;position:relative;background:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 26%);mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}
@@ -1179,7 +1185,7 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .nc.cover h3{font-size:clamp(26px,3.2vw,42px);line-height:1.08;letter-spacing:-.025em}
 .nc.cover p{color:#ddd5f5;-webkit-line-clamp:4}
 .nc.cover .mt{color:#ffffffb3}
-@media(max-width:980px){.news.hc{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.news.hc{grid-template-columns:1fr 1fr}.news.hc .nc,.news.hc .nc.w3{grid-column:auto}.news.hc .nc.cover{grid-column:1/-1}.nc.fxc.w3 .im{aspect-ratio:4/3}}
 @media(max-width:760px){
   .fxb{padding-right:20px;padding-bottom:58%;align-content:start}.fxb .fx-pic{width:62%;height:58%;right:50%;translate:50% 0}.fxb .fx-ph{width:100%;right:0}.fxb .fx-lg{right:50%;translate:50% -10%;top:auto;bottom:6%;width:60%}
   .fx::after{background:linear-gradient(180deg,#000a 0%,#0004 45%,#0000 70%)}.fx.lt::after{background:linear-gradient(180deg,#fffc 0%,#fff6 45%,#fff0 70%)}
@@ -1190,8 +1196,10 @@ a.fxd-a:hover .nm{text-decoration:underline}
 }
 @media(max-width:600px){.news.hc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){
-  .view.on .fx .fx-ph,.view.on .nc.cover .fx-ph{animation:dpIn 1.1s var(--ease) both}
-  .view.on .fx .fx-lg,.view.on .nc.cover .fx-lg{animation:fxIn 1.3s var(--ease) .15s both}
+  .view.on .fx .fx-ph,.view.on .nc.cover .fx-ph,.view.on .nc.fxc .fx-ph{animation:dpIn 1.1s var(--ease) both}
+  .view.on .fx .fx-lg,.view.on .nc.cover .fx-lg,.view.on .nc.fxc .fx-lg{animation:fxIn 1.3s var(--ease) .15s both}
+  .nc.fxc.fx-on .nv-ph span,.nc.cover.fx-on .nv-ph span{animation:fxUp .8s var(--ease) both;animation-delay:calc(.1s + var(--j,0) * 120ms)}
+  .nc.fxc.fx-on .nv-lg img,.nc.cover.fx-on .nv-lg img{animation:fxIn .9s var(--ease) both}
   .fx-on .fx-lg img{animation:dpFloat 9s ease-in-out infinite}
   .view.on .fx-pic{animation:fxUp .8s var(--ease) .1s both}
   .view.on .fxp{animation:fxUp .7s var(--ease) both;animation-delay:calc(var(--i,0) * 140ms)}
@@ -1580,18 +1588,18 @@ html.pk-open{overflow:hidden}
   </div>
   <div class="sec alt">
     <div class="wrap">
+      <div class="shead"><h2>Últimas notícias</h2><a class="lnk" href="#noticias">Todas as notícias →</a></div>
+      <div class="news hc" id="homeNews"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="wrap">
       <div class="shead"><div><h2>Campeonato</h2><p id="champSub"></p></div><a class="lnk" href="#classificacao">Classificação completa →</a></div>
       <div id="champFx"></div>
       <div class="two">
         <div class="panel"><div class="ph"><h3>Pilotos</h3><span class="tag">Top 10</span></div><div class="scroll" id="homeD"></div></div>
         <div class="panel"><div class="ph"><h3>Construtores</h3><span class="tag">Top 10</span></div><div class="scroll" id="homeT"></div></div>
       </div>
-    </div>
-  </div>
-  <div class="sec">
-    <div class="wrap">
-      <div class="shead"><h2>Últimas notícias</h2><a class="lnk" href="#noticias">Todas as notícias →</a></div>
-      <div class="news hc" id="homeNews"></div>
     </div>
   </div>
   <div class="partners" id="partners" aria-labelledby="ptH">
@@ -1931,7 +1939,7 @@ const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' +
 function applyState(){
   ST = clone(BASE);
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
-  ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
+  ['results','fantasy','track','news','newsAuto','newsSent','teams','links','sponsors','media'].forEach(k => { const v = src(k); if (v) ST[k] = v; });
   // CEO/chefe com usuário do Roblox: equipe salva antes dessa lista existir usa a do data.js (line-ups 19/12) até o painel salvar a sua
   // (também quando a lista salva só tem nomes, sem usuário do Roblox nem foto: foi convertida dos campos antigos de CEO/chefe)
   (ST.teams || []).forEach(t => { if (Array.isArray(t.staff) && (!t.staff.length || t.staff.some(x => String(x.nick||'').trim() || String(x.photo||'').trim()))) return; const b = (BASE.teams || []).find(x => x.id === t.id); if (b && Array.isArray(b.staff) && b.staff.length) { t.staff = clone(b.staff); t.ceo = b.ceo; t.chief = b.chief; } });
@@ -2547,6 +2555,16 @@ function autoNewsAll(){
         title: below >= 2 ? `Reservas de luxo: ${r0.name} tem overall maior que ${below} titulares do grid` : `${r0.name} é o reserva mais bem avaliado de 2027`,
         text: `Nem todo talento do grid começa a temporada como titular. ${r0.name}, reserva da ${tname(team(r0.team))}, aparece no FRB Fantasy com overall ${ov(r0)}, acima de ${below} dos ${tit.length} titulares da liga.${own.length ? ` Na própria equipe, os titulares são ${listPt(own.map(d => `${d.name} (${ov(d)})`))}.` : ''}\n\nReservas mais bem avaliados:\n${res.slice(0, 5).map((d, i) => `${posW(i + 1)} ${d.name} (${tname(team(d.team))}) · ${ov(d)}`).join('\n')}\n\n${res.length} reservas estão inscritos para 2027. Com o Direct Market abrindo depois da R3, alguns deles podem virar peças valiosas no mercado.` });
     }
+    // bastidores: donos ao volante e tamanho das equipes
+    const nm = s => String(s || '').trim().toLowerCase();
+    const own = teams.filter(t => t.ceo && (t.drivers || []).some(d => d.role !== 'R' && (nm(d.name) === nm(t.ceo) || nm(d.nick) === nm(t.ceo))));
+    const engs = t => (t.engineers || []).filter(x => x && !/^secret/i.test(x)).length;
+    const bigEng = teams.slice().sort((a, b) => engs(b) - engs(a)), solo = teams.filter(t => t.ceo && nm(t.ceo) === nm(t.chief));
+    if (teams.length >= 3) {
+      add('paddock', 'pre-staff', { o: 6, date: addDays(firstDated.date, -1), tag: 'Bastidores', vis: own.length ? { t: own.map(t => t.id), k: 'CEO' } : { t: bigEng.slice(0, 3).map(t => t.id), k: 'ENG' },
+        title: own.length >= 2 ? `Donos ao volante: ${own.length} equipes têm o CEO entre os pilotos titulares` : `Bastidores: ${tname(bigEng[0])} tem a maior equipe de engenharia do grid`,
+        text: `${own.length ? `Em ${own.length} das ${teams.length} equipes, quem manda também pilota. ${listPt(own.map(t => `${t.ceo} (${tname(t)})`))} ${own.length > 1 ? 'acumulam' : 'acumula'} o cargo de CEO com o de piloto titular em 2027, e vão ter que dividir a cabeça entre a estratégia da equipe e o volante.` : 'Nenhum CEO do grid acumula a função de piloto titular em 2027.'}${solo.length ? `\n\nEm ${solo.length} equipes, o CEO também é o chefe de equipe: ${listPt(solo.map(tname))}.` : ''}\n\nMaiores equipes de engenharia:\n${bigEng.slice(0, 3).filter(t => engs(t)).map(t => `${tname(t)}: ${engs(t)} ${engs(t) > 1 ? 'engenheiros' : 'engenheiro'}`).join('\n')}\n\nA estrutura completa de cada equipe está na página da equipe, na aba Equipes.` });
+    }
     // guia: contagem regressiva para o início
     const tests = events.filter(e => e.kind === 'test'), sprints = races.filter(r => r.sprint), customs = races.filter(r => r.custom);
     const laps = races.reduce((s, r) => s + (+r.laps || 0), 0), r1 = races[0];
@@ -2557,6 +2575,15 @@ function autoNewsAll(){
       text: `A contagem regressiva começou. Em ${days} dias, as ${teams.length} equipes vão para a pista pela primeira vez em 2027, no ${firstDated.name} (${firstDated.circuit}).\n\nPré-temporada: ${tests.length} dias de testes, ${listPt([...new Set(tests.map(inC))])}.${r1 ? `\n\nA temporada abre ${inC(r1)}, no ${r1.circuit}${r1.laps ? `, com ${r1.laps} voltas` : ''}.` : ''} São ${races.length} etapas e ${laps} voltas no total.${sprints.length ? `\n\nSprints: ${listPt(sprints.map(r => `R${r.round} (${r.country})`))}.` : ''}${customs.length ? `\n\nCircuitos exclusivos da FRB: ${listPt(customs.map(r => r.circuit))}.` : ''}${notes.length ? `\n\nMercado:\n${notes.join('\n')}` : ''}\n\nO calendário completo, com datas e Track Info de cada pista, está na aba Calendário.` });
   }
 
+  /* ---------- raio-X da pista (2 dias antes de cada etapa com Track Info) ---------- */
+  events.filter(e => dnum(e.date) && (ST.track || {})[e.key]).forEach(e => {
+    const tk = ST.track[e.key], rr = rngOf('tk' + e.key);
+    const wx = (tk.weather || []).map(w => WXN[w] || w), ty = (tk.tyres || []).map(x => TYN[x] || x);
+    add('paddock', 'trk-' + e.key, { o: ord(e, -3), date: addDays(e.date, -2), tag: 'Track Info', vis: { t: shuf(rr, teams).slice(0, 3).map(t => t.id), k: tk.battery ? '⚡' + tk.battery : 'INFO' },
+      title: pick(rr, [`Raio-X ${inC(e)}: ${e.circuit} cobra bateria ${tk.battery || '?'}/5`, `O que esperar do ${e.circuit}: ${tk.straight || 0} zonas de Straight Mode e bateria ${tk.batteryLabel ? tk.batteryLabel.toLowerCase() : tk.battery + '/5'}`]),
+      text: `${e.circuit}${tk.appearance ? ` (${tk.appearance})` : ''} recebe o ${e.name}${e.laps ? `, com ${e.laps} voltas` : ''}.${tk.battery ? `\n\nBateria: ${tk.battery}/5${tk.batteryLabel ? ` (${tk.batteryLabel.toLowerCase()})` : ''}. ${tk.batteryNote || ''}` : ''}\n\n${tk.straight ? `${tk.straight} zonas de Straight Mode (automático)` : ''}${tk.overtake ? ` e ${tk.overtake} ${+tk.overtake > 1 ? 'zonas' : 'zona'} de ativação de ultrapassagem` : ''}.${wx.length ? `\n\nPrevisão do fim de semana: ${wx.join(' · ')}.` : ''}${tk.rain ? ` Chance de chuva: ${tk.rain}.` : ''}${tk.humidity ? ` Umidade: ${tk.humidity}.` : ''}${ty.length ? `\n\nCompostos disponíveis: ${listPt(ty)}.` : ''}${tk.source ? `\n\nInformações divulgadas pela ${tk.source}.` : ''}` });
+  });
+
   /* ---------- paddock (role-play) ---------- */
   const prevOf = e => { const i = events.indexOf(e); return i > 0 ? events[i - 1] : null; };
   events.filter(e => dnum(e.date)).forEach(e => {
@@ -2565,7 +2592,7 @@ function autoNewsAll(){
     const ACT = ['já passou pela imigração e seguiu direto para o circuito', 'chegou ao aeroporto com o staff completo e os pilotos', 'desembarcou cedo e já descarregou os contêineres no paddock', 'foi a primeira a pousar e já monta a garagem', 'chegou com peças novas na bagagem, segundo gente do paddock', 'desembarcou em voo fretado com engenheiros e mecânicos'];
     const acts = shuf(rr, ACT);
     const from = pe ? `vindas ${deC(pe)}` : 'vindas das suas fábricas';
-    const trk = tk ? `\n\nO que esperar da pista: ${tk.straight ? `${tk.straight} zonas de Straight Mode` : ''}${tk.overtake ? `, ${tk.overtake} ${tk.overtake > 1 ? 'zonas' : 'zona'} de ativação de ultrapassagem` : ''}${tk.battery ? ` e uso de bateria ${tk.battery}/5${tk.batteryLabel ? ` (${tk.batteryLabel.toLowerCase()})` : ''}` : ''}.${tk.weather && tk.weather.length ? ` A previsão indica ${listPt([...new Set(tk.weather.map(w => WXN[w] || w))])}` : ''}${tk.rain ? `, com ${tk.rain} de chance de chuva` : ''}${tk.humidity ? ` e umidade entre ${tk.humidity.replace(/ a /, ' e ')}` : ''}.${tk.source ? ` (Informações da ${tk.source}.)` : ''}` : '';
+    const trk = '' && tk ? `\n\nO que esperar da pista: ${tk.straight ? `${tk.straight} zonas de Straight Mode` : ''}${tk.overtake ? `, ${tk.overtake} ${tk.overtake > 1 ? 'zonas' : 'zona'} de ativação de ultrapassagem` : ''}${tk.battery ? ` e uso de bateria ${tk.battery}/5${tk.batteryLabel ? ` (${tk.batteryLabel.toLowerCase()})` : ''}` : ''}.${tk.weather && tk.weather.length ? ` A previsão indica ${listPt([...new Set(tk.weather.map(w => WXN[w] || w))])}` : ''}${tk.rain ? `, com ${tk.rain} de chance de chuva` : ''}${tk.humidity ? ` e umidade entre ${tk.humidity.replace(/ a /, ' e ')}` : ''}.${tk.source ? ` (Informações da ${tk.source}.)` : ''}` : '';
     add('paddock', 'arr-' + e.key, { o: ord(e, -2), date: addDays(e.date, -3), tag: 'Paddock', vis: { t: arr.map(t => t.id), k: '✈' },
       title: pick(rr, [`Equipes começam a desembarcar ${inC(e)} para o ${e.kind === 'test' ? 'início dos testes' : evNm(e)}`, `Paddock em movimento: grid chega ${inC(e)}`, `${tname(arr[0])} é a primeira a chegar ${inC(e)}`]),
       text: `A movimentação no aeroporto já começou para o ${e.name}, no ${e.circuit}. As equipes chegam ${from}, e a ${arr[0].name} ${acts[0]}.\n\n${arr.slice(1).map((t, i) => `${tname(t)}: ${acts[(i + 1) % acts.length]}.`).join('\n')}${rest.length ? `\n\n${rest.length === 1 ? `Ainda é esperada a ${tname(rest[0])}` : `Ainda são esperadas ${rest.length} equipes, entre elas ${listPt(rest.slice(0, 3).map(tname))}`}.` : ''}${trk}` });
@@ -2574,11 +2601,11 @@ function autoNewsAll(){
     const r2 = rngOf('up' + e.key), ens = engines().filter(x => teams.some(t => t.engine === x.id));
     const ENG = tk && +tk.battery >= 4 ? ['um novo mapa de recuperação de energia para a bateria', 'software revisado de gerenciamento da bateria', 'ajustes no MGU-K para economizar energia nas retas'] : ['uma nova especificação de combustão', 'um mapa de motor mais agressivo para a classificação', 'melhorias de confiabilidade na unidade de potência'];
     const PART = tk && +tk.straight >= 4 ? ['uma asa traseira de baixo arrasto', 'uma tampa de motor mais estreita', 'um pacote de baixo arrasto para as retas'] : ['um assoalho novo', 'uma asa dianteira revisada', 'uma suspensão traseira atualizada', 'um novo difusor', 'dutos de freio redesenhados'];
-    const en = ens.length ? pick(r2, ens) : null, upT = shuf(r2, teams).slice(0, 2 + Math.floor(r2() * 2));
+    const partsS = shuf(r2, PART), en = ens.length ? pick(r2, ens) : null, upT = shuf(r2, teams).slice(0, 2 + Math.floor(r2() * 2));
     const ty = tk && tk.tyres ? tk.tyres.map(x => TYN[x] || x) : [];
     add('paddock', 'upd-' + e.key, { o: ord(e, -1), date: addDays(e.date, -1), tag: 'Técnica', vis: { t: upT.map(t => t.id), k: 'UPG' },
       title: en ? pick(r2, [`${en.name} leva novidades no motor para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`, `Atualizações ${inC(e)}: ${en.name} e ${tname(upT[0])} trazem pacotes novos`]) : `${tname(upT[0])} leva atualizações para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`,
-      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${PART[(hashS(t.id + e.key) + i) % PART.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos dos treinos livres e na Team Performance depois da corrida.'}` });
+      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${partsS[i % partsS.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos dos treinos livres e na Team Performance depois da corrida.'}` });
   });
 
   return out.filter(n => !AN_RETIRED.has(n.id));
@@ -2592,26 +2619,59 @@ function autoNewsVisible(){
   return AUTO_NEWS.filter(n => !off[n.cat] && !hide[n.id] && (!n.date || n.date <= todayStr));
 }
 
+
+/* ================= Discord: notícias novas vão para o canal da liga =================
+   Só roda no site da Vercel, no navegador de um admin logado (ex.: logo depois de salvar um resultado).
+   /api/discord-news confere o login de admin e posta pelo webhook guardado na Vercel. */
+let dcBusy = false, dcOff = false, dcState = '';
+async function discordSync(list){
+  if (BACK !== 'supa' || ADMIN !== true || dcBusy || dcOff || !sb) return;
+  const sent = (ST.newsSent && ST.newsSent.ids) || null, first = !sent;
+  const vis = (list || allNews()).slice(0, NEWS_MAX);
+  const todo = first ? vis.slice(0, NEWS_HOME) : vis.filter(n => !sent[n.id]);
+  if (!todo.length) { dcState = dcState || 'ok'; return; }
+  dcBusy = true;
+  try {
+    const { data: ss } = await sb.auth.getSession(); const tok = ss && ss.session && ss.session.access_token; if (!tok) return;
+    const items = todo.slice(0, 10).reverse().map(n => { const [d, t] = visDT(n); const img = safeSrc(n.img) || (d && safeSrc(d.photo)) || (t && safeSrc(t.logo)) || ''; return { id: n.id, title: n.title, text: n.text, tag: n.tag || '', color: (t && t.color) || '#6a00f4', thumb: img ? new URL(img, location.href).href : '' }; });
+    const r = await fetch('/api/discord-news', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ items }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { dcState = j.error || ('erro ' + r.status); if (r.status === 501 || r.status === 404 || r.status === 403) dcOff = true; return; }
+    dcState = 'ok';
+    const now = Date.now(), ids = { ...(sent || {}) };
+    if (first) vis.forEach(n => ids[n.id] = ids[n.id] || now - 1);  // na estreia, as notícias antigas contam como já enviadas
+    (j.sent || []).forEach(id => ids[id] = now);
+    if (!(j.sent || []).length && !first) return;
+    await save('newsSent', { ids: Object.fromEntries(Object.entries(ids).sort((a, b) => b[1] - a[1]).slice(0, 300)) });
+  } catch (e) { dcState = 'erro: ' + (e && e.message || e); }
+  finally { dcBusy = false; }
+}
+
 /* ================= news ================= */
+const NEWS_HOME = 6, NEWS_MAX = 12; // início mostra 6; a página de notícias guarda as 12 mais recentes
 const newsList = () => (ST.news||[]).slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
 const allNews = () => [...(ST.news||[]).map(n => ({...n, o: 1000})), ...autoNewsVisible()].sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || (b.o||0) - (a.o||0));
 const nVis = v => {
   if (v.d && v.d.length) { const ds = v.d.map(id => byId[id]).filter(Boolean); if (!ds.length) return ''; const t = team(ds[0].team);
-    return `<div class="nv" style="--c:${esc(t.color)}"><b class="nv-k">${esc(v.k||'')}</b>${safeSrc(t.logo) && ds.length === 1 ? `<img class="nv-l" src="${esc(safeSrc(t.logo))}" alt="">` : ''}<div class="nv-ph n${ds.length}">${ds.map(d => `<span style="--c:${esc(team(d.team).color)}">${photo(d)}</span>`).join('')}</div></div>`; }
+    return `<div class="nv" style="--c:${esc(t.color)}"><b class="nv-k">${esc(v.k||'')}</b>${safeSrc(t.logo) && ds.length === 1 ? `<img class="nv-l" src="${esc(safeSrc(t.logo))}" alt="">` : ''}<div class="nv-ph n${ds.length}">${ds.map((d,j) => `<span style="--c:${esc(team(d.team).color)};--j:${j}">${photo(d)}</span>`).join('')}</div></div>`; }
   if (v.t && v.t.length) { const ts = v.t.map(id => teams.find(t => t.id === id)).filter(Boolean); if (!ts.length) return '';
     return `<div class="nv" style="--c:${esc(ts[0].color)}"><b class="nv-k">${esc(v.k||'')}</b><div class="nv-lg n${Math.min(ts.length, 6)}">${ts.map(t => safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt="${esc(tname(t))}">` : `<i>${esc(tname(t))}</i>`).join('')}</div></div>`; }
   return '';
 };
 const ncCover = n => { const v = n.vis || {}, d = (v.d||[]).map(id => byId[id]).find(Boolean), t = d ? team(d.team) : (v.t||[]).map(id => teams.find(x => x.id === id)).find(Boolean);
   return `<button type="button" class="nc cover rise" style="--c:${esc(t ? t.color : '#6a00f4')}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : fxBg(d, t) + (n.vis ? nVis(n.vis) : '')}</div>${ncTx(n)}</button>`; };
-const nc = (n,i) => `<button type="button" class="nc rise" style="--i:${Math.min(i,8)}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : n.vis ? nVis(n.vis) : ''}</div>${ncTx(n)}</button>`;
+const visDT = n => { const v = n.vis || {}, d = (v.d||[]).map(id => byId[id]).find(Boolean), t = d ? team(d.team) : (v.t||[]).map(id => teams.find(x => x.id === id)).find(Boolean); return [d, t]; };
+const nc = (n,i,w3) => { const [d, t] = visDT(n); return `<button type="button" class="nc fxc rise${w3 ? ' w3' : ''}" style="--i:${Math.min(i,8)};--c:${esc(t ? t.color : '#6a00f4')}"><div class="im">${safeSrc(n.img) ? `<img src="${esc(safeSrc(n.img))}" alt="" loading="lazy">` : fxBg(d, t) + (n.vis ? nVis(n.vis) : '')}</div>${ncTx(n)}</button>`; };
 const ncTx = n => `<div class="tx"><div class="mt">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}<time>${esc(longDate(n.date))}</time></div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="more">Ler mais</span></div>`;
 function renderNews(){
   try { AUTO_NEWS = autoNewsAll(); } catch (e) { console.warn('FRB: notícias automáticas', e); AUTO_NEWS = []; }
   const l = allNews();
-  const nl = (n,i) => i ? nc(n,i) : ncCover(n);
-  $('homeNews').innerHTML = l.slice(0,4).map(nl).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
-  $('newsGrid').innerHTML = l.map(nl).join('') || '<div class="empty">Nenhuma notícia publicada.</div>';
+  // capa + cards; quando a última linha fica com 2 cards, eles ocupam a linha inteira
+  const grid = arr => arr.map((n,i) => { if (!i) return ncCover(n); const k = arr.length - 1; return nc(n, i, k % 3 === 2 && i > k - 2); }).join('');
+  $('homeNews').innerHTML = grid(l.slice(0, NEWS_HOME)) || '<div class="empty">Nenhuma notícia publicada.</div>';
+  $('newsGrid').innerHTML = grid(l.slice(0, NEWS_MAX)) || '<div class="empty">Nenhuma notícia publicada.</div>';
+  if (typeof fxWatch === 'function') fxWatch();
+  discordSync(l).catch(() => {});
 }
 document.addEventListener('click', ev => { const c = ev.target.closest('.nc'); if (!c) return; c.classList.toggle('open'); const m = c.querySelector('.more'); if (m) m.textContent = c.classList.contains('open') ? 'Mostrar menos' : 'Ler mais'; });
 
@@ -3286,7 +3346,7 @@ function renderHomeFx(){
 }
 // animações contínuas (logo flutuando, zoom da capa) só rodam com o card na tela
 const fxIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('fx-on', x.isIntersecting)), { rootMargin: '60px' }) : null;
-const fxWatch = () => document.querySelectorAll('.fx:not([data-fxo]),.nc.cover:not([data-fxo])').forEach(el => { el.dataset.fxo = 1; if (fxIO) fxIO.observe(el); else el.classList.add('fx-on'); });
+const fxWatch = () => document.querySelectorAll('.fx:not([data-fxo]),.nc.cover:not([data-fxo]),.nc.fxc:not([data-fxo])').forEach(el => { el.dataset.fxo = 1; if (fxIO) fxIO.observe(el); else el.classList.add('fx-on'); });
 
 // ---------- perfil do piloto (versão leve: só monta quando a página é aberta) ----------
 let selDrv = null;
@@ -3679,7 +3739,7 @@ function admNews(){
   box.innerHTML = `<h3>Notícias</h3><p class="d">Publique e edite notícias. A mais recente aparece primeiro na página inicial.</p>
     <div class="nlist">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
     <h3 style="font-size:17px">Notícias automáticas</h3>
-    <p class="d">O site escreve notícias sozinho a partir dos dados: resultados de cada sessão, campeonato, construtores, Fantasy, Team Performance e o calendário. Elas aparecem assim que você salva um resultado ou rating, com a foto do piloto ou o logo da equipe. As de paddock aparecem alguns dias antes de cada etapa que tem data. Desligue uma categoria inteira ou oculte uma notícia. Em Editar, a notícia vai para o formulário abaixo; ao publicar, a sua versão substitui a automática.</p>
+    <p class="d">${BACK === 'supa' ? `<b>Discord:</b> ${dcState === 'ok' ? 'ativo. Notícias novas vão para o canal da liga assim que aparecem aqui.' : dcState ? esc(dcState) + '.' : 'verificando…'} ` : ''}O site escreve notícias sozinho a partir dos dados: resultados de cada sessão, campeonato, construtores, Fantasy, Team Performance e o calendário. Elas aparecem assim que você salva um resultado ou rating, com a foto do piloto ou o logo da equipe. As de paddock aparecem alguns dias antes de cada etapa que tem data. Desligue uma categoria inteira ou oculte uma notícia. Em Editar, a notícia vai para o formulário abaixo; ao publicar, a sua versão substitui a automática.</p>
     <div class="an-cats">${AN_CATS.map(([k,l,dsc]) => `<label><input type="checkbox" data-cat="${k}" ${cfg.off[k] ? '' : 'checked'}><span><b>${esc(l)}</b><small>${esc(dsc)}</small></span></label>`).join('')}</div>
     <div class="nlist" id="anList">${AUTO_NEWS.length ? AUTO_NEWS.slice().sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || b.o - a.o).map(x => { const hid = cfg.off[x.cat] || cfg.hide[x.id], fut = x.date && x.date > todayStr; const vt = x.vis && (x.vis.d ? team((byId[x.vis.d[0]]||{}).team) : x.vis.t ? team(x.vis.t[0]) : null); return `<div class="ni ${hid ? 'off' : ''}"><span class="abadge" style="--c:${esc(vt ? vt.color : '#6c3cff')}">AUTO</span><div><b>${esc(x.title)}</b><small>${x.date ? esc(longDate(x.date)) : 'Sem data'} · ${esc(catName[x.cat] || x.cat)}${fut ? ' · aparece nesse dia' : ''}${cfg.hide[x.id] ? ' · oculta' : cfg.off[x.cat] ? ' · categoria desligada' : ''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="btn sm" data-h="${esc(x.id)}">${cfg.hide[x.id] ? 'Mostrar' : 'Ocultar'}</button></div>`; }).join('') : '<div class="empty" style="margin:0">Nenhuma notícia automática ainda. Elas surgem quando houver resultados, ratings do Fantasy ou etapas com data.</div>'}</div>
     <span class="msg" id="anMsg"></span>
@@ -4037,6 +4097,7 @@ $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('butt
 let ADMIN = null, SB_SIGNED = false;
 function setAdmin(ok, force){
   const changed = force || ADMIN !== ok; ADMIN = ok;
+  if (ok) setTimeout(() => discordSync().catch(() => {}), 0);
   document.documentElement.classList.toggle('is-admin', ok);
   if (changed && location.hash === '#painel') show();
 }
