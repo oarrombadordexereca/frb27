@@ -177,6 +177,11 @@ td.pts b{display:inline-block;min-width:46px;text-align:center;padding:3px 8px;b
 .tcard .ds{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
 .tcard .ds span{display:flex;align-items:center;gap:8px;font-size:15px;color:#fff;font-weight:500}
 .tcard .ds b{font-weight:800}
+.tcard .dsf{margin-top:8px;gap:6px 16px}
+.tcard .dsf>span{font-size:13px;line-height:1.2}
+.tcard .dsf>span>span:last-child{display:grid}
+.tcard .dsf small{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.tcard.lt .dsf small{opacity:.7}
 .av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:#0003;flex:none;display:grid;place-items:center}
 .av img{width:100%;height:100%;object-fit:cover;object-position:top}
 .av svg{width:100%;height:100%}
@@ -209,6 +214,11 @@ td.pts b{display:inline-block;min-width:46px;text-align:center;padding:3px 8px;b
 .portal:hover .stripes{transform:translateX(60px)}
 .portal .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px}
 .portal .top img{height:22px;opacity:.95;flex:none}
+.portal .top .tl{display:grid;justify-items:start;gap:6px;min-width:0}
+.portal .pst{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.15;background:#0000004d;backdrop-filter:blur(4px);padding:4px 10px 4px 4px;border-radius:99px;max-width:100%}
+.portal .pst .av{width:24px;height:24px;background:#ffffff26}
+.portal .pst>span:last-child{display:grid;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portal .pst small{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .portal .tn{font-size:13px;font-weight:700;background:#0000004d;padding:6px 10px;border-radius:6px;backdrop-filter:blur(4px);line-height:1.3}
 .portal .mid{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 45%,#0c0a12);box-shadow:0 0 0 3px #ffffff55,0 10px 30px #0007;transition:transform .6s var(--ease)}
 .portal:hover .mid{transform:translate(-50%,-50%) rotate(-12deg) scale(1.15)}
@@ -930,6 +940,9 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 @media(max-width:700px){.fan-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.fan-cats button{flex:none}.fan-sort{width:100%}.fan-sort select{flex:1}}
 .draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
 .drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
+.stE,.stE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 200px 40px}.stE:not(:has(.rbx)){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 200px 40px}
+.stH{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:6px 0 -2px}.stH small{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+@media(max-width:700px){.stE:not(:has(.rbx)){grid-template-columns:48px minmax(0,1fr) 40px}.stE>input:nth-of-type(2),.stE>select{grid-column:2/3}}
 .drvE .rbx{font-size:17px;font-weight:800}.drvE .rbx:disabled{opacity:.6;cursor:wait}
 @media(max-width:700px){.drvE:has(.rbx){grid-template-columns:48px minmax(0,1fr) 40px 40px}.drvE:has(.rbx)>input:nth-of-type(2),.drvE:has(.rbx)>select{grid-column:2/3}}
 /* banda da equipe: logo animada no lugar do carro */
@@ -1001,6 +1014,8 @@ a.portal:focus-visible,a.tcard:focus-visible{outline:3px solid #fff;outline-offs
 .tp-d .ft span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:#0000005c;padding:5px 10px;border-radius:99px}
 .tp-d .ft .ovr{height:24px;min-width:34px;font-size:13px;padding:0 6px;border-radius:6px}
 .tp-d.res{min-height:170px}.tp-d.res .ps{font-size:36px}
+.tp-d.tp-s{min-height:210px}
+.tp-d.tp-s .ps.sf{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.01em;max-width:60%;line-height:1.1}
 .tp-d .rl{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#0000005c;padding:5px 9px;border-radius:6px}
 .tp-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
 .tp-st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
@@ -1235,7 +1250,16 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .nx-fl{position:absolute;right:-18%;top:-12%;width:92%;height:70%;opacity:.2;transform:skewX(-14deg) rotate(-6deg);-webkit-mask-image:linear-gradient(200deg,#000 20%,transparent 78%);mask-image:linear-gradient(200deg,#000 20%,transparent 78%);filter:saturate(1.2)}
 .nx-fl svg{width:100%;height:100%}
 .nx-fl::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 6px,#0d062466 6px 8px)}
-.nx-tr{position:absolute;right:16px;top:52px;width:44%;opacity:.92}
+.nx-tr{position:absolute;right:16px;top:52px;width:44%;opacity:.92;z-index:-1;pointer-events:none}
+/* home: traçado na coluna da direita, ao lado do país e do nome da etapa; o contador começa sempre abaixo dele */
+#nextCard{grid-template-columns:minmax(0,1fr) minmax(0,44%);grid-template-rows:auto auto 1fr;column-gap:14px}
+#nextCard>*{grid-column:1/-1}
+#nextCard>.lbl{grid-row:1}
+#nextCard>.cty{grid-column:1;grid-row:2}
+#nextCard>.ev{grid-column:1;grid-row:3;align-self:start;max-width:none}
+#nextCard>.nx-tr{position:relative;inset:auto;grid-column:2;grid-row:2/4;width:100%;align-self:center;z-index:0;margin:4px 0 6px}
+#nextCard>.nx-tr .trk{max-height:180px}
+#nextCard>.cd{margin-top:10px}
 .nextc>.ev,.nextc>.cty{max-width:54%}
 .nx-tr .trk{width:100%;height:auto;overflow:visible}
 .trk .tb{fill:none;stroke:#ffffff1c;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
@@ -2149,12 +2173,36 @@ function renderResults(){
 $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; selSess = b.dataset.s; renderResults(); });
 
 /* ================= teams & drivers ================= */
+/* CEO e chefe de equipe: t.staff = [{id, name, nick, photo, photoAuto, photoSig, roles:['ceo','chief']}].
+   Mesma pessoa nos dois cargos = uma entrada só, com os 2 cargos. Sem t.staff, usa os nomes antigos de t.ceo / t.chief. */
+const STAFF_ROLES = [['ceo','CEO'],['chief','Chefe de Equipe']];
+const staffKey = s => String(s.nick || s.name || '').trim().replace(/^@/,'').toLowerCase();
+const staffRoleTxt = s => STAFF_ROLES.filter(([k]) => (s.roles||[]).includes(k)).map(([,l]) => l).join(' & ');
+function staffRaw(t){
+  let L = (Array.isArray(t.staff) ? t.staff : []).filter(x => x && (String(x.name||'').trim() || String(x.nick||'').trim()));
+  if (!L.length) { L = []; if (String(t.ceo||'').trim()) L.push({id: t.id + '-ceo', name: t.ceo.trim(), nick: '', photo: '', roles: ['ceo']}); if (String(t.chief||'').trim()) L.push({id: t.id + '-chief', name: t.chief.trim(), nick: '', photo: '', roles: ['chief']}); }
+  const out = [];
+  L.forEach(x => { const k = staffKey(x), o = k && out.find(y => staffKey(y) === k); const roles = (x.roles||[]).filter(r => STAFF_ROLES.some(([k2]) => k2 === r));
+    if (o) { o.roles = [...new Set([...o.roles, ...roles])]; if (!safeSrc(o.photo) && safeSrc(x.photo)) Object.assign(o, {photo: x.photo, photoAuto: x.photoAuto, photoSig: x.photoSig}); }
+    else out.push({...x, roles}); });
+  return out.filter(x => x.roles.length);
+}
+// para mostrar no site: se o CEO/chefe também é piloto da equipe, usa a mesma foto e liga ao perfil dele
+function staffOf(t){
+  return staffRaw(t).map(x => { const k = staffKey(x), d = k ? (t.drivers||[]).find(y => String(y.nick||'').trim().replace(/^@/,'').toLowerCase() === k) : null;
+    const nk = String(x.nick||'').trim().replace(/^@/,'');
+    const ph = d && safeSrc(d.photo) ? d.photo : safeSrc(x.photo) ? x.photo : (!IN_CLAUDE && /^https?:$/.test(location.protocol) && /^[A-Za-z0-9_]{3,20}$/.test(nk) ? '/api/roblox?u=' + encodeURIComponent(nk) + '&kind=bust' : '');
+    return {...x, name: x.name || nk, nick: nk, photo: ph, driver: d ? {...d, team: t.id} : null}; });
+}
+// foto direta do Roblox que falhar (usuário não existe, Roblox fora do ar) vira a silhueta padrão
+document.addEventListener('error', ev => { const im = ev.target; if (im && im.tagName === 'IMG' && /\/api\/roblox\?/.test(im.getAttribute('src') || '')) im.outerHTML = SIL; }, true);
+const staffNames = (t, role) => staffRaw(t).filter(x => x.roles.includes(role)).map(x => x.name || x.nick).join(' / ');
 function renderTeams(){
   const titulars = t => (t.drivers||[]).filter(d => d.role!=='R');
   const carCard = (t,i) => `<a class="tcard rise" href="#equipe-${esc(t.id)}" aria-label="Ver a página da ${esc(t.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,8)}"><span class="more">Ver equipe →</span>
-    <div class="hd"><div><h3>${esc(t.name)}</h3><div class="ds">${titulars(t).map(d => `<span><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></span>`).join('')}</div></div><div class="lg">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</div></div>
+    <div class="hd"><div><h3>${esc(t.name)}</h3><div class="ds">${titulars(t).map(d => `<span><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></span>`).join('')}</div>${staffOf(t).length ? `<div class="ds dsf">${staffOf(t).map(x => `<span><span class="av">${photo(x)}</span><span><b>${esc(x.name)}</b><small>${esc(staffRoleTxt(x))}</small></span></span>`).join('')}</div>` : ''}</div><div class="lg">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</div></div>
     <div class="band lgband" aria-hidden="true">${safeSrc(t.logo)?`<div class="lgbg" style="--lg:url(&quot;${esc(safeSrc(t.logo).replace(/["\\\n\r]/g,''))}&quot;)"></div>`:''}<div class="lgsweep"></div><div class="lgcore"><span class="lgring r1"></span><span class="lgring r2"></span><span class="lgpulse"></span>${safeSrc(t.logo)?`<img class="lgbig" src="${esc(safeSrc(t.logo))}" alt="" loading="lazy" decoding="async">`:`<b class="lgtxt">${esc((t.short||t.name||'').slice(0,3).toUpperCase())}</b>`}</div></div>
-      <div class="staff">${t.cc?`<span>${flag(t.cc)} Nacionalidade da equipe</span>`:''}${t.ceo?`<span><b>CEO:</b> ${esc(t.ceo)}</span>`:''}${t.chief?`<span><b>Chefe de equipe:</b> ${esc(t.chief)}</span>`:''}${(t.engineers||[]).length?`<span><b>Engenheiros:</b> ${t.engineers.map(esc).join(', ')}</span>`:''}<span><b>Reservas:</b> ${(t.drivers||[]).filter(d=>d.role==='R').map(r=>esc(r.name)).join(', ') || 'N/A'}</span></div>
+      <div class="staff">${t.cc?`<span>${flag(t.cc)} Nacionalidade da equipe</span>`:''}${(t.engineers||[]).length?`<span><b>Engenheiros:</b> ${t.engineers.map(esc).join(', ')}</span>`:''}<span><b>Reservas:</b> ${(t.drivers||[]).filter(d=>d.role==='R').map(r=>esc(r.name)).join(', ') || 'N/A'}</span></div>
     </a>`;
   const cars = teams.map(carCard).join('');
   $('teamCars').innerHTML = cars; renderHomeTeams();
@@ -2164,7 +2212,7 @@ function renderTeams(){
     return `<a class="portal rise" href="#equipe-${esc(t.id)}" aria-label="Ver a página da ${esc(t.name)}" style="--c:${esc(t.color)};--i:${Math.min(i,8)}"><span class="more">Ver equipe →</span>
       <div class="halves">${ds.map(d => `<div class="ph">${photo(d)}</div>`).join('')}</div>
       <div class="stripes"></div><div class="shade"></div>
-      <div class="top"><span class="tn">${esc(t.name)}</span><img src="assets/logo-frb27.png" alt=""></div>
+      <div class="top"><div class="tl"><span class="tn">${esc(t.name)}</span>${staffOf(t).map(x => `<span class="pst"><span class="av">${photo(x)}</span><span><small>${esc(staffRoleTxt(x))}</small>${esc(x.name)}</span></span>`).join('')}</div><img src="assets/logo-frb27.png" alt=""></div>
       <div class="mid">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="${esc(tname(t))}">`:''}</div>
       <div class="bot">${ds.map(d => `<div class="pd"><b>${champPos(d.id)}</b><span>${esc(d.name)}</span><small>@${esc(d.nick||d.name)}</small></div>`).join('')}</div>
     </a>`;
@@ -2639,7 +2687,8 @@ const trackSvg = (e, anim = true) => {
     <line class="sf" x1="${(a[0]-nx).toFixed(1)}" y1="${(a[1]-ny).toFixed(1)}" x2="${(a[0]+nx).toFixed(1)}" y2="${(a[1]+ny).toFixed(1)}"/>
     ${anim && !reduced ? `<circle class="car" r="3.4" opacity="0"><set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/><animateMotion dur="14s" begin="2.6s" repeatCount="indefinite" path="${T.d}"/></circle>` : ''}</svg>`;
 };
-const nxBg = e => { const t = trackSvg(e); return `<div class="nx-bg" aria-hidden="true"><div class="nx-fl">${flag(e.cc)}</div>${t ? `<div class="nx-tr">${t}</div>` : ''}</div>`; };
+// o traçado fica fora do fundo: na home ele ocupa a coluna da direita do grid e nunca encosta no contador
+const nxBg = e => { const t = trackSvg(e); return `<div class="nx-bg" aria-hidden="true"><div class="nx-fl">${flag(e.cc)}</div></div>${t ? `<div class="nx-tr" aria-hidden="true">${t}</div>` : ''}`; };
 // imagem de traçado enviada no admin: vira linha branca com fundo transparente (some o fundo branco, números finos ficam leves)
 async function trackPng(file){
   const url = URL.createObjectURL(file);
@@ -3137,7 +3186,7 @@ function renderTeamPage(){
   const hero = `<div class="tp-hero" style="--c:${c}"><div class="wrap">
     <div class="tp-nav"><a href="#equipes">← Todas as equipes</a>${teams.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
     <div class="tp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · Equipe</div><h1>${esc(t.name)}</h1>
-      <div class="tp-chips">${t.cc ? `<span>${flag(t.cc)}${esc(CC_NAME[t.cc] || t.cc)}</span>` : ''}${eng ? `<span>${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}Motor ${esc(eng.name)}</span>` : ''}${t.chief ? `<span>Chefe: ${esc(t.chief)}</span>` : ''}</div></div>
+      <div class="tp-chips">${t.cc ? `<span>${flag(t.cc)}${esc(CC_NAME[t.cc] || t.cc)}</span>` : ''}${eng ? `<span>${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}Motor ${esc(eng.name)}</span>` : ''}${staffRaw(t).filter(x => x.roles.includes('chief')).map(x => `<span>${esc(staffRoleTxt(x))}: ${esc(x.name || x.nick)}</span>`).join('')}</div></div>
       <div class="tp-logo">${lg ? `<div class="lgbg" style="--lg:url(&quot;${esc(lg.replace(/["\\\n\r]/g,''))}&quot;)"></div>` : ''}<div class="lgsweep"></div><div class="lgcore"><span class="lgring r1"></span><span class="lgring r2"></span><span class="lgpulse"></span>${lg ? `<img class="lgbig" src="${esc(lg)}" alt="${esc(t.name)}">` : `<b class="lgtxt">${esc((tname(t)||'').slice(0,3).toUpperCase())}</b>`}</div></div></div>
     <div class="tp-kpis">${kpi.map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
   </div></div>`;
@@ -3146,9 +3195,13 @@ function renderTeamPage(){
     return `<a class="tp-d rise ${isR ? 'res' : ''}" href="#piloto-${esc(d.id)}" aria-label="Ver o perfil de ${esc(d.name)}" style="--c:${c}">${isR ? '<span class="rl">Reserva</span>' : ''}<div class="ph">${photo(d)}</div>
       <div class="ps">${p ? ord(p) : 'P–'}<small>no campeonato</small></div>
       <h3>${esc(d.name)}</h3><div class="nk">@${esc(d.nick||d.name)}</div>
-      <div class="ft"><span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></a>`; };
+      <div class="ft">${(() => { const x = SF.find(y => y.driver && y.driver.id === d.id); return x ? `<span>${esc(staffRoleTxt(x))}</span>` : ''; })()}<span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></a>`; };
+  const SF = staffOf(t);
+  const sCard = x => { const inner = `<div class="ph">${photo(x)}</div><div class="ps sf">${esc(staffRoleTxt(x))}</div><h3>${esc(x.name)}</h3>${x.nick ? `<div class="nk">@${esc(x.nick)}</div>` : ''}${x.driver ? `<div class="ft"><span>Também é piloto ${x.driver.role === 'R' ? 'reserva' : 'titular'}</span></div>` : ''}`;
+    return x.driver ? `<a class="tp-d tp-s rise" href="#piloto-${esc(x.driver.id)}" aria-label="Ver o perfil de ${esc(x.name)}" style="--c:${c}">${inner}</a>` : `<div class="tp-d tp-s rise" style="--c:${c}">${inner}</div>`; };
   const drvHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
-    <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
+    <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div>
+    ${SF.length ? `<h2 style="margin-top:36px">Direção<small>${SF.length === 1 && SF[0].roles.length > 1 ? 'O CEO e chefe de equipe' : 'O CEO e o chefe de equipe'} da ${esc(tname(t))}.</small></h2><div class="tp-drv">${SF.map(sCard).join('')}</div>` : ''}</div></div>`;
   // estatísticas
   const ST_DEF = [['wins','Vitórias'],['poles','Pole positions'],['pod','Pódios'],['flr','Voltas mais rápidas','na corrida'],['flq','Voltas mais rápidas','na classificação'],['swins','Vitórias em sprint'],['top','Chegadas nos pontos'],['dnf','Abandonos'],['starts','Largadas']];
   const by = k => tit.concat(resv).filter(d => (C[d.id]||{})[k]).map(d => `${esc(d.name)} ${C[d.id][k]}`).join(' · ');
@@ -3159,15 +3212,16 @@ function renderTeamPage(){
       return `<div class="tbl scroll tp-cmp" style="--c:${c};margin-top:24px"><table><thead><tr><th>Piloto x piloto</th>${L.map(d => `<th><div class="who"><span class="av">${photo(d)}</span><b>${esc(d.name)}</b></div></th>`).join('')}<th>Equipe</th></tr></thead><tbody>${rows.map(([l, f, m, tf, isPos]) => { const v = L.map(f), nums = v.filter(x => typeof x === 'number'); const best = m === 'max' ? Math.max(...nums) : m === 'min' ? Math.min(...nums) : null; const fmt = x => x == null ? '–' : isPos ? ord(x) : x; const tv = tf(); return `<tr><td>${l}</td>${v.map(x => `<td class="${best != null && x === best && nums.length > 1 && (m !== 'max' || best > 0) ? 'best' : ''}">${fmt(x)}</td>`).join('')}<td class="tot">${fmt(tv)}</td></tr>`; }).join('')}</tbody></table></div>`; })() : ''}
   </div></div>`;
   // ficha + fantasy
-  const info = [['Nome completo', esc(t.name)], ['Nacionalidade', t.cc ? `${flag(t.cc)} ${esc(CC_NAME[t.cc] || t.cc)}` : '–'], ['Motor', eng ? `${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}${esc(eng.name)}` : '–'], ['CEO', esc(t.ceo || '–')], ['Chefe de equipe', esc(t.chief || '–')], ['Engenheiros', (t.engineers||[]).length ? t.engineers.map(esc).join(', ') : '–'], ['Pilotos titulares', tit.map(d => esc(d.name)).join(', ') || '–'], ['Reservas', resv.map(d => esc(d.name)).join(', ') || '–'], ['Melhor chegada', bestF ? `${ord(bestF.p)}${bestF.n > 1 ? ` (x${bestF.n})` : ''}` : '–'], ['Melhor largada', bestG ? `${ord(bestG.p)}${bestG.n > 1 ? ` (x${bestG.n})` : ''}` : '–'], ['Índice de performance', pRank ? `${ord(pRank)} de ${pOrd.length} <small style="color:var(--mute);font-weight:500">(${pIx[t.id].toFixed(2)})</small>` : '–']];
+  const info = [['Nome completo', esc(t.name)], ['Nacionalidade', t.cc ? `${flag(t.cc)} ${esc(CC_NAME[t.cc] || t.cc)}` : '–'], ['Motor', eng ? `${safeSrc(eng.logo) ? `<img src="${esc(safeSrc(eng.logo))}" alt="">` : ''}${esc(eng.name)}` : '–'], ...(staffRaw(t).length ? staffRaw(t).map(x => [esc(staffRoleTxt(x)), esc(x.name || x.nick) + (x.nick ? ` <small style="color:var(--mute);font-weight:500">@${esc(String(x.nick).replace(/^@/,''))}</small>` : '')]) : [['CEO', '–'], ['Chefe de equipe', '–']]), ['Engenheiros', (t.engineers||[]).length ? t.engineers.map(esc).join(', ') : '–'], ['Pilotos titulares', tit.map(d => esc(d.name)).join(', ') || '–'], ['Reservas', resv.map(d => esc(d.name)).join(', ') || '–'], ['Melhor chegada', bestF ? `${ord(bestF.p)}${bestF.n > 1 ? ` (x${bestF.n})` : ''}` : '–'], ['Melhor largada', bestG ? `${ord(bestG.p)}${bestG.n > 1 ? ` (x${bestG.n})` : ''}` : '–'], ['Índice de performance', pRank ? `${ord(pRank)} de ${pOrd.length} <small style="color:var(--mute);font-weight:500">(${pIx[t.id].toFixed(2)})</small>` : '–']];
   const fanHtml = `<div class="tp-fan"><div class="hd"><div><h3>FRB Fantasy</h3><p>${fk ? (fk === '0' ? 'Ratings da pré-temporada' : 'Ratings após a R' + esc(fk)) + (fRank ? ` · ${ord(fRank)} melhor equipe de ${allRates.length}` : '') : 'Ainda sem ratings.'}</p></div>${tO != null ? ovrB(tO, tPO) : ''}</div>
     ${tit.concat(resv.filter(d => FC[d.id])).map(d => { const r = FC[d.id], o = ovrOf(r), po = ovrOf(FP[d.id]); return `<div class="tp-fd"><div class="who"><span class="av">${photo(d)}</span><div><b>${esc(d.name)}</b><small>${d.role === 'R' ? 'Reserva' : 'Titular'}</small></div></div>${o != null ? ovrB(o, po) : '<span class="ovr na">—</span>'}${r ? `<div class="at">${ATTRS.map(([a,l]) => { const v = +r[a] || 0; return `<div title="${esc(ATTR_NAME[a])}"><span>${l}</span><span class="fr-bar"><i class="t-${tierOf(v)}" style="width:${Math.max(0, Math.min(100, v))}%"></i></span><em>${v || '–'}</em></div>`; }).join('')}</div>` : ''}</div>`; }).join('')}
     <a class="lnk" href="#fantasy" style="justify-self:start;border-color:var(--grn)">Ver o FRB Fantasy completo →</a></div>`;
   const infoHtml = `<div class="sec tp-sec"><div class="wrap tp-two"><div><h2>Ficha da equipe</h2><div class="tp-info"><dl>${info.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div><div><h2>Ratings</h2>${fanHtml}</div></div></div>`;
   // membros
-  const mem = [...(t.ceo ? [['CEO', t.ceo]] : []), ...(t.chief ? [['Chefe de equipe', t.chief]] : []), ...(t.engineers||[]).map(e => ['Engenheiro', e])];
+  const sfDrv = Object.fromEntries(SF.filter(x => x.driver).map(x => [x.driver.id, staffRoleTxt(x)]));
+  const mem = (t.engineers||[]).map(e => ['Engenheiro', e]);
   const mCard = (role, name, d) => `<div class="tp-m" style="--c:${c}"><span class="av">${d ? photo(d) : esc(initials(name))}</span><div><small>${esc(role)}</small><b>${esc(name)}</b>${d ? `<small style="text-transform:none;letter-spacing:0;font-weight:500">@${esc(d.nick||d.name)}</small>` : ''}</div></div>`;
-  const memHtml = `<div class="sec alt tp-sec"><div class="wrap"><h2>Membros da equipe<small>Quem faz a ${esc(tname(t))} funcionar.</small></h2><div class="tp-mem">${mem.map(([r,n]) => mCard(r, n)).join('')}${tit.map(d => mCard('Piloto titular', d.name, d)).join('')}${resv.map(d => mCard('Piloto reserva', d.name, d)).join('')}</div></div></div>`;
+  const memHtml = `<div class="sec alt tp-sec"><div class="wrap"><h2>Membros da equipe<small>Quem faz a ${esc(tname(t))} funcionar.</small></h2><div class="tp-mem">${SF.filter(x => !x.driver).map(x => mCard(staffRoleTxt(x), x.name, (x.nick || safeSrc(x.photo)) ? x : null)).join('')}${mem.map(([r,n]) => mCard(r, n)).join('')}${tit.map(d => mCard('Piloto titular' + (sfDrv[d.id] ? ' · ' + sfDrv[d.id] : ''), d.name, d)).join('')}${resv.map(d => mCard('Piloto reserva' + (sfDrv[d.id] ? ' · ' + sfDrv[d.id] : ''), d.name, d)).join('')}</div></div></div>`;
   // etapa por etapa
   const cellR = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
   const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
@@ -3383,12 +3437,15 @@ async function robloxBlob(nick, fresh){
   return new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('falha ao gerar a imagem')), 'image/png'));
 }
 const blobSig = async b => { const u = new Uint8Array(await b.arrayBuffer()); let h1 = 0x811c9dc5, h2 = 0x01000193 ^ u.length; for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 16777619); h2 = Math.imul(h2 ^ u[i], 2246822507) + i | 0; } return u.length.toString(36) + '-' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); };
-/* Atualiza a skin (foto do Roblox) de todos os pilotos de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
+/* Todos que têm skin do Roblox no site: pilotos, CEOs e chefes de equipe. O CEO/chefe que também é piloto da equipe usa a foto do piloto. */
+const skinPeople = L => L.flatMap(t => { const dn = new Set((t.drivers||[]).map(d => String(d.nick||'').trim().replace(/^@/,'').toLowerCase()).filter(Boolean));
+  return [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : []).filter(x => !dn.has(String(x.nick||'').trim().replace(/^@/,'').toLowerCase()))]; });
+/* Atualiza a skin (foto do Roblox) de todos os pilotos, CEOs e chefes de equipe de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
 async function refreshSkins(m, withManual){
   const nickOk = d => RB_NAME.test((d.nick||'').trim().replace(/^@/,''));
-  const all = teams.flatMap(t => t.drivers || []).filter(d => nickOk(d) && (withManual || d.photoAuto || !safeSrc(d.photo)));
-  const kept = teams.flatMap(t => t.drivers || []).filter(d => nickOk(d) && !withManual && !d.photoAuto && safeSrc(d.photo)).length;
-  if (!all.length) { msg(m, true, kept ? `Nenhum piloto com foto automática. ${kept} têm foto enviada à mão: marque a opção para trocar também.` : 'Nenhum piloto com usuário do Roblox.'); return false; }
+  const all = skinPeople(teams).filter(d => nickOk(d) && (withManual || d.photoAuto || !safeSrc(d.photo)));
+  const kept = skinPeople(teams).filter(d => nickOk(d) && !withManual && !d.photoAuto && safeSrc(d.photo)).length;
+  if (!all.length) { msg(m, true, kept ? `Ninguém com foto automática. ${kept} têm foto enviada à mão: marque a opção para trocar também.` : 'Ninguém com usuário do Roblox.'); return false; }
   const upd = {}, bad = []; let done = 0, same = 0;
   const one = async d => {
     try {
@@ -3402,8 +3459,8 @@ async function refreshSkins(m, withManual){
   const n = Object.keys(upd).length;
   const tail = (same ? ` ${same} sem mudança.` : '') + (kept ? ` ${kept} com foto enviada à mão ficaram como estavam.` : '') + (bad.length ? ' Não achei no Roblox: ' + bad.join(', ') + '.' : '');
   if (!n) { msg(m, !bad.length, 'Nenhuma skin mudou.' + tail); return false; }
-  const out = clone(teams); out.forEach(t => (t.drivers || []).forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
-  if (TE) TE.forEach(t => (t.drivers || []).forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
+  const put = L => L.forEach(t => [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : [])].forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
+  const out = clone(teams); put(out); if (TE) put(TE);
   try { await save('teams', out); } catch (e) { msg(m, false, 'Baixei as skins mas não deu para salvar: ' + (e && e.message || 'erro') + '.'); return false; }
   msg(m, !bad.length, `${n} skin(s) atualizada(s) e publicada(s).` + tail);
   return true;
@@ -3508,14 +3565,19 @@ function admRes(){
 let TE = null;
 function admTeams(){
   const box = newBox();
-  if (!TE) TE = clone(teams);
+  if (!TE) { TE = clone(teams); TE.forEach(t => { t.staff = staffRaw(t).map(x => ({...x, id: x.id || uid('s'), nick: x.nick || '', photo: x.photo || ''})); }); }
+  TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
+  const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
   box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' A foto automática do Roblox funciona no site da Vercel; aqui, toque na foto para enviar uma imagem.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
-        <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld">CEO<input data-tf="ceo" value="${esc(t.ceo||'')}"></label><label class="fld">Chefe de equipe<input data-tf="chief" value="${esc(t.chief||'')}"></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
+        <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
+      <div class="stH">CEO e chefe de equipe <small>Se for a mesma pessoa, deixe uma linha só com “CEO & Chefe de Equipe”.</small></div>
+      <div style="display:grid;gap:8px">${t.staff.map((x,si) => stRow(x,ti,si)).join('') || '<p class="d" style="margin:0">Ninguém cadastrado.</p>'}</div>
+      <div class="stH">Pilotos</div>
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
-      <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
+      <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="btn sm" data-x="adds">+ CEO / Chefe</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
     <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>
     <div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.${ROBLOX_OK ? '' : ' Funciona no painel da Vercel (o site do Claude não consegue falar com o Roblox); a cópia diária traz as fotos novas para cá.'}</p>
@@ -3526,45 +3588,50 @@ function admTeams(){
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
     if (el.dataset.tf) { t[el.dataset.tf] = el.dataset.tf === 'engineers' ? el.value.split(',').map(s => s.trim()).filter(Boolean) : el.dataset.tf === 'cc' ? normCC(el.value) : el.value; if (el.dataset.tf === 'color') card.style.setProperty('--c', el.value); }
     const dr = el.closest('.drvE'); if (dr && el.dataset.f) t.drivers[+dr.dataset.d][el.dataset.f] = el.value;
+    if (dr && el.dataset.sf) { const x = t.staff[+dr.dataset.s]; if (el.dataset.sf === 'roles') x.roles = el.value.split(','); else x[el.dataset.sf] = el.value; }
   });
   L.addEventListener('change', async ev => {
     const el = ev.target; if (!el.dataset.up || !el.files || !el.files[0]) return;
     const card = el.closest('.tcardE'), t = TE[+card.dataset.t];
     try { msg($('teMsg'), true, 'Enviando imagem…'); const url = await uploadImg(el.files[0], el.dataset.up === 'logo' ? 320 : 480, 'image/png');
-      if (el.dataset.up === 'logo') t.logo = url; else { const dd = t.drivers[+el.closest('.drvE').dataset.d]; dd.photo = url; delete dd.photoAuto; }
+      if (el.dataset.up === 'logo') t.logo = url; else { const row = el.closest('.drvE'), dd = el.dataset.up === 'sphoto' ? t.staff[+row.dataset.s] : t.drivers[+row.dataset.d]; dd.photo = url; delete dd.photoAuto; delete dd.photoSig; }
       el.parentElement.innerHTML = `<img src="${esc(safeSrc(url))}" alt=""><input type="file" accept="image/*" data-up="${el.dataset.up}">`; msg($('teMsg'), true, 'Imagem pronta. Salve para publicar.'); }
     catch (e) { msg($('teMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); }
   });
   L.addEventListener('click', ev => {
     const b = ev.target.closest('[data-x]'); if (!b) return; const card = b.closest('.tcardE'); const ti = +card.dataset.t; const x = b.dataset.x;
-    if (x === 'rbx') { const d = TE[ti].drivers[+b.closest('.drvE').dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
+    if (x === 'rbx' || x === 'srbx') { const row = b.closest('.drvE'), d = x === 'srbx' ? TE[ti].staff[+row.dataset.s] : TE[ti].drivers[+row.dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
       robloxPhoto(d.nick).then(url => { d.photo = url; d.photoAuto = d.nick.trim(); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
         .catch(e => { b.disabled = false; b.textContent = '⟳'; msg($('teMsg'), false, `${d.nick || d.name}: ${e.message}`); }); return; }
     if (x === 'addd') TE[ti].drivers.push({id: uid('p'), name:'', nick:'', photo:'', role:'T'});
     if (x === 'rmd') TE[ti].drivers.splice(+b.closest('.drvE').dataset.d, 1);
+    if (x === 'adds') TE[ti].staff.push({id: uid('s'), name:'', nick:'', photo:'', roles: TE[ti].staff.some(y => (y.roles||[]).includes('ceo')) ? ['chief'] : ['ceo','chief']});
+    if (x === 'rms') TE[ti].staff.splice(+b.closest('.drvE').dataset.s, 1);
     if (x === 'up' && ti > 0) [TE[ti-1], TE[ti]] = [TE[ti], TE[ti-1]];
     if (x === 'down' && ti < TE.length-1) [TE[ti+1], TE[ti]] = [TE[ti], TE[ti+1]];
     if (x === 'rmt') { if (b.dataset.sure) TE.splice(ti, 1); else { b.dataset.sure = '1'; b.textContent = 'Confirmar remoção'; return; } }
     admTeams();
   });
-  $('teAdd').addEventListener('click', () => { TE.push({id: uid('t'), name:'Nova equipe', short:'Nova', color:'#888888', logo:'', cc:'', ceo:'', chief:'', engineers:[], drivers:[{id: uid('p'), name:'', nick:'', photo:'', role:'T'},{id: uid('p'), name:'', nick:'', photo:'', role:'T'}]}); admTeams(); });
+  $('teAdd').addEventListener('click', () => { TE.push({id: uid('t'), name:'Nova equipe', short:'Nova', color:'#888888', logo:'', cc:'', ceo:'', chief:'', staff:[], engineers:[], drivers:[{id: uid('p'), name:'', nick:'', photo:'', role:'T'},{id: uid('p'), name:'', nick:'', photo:'', role:'T'}]}); admTeams(); });
   $('teReset').addEventListener('click', () => { TE = null; admTeams(); });
   if ($('skGo')) $('skGo').addEventListener('click', async () => { const b = $('skGo'); b.disabled = true; const ok = await refreshSkins($('skMsg'), $('skMan').checked); if (ok) { const t = $('skMsg').textContent; draftSave(); admTeams(); msg($('skMsg'), true, t); } else b.disabled = false; });
   if ($('teRbx')) $('teRbx').addEventListener('click', async () => {
-    const need = TE.flatMap(t => t.drivers || []).filter(d => !safeSrc(d.photo) && RB_NAME.test((d.nick||'').trim().replace(/^@/,'')));
-    if (!need.length) { msg($('teMsg'), true, 'Todos os pilotos com usuário do Roblox já têm foto.'); return; }
+    const need = skinPeople(TE).filter(d => !safeSrc(d.photo) && RB_NAME.test((d.nick||'').trim().replace(/^@/,'')));
+    if (!need.length) { msg($('teMsg'), true, 'Todos com usuário do Roblox já têm foto.'); return; }
     let n = 0; const bad = [];
     for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
     draftSave(); admTeams(); msg($('teMsg'), !bad.length, (need.length - bad.length) + ' foto(s) prontas. ' + (bad.length ? 'Não achei: ' + bad.join(', ') + '. ' : '') + 'Salve para publicar.');
   });
   $('teSave').addEventListener('click', async () => {
     if (ROBLOX_OK) {
-      const need = TE.flatMap(t => t.drivers || []).filter(d => RB_NAME.test((d.nick||'').trim().replace(/^@/,'')) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== d.nick.trim())));
+      const need = skinPeople(TE).filter(d => RB_NAME.test((d.nick||'').trim().replace(/^@/,'')) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== d.nick.trim())));
       let n = 0, bad = [];
       for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
       if (bad.length) msg($('teMsg'), false, 'Sem foto do Roblox para: ' + bad.join(', ') + '. Salvando o resto…');
     }
-    const out = clone(TE); out.forEach(t => { t.drivers = (t.drivers||[]).filter(d => (d.name||'').trim() || (d.nick||'').trim()).map(d => ({...d, name: (d.name||'').trim() || d.nick.trim(), nick: (d.nick||'').trim()})); if (!t.short) t.short = t.name; });
+    const out = clone(TE); out.forEach(t => { t.drivers = (t.drivers||[]).filter(d => (d.name||'').trim() || (d.nick||'').trim()).map(d => ({...d, name: (d.name||'').trim() || d.nick.trim(), nick: (d.nick||'').trim()})); if (!t.short) t.short = t.name;
+      t.staff = (t.staff||[]).filter(x => (x.name||'').trim() || (x.nick||'').trim()).map(x => ({...x, name: (x.name||'').trim() || x.nick.trim().replace(/^@/,''), nick: (x.nick||'').trim().replace(/^@/,'')}));
+      t.staff = staffRaw(t); t.ceo = staffNames(t, 'ceo'); t.chief = staffNames(t, 'chief'); });
     if (await doSave('teams', out, $('teMsg'))) TE = null;
   });
 }
