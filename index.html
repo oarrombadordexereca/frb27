@@ -2194,7 +2194,7 @@ function staffRaw(t){
 function staffOf(t){
   return staffRaw(t).map(x => { const k = staffKey(x), d = k ? (t.drivers||[]).find(y => String(y.nick||'').trim().replace(/^@/,'').toLowerCase() === k) : null;
     const nk = String(x.nick||'').trim().replace(/^@/,'');
-    const ph = d && safeSrc(d.photo) ? d.photo : safeSrc(x.photo) ? x.photo : (!IN_CLAUDE && /^https?:$/.test(location.protocol) && /^[A-Za-z0-9_]{3,20}$/.test(nk) ? '/api/roblox?u=' + encodeURIComponent(nk) + '&kind=bust' : '');
+    const ph = d && safeSrc(d.photo) ? d.photo : safeSrc(x.photo) ? x.photo : (!IN_CLAUDE && /^https?:$/.test(location.protocol) && /^[A-Za-z0-9_]{3,20}$/.test(nk) ? location.origin + '/api/roblox?u=' + encodeURIComponent(nk) + '&kind=bust' : '');
     return {...x, name: x.name || nk, nick: nk, photo: ph, driver: d ? {...d, team: t.id} : null}; });
 }
 // foto direta do Roblox que falhar (usuário não existe, Roblox fora do ar) vira a silhueta padrão
