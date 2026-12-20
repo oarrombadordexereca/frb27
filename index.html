@@ -1572,6 +1572,85 @@ html.pk-open{overflow:hidden}
 .yt-cta{background:#ff0033!important;color:#fff!important;border-color:#ff0033!important;display:inline-flex;align-items:center;gap:10px}
 .nav-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff0033;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px #ff003333}
 @media(max-width:720px){.yt-live{grid-template-columns:1fr}.yt-live .yt-tx{padding:16px 18px 18px}}
+/* ================= awards ================= */
+.aw{--c:#00d2be;--cd:color-mix(in srgb,var(--c) 55%,#000);--cl:color-mix(in srgb,var(--c) 70%,#fff);position:relative;aspect-ratio:715/891;width:100%;overflow:hidden;isolation:isolate;container-type:inline-size;background:var(--c);color:#fff;border-radius:4px;box-shadow:0 18px 40px #0007;font-family:var(--f)}
+.aw .bg{position:absolute;inset:0;z-index:-3;background:
+  linear-gradient(125deg,transparent 0 30%,#0000002e 30% 34%,transparent 34% 52%,#00000040 52% 60%,transparent 60% 74%,#00000030 74% 77%,transparent 77%),
+  linear-gradient(125deg,transparent 0 18%,#ffffff26 18% 21%,transparent 21% 44%,#ffffff1c 44% 46%,transparent 46%),
+  linear-gradient(200deg,transparent 40%,var(--cd) 100%),var(--c)}
+.aw .dots{position:absolute;inset:0;z-index:-2;background-image:radial-gradient(#0000004d 1.1px,transparent 1.4px);background-size:2.4cqw 2.4cqw;-webkit-mask:linear-gradient(120deg,transparent 15%,#000 45%,transparent 75%);mask:linear-gradient(120deg,transparent 15%,#000 45%,transparent 75%)}
+.aw .tlbg{position:absolute;z-index:-2;width:84cqw;height:84cqw;object-fit:contain;right:-18cqw;top:4cqw;opacity:.16;filter:brightness(0) invert(1);transform:rotate(-10deg)}
+.aw .pic{position:absolute;z-index:-1;inset:0}
+.aw .pic img,.aw .pic svg{position:absolute;left:50%;bottom:0;width:116cqw;height:116cqw;max-width:none;transform:translateX(-50%);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2cqw 4cqw #0006)}
+.aw .big{position:absolute;left:0;right:0;text-align:center;font-family:var(--f);font-weight:800;line-height:.86;letter-spacing:-.035em;font-size:calc(94cqw / (var(--n) * .76));white-space:nowrap;text-transform:uppercase}
+.aw .sp{letter-spacing:.62em;text-transform:uppercase;font-weight:700}
+.aw .tl{display:inline-block;width:6.5cqw;height:6.5cqw;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 .6cqw #0009)}
+.aw .frb{position:absolute;height:6cqw;width:auto}
+
+/* pole / fastest */
+.aw-pole .bars{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.aw-pole .bars i{position:absolute;width:3.6cqw;background:#fff;top:0;height:58%;clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 7cqw))}
+.aw-pole .bars i:nth-child(2){left:13cqw}.aw-pole .bars i:nth-child(1){left:8.4cqw}
+.aw-pole .bars b{position:absolute;width:3.6cqw;background:#fff;bottom:0;height:13%;clip-path:polygon(0 4cqw,100% 0,100% 100%,0 100%)}
+.aw-pole .bars b:nth-of-type(1){left:8.4cqw}.aw-pole .bars b:nth-of-type(2){left:13cqw}
+.aw-pole .rd{position:absolute;right:4cqw;top:3cqw;text-align:right;line-height:1.25;text-shadow:0 .3cqw 1cqw #0006}
+.aw-pole .rd b{display:block;font-size:3cqw;font-weight:800;letter-spacing:.08em}
+.aw-pole .rd span{display:block;font-size:2.2cqw;letter-spacing:.38em;font-weight:600}
+.aw-pole .nm{position:absolute;right:4cqw;top:33%;display:flex;align-items:center;gap:2cqw;font-size:2.4cqw;line-height:2.1;text-shadow:0 .3cqw 1.2cqw #000a}
+.aw-pole .nm .tl{width:8cqw;height:8cqw}
+.aw-pole .big{top:61%;text-shadow:0 .6cqw 2.4cqw #0005}
+.aw-pole .what{position:absolute;left:0;right:0;top:calc(61% - 6cqw);text-align:center;font-size:2.4cqw;text-shadow:0 .3cqw 1cqw #000a}
+.aw-pole .frb{right:4cqw;bottom:3.5cqw}
+
+/* winner */
+.aw-win .top{position:absolute;left:0;top:2.2cqw;width:78cqw;height:4.6cqw;z-index:-1;background:linear-gradient(#111 0 26%,transparent 26% 40%,#111 40% 100%);clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.aw-win .top2{position:absolute;left:0;top:33%;width:34cqw;height:3cqw;z-index:-2;background:#0000004d;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.aw-win .frb{right:4cqw;top:2cqw}
+.aw-win .fade{position:absolute;inset:auto 0 0;height:42%;z-index:-1;background:linear-gradient(transparent,#0b0b0dd9 42%,#0b0b0d 70%)}
+.aw-win .fade::after{content:"";position:absolute;inset:0;opacity:.35;background-image:radial-gradient(#ffffff40 .5px,transparent .9px);background-size:.9cqw .9cqw}
+.aw-win .nm{position:absolute;left:0;right:0;top:75%;text-align:center;font-size:3.1cqw;display:flex;justify-content:center;align-items:center;gap:2.5cqw;padding-left:.62em}
+.aw-win .big{top:79.6%}
+.aw-win .sub{position:absolute;left:0;right:0;bottom:3.4cqw;text-align:center;font-size:2.7cqw;padding-left:.62em}
+
+/* sprint */
+.aw-spr{background:var(--cl)}
+.aw-spr .bg{background:linear-gradient(transparent 55%,#fff 78%),var(--cl)}
+.aw-spr .pat{position:absolute;z-index:-2;inset:-30%;transform:rotate(-24deg);display:flex;flex-direction:column;gap:0;font-family:var(--f);font-weight:800;font-size:11cqw;line-height:1.02;color:transparent;-webkit-text-stroke:.35cqw color-mix(in srgb,var(--c) 75%,#000);opacity:.5;white-space:nowrap;-webkit-mask:linear-gradient(transparent 0,#000 0 50%,transparent 66%);mask:linear-gradient(transparent 0,#000 0 50%,transparent 66%)}
+.aw-spr .pat span:nth-child(even){margin-left:-12cqw}
+.aw-spr .pic{bottom:20%}
+.aw-spr .pic img,.aw-spr .pic svg{width:100cqw;height:100cqw}
+.aw-spr .mist{position:absolute;inset:auto 0 0;height:44%;z-index:-1;background:linear-gradient(transparent,#ffffffe6 30%,#fff 50%)}
+.aw-spr .lines{position:absolute;left:0;right:0;top:68.5%;height:6cqw;display:flex;align-items:center;justify-content:center;gap:2cqw;color:#111}
+.aw-spr .lines::before,.aw-spr .lines::after{content:"";flex:1;height:3.4cqw;background:linear-gradient(#111 0 30%,transparent 30% 48%,#111 48%)}
+.aw-spr .lines::before{clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}.aw-spr .lines::after{clip-path:polygon(6% 0,100% 0,100% 100%,0 100%)}
+.aw-spr .lines span{font-family:var(--f);font-weight:800;font-style:italic;font-size:5.4cqw;letter-spacing:-.01em;display:flex;align-items:center;gap:1.4cqw}
+.aw-spr .lines img{height:4.6cqw;width:auto;filter:invert(1) brightness(.1)}
+.aw-spr .big{top:74.8%;color:#0b0b0d}
+.aw-spr .sub{position:absolute;left:0;right:0;top:89%;text-align:center;font-size:2.4cqw;color:#222;padding-left:.62em}
+.aw-spr .tm{position:absolute;left:0;right:0;bottom:2cqw;display:flex;justify-content:center;align-items:center;gap:1.6cqw;color:#111;font-weight:800;font-size:2.8cqw;letter-spacing:.02em;text-transform:uppercase}
+.aw-spr .tm .tl{filter:none;width:6cqw;height:6cqw;padding:.7cqw;border-radius:1.2cqw;background:#111}
+
+/* página e resultados */
+.aw-sess{margin-top:26px;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center;padding:22px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.aw-sess h3{font-size:clamp(22px,2.4vw,30px);margin:6px 0 10px}
+.aw-sess p{color:var(--mute);margin:0 0 16px}
+.aw-sess .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+@media (max-width:700px){.aw-sess{grid-template-columns:1fr}.aw-sess .aw{max-width:360px;margin-inline:auto}}
+.aw-tabs{margin-bottom:18px;display:flex;width:fit-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.aw-tabs button{flex:none}
+.aw-lead{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
+.aw-lead a{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
+.aw-lead a .tlogo{width:26px;height:26px;object-fit:contain}
+.aw-lead a b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--gold);color:#1a1200;font-size:13px}
+.aw-ev{margin-bottom:44px}
+.aw-ev .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.aw-ev .hd h2{font-size:clamp(20px,2.2vw,28px)}
+.aw-ev .hd .rd{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.aw-ev .hd a.go{margin-left:auto;font-size:14px;font-weight:700;color:#b9a4ff}
+.aw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.aw-grid figure{margin:0}
+.aw-grid figcaption{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
+.aw-grid figcaption b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1587,6 +1666,7 @@ html.pk-open{overflow:hidden}
       <a href="#inicio">Início</a>
       <a href="#calendario">Calendário</a>
       <a href="#resultados">Resultados</a>
+      <a href="#awards">Awards</a>
       <a href="#classificacao">Classificação</a>
       <a href="#estatisticas">Estatísticas</a>
       <a href="#equipes">Equipes</a>
@@ -1700,6 +1780,16 @@ html.pk-open{overflow:hidden}
     <div id="sessBody"></div>
     <div id="dotdRace" aria-live="polite"></div>
     <div id="trackInfo"></div>
+  </div></div>
+</section>
+
+<!-- AWARDS -->
+<section class="view" id="v-awards">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Awards</h1><p>Os pilotos que lideraram cada sessão: mais rápido da pré-temporada e dos treinos livres, pole, vencedor da sprint e vencedor da corrida. Os cards se acumulam a cada fim de semana, na ordem do calendário.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="tabs aw-tabs" id="awTabs"></div>
+    <div class="aw-lead" id="awLead"></div>
+    <div id="awList"></div>
   </div></div>
 </section>
 
@@ -2222,7 +2312,8 @@ function renderResults(){
       side = `<div class="fastest"><h3>MAIS RÁPIDOS</h3><p>${esc(SESS[selSess].toUpperCase())}</p><div class="podium">${orderP.map(o => { const t = team(o.d.team); return `<div class="pod ${o.i===0?'p1':''}" style="--c:${esc(t.color)}"><span class="ps">${enOrd(o.i+1)}</span><div class="pic">${photo(o.d)}</div><div class="nm">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}<span>${esc(o.d.name)}</span></div></div>`; }).join('')}</div></div>`;
     }
     const fxTop = isRace ? fxPodium(rows, P) : selSess === 'quali' ? fxPole(e) : '';
-    $('sessBody').innerHTML = `${fxTop}<div class="rs-grid">${tbl}<div>${side}</div></div>`;
+    const aw = awardsOf(e).find(a => a.ss === selSess);
+    $('sessBody').innerHTML = `${fxTop}<div class="rs-grid">${tbl}<div>${side}</div></div>${aw ? `<div class="aw-sess">${awardCard(aw)}<div><span class="eyebrow">Award · ${esc(AWK[aw.cat].n)}</span><h3>${esc(aw.d.name)}</h3><p>${esc(awWhat(aw))} · ${esc(tname(team(aw.d.team)))}</p><a class="btn o" href="#awards">Ver todos os awards</a></div></div>` : ''}`;
   }
   const ti = (ST.track||{})[e.key];
   const tiSvg = trackSvg(e, false), tiMap = tiSvg ? `<div class="ti-wide ti-map">${tiSvg}<p>Traçado · ${esc(e.circuit)}</p></div>` : '';
@@ -2238,6 +2329,53 @@ function renderResults(){
     </div>${ti.source?`<div class="src">Informações compartilhadas por ${esc(ti.source)}®</div>`:''}</div>`;
 }
 $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; selSess = b.dataset.s; renderResults(); });
+
+/* ================= awards ================= */
+/* Um card para quem liderou cada sessão lançada: pré-temporada e treinos livres (mais rápido),
+   classificação (pole), sprint e corrida (vencedor). Tudo sai dos resultados, nada é salvo à parte. */
+const AWK = {
+  pst:    { n: 'Pré-temporada', t: 'pole', big: 'FASTEST' },
+  fp:     { n: 'Treinos livres', t: 'pole', big: 'FASTEST' },
+  pole:   { n: 'Pole position', t: 'pole', big: 'POLE' },
+  sprint: { n: 'Sprint', t: 'spr', big: 'WINNER' },
+  race:   { n: 'Corrida', t: 'win', big: 'WINNER' }
+};
+const AW_CAT = { test: 'pst', fp1: 'fp', fp2: 'fp', fp3: 'fp', quali: 'pole', sprint: 'sprint', race: 'race' };
+const AW_SES = { test: 'Pre-Season Test', fp1: 'Free Practice 1', fp2: 'Free Practice 2', fp3: 'Free Practice 3', quali: 'Qualifying', sprint: 'Sprint', race: 'Grand Prix' };
+function awardsOf(e){
+  const ses = (R[e.key] || {}).sessions || {};
+  return sessFor(e).map(ss => { const x = (ses[ss] || [])[0], d = x && !x.st && byId[x.d]; return d ? { e, ss, cat: AW_CAT[ss], d } : null; }).filter(Boolean);
+}
+const awWhat = a => a.cat === 'pole' ? 'Pole position' : a.cat === 'race' ? 'Vencedor da corrida' : a.cat === 'sprint' ? 'Vencedor da sprint' : 'Mais rápido · ' + SESS[a.ss];
+const hexLum = h => { const m = /^#([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return .3; const n = parseInt(m[1], 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+// cor da equipe no fundo; cores muito claras (branco, prata) escurecem para o texto branco continuar legível
+const awColor = c => { c = String(c || '').trim(); if (!/^#[0-9a-f]{6}$/i.test(c)) c = '#00d2be'; return hexLum(c) > .5 ? `color-mix(in srgb,${c} 58%,#000)` : c; };
+const awRound = e => e.kind === 'test' ? 'PST · ' + e.round : 'ROUND ' + String(e.round).padStart(2, '0');
+function awardCard(a){
+  const k = AWK[a.cat], d = a.d, t = team(d.team), lg = safeSrc(t.logo);
+  const tl = lg ? `<img class="tl" src="${esc(lg)}" alt="${esc(tname(t))}">` : '';
+  const tlbg = lg ? `<img class="tlbg" src="${esc(lg)}" alt="" aria-hidden="true">` : '';
+  const rd = esc(awRound(a.e).toUpperCase()), cty = esc(String(a.e.country || '').toUpperCase());
+  const pic = `<div class="pic">${photo(d)}</div>`, frb = `<img class="frb" src="assets/logo-frb27.png" alt="FRB 27">`;
+  const big = `<div class="big" style="--n:${k.big.length}">${k.big}</div>`;
+  const open = (cls, extra = '') => `<article class="aw ${cls}" style="--c:${awColor(t.color)}" aria-label="${esc(awWhat(a) + ' · ' + d.name + ' · ' + tname(t) + ' · ' + awRound(a.e) + ' · ' + a.e.country)}">${extra}`;
+  if (k.t === 'win') return open('aw-win', `<div class="bg"></div><div class="dots"></div>${tlbg}`) + `<div class="top2"></div><div class="top"></div>${frb}${pic}<div class="fade"></div><div class="nm">${tl}<span class="sp">${esc(d.name)}</span></div>${big}<div class="sub sp">${rd} // ${cty}</div></article>`;
+  if (k.t === 'spr') return open('aw-spr', `<div class="bg"></div><div class="pat" aria-hidden="true">${'<span>SPRINT SPRINT SPRINT SPRINT</span>'.repeat(16)}</div>${tlbg}`) + `${pic}<div class="mist"></div><div class="lines"><span><img src="assets/logo-frb27.png" alt="">SPRINT</span></div>${big}<div class="sub sp">SPRINT // ${rd} // ${cty}</div><div class="tm">${tl}<span>${esc(d.name)} · ${esc(tname(t))}</span></div></article>`;
+  const [f, ...r] = String(d.name).trim().split(/\s+/);
+  return open('aw-pole', `<div class="bg"></div><div class="dots"></div>${tlbg}`) + `<div class="bars"><i></i><i></i><b></b><b></b></div>${pic}<div class="rd"><b>${rd}</b><span>${cty}</span></div><div class="nm">${tl}<span><span class="sp">${esc(f)}</span>${r.length ? `<br><span class="sp">${esc(r.join(' '))}</span>` : ''}</span></div>${a.cat !== 'pole' ? `<div class="what sp">${esc(AW_SES[a.ss])}</div>` : ''}${big}${frb}</article>`;
+}
+let awCat = 'all';
+function renderAwards(){
+  const all = events.map(e => ({ e, list: awardsOf(e) })).filter(o => o.list.length), flat = all.flatMap(o => o.list);
+  const f = a => awCat === 'all' || a.cat === awCat;
+  $('awTabs').innerHTML = [['all', 'Todos'], ...Object.entries(AWK).map(([k, v]) => [k, v.n])].map(([k, n]) => `<button type="button" data-c="${k}" class="${k === awCat ? 'on' : ''}">${esc(n)} · ${k === 'all' ? flat.length : flat.filter(a => a.cat === k).length}</button>`).join('');
+  const cnt = {}; flat.filter(f).forEach(a => cnt[a.d.id] = (cnt[a.d.id] || 0) + 1);
+  $('awLead').innerHTML = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 10).map(([id, n]) => { const d = byId[id], t = team(d.team); return `<a href="#piloto-${esc(id)}" title="${n} award${n > 1 ? 's' : ''}">${tlogo(t)}${esc(d.name)}<b>${n}</b></a>`; }).join('');
+  const groups = all.map(o => ({ e: o.e, list: o.list.filter(f) })).filter(o => o.list.length);
+  $('awList').innerHTML = groups.length ? groups.map(({ e, list }) => `<section class="aw-ev"><div class="hd">${flag(e.cc, 'lg')}<div><span class="rd">${e.kind === 'test' ? 'Pré-temporada · ' + esc(e.round) : 'Rodada ' + esc(e.round)}</span><h2>${esc(e.country)} · ${esc(e.circuit)}</h2></div><a class="go" href="#etapa-${esc(e.key)}">Ver resultados →</a></div><div class="aw-grid">${list.map(a => `<figure>${awardCard(a)}<figcaption><b>${esc(awWhat(a))}</b> · ${esc(a.d.name)}</figcaption></figure>`).join('')}</div></section>`).join('')
+    : `<div class="empty"><b>Nenhum award ainda</b>Assim que o resultado de uma sessão for lançado, o card do piloto que liderou aparece aqui.</div>`;
+}
+$('awTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; awCat = b.dataset.c; renderAwards(); });
 
 /* ================= teams & drivers ================= */
 /* CEO e chefe de equipe: t.staff = [{id, name, nick, photo, photoAuto, photoSig, roles:['ceo','chief']}].
@@ -3633,7 +3771,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
+function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {};
@@ -4602,7 +4740,7 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','comparar','inicio','calendario','resultados','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
