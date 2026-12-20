@@ -3775,6 +3775,19 @@ function pvSnap(){
   const done = perfRounds(); o.rounds = done; o.perf = done.length ? perfIndex(99) : {}; o.eng = done.length ? engineIndex(99) : {};
   try { o.specs = specials().map(c => ({ uid: c.uid, type: c.type, id: c.id, ev: evLabel(c.e), note: c.note, o: ovrOf(c.r) })); } catch (e) { o.specs = []; }
   try { const c = anCfg(), off = c.off || {}, hide = c.hide || {}; o.news = autoNewsAll().filter(n => !off[n.cat] && !hide[n.id]).map(n => ({ id: n.id, title: n.title, date: n.date })); } catch (e) { o.news = []; }
+  // extras: médias, h2h de companheiros, ritmo, ranking/diferença da performance, rating das equipes, chefes por atributo, sessões, etapas concluídas
+  o.drx = {}; const leadPts = dl.length ? dl[0].pts : 0;
+  people.forEach(d => { const fins = [], grids = []; races.forEach(r => { const s2 = (R[r.key] || {}).sessions || {}, fi = (s2.race || []).findIndex(x => x.d === d.id), gi = (s2.quali || []).findIndex(x => x.d === d.id); if (fi >= 0 && !s2.race[fi].st) fins.push(fi + 1); if (gi >= 0) grids.push(gi + 1); });
+    const av = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null, dd = o.dl[d.id];
+    o.drx[d.id] = { avgF: av(fins), avgG: av(grids), best: fins.length ? Math.min(...fins) : null, top: (sx.C[d.id] || {}).top || 0, gap: dd && dd.p > 1 && leadPts > 0 ? leadPts - dd.pts : null }; });
+  o.h2h = {}; teams.forEach(t => { const tit = (t.drivers || []).filter(d => d.role !== 'R'); if (tit.length < 2) return; const [x, y] = tit; o.h2h[t.id] = { a: x.id, b: y.id, race: h2h(x.id, y.id, 'race'), quali: h2h(x.id, y.id, 'quali') }; });
+  const rk = (ix, low = true) => { const ids = Object.keys(ix).sort((p, q) => low ? ix[p] - ix[q] : ix[q] - ix[p]), best = ids.length ? ix[ids[0]] : 0, r = {}; ids.forEach((id, i) => r[id] = { p: i + 1, g: +Math.abs(ix[id] - best).toFixed(2) }); return r; };
+  o.perfR = rk(o.perf); o.engR = rk(o.eng); o.pace = done.length ? paceRanks(99) : {}; Object.keys(o.pace).forEach(k => o.pace[k] = +o.pace[k].toFixed(2)); o.paceR = rk(o.pace);
+  o.tRate = {}; teams.forEach(t => { const v = (t.drivers || []).filter(d => d.role !== 'R').map(d => (o.fan[d.id] || {}).o).filter(x => x != null); if (v.length) o.tRate[t.id] = Math.round(v.reduce((p, q) => p + q, 0) / v.length); });
+  o.fanR = {}; Object.keys(o.fan).filter(id => (byId[id] || {}).role !== 'R').sort((p, q) => o.fan[q].o - o.fan[p].o).forEach((id, i) => o.fanR[id] = i + 1);
+  o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
+  o.sess = {}; events.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, v]) => { if (v && v.length) o.sess[e.key + '|' + k] = { l: evLabel(e) + ' · ' + (SESS[k] || k), j: JSON.stringify(v) + (k === 'race' ? '|' + ((R[e.key] || {}).fl || '') : '') }; }));
+  o.done = Object.fromEntries(events.map(e => [e.key, [evLabel(e), !!e._done]]));
   o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.map(e => [e.key, [evLabel(e), e.date || '', e.time || '']]));
   return o;
 }
@@ -3798,12 +3811,27 @@ function pvDiff(key, A, B){
   const SXN = { wins: 'vitórias', poles: 'poles', pod: 'pódios', flr: 'volta + rápida (corrida)', flq: 'volta + rápida (quali)', swins: 'vitórias sprint', dnf: 'abandonos', starts: 'largadas' };
   const stI = []; Object.keys({ ...A.st, ...B.st }).forEach(id => { const a = A.st[id] || {}, b = B.st[id] || {}, ch = Object.keys(SXN).filter(k => (a[k] || 0) !== (b[k] || 0)).map(k => `${SXN[k]} ${a[k] || 0} → <span class="${(b[k] || 0) > (a[k] || 0) && k !== 'dnf' ? 'pv-up' : 'pv-dn'}">${b[k] || 0}</span>`); if (ch.length) stI.push(`${wn(id)}: ${ch.join(' · ')}`); });
   sec('Estatísticas', stI, 'aba Estatísticas e perfis dos pilotos');
+  Object.keys({ ...A.stT, ...B.stT }).forEach(id => { const a = A.stT[id] || {}, b = B.stT[id] || {}, ch = Object.keys(SXN).filter(k => (a[k] || 0) !== (b[k] || 0)).map(k => `${SXN[k]} ${a[k] || 0} → <b>${b[k] || 0}</b>`); if (ch.length) stI.push(`Equipe <b>${esc(B.tn[id] || A.tn[id] || id)}</b>: ${ch.join(' · ')}`); });
+  const pfI = [], fx = v => v == null ? '—' : v;
+  Object.keys(B.drx).filter(id => A.drx[id]).forEach(id => { const a = A.drx[id], b = B.drx[id], ch = [];
+    if (a.avgF !== b.avgF) ch.push(`média de chegada ${fx(a.avgF)} → <b>${fx(b.avgF)}</b>`); if (a.avgG !== b.avgG) ch.push(`média de largada ${fx(a.avgG)} → <b>${fx(b.avgG)}</b>`);
+    if (a.best !== b.best) ch.push(`melhor resultado ${a.best ? a.best + 'º' : '—'} → <b>${b.best ? b.best + 'º' : '—'}</b>`); if (a.top !== b.top) ch.push(`chegadas nos pontos ${a.top} → <b>${b.top}</b>`);
+    if (a.gap !== b.gap) ch.push(b.gap == null ? ((B.dl[id] || {}).p === 1 && (B.dl[id] || {}).pts > 0 ? '<span class="pv-up">vira o líder</span>' : '') : `a ${b.gap} pts do líder${a.gap != null ? ` (era ${a.gap})` : ''}`);
+    if (ch.length) pfI.push(`${wn(id)}: ${ch.join(' · ')}`); });
+  sec('Perfis dos pilotos e Comparar', pfI, 'perfil do piloto, Comparar');
+  const hI = []; Object.keys({ ...A.h2h, ...B.h2h }).forEach(t => { const a = A.h2h[t], b = B.h2h[t]; if (!b) return; const ch = [];
+    ['race', 'quali'].forEach(k => { const x = a && a.a === b.a && a.b === b.b ? a[k] : [0, 0]; if (x[0] !== b[k][0] || x[1] !== b[k][1]) ch.push(`${k === 'race' ? 'corrida' : 'classificação'} ${x[0]}–${x[1]} → <b>${b[k][0]}–${b[k][1]}</b>`); });
+    if (ch.length) hI.push(`<b>${esc(nm(b.a).n)}</b> x <b>${esc(nm(b.b).n)}</b> (${esc(B.tn[t] || t)}): ${ch.join(' · ')}`); });
+  sec('Duelo entre companheiros de equipe', hI, 'páginas das equipes e Comparar');
+
   // gráficos e performance
   const gI = [], nr = B.rounds.filter(r => !A.rounds.includes(r)), gone = A.rounds.filter(r => !B.rounds.includes(r));
   if (nr.length) gI.push(`Gráfico do campeonato, Team Performance e o gráfico das equipes ganham a etapa <b>${nr.map(r => 'R' + r).join(', ')}</b>.`);
   if (gone.length) gI.push(`<span class="pv-dn">A etapa ${gone.map(r => 'R' + r).join(', ')} sai dos gráficos.</span>`);
-  Object.keys({ ...A.perf, ...B.perf }).forEach(id => { const a = A.perf[id], b = B.perf[id]; if (a !== b) gI.push(`Índice de performance · <b>${esc(B.tn[id] || A.tn[id] || id)}</b>: ${arr(a, b, true)} <span class="mute">(menor é melhor)</span>`); });
-  Object.keys({ ...A.eng, ...B.eng }).forEach(id => { const a = A.eng[id], b = B.eng[id]; if (a !== b) { const en = engines().find(x => x.id === id); gI.push(`Índice do motor · <b>${esc(en ? en.name : id)}</b>: ${arr(a, b, true)}`); } });
+  const tN = id => `<b>${esc(B.tn[id] || A.tn[id] || id)}</b>`, eN = id => { const en = engines().find(x => x.id === id); return `<b>${esc(en ? en.name : id)}</b>`; };
+  const rkI = (a, b, nm, label, ia, ib) => Object.keys({ ...a, ...b }).filter(id => JSON.stringify(a[id]) !== JSON.stringify(b[id]) || ia[id] !== ib[id]).sort((x, y) => ((b[y] || {}).p ? 0 : 1) - ((b[x] || {}).p ? 0 : 1) || ((b[x] || {}).p || 99) - ((b[y] || {}).p || 99)).map(id => `${label} · ${nm(id)}: índice ${arr(ia[id], ib[id], true)} · ${posTx((a[id] || {}).p, (b[id] || {}).p)}${(a[id] || {}).g !== (b[id] || {}).g && (b[id] || {}).g != null ? ` · diferença para o 1º ${(a[id] || {}).g ?? '—'} → <b>${b[id].g}</b> <span class="mute">(menor é melhor)</span>` : ''}`);
+  gI.push(...rkI(A.perfR, B.perfR, tN, 'Team Performance', A.perf, B.perf), ...rkI(A.engR, B.engR, eN, 'Engine Performance', A.eng, B.eng));
+  Object.keys({ ...A.pace, ...B.pace }).forEach(id => { if (A.pace[id] !== B.pace[id]) gI.push(`Ritmo puro (volta mais rápida entre as equipes) · ${tN(id)}: ${arr(A.pace[id], B.pace[id], true)} · ${posTx((A.paceR[id] || {}).p, (B.paceR[id] || {}).p)}`); });
   sec('Gráficos e Team Performance', gI, 'Classificação, Performance, páginas das equipes');
   // fantasy
   const fI = []; if (A.fk !== B.fk && B.fk != null) fI.push(`Novas cartas da etapa <b>${B.fk === '0' ? 'pré-temporada' : 'após R' + esc(B.fk)}</b> aparecem no FRB Fantasy.`);
@@ -3812,6 +3840,10 @@ function pvDiff(key, A, B){
     const at = ATTRS.filter(([k]) => (+a.r[k] || 0) !== (+b.r[k] || 0)).map(([k, l]) => `${l} ${+a.r[k] || 0}→${+b.r[k] || 0}`);
     if (a.o !== b.o || at.length) fI.push(`${wn(id)}: overall ${arr(a.o, b.o)}${at.length ? ` <span class="mute">· ${at.join(', ')}</span>` : ''}`); });
   Object.keys({ ...A.ch, ...B.ch }).forEach(id => { const a = A.ch[id], b = B.ch[id]; if (a !== b) fI.push(`Chefe ${wn(id)}: overall ${arr(a, b)}`); });
+  const chI = []; Object.keys({ ...A.chA, ...B.chA }).forEach(id => { const a = A.chA[id] || {}, b = B.chA[id] || {}, at = CH_ATTRS.filter(([k]) => (+a[k] || 0) !== (+b[k] || 0)).map(([k, l]) => `${l} ${+a[k] || 0}→${+b[k] || 0}`); if (at.length) chI.push(`Chefe ${wn(id)}: <span class="mute">${at.join(', ')}</span>`); });
+  const rI = []; Object.keys({ ...A.fanR, ...B.fanR }).forEach(id => { if (A.fanR[id] !== B.fanR[id]) rI.push(`${wn(id)}: ranking do overall ${posTx(A.fanR[id], B.fanR[id])}`); });
+  Object.keys({ ...A.tRate, ...B.tRate }).forEach(id => { if (A.tRate[id] !== B.tRate[id]) rI.push(`Rating da equipe ${tN(id)} (média dos titulares): ${arr(A.tRate[id], B.tRate[id])}`); });
+  fI.push(...chI, ...rI);
   sec('FRB Fantasy (overall e atributos)', fI, 'aba FRB Fantasy');
   const had = new Set(A.specs.map(c => c.uid)), has = new Set(B.specs.map(c => c.uid));
   sec('Cartas especiais', [...B.specs.filter(c => !had.has(c.uid)).map(c => `<span class="pv-new">nova</span> ${esc((SPT[c.type] || {}).name || c.type)} · ${wn(c.id)} · ${esc(c.ev)}${c.note ? ' · ' + esc(c.note) : ''}${c.o ? ` · overall ${c.o}` : ''}`),
@@ -3824,6 +3856,9 @@ function pvDiff(key, A, B){
   const oI = []; nr.forEach(r => oI.push(`Abre a votação de <b>Piloto do Dia</b> da R${r} por 24 horas na home e na página da etapa.`));
   if (A.next !== B.next) oI.push(`Próximo evento na home e na contagem regressiva: ${esc(A.next || '—')} → <b>${esc(B.next || 'temporada encerrada')}</b>`);
   Object.keys(B.dates).forEach(k => { const a = A.dates[k] || [], b = B.dates[k]; if (a[1] !== b[1] || a[2] !== b[2]) oI.push(`Data · <b>${esc(b[0])}</b>: ${esc([a[1], a[2]].filter(Boolean).join(' ') || 'sem data')} → ${esc([b[1], b[2]].filter(Boolean).join(' ') || 'sem data')}`); });
+  Object.keys(B.done).forEach(k => { const a = A.done[k], b = B.done[k]; if (a && a[1] !== b[1]) oI.push(`Calendário · <b>${esc(b[0])}</b>: ${b[1] ? 'marcada como concluída' : '<span class="pv-dn">volta para “a seguir”</span>'}`); });
+  const rsI = []; Object.keys({ ...A.sess, ...B.sess }).forEach(k => { const a = A.sess[k], b = B.sess[k]; if (!a) rsI.push(`<span class="pv-new">novo</span> ${esc(b.l)}`); else if (!b) rsI.push(`<span class="pv-dn">apagado</span> ${esc(a.l)}`); else if (a.j !== b.j) rsI.push(`alterado: ${esc(b.l)}`); });
+  if (rsI.length) S.unshift({ title: 'Resultados publicados', items: rsI, hint: 'Resultados e página da etapa' });
   sec('Home, calendário e votação', oI, 'home e Calendário');
   // equipes e pilotos
   if (key === 'teams') {
