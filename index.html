@@ -3553,13 +3553,14 @@ const YT_OK = !IN_CLAUDE && /^https?:$/.test(location.protocol);
 let YT = null, ytKey = '', ytBusy = false;
 const ytHandles = () => [...new Set((ST.links || []).map(l => (/^https:\/\/(?:www\.|m\.)?youtube\.com\/@([A-Za-z0-9._-]{3,30})/.exec(String(l && l.url || '')) || [])[1]).filter(Boolean))].slice(0, 4);
 const ytWhen = iso => { const t = Date.parse(iso); if (!t) return ''; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : d < 30 ? `há ${d} dias` : new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const ytName = c => { const l = (ST.links || []).find(x => new RegExp('youtube\\.com/@' + String(c.handle).replace(/[.]/g, '\\.') + '(?:[/?#]|$)', 'i').test(String(x && x.url || ''))); const t = l && String(l.title || '').replace(/^canal (?:da|do|de)\s+/i, '').replace(/\s+no youtube$/i, '').trim(); return t || c.name || '@' + c.handle; };
 const ytSafeId = id => /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? id : '';
 function ytCard(c){ const v = c.video, id = v && ytSafeId(v.id); if (!id) return '';
   return `<a class="yt-card" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
-    <div class="yt-tx"><small><i>YouTube</i>${esc(c.name || '@' + c.handle)}${v.published ? ' · ' + esc(ytWhen(v.published)) : ''}</small><b>${esc(v.title || 'Vídeo')}</b></div></a>`; }
+    <div class="yt-tx"><small><i>YouTube</i>${esc(ytName(c))}${v.published ? ' · ' + esc(ytWhen(v.published)) : ''}</small><b>${esc(v.title || 'Vídeo')}</b></div></a>`; }
 function ytLive(c){ const v = c.live, id = v && ytSafeId(v.id); if (!id) return '';
   return `<a class="yt-live" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault_live.jpg" alt="" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
-    <div class="yt-tx"><span class="yt-dot">AO VIVO</span><small>Transmissão acontecendo agora · ${esc(c.name || '@' + c.handle)}</small><b>${esc(v.title || 'Transmissão ao vivo')}</b><span class="go">Assistir ao vivo ↗</span></div></a>`; }
+    <div class="yt-tx"><span class="yt-dot">AO VIVO</span><small>Transmissão acontecendo agora · ${esc(ytName(c))}</small><b>${esc(v.title || 'Transmissão ao vivo')}</b><span class="go">Assistir ao vivo ↗</span></div></a>`; }
 function renderYT(){
   if (!$('ytHome')) return;
   const L = (YT && YT.channels || []).filter(c => !c.error), lives = L.filter(c => c.live && ytSafeId(c.live.id)), vids = L.filter(c => c.video && ytSafeId(c.video.id));
