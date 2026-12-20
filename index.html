@@ -3590,7 +3590,7 @@ const ytName = c => { const l = (ST.links || []).find(x => new RegExp('youtube\\
 const ytSafeId = id => /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? id : '';
 function ytCard(c){ const v = c.video, id = v && ytSafeId(v.id); if (!id) return '';
   return `<a class="yt-card" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
-    <div class="yt-tx"><small><i>YouTube</i>${esc(ytName(c))}${v.published ? ' · ' + esc(ytWhen(v.published)) : ''}</small><b>${esc(v.title || 'Vídeo')}</b></div></a>`; }
+    <div class="yt-tx"><small><i>YouTube</i>${esc(ytName(c))}${v.published ? ' · ' + esc(ytWhen(v.published)) : v.ago ? ' · ' + esc(v.ago) : ''}</small><b>${esc(v.title || 'Vídeo')}</b></div></a>`; }
 function ytLive(c){ const v = c.live, id = v && ytSafeId(v.id); if (!id) return '';
   return `<a class="yt-live" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault_live.jpg" alt="" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
     <div class="yt-tx"><span class="yt-dot">AO VIVO</span><small>Transmissão acontecendo agora · ${esc(ytName(c))}</small><b>${esc(v.title || 'Transmissão ao vivo')}</b><span class="go">Assistir ao vivo ↗</span></div></a>`; }
@@ -3612,7 +3612,10 @@ async function loadYT(force){
   const h = ytHandles(); if (!h.length) { YT = null; renderYT(); return; }
   const key = h.join(','); if (!force && key === ytKey && YT) return;
   ytBusy = true;
-  try { const r = await fetch('/api/youtube?h=' + encodeURIComponent(key)); if (r.ok) { YT = await r.json(); ytKey = key; } } catch (e) { /* fica sem a seção */ }
+  // guarda o último vídeo de cada canal no navegador: se o YouTube falhar numa leitura, o card continua aparecendo
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('frb-yt') || '{}') || {}; } catch (e) {}
+  try { const r = await fetch('/api/youtube?h=' + encodeURIComponent(key)); if (r.ok) { const j = await r.json(); (j.channels || []).forEach(c => { if (c.video && c.video.id) saved[c.handle] = { video: c.video, name: c.name }; else if (saved[c.handle]) { c.video = saved[c.handle].video; c.name = c.name || saved[c.handle].name; } }); YT = j; ytKey = key; try { localStorage.setItem('frb-yt', JSON.stringify(saved)); } catch (e) {} } } catch (e) { /* fica sem a seção */ }
+  if (!YT && Object.keys(saved).length) YT = { at: '', channels: h.filter(x => saved[x]).map(x => ({ handle: x, ...saved[x], live: null })) };
   ytBusy = false; renderYT();
 }
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
