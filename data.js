@@ -687,7 +687,7 @@ window.FRB = {
       "ceo": "Alfreo",
       "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484467646-9yc9qq.png",
       "name": "Audi Vizor Racing Team",
-      "chief": "vini86",
+      "chief": "Alfreo",
       "color": "#ff0000",
       "short": "Audi",
       "staff": [
@@ -697,19 +697,11 @@ window.FRB = {
           "nick": "alfreomacarrao1234",
           "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747159261-xrtv59.png",
           "roles": [
-            "ceo"
+            "ceo",
+            "chief"
           ],
           "photoSig": "fnwv-1w1qiis1sawhye",
           "photoAuto": "alfreomacarrao1234"
-        },
-        {
-          "id": "s-86vini2d",
-          "name": "vini86",
-          "nick": "86vini2d",
-          "photo": "",
-          "roles": [
-            "chief"
-          ]
         }
       ],
       "engine": "audi",
@@ -1594,7 +1586,7 @@ window.FRB = {
     "porsche": { "ovr": 91, "exp": 94 },
     "williams": { "ovr": 89, "exp": 87 },
     "stake": { "ovr": 84, "exp": 91 },
-    "audi": { "nick": "86vini2d", "ovr": 88, "exp": 99 },
+    "audi": { "nick": "alfreomacarrao1234", "ovr": 88, "exp": 99 },
     "michael": { "ovr": 88, "exp": 84 },
     "sierra": { "ovr": 86, "exp": 84 },
     "honda": { "ovr": null },

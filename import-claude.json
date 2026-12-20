@@ -1,6 +1,6 @@
 {
  "id": "lineups-2026-12-20",
- "note": "Line-ups atualizados em 20/12: reservas novos na Aston Martin (SamuelRubens123456), Audi (px e Fernando) e BYD (naosey), vini86 como chefe da Audi, engenheiros novos e nome Stake FRB Team.",
+ "note": "Line-ups atualizados em 20/12: reservas novos na Aston Martin (SamuelRubens123456), Audi (px e Fernando) e BYD (naosey), engenheiros novos e nome Stake FRB Team.",
  "teams": [
   {
    "cc": "GB",
@@ -653,7 +653,7 @@
    "ceo": "Alfreo",
    "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484467646-9yc9qq.png",
    "name": "Audi Vizor Racing Team",
-   "chief": "vini86",
+   "chief": "Alfreo",
    "color": "#ff0000",
    "short": "Audi",
    "staff": [
@@ -663,19 +663,11 @@
      "nick": "alfreomacarrao1234",
      "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747159261-xrtv59.png",
      "roles": [
-      "ceo"
+      "ceo",
+      "chief"
      ],
      "photoSig": "fnwv-1w1qiis1sawhye",
      "photoAuto": "alfreomacarrao1234"
-    },
-    {
-     "id": "s-86vini2d",
-     "name": "vini86",
-     "nick": "86vini2d",
-     "photo": "",
-     "roles": [
-      "chief"
-     ]
     }
    ],
    "engine": "audi",
