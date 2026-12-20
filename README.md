@@ -63,3 +63,11 @@ O site posta as notícias novas (automáticas e manuais) no canal da liga por um
 3. Entre no painel do site da Vercel. As 6 notícias mais recentes vão para o canal e, daí em diante, cada notícia nova é postada assim que aparece no site para um admin logado (por exemplo, logo depois de salvar um resultado).
 
 O envio passa por `api/discord-news.js`, que só aceita pedidos de contas administradoras. As notícias já enviadas ficam marcadas no bloco `newsSent` do banco, então nada é postado duas vezes.
+
+## Vídeos e transmissões do YouTube
+
+A home e a aba Mídia mostram o vídeo mais recente de cada canal do YouTube que está nos Links oficiais (endereços `youtube.com/@canal`), com a thumbnail. Se algum desses canais estiver ao vivo, aparece um aviso "AO VIVO" no topo da home, na aba Mídia e um ponto vermelho no menu. Quem lê o YouTube é `api/youtube.js` (sem chave de API, atualiza a cada 2 minutos). Só funciona no site da Vercel.
+
+## Chefes de equipe no FRB Fantasy
+
+A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com overall e 6 atributos calculados sozinhos com os dados da equipe (Liderança, Estratégia, Desenvolvimento, Gestão de pilotos, Mercado e Resultados). No painel, aba FRB Fantasy, a tabela "Chefes de equipe" deixa digitar notas por cima do automático.

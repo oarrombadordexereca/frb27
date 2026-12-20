@@ -1533,7 +1533,33 @@ html.pk-open{overflow:hidden}
 .nx-fl .flag{width:100%;height:100%;border-radius:0;box-shadow:none}
 .fc:not(.sp) .lg27{filter:brightness(0);opacity:.5}
 .fc.sp .lg27{opacity:.9}
-</style>
+
+/* YouTube: últimos vídeos e transmissão ao vivo */
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.yt-card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#140f22;border:1px solid var(--line);color:#fff;text-decoration:none;transition:transform .3s var(--ease),border-color .3s}
+.yt-card:hover{transform:translateY(-3px);border-color:#ff003366}
+.yt-th{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.yt-th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.yt-card:hover .yt-th img{transform:scale(1.04)}
+.yt-th .pl{position:absolute;left:50%;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:12px;background:#ff0033;display:grid;place-items:center;box-shadow:0 6px 24px #0008}
+.yt-th .pl svg{width:22px;height:22px;fill:#fff}
+.yt-tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.yt-tx small{color:var(--mute);font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.yt-tx small i{font-style:normal;color:#fff;background:#ff0033;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.yt-tx b{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-live{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:0;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#2a0610,#140f22 60%);border:1px solid #ff003399;color:#fff;text-decoration:none;margin:18px 0;box-shadow:0 0 0 1px #ff003333,0 10px 40px #ff00331f}
+.yt-live+.yt-live{margin-top:-6px}
+.yt-live .yt-th{aspect-ratio:16/9}
+.yt-live .yt-tx{justify-content:center;padding:22px 26px;gap:10px}
+.yt-live .yt-tx b{font-size:clamp(18px,2.2vw,24px);-webkit-line-clamp:3}
+.yt-live .go{align-self:flex-start;margin-top:6px;background:#ff0033;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px}
+.yt-dot{display:inline-flex;align-items:center;gap:7px;background:#ff0033;color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:800;letter-spacing:.06em;align-self:flex-start}
+.yt-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+@media(prefers-reduced-motion:no-preference){.yt-dot::before{animation:ytPulse 1.4s ease-in-out infinite}}
+@keyframes ytPulse{50%{opacity:.25}}
+.yt-cta{background:#ff0033!important;color:#fff!important;border-color:#ff0033!important;display:inline-flex;align-items:center;gap:10px}
+.nav-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff0033;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px #ff003333}
+@media(max-width:720px){.yt-live{grid-template-columns:1fr}.yt-live .yt-tx{padding:16px 18px 18px}}
 </style>
 </head>
 <body>
@@ -1577,6 +1603,7 @@ html.pk-open{overflow:hidden}
     </div>
   </div>
   <div class="figs"><div class="wrap" id="figs"></div></div>
+  <div class="wrap" id="ytLiveHome" aria-live="polite"></div>
   <div class="wrap" id="dotdHome" aria-live="polite"></div>
   <div class="wrap" id="homeFx"></div>
   <div class="sec">
@@ -1590,6 +1617,12 @@ html.pk-open{overflow:hidden}
     <div class="wrap">
       <div class="shead"><h2>Últimas notícias</h2><a class="lnk" href="#noticias">Todas as notícias →</a></div>
       <div class="news hc" id="homeNews"></div>
+    </div>
+  </div>
+  <div class="sec" id="ytHomeSec" hidden>
+    <div class="wrap">
+      <div class="shead"><div><h2>Últimos vídeos</h2><p>O vídeo mais recente de cada canal da liga no YouTube.</p></div><a class="lnk" href="#midia">Mídia →</a></div>
+      <div class="yt-grid" id="ytHome"></div>
     </div>
   </div>
   <div class="sec">
@@ -1744,6 +1777,9 @@ html.pk-open{overflow:hidden}
 <section class="view" id="v-midia">
   <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Mídia</h1><p>Transmissões, fotos dos Grandes Prêmios e a galeria da liga.</p></div></div>
   <div class="sec"><div class="wrap">
+    <div id="ytLiveMd" aria-live="polite"></div>
+    <div id="ytMdSec" hidden><h2 class="md-h2">Últimos vídeos</h2>
+    <div class="yt-grid" id="ytMd"></div></div>
     <h2 class="md-h2">Transmissões</h2>
     <div class="md-streams" id="mdStreams"></div>
     <h2 class="md-h2">Fotos dos Grandes Prêmios</h2>
@@ -1765,7 +1801,7 @@ html.pk-open{overflow:hidden}
   </div></div>
   <div class="sec"><div class="wrap">
     <div class="fan-bar">
-      <div class="tabs" style="margin:0" id="fTabs"><button id="ftab-d" type="button" data-t="d" class="on">Pilotos</button><button id="ftab-t" type="button" data-t="t">Equipes</button><button id="ftab-c" type="button" data-t="c">Cartas</button><button id="ftab-s" type="button" data-t="s">Especiais</button></div>
+      <div class="tabs" style="margin:0" id="fTabs"><button id="ftab-d" type="button" data-t="d" class="on">Pilotos</button><button id="ftab-t" type="button" data-t="t">Equipes</button><button id="ftab-h" type="button" data-t="h">Chefes</button><button id="ftab-c" type="button" data-t="c">Cartas</button><button id="ftab-s" type="button" data-t="s">Especiais</button></div>
       <div class="step"><button id="fPrev" type="button" aria-label="Etapa anterior">‹</button><span id="fLbl"></span><button id="fNext" type="button" aria-label="Próxima etapa">›</button></div>
     </div>
     <div class="fan-filt">
@@ -2679,6 +2715,50 @@ document.addEventListener('click', ev => { const c = ev.target.closest('.nc'); i
 const fanKeys = () => ['0', ...races.map(r => String(r.round))].filter(k => { const f = FAN[k]; return f && Object.keys(f).length; });
 const ovrOf = r => { if (!r) return null; const v = ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
 let fIdx = -1, fTab = 'd', fCat = 'all', fSort = 'o';
+/* ---------- chefes de equipe no FRB Fantasy ----------
+   Cada chefe de equipe tem uma carta com 6 atributos, calculados sozinhos com os dados da equipe:
+   LID = rating da equipe (média do OVR dos titulares) · EST = Gestão e Classificação dos titulares
+   GES = Consistência e Defesa dos titulares · MER = força do elenco inteiro (com reservas)
+   DES = Team Performance (índice da equipe) · RES = posição no campeonato de construtores.
+   Depois da pré-temporada cada nota anda no máximo FAN_STEP pontos por etapa, igual às dos pilotos.
+   Notas digitadas no painel (FRB Fantasy > Chefes de equipe) valem por cima do automático. */
+const CH_ATTRS = [['lid','LID'],['est','EST'],['des','DES'],['ges','GES'],['mer','MER'],['res','RES']];
+const CH_NAME = { lid:'Liderança', est:'Estratégia', des:'Desenvolvimento', ges:'Gestão de pilotos', mer:'Mercado', res:'Resultados' };
+const chOvr = r => { if (!r) return null; const v = CH_ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
+const chiefList = () => teams.flatMap(t => staffOf(t).filter(x => (x.roles||[]).includes('chief')).map(x => ({ ...x, id: String(x.id || t.id + '-chief'), team: t.id, ch: 1 })));
+let CHF = {}, CHF_AUTO = {};
+function buildChief(){
+  const out = {}, auto = {}, M = ST.fantasy || {}, L = chiefList(), cl = v => Math.max(40, Math.min(99, Math.round(v)));
+  const avg = a => { a = a.filter(x => x != null && isFinite(x)); return a.length ? a.reduce((x,y)=>x+y,0) / a.length : null; };
+  const pctMap = (ids, val, low) => { const o = {}, l = ids.filter(id => val[id] != null).sort((a,b) => low ? val[a] - val[b] : val[b] - val[a]); l.forEach((id,i) => o[id] = l.length > 1 ? 1 - i / (l.length - 1) : 1); return o; };
+  let prev = null;
+  fanKeys().forEach(k => {
+    const cur = FAN[k] || {}, n = +k, tgt = {}, man = M[k] || {};
+    let dP = {}, rP = {};
+    if (k !== '0') {
+      const ix = perfIndex(n); dP = pctMap(teams.map(t => t.id), ix, true);
+      const tl = standings(n).tl; tl.forEach((t,i) => rP[t.id] = tl.length > 1 ? 1 - i / (tl.length - 1) : 1);
+    }
+    const res = {};
+    L.forEach(c => {
+      const t = team(c.team), tit = (t.drivers||[]).filter(d => d.role !== 'R'), all = (t.drivers||[]);
+      const r = id => cur[id] || {};
+      const lid = avg(tit.map(d => ovrOf(cur[d.id]))) ?? 70;
+      const est = avg(tit.map(d => avg([+r(d.id).ger || null, +r(d.id).cla || null]))) ?? lid;
+      const ges = avg(tit.map(d => avg([+r(d.id).con || null, +r(d.id).def || null]))) ?? lid;
+      const rated = all.filter(d => ovrOf(cur[d.id]) != null);
+      const mer = (avg(rated.map(d => ovrOf(cur[d.id]))) ?? lid) + Math.min(4, Math.max(0, rated.length - 2));
+      const des = dP[c.team] != null ? 50 + 45 * dP[c.team] : lid, rs = rP[c.team] != null && standings(n).tl.some(x => x.pts) ? 50 + 45 * rP[c.team] : lid;
+      const T = { lid, est, des, ges, mer, res: rs }, a = {};
+      CH_ATTRS.forEach(([x]) => { const p = prev && prev[c.id] && +prev[c.id][x]; a[x] = p ? cl(p + Math.max(-FAN_STEP, Math.min(FAN_STEP, Math.round(T[x]) - p))) : cl(T[x]); });
+      tgt[c.id] = a;
+      const m = {}; Object.entries(man[c.id] || {}).forEach(([x, v]) => { if (CH_NAME[x] && isFinite(+v) && String(v) !== '') m[x] = Math.max(0, Math.min(99, +v)); });
+      res[c.id] = { ...a, ...m };
+    });
+    out[k] = res; auto[k] = tgt; prev = res;
+  });
+  CHF = out; CHF_AUTO = auto;
+}
 const TIERS = [['gold','Ouro','80–100'],['silver','Prata','70–79'],['bronze','Bronze','0–69']];
 const tierOf = o => o >= 80 ? 'gold' : o >= 70 ? 'silver' : 'bronze';
 const ovrB = (o, po) => {
@@ -2694,6 +2774,7 @@ function renderFantasy(){
   $('fPrev').disabled = fIdx <= 0; $('fNext').disabled = fIdx >= ks.length - 1;
   $('fLbl').textContent = ks.length ? (k === '0' ? 'Pré-temporada' : 'Após R' + k) : 'Sem ratings';
   if (fTab === 'c' || fTab === 's') { renderFanCards(k, pk); return; }
+  if (fTab === 'h') { renderChiefCards(k, pk); return; }
   $('fSort').closest('label').hidden = false; $('fanTable').classList.add('tbl', 'scroll');
   const cur = FAN[k] || {}, prv = pk ? FAN[pk] || {} : {};
   const dlt = (a,b) => a == null || b == null ? '<span class="dl z">—</span>' : a > b ? `<span class="dl u">▲ ${a-b}</span>` : a < b ? `<span class="dl d">▼ ${b-a}</span>` : '<span class="dl z">=</span>';
@@ -2823,12 +2904,13 @@ function specials(){
 const spOf = (id, upTo = 99) => SPECS.filter(c => c.id === id && c.e.round <= upTo);
 const spBadges = (id, upTo) => { const l = spOf(id, upTo); return l.length ? `<span class="spb" title="${l.length} carta${l.length > 1 ? 's' : ''} especial${l.length > 1 ? 'is' : ''}">${l.slice(-6).map(c => `<i style="--a:${SPT[c.type].a};--b:${SPT[c.type].b}"></i>`).join('')}</span>` : ''; };
 function fcard(d, r, o = {}){
-  const t = team(d.team), sp = o.sp, ov = ovrOf(r) ?? 0, tier = tierOf(ov), T = sp ? SPT[sp.type] : null;
-  const pov = !sp && o.pr ? ovrOf(o.pr) : null, up = pov != null && ov > pov ? ov - pov : 0;
+  const A = o.ch ? CH_ATTRS : ATTRS, OV = o.ch ? chOvr : ovrOf;
+  const t = team(d.team), sp = o.sp, ov = OV(r) ?? 0, tier = tierOf(ov), T = sp ? SPT[sp.type] : null;
+  const pov = !sp && o.pr ? OV(o.pr) : null, up = pov != null && ov > pov ? ov - pov : 0;
   const ph = safeSrc(d.photo) ? `<img src="${esc(safeSrc(d.photo))}" alt="" loading="lazy" decoding="async">` : `<span class="ini">${esc(initials(d.name))}</span>`;
-  const at = ATTRS.map(([a, l]) => { const v = +r[a] || 0, ref = sp ? +sp.base[a] || 0 : o.pr ? +o.pr[a] || 0 : 0, boost = ref && v > ref ? v - ref : 0;
+  const at = A.map(([a, l]) => { const v = +r[a] || 0, ref = sp ? +sp.base[a] || 0 : o.pr ? +o.pr[a] || 0 : 0, boost = ref && v > ref ? v - ref : 0;
     return `<div><b data-v="${v}">${v || '–'}</b><span>${l}</span>${boost ? `<sup>+${boost}</sup>` : ''}</div>`; }).join('');
-  return `<div class="fc ${sp ? 'sp s-' + sp.type : 't-' + tier} ${o.size || ''}" style="--tc:${esc(t.color || '#888')}" role="img" aria-label="Carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(d.name)}, overall ${ov}">
+  return `<div class="fc ${sp ? 'sp s-' + sp.type : 't-' + tier} ${o.size || ''}" style="--tc:${esc(t.color || '#888')}" role="img" aria-label="Carta ${T ? esc(T.name) + ' de ' : o.ch ? 'do chefe de equipe ' : 'de '}${esc(d.name)}, overall ${ov}">
     <div class="fc-sh"><div class="fc-tc"></div><span class="fc-wm">27</span></div>
     <svg class="fc-rim" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="${FCM_D}" transform="translate(3.4 4.6) scale(.932)"/></svg>
     ${sp ? `<div class="fc-ev"><span>${flag(sp.e.cc)}${esc(T.tag)} · R${esc(sp.e.round)}</span></div>` : ''}${up ? `<span class="fc-up">▲ +${up}</span>` : ''}
@@ -2836,7 +2918,7 @@ function fcard(d, r, o = {}){
     <div class="fc-ph">${ph}</div>
     <div class="fc-nm">${esc(d.name)}</div>
     <div class="fc-at">${at}<i></i></div>
-    <div class="fc-ft">${T ? esc(T.name) : 'FRB Fantasy 27'}</div>
+    <div class="fc-ft">${T ? esc(T.name) : o.ch ? 'Chefe de equipe' : 'FRB Fantasy 27'}</div>
   </div>`;
 }
 const fanLbl = k => k === '0' ? 'Pré-temporada' : 'Após R' + k;
@@ -2844,8 +2926,25 @@ const fanLbl = k => k === '0' ? 'Pré-temporada' : 'Após R' + k;
 const fcItem = (d, k) => { const ks = fanKeys(), i = ks.indexOf(k); return { d, k, r: (FAN[k] || {})[d.id], pr: i > 0 ? (FAN[ks[i-1]] || {})[d.id] : null }; };
 const spItem = c => ({ d: byId[c.id], r: c.r, sp: c, k: String(c.e.round) });
 const fcBtn = (it, i, demo) => { const T = it.sp && SPT[it.sp.type];
-  return `<button type="button" class="fcb${demo ? ' demo' : ''}" data-i="${i}" aria-label="Abrir carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(it.d.name)}">${fcard(it.d, it.r, { pr: it.pr, sp: it.sp })}<span class="cap"><b>${esc(it.d.name)}</b>${T ? `${esc(T.name)} · R${esc(it.sp.e.round)} ${esc(it.sp.e.country)}` : `${esc(tname(team(it.d.team)))} · ${TIER_NAME[tierOf(ovrOf(it.r))]}`}</span></button>`; };
+  return `<button type="button" class="fcb${demo ? ' demo' : ''}" data-i="${i}" aria-label="Abrir carta ${T ? esc(T.name) + ' de ' : 'de '}${esc(it.d.name)}">${fcard(it.d, it.r, { pr: it.pr, sp: it.sp, ch: it.ch })}<span class="cap"><b>${esc(it.d.name)}</b>${T ? `${esc(T.name)} · R${esc(it.sp.e.round)} ${esc(it.sp.e.country)}` : `${it.ch ? 'Chefe · ' : ''}${esc(tname(team(it.d.team)))} · ${TIER_NAME[tierOf((it.ch ? chOvr : ovrOf)(it.r))]}`}</span></button>`; };
+const chItem = (c, k) => { const ks = fanKeys(), i = ks.indexOf(k); return { d: c, k, ch: 1, r: (CHF[k] || {})[c.id], pr: i > 0 ? (CHF[ks[i-1]] || {})[c.id] : null }; };
 let FC_LIST = [], fSp = 'all';
+function renderChiefCards(k, pk){
+  const box = $('fanTable'); box.classList.remove('tbl', 'scroll'); $('fSort').closest('label').hidden = false;
+  const cur = CHF[k] || {}, prv = pk ? CHF[pk] || {} : {};
+  let rows = chiefList().filter(c => chOvr(cur[c.id]) != null).map(c => ({ c, o: chOvr(cur[c.id]), po: chOvr(prv[c.id]) }));
+  const count = { gold: 0, silver: 0, bronze: 0 }; rows.forEach(x => count[tierOf(x.o)]++);
+  $('fCats').innerHTML = `<button type="button" data-c="all" class="${fCat==='all'?'on':''}">Todos <small>${rows.length}</small></button>` + TIERS.map(([c,l,rg]) => `<button type="button" data-c="${c}" class="fc-${c} ${fCat===c?'on':''}"><i></i>${l} <small>${rg} · ${count[c]}</small></button>`).join('');
+  const opts = [['o','Overall (OVR)'], ...CH_ATTRS.map(([a,l]) => [a, CH_NAME[a] + ' (' + l + ')']), ['up','Maior evolução']];
+  if (!opts.some(x => x[0] === fSort)) fSort = 'o';
+  $('fSort').innerHTML = opts.map(([v,l]) => opt(v, l, v === fSort)).join('');
+  if (fCat !== 'all') rows = rows.filter(x => tierOf(x.o) === fCat);
+  const key = x => fSort === 'o' ? x.o : fSort === 'up' ? (x.po != null ? x.o - x.po : -99) : +(cur[x.c.id] || {})[fSort] || 0;
+  rows.sort((a, b) => key(b) - key(a) || b.o - a.o);
+  FC_LIST = rows.map(x => chItem(x.c, k));
+  const legend = `<div class="legend" style="margin:0 0 16px">${CH_ATTRS.map(([a,l]) => `<span><b>${l}</b>${CH_NAME[a]}</span>`).join('')}</div>`;
+  box.innerHTML = rows.length ? `<p class="fan-note">As cartas dos chefes de equipe. O overall é a média de 6 atributos calculados com os dados da equipe: Liderança pelo rating da equipe, Estratégia pela gestão e classificação dos pilotos, Desenvolvimento pela Team Performance, Gestão de pilotos pela consistência e defesa deles, Mercado pela força do elenco com os reservas e Resultados pela posição no campeonato de construtores. Depois de cada corrida as notas andam no máximo ${FAN_STEP} pontos, igual às dos pilotos. ${k ? 'Notas de: ' + fanLbl(k) + '.' : ''}</p>${legend}<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div>` : `<div class="empty">Nenhum chefe de equipe nesta categoria.</div>`;
+}
 function renderFanCards(k, pk){
   const box = $('fanTable'), isS = fTab === 's';
   $('fSort').closest('label').hidden = isS;
@@ -2890,15 +2989,15 @@ function countUp(root){
 }
 function pkRender(anim){
   pkClear();
-  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = ovrOf(it.r), tier = tierOf(ov);
+  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = (it.ch ? chOvr : ovrOf)(it.r), tier = tierOf(ov);
   box.style.setProperty('--glow', T ? `color-mix(in srgb, ${T.b} 45%, transparent)` : TIER_PACK[tier][2]);
   box.classList.remove('rev');
   const info = T ? `<h3>${esc(T.name)} · ${esc(d.name)}</h3><p>${flag(sp.e.cc)} R${esc(sp.e.round)} · ${esc(sp.e.name)}${sp.note ? ' · ' + esc(sp.note) : ''}</p><p>${sp.demo ? 'Exemplo de carta. ' : ''}Overall ${ovrOf(sp.base)} → <b>${ov}</b>. A carta original do piloto continua igual.</p>`
-    : `<h3>${esc(d.name)}</h3><p>${esc(t.name)} · Carta ${TIER_NAME[tier]} · ${esc(fanLbl(it.k))}</p>`;
-  const others = !sp ? spOf(d.id).length : 0;
-  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { pr: it.pr, sp, size: 'lg' })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
+    : `<h3>${esc(d.name)}</h3><p>${it.ch ? 'Chefe de equipe · ' : ''}${esc(t.name)} · Carta ${TIER_NAME[tier]} · ${esc(fanLbl(it.k))}</p>`;
+  const others = !sp && !it.ch ? spOf(d.id).length : 0;
+  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { pr: it.pr, sp, size: 'lg', ch: it.ch })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
     <div class="pk-info">${info}</div>
-    <div class="pk-acts"><a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button></div>`;
+    <div class="pk-acts">${it.ch ? `<a class="btn sm" href="#equipe-${esc(d.team)}">Página da equipe</a>${d.driver ? `<a class="btn sm" href="#piloto-${esc(d.driver.id)}">Perfil de piloto</a>` : ''}` : `<a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>`}${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button></div>`;
   $('pkP').hidden = $('pkN').hidden = PK.list.length < 2;
   const wo = $('pkWo'); wo.innerHTML = '';
   const doRev = () => { box.classList.add('rev'); const f = $('pkFlip'); if (f) { f.classList.remove('back', 'hide'); pkAt(anim && !reduced ? 1050 : 0, () => f.classList.add('done')); } const c = box.querySelector('.fc'); if (c) { c.classList.add('shine'); countUp(c); } };
@@ -3263,7 +3362,7 @@ function renderTeamPage(){
       <h3>${esc(d.name)}</h3><div class="nk">@${esc(d.nick||d.name)}</div>
       <div class="ft">${(() => { const x = SF.find(y => y.driver && y.driver.id === d.id); return x ? `<span>${esc(staffRoleTxt(x))}</span>` : ''; })()}<span>${row.pts || 0} pts</span>${(C[d.id]||{}).wins ? `<span>${C[d.id].wins} vitória${C[d.id].wins > 1 ? 's' : ''}</span>` : ''}${o != null ? `<span>Fantasy <i class="ovr t-${tierOf(o)}">${o}</i></span>` : ''}</div></a>`; };
   const SF = staffOf(t);
-  const sCard = x => { const inner = `<div class="ph">${photo(x)}</div><div class="ps sf">${esc(staffRoleTxt(x))}</div><h3>${esc(x.name)}</h3>${x.nick ? `<div class="nk">@${esc(x.nick)}</div>` : ''}${x.driver ? `<div class="ft"><span>Também é piloto ${x.driver.role === 'R' ? 'reserva' : 'titular'}</span></div>` : ''}`;
+  const sCard = x => { const inner = `<div class="ph">${photo(x)}</div><div class="ps sf">${esc(staffRoleTxt(x))}</div><h3>${esc(x.name)}</h3>${x.nick ? `<div class="nk">@${esc(x.nick)}</div>` : ''}${(() => { const co = (x.roles||[]).includes('chief') && fk ? chOvr((CHF[fk]||{})[String(x.id || t.id + '-chief')]) : null; const sp = [x.driver ? `<span>Também é piloto ${x.driver.role === 'R' ? 'reserva' : 'titular'}</span>` : '', co != null ? `<span>Chefe no Fantasy <i class="ovr t-${tierOf(co)}">${co}</i></span>` : ''].join(''); return sp ? `<div class="ft">${sp}</div>` : ''; })()}`;
     return x.driver ? `<a class="tp-d tp-s rise" href="#piloto-${esc(x.driver.id)}" aria-label="Ver o perfil de ${esc(x.name)}" style="--c:${c}">${inner}</a>` : `<div class="tp-d tp-s rise" style="--c:${c}">${inner}</div>`; };
   const drvHtml = `<div class="sec tp-sec"><div class="wrap">${SF.length ? `<h2>Direção<small>${SF.length === 1 && SF[0].roles.length > 1 ? 'O CEO e chefe de equipe' : 'O CEO e o chefe de equipe'} da ${esc(tname(t))}.</small></h2><div class="tp-drv" style="margin-bottom:36px">${SF.map(sCard).join('')}</div>` : ''}<h2>Pilotos<small>Os titulares da equipe na temporada 2027${resv.length ? ' e os reservas' : ''}.</small></h2>
     <div class="tp-drv">${tit.map(d => dCard(d)).join('') || '<div class="empty">Nenhum piloto titular cadastrado.</div>'}${resv.map(d => dCard(d, true)).join('')}</div></div></div>`;
@@ -3448,7 +3547,44 @@ $('lbxP').addEventListener('click', () => { lbI = (lbI - 1 + LB.length) % LB.len
 $('lbxN').addEventListener('click', () => { lbI = (lbI + 1) % LB.length; lbDraw(); });
 document.addEventListener('keydown', ev => { if ($('lbx').hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowLeft') $('lbxP').click(); if (ev.key === 'ArrowRight') $('lbxN').click(); });
 
-function renderAll(){ derive(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
+/* ================= YouTube: último vídeo e transmissão ao vivo dos canais da liga =================
+   Os canais vêm dos Links oficiais (endereços youtube.com/@canal). Quem lê o YouTube é /api/youtube (só no site da Vercel). */
+const YT_OK = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+let YT = null, ytKey = '', ytBusy = false;
+const ytHandles = () => [...new Set((ST.links || []).map(l => (/^https:\/\/(?:www\.|m\.)?youtube\.com\/@([A-Za-z0-9._-]{3,30})/.exec(String(l && l.url || '')) || [])[1]).filter(Boolean))].slice(0, 4);
+const ytWhen = iso => { const t = Date.parse(iso); if (!t) return ''; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : d < 30 ? `há ${d} dias` : new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const ytSafeId = id => /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? id : '';
+function ytCard(c){ const v = c.video, id = v && ytSafeId(v.id); if (!id) return '';
+  return `<a class="yt-card" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+    <div class="yt-tx"><small><i>YouTube</i>${esc(c.name || '@' + c.handle)}${v.published ? ' · ' + esc(ytWhen(v.published)) : ''}</small><b>${esc(v.title || 'Vídeo')}</b></div></a>`; }
+function ytLive(c){ const v = c.live, id = v && ytSafeId(v.id); if (!id) return '';
+  return `<a class="yt-live" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><div class="yt-th"><img src="https://i.ytimg.com/vi/${id}/hqdefault_live.jpg" alt="" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+    <div class="yt-tx"><span class="yt-dot">AO VIVO</span><small>Transmissão acontecendo agora · ${esc(c.name || '@' + c.handle)}</small><b>${esc(v.title || 'Transmissão ao vivo')}</b><span class="go">Assistir ao vivo ↗</span></div></a>`; }
+function renderYT(){
+  if (!$('ytHome')) return;
+  const L = (YT && YT.channels || []).filter(c => !c.error), lives = L.filter(c => c.live && ytSafeId(c.live.id)), vids = L.filter(c => c.video && ytSafeId(c.video.id));
+  const liveH = lives.map(ytLive).join('');
+  $('ytLiveHome').innerHTML = liveH; $('ytLiveMd').innerHTML = liveH;
+  const ctas = document.querySelector('#v-inicio .hero .ctas'); if (ctas) { const old = ctas.querySelector('.yt-cta'); if (old) old.remove(); const l0 = lives[0];
+    if (l0) ctas.insertAdjacentHTML('afterbegin', `<a class="btn yt-cta" href="https://www.youtube.com/watch?v=${ytSafeId(l0.live.id)}" target="_blank" rel="noopener"><span class="yt-dot" style="padding:0;background:none">AO VIVO</span> Assistir agora</a>`); }
+  const vh = vids.map(ytCard).join('');
+  $('ytHome').innerHTML = vh; $('ytMd').innerHTML = vh;
+  $('ytHomeSec').hidden = $('ytMdSec').hidden = !vids.length;
+  const nav = document.querySelector('header a[href="#midia"], nav a[href="#midia"]');
+  if (nav) { let dot = nav.querySelector('.nav-live'); if (lives.length && !dot) nav.insertAdjacentHTML('beforeend', '<span class="nav-live" title="Transmissão ao vivo agora"></span>'); if (!lives.length && dot) dot.remove(); }
+}
+async function loadYT(force){
+  if (!YT_OK || ytBusy) return;
+  const h = ytHandles(); if (!h.length) { YT = null; renderYT(); return; }
+  const key = h.join(','); if (!force && key === ytKey && YT) return;
+  ytBusy = true;
+  try { const r = await fetch('/api/youtube?h=' + encodeURIComponent(key)); if (r.ok) { YT = await r.json(); ytKey = key; } } catch (e) { /* fica sem a seção */ }
+  ytBusy = false; renderYT();
+}
+setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
+
+function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {};
@@ -3784,15 +3920,20 @@ function admFan(){
     <div class="scroll" style="margin-top:16px"><table><thead><tr><th>Piloto</th>${ATTRS.map(([,l]) => `<th class="at">${l}</th>`).join('')}<th class="at">OVR</th></tr></thead><tbody id="fBody">
     ${people.map(d => `<tr data-id="${esc(d.id)}"><td>${who(d)}</td>${ATTRS.map(([a]) => `<td><input type="number" min="0" max="99" inputmode="numeric" data-a="${a}" value="${esc((cur[d.id]||{})[a] ?? '')}" placeholder="${esc((ph[d.id]||{})[a] ?? '')}" aria-label="${esc(d.name)} ${a}"></td>`).join('')}<td class="at"><span class="ovr na">—</span></td></tr>`).join('')}
     </tbody></table></div>
+    <h3 style="font-size:17px;margin-top:24px">Chefes de equipe</h3><p class="d">As notas dos chefes são calculadas sozinhas com os dados da equipe (os números cinza). Digite só onde quiser mudar. ${CH_ATTRS.map(([a,l]) => l + ' = ' + CH_NAME[a]).join(' · ')}.</p>
+    <div class="scroll"><table><thead><tr><th>Chefe</th>${CH_ATTRS.map(([,l]) => `<th class="at">${l}</th>`).join('')}<th class="at">OVR</th></tr></thead><tbody id="fChBody">
+    ${chiefList().map(c => `<tr data-id="${esc(c.id)}" data-ch="1"><td>${who(c)}</td>${CH_ATTRS.map(([a]) => `<td><input type="number" min="0" max="99" inputmode="numeric" data-a="${a}" value="${esc((cur[c.id]||{})[a] ?? '')}" placeholder="${esc(((CHF_AUTO[k]||{})[c.id]||{})[a] ?? '')}" aria-label="${esc(c.name)} ${a}"></td>`).join('')}<td class="at"><span class="ovr na">—</span></td></tr>`).join('')}
+    </tbody></table></div>
     <div class="acts"><button class="btn w sm" id="fSave" type="button">Salvar ratings</button><span class="msg" id="fMsg"></span></div>`;
-  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value || i.placeholder); const o = ovrOf(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
-  $('fBody').querySelectorAll('tr').forEach(upd);
-  $('fBody').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) upd(tr); });
+  const upd = tr => { const r = {}; tr.querySelectorAll('input').forEach(i => r[i.dataset.a] = i.value || i.placeholder); const o = (tr.dataset.ch ? chOvr : ovrOf)(r); const s = tr.querySelector('.ovr'); s.textContent = o ?? '—'; s.classList.toggle('na', o == null); s.classList.remove('t-gold','t-silver','t-bronze'); if (o != null) s.classList.add('t-' + tierOf(o)); };
+  const rowsAll = () => [...$('fBody').querySelectorAll('tr'), ...$('fChBody').querySelectorAll('tr')];
+  rowsAll().forEach(upd);
+  [$('fBody'), $('fChBody')].forEach(b => b.addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) upd(tr); }));
   $('fRound').addEventListener('change', e => { DRAFT.ctx.fan = e.target.value; runTab('fan'); });
-  $('fCopy').addEventListener('click', () => { const i = keys.indexOf(k); const prevK = keys.slice(0,i).reverse().find(x => FAN[x]); if (!prevK) { msg($('fMsg'), false, 'Não há etapa anterior com notas.'); return; } const p = FAN[prevK]; $('fBody').querySelectorAll('tr').forEach(tr => { const r = p[tr.dataset.id] || {}; tr.querySelectorAll('input').forEach(inp => inp.value = r[inp.dataset.a] ?? ''); upd(tr); }); msg($('fMsg'), true, 'Notas copiadas. Ajuste e salve.'); });
-  if ($('fAuto')) $('fAuto').addEventListener('click', () => { $('fBody').querySelectorAll('input').forEach(i => i.value = ''); $('fBody').querySelectorAll('tr').forEach(upd); msg($('fMsg'), true, 'Tudo no automático. Clique em Salvar ratings para valer.'); });
+  $('fCopy').addEventListener('click', () => { const i = keys.indexOf(k); const prevK = keys.slice(0,i).reverse().find(x => FAN[x]); if (!prevK) { msg($('fMsg'), false, 'Não há etapa anterior com notas.'); return; } const p = FAN[prevK], pc = CHF[prevK] || {}; rowsAll().forEach(tr => { const r = (tr.dataset.ch ? pc : p)[tr.dataset.id] || {}; tr.querySelectorAll('input').forEach(inp => inp.value = r[inp.dataset.a] ?? ''); upd(tr); }); msg($('fMsg'), true, 'Notas copiadas. Ajuste e salve.'); });
+  if ($('fAuto')) $('fAuto').addEventListener('click', () => { rowsAll().forEach(tr => { tr.querySelectorAll('input').forEach(i => i.value = ''); upd(tr); }); msg($('fMsg'), true, 'Tudo no automático. Clique em Salvar ratings para valer.'); });
   $('fSave').addEventListener('click', () => {
-    const out = {}; $('fBody').querySelectorAll('tr').forEach(tr => { const r = {}; tr.querySelectorAll('input').forEach(i => { const v = parseInt(i.value, 10); if (isFinite(v)) r[i.dataset.a] = Math.max(0, Math.min(99, v)); }); if (Object.keys(r).length) out[tr.dataset.id] = r; });
+    const out = {}; rowsAll().forEach(tr => { const r = {}; tr.querySelectorAll('input').forEach(i => { const v = parseInt(i.value, 10); if (isFinite(v)) r[i.dataset.a] = Math.max(0, Math.min(99, v)); }); if (Object.keys(r).length) out[tr.dataset.id] = r; });
     const all = clone(ST.fantasy || {}); if (Object.keys(out).length) all[k] = out; else delete all[k];
     fIdx = -1; doSave('fantasy', all, $('fMsg'));
   });
