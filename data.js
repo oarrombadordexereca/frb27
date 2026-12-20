@@ -1445,4 +1445,20 @@ window.FRB = {
     },
     "titleLabel": "Patrocinador master"
   }
+  ,"chiefRatings": {
+    "_info": "Overall fixo dos chefes de equipe no FRB Fantasy (pré-temporada). ovr null = sem rating. nick = quem é o chefe da equipe (troca o cargo).",
+    "porsche": { "ovr": 89 },
+    "williams": { "ovr": 88 },
+    "stake": { "ovr": 85 },
+    "audi": { "nick": "alfreomacarrao1234", "ovr": 87 },
+    "michael": { "ovr": 86 },
+    "sierra": { "ovr": 85 },
+    "honda": { "ovr": null },
+    "velkyn": { "ovr": null },
+    "mercedes": { "ovr": 82 },
+    "ferrari": { "ovr": 83 },
+    "apx": { "ovr": 83 },
+    "byd": { "ovr": null },
+    "aston": { "ovr": null }
+  }
 };
