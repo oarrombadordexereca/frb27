@@ -2723,12 +2723,12 @@ let fIdx = -1, fTab = 'd', fCat = 'all', fSort = 'o';
 /* ---------- chefes de equipe no FRB Fantasy ----------
    Cada chefe de equipe tem uma carta com 6 atributos, calculados sozinhos com os dados da equipe:
    LID = rating da equipe (média do OVR dos titulares) · EST = Gestão e Classificação dos titulares
-   GES = Consistência e Defesa dos titulares · MER = força do elenco inteiro (com reservas)
+   GES = Consistência e Defesa dos titulares · EXP = experiência (data.js > chiefRatings; sem valor, usa a força do elenco)
    DES = Team Performance (índice da equipe) · RES = posição no campeonato de construtores.
    Depois da pré-temporada cada nota anda no máximo FAN_STEP pontos por etapa, igual às dos pilotos.
    Notas digitadas no painel (FRB Fantasy > Chefes de equipe) valem por cima do automático. */
-const CH_ATTRS = [['lid','LID'],['est','EST'],['des','DES'],['ges','GES'],['mer','MER'],['res','RES']];
-const CH_NAME = { lid:'Liderança', est:'Estratégia', des:'Desenvolvimento', ges:'Gestão de pilotos', mer:'Mercado', res:'Resultados' };
+const CH_ATTRS = [['lid','LID'],['est','EST'],['des','DES'],['ges','GES'],['exp','EXP'],['res','RES']];
+const CH_NAME = { lid:'Liderança', est:'Estratégia', des:'Desenvolvimento', ges:'Gestão de pilotos', exp:'Experiência', res:'Resultados' };
 const chOvr = r => { if (!r) return null; const v = CH_ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
 const chiefList = () => teams.flatMap(t => staffOf(t).filter(x => (x.roles||[]).includes('chief')).map(x => ({ ...x, id: String(x.id || t.id + '-chief'), team: t.id, ch: 1 })));
 let CHF = {}, CHF_AUTO = {};
@@ -2754,13 +2754,15 @@ function buildChief(){
       const rated = all.filter(d => ovrOf(cur[d.id]) != null);
       const mer = (avg(rated.map(d => ovrOf(cur[d.id]))) ?? lid) + Math.min(4, Math.max(0, rated.length - 2));
       const des = dP[c.team] != null ? 50 + 45 * dP[c.team] : lid, rs = rP[c.team] != null && standings(n).tl.some(x => x.pts) ? 50 + 45 * rP[c.team] : lid;
-      const T = { lid, est, des, ges, mer, res: rs }, a = {};
+      const fxe = (BASE.chiefRatings || {})[c.team], T = { lid, est, des, ges, exp: fxe && isFinite(+fxe.exp) && fxe.exp != null ? +fxe.exp : mer, res: rs }, a = {};
       CH_ATTRS.forEach(([x]) => { const p = prev && prev[c.id] && +prev[c.id][x]; a[x] = p ? cl(p + Math.max(-FAN_STEP, Math.min(FAN_STEP, Math.round(T[x]) - p))) : cl(T[x]); });
       const fx = k === '0' ? (BASE.chiefRatings || {})[c.team] : null;
       if (fx && 'ovr' in fx) { // overall fixo da pré-temporada: mantém o formato dos atributos e ajusta a média
         if (fx.ovr == null) { tgt[c.id] = null; return; }
-        const want = Math.max(40, Math.min(99, +fx.ovr)), sh = want - chOvr(a); CH_ATTRS.forEach(([x]) => a[x] = cl(a[x] + sh));
-        for (let g = 0; g < 12 && chOvr(a) !== want; g++) { const up = chOvr(a) < want, x = CH_ATTRS.map(([y]) => y).sort((p, q) => up ? a[p] - a[q] : a[q] - a[p])[0]; a[x] = cl(a[x] + (up ? 1 : -1)); }
+        const want = Math.max(40, Math.min(99, +fx.ovr)), fixE = fx.exp != null && isFinite(+fx.exp), oth = CH_ATTRS.map(([y]) => y).filter(y => !(fixE && y === 'exp'));
+        if (fixE) a.exp = cl(+fx.exp);
+        const sh = (want * CH_ATTRS.length - CH_ATTRS.reduce((t, [y]) => t + a[y], 0)) / oth.length; oth.forEach(x => a[x] = cl(a[x] + sh));
+        for (let g = 0; g < 30 && chOvr(a) !== want; g++) { const up = chOvr(a) < want, x = oth.slice().sort((p, q) => up ? a[p] - a[q] : a[q] - a[p])[0]; a[x] = cl(a[x] + (up ? 1 : -1)); }
       }
       if (prev && !prev[c.id] && k !== '0' && (BASE.chiefRatings || {})[c.team] && (BASE.chiefRatings[c.team].ovr == null)) { tgt[c.id] = null; return; }
       tgt[c.id] = a;
@@ -2955,7 +2957,7 @@ function renderChiefCards(k, pk){
   rows.sort((a, b) => key(b) - key(a) || b.o - a.o);
   FC_LIST = rows.map(x => chItem(x.c, k));
   const legend = `<div class="legend" style="margin:0 0 16px">${CH_ATTRS.map(([a,l]) => `<span><b>${l}</b>${CH_NAME[a]}</span>`).join('')}</div>`;
-  box.innerHTML = rows.length ? `<p class="fan-note">As cartas dos chefes de equipe. O overall é a média de 6 atributos calculados com os dados da equipe: Liderança pelo rating da equipe, Estratégia pela gestão e classificação dos pilotos, Desenvolvimento pela Team Performance, Gestão de pilotos pela consistência e defesa deles, Mercado pela força do elenco com os reservas e Resultados pela posição no campeonato de construtores. Depois de cada corrida as notas andam no máximo ${FAN_STEP} pontos, igual às dos pilotos. ${k ? 'Notas de: ' + fanLbl(k) + '.' : ''}</p>${legend}<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div>` : `<div class="empty">Nenhum chefe de equipe nesta categoria.</div>`;
+  box.innerHTML = rows.length ? `<p class="fan-note">As cartas dos chefes de equipe. O overall é a média de 6 atributos calculados com os dados da equipe: Liderança pelo rating da equipe, Estratégia pela gestão e classificação dos pilotos, Desenvolvimento pela Team Performance, Gestão de pilotos pela consistência e defesa deles, Experiência pela carreira do chefe e Resultados pela posição no campeonato de construtores. Depois de cada corrida as notas andam no máximo ${FAN_STEP} pontos, igual às dos pilotos. ${k ? 'Notas de: ' + fanLbl(k) + '.' : ''}</p>${legend}<div class="fcg">${FC_LIST.map((it, i) => fcBtn(it, i)).join('')}</div>` : `<div class="empty">Nenhum chefe de equipe nesta categoria.</div>`;
 }
 function renderFanCards(k, pk){
   const box = $('fanTable'), isS = fTab === 's';

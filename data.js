@@ -1446,18 +1446,18 @@ window.FRB = {
     "titleLabel": "Patrocinador master"
   }
   ,"chiefRatings": {
-    "_info": "Overall fixo dos chefes de equipe no FRB Fantasy (pré-temporada). ovr null = sem rating. nick = quem é o chefe da equipe (troca o cargo).",
-    "porsche": { "ovr": 89 },
-    "williams": { "ovr": 88 },
-    "stake": { "ovr": 85 },
-    "audi": { "nick": "alfreomacarrao1234", "ovr": 87 },
-    "michael": { "ovr": 86 },
-    "sierra": { "ovr": 85 },
+    "_info": "Overall fixo dos chefes de equipe no FRB Fantasy (pré-temporada). ovr null = sem rating. exp = experiência (EXP) na carta. nick = quem é o chefe da equipe (troca o cargo).",
+    "porsche": { "ovr": 91, "exp": 94 },
+    "williams": { "ovr": 89, "exp": 87 },
+    "stake": { "ovr": 84, "exp": 91 },
+    "audi": { "nick": "alfreomacarrao1234", "ovr": 88, "exp": 99 },
+    "michael": { "ovr": 88, "exp": 84 },
+    "sierra": { "ovr": 86, "exp": 84 },
     "honda": { "ovr": null },
     "velkyn": { "ovr": null },
-    "mercedes": { "ovr": 82 },
-    "ferrari": { "ovr": 83 },
-    "apx": { "ovr": 83 },
+    "mercedes": { "ovr": 81, "exp": 82 },
+    "ferrari": { "ovr": 84, "exp": 86 },
+    "apx": { "ovr": 84, "exp": 84 },
     "byd": { "ovr": null },
     "aston": { "ovr": null }
   }
