@@ -29,7 +29,29 @@ async function channelId(h) {
   return m[1];
 }
 
+// Plano B quando o feed RSS do YouTube falha (ele às vezes devolve 404/503 para servidores):
+// lê a aba "Vídeos" do canal. O título e o "há X dias" vêm antes do id de cada vídeo no JSON da página.
+async function latestFromPage(cid) {
+  const html = await text('https://www.youtube.com/channel/' + cid + '/videos');
+  const name = unxml((html.match(/<meta property="og:title" content="([^"]*)"/) || [])[1]);
+  const m = html.match(/"contentId":"([A-Za-z0-9_-]{11})","contentType":"LOCKUP_CONTENT_TYPE_VIDEO"/) || html.match(/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/);
+  if (!m) return { name, video: null };
+  const id = m[1], before = html.slice(Math.max(0, m.index - 9000), m.index), j = before.lastIndexOf('lockupMetadataViewModel');
+  const parts = j >= 0 ? [...before.slice(j, j + 1500).matchAll(/"content":"((?:[^"\\]|\\.)*)"/g)].map(x => { try { return JSON.parse('"' + x[1] + '"'); } catch (e) { return x[1]; } }) : [];
+  let title = parts[0] || '';
+  if (!title) { try { const o = await (await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { headers: HEAD })).json(); title = o.title || ''; } catch (e) {} }
+  const ago = parts.slice(1).find(x => /\b(há|ago|hora|dia|semana|mês|meses|ano|h|min)\b/i.test(x) && !/^\d+$/.test(x)) || '';
+  return { name, video: { id, title, published: '', ago, url: 'https://www.youtube.com/watch?v=' + id, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } };
+}
+const last = new Map(); // último resultado bom de cada canal, para uma falha passageira não apagar a seção
+
 async function latest(cid) {
+  try { const r = await latestRss(cid); if (r.video) { last.set(cid, r); return r; } } catch (e) {}
+  try { const r = await latestFromPage(cid); if (r.video) { last.set(cid, r); return r; } } catch (e) {}
+  return last.get(cid) || { name: '', video: null };
+}
+
+async function latestRss(cid) {
   const xml = await text('https://www.youtube.com/feeds/videos.xml?channel_id=' + cid);
   const name = unxml((xml.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
   const videos = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => {
@@ -67,6 +89,7 @@ module.exports = async (req, res) => {
     }
   }));
   // live muda rápido: guarda só 2 minutos na Vercel
-  res.setHeader('cache-control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
+  const ok = out.some(c => c.video);
+  res.setHeader('cache-control', ok ? 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' : 'public, max-age=15, s-maxage=20');
   res.status(200).json({ at: new Date().toISOString(), channels: out });
 };
