@@ -38,275 +38,361 @@ window.FRB = {
   "teams": [
     {
       "cc": "GB",
-      "ceo": "Martins",
-      "chief": "jllmath",
-      "color": "#00796b",
-      "drivers": [
-        {
-          "id": "capyvaradoo",
-          "name": "Paixas",
-          "nick": "Capyvaradoo",
-          "photo": "assets/d-capyvaradoo.png",
-          "role": "T"
-        },
-        {
-          "id": "akeidoverse",
-          "name": "Akeidoverse",
-          "nick": "Akeidoverse",
-          "photo": "",
-          "role": "T"
-        }
-      ],
-      "engine": "honda",
-      "engineers": [],
       "id": "aston",
+      "ceo": "Martins",
       "logo": "assets/u-062476b8c6347da230ae8f653afe39a9.png",
       "name": "Aston Martin FRB Team",
+      "chief": "jllmath",
+      "color": "#00796b",
       "short": "Aston Martin",
       "staff": [
         {
           "id": "s-coronel3348",
           "name": "Martins",
           "nick": "Coronel3348",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144186-eakj8b.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoSig": "hdd6-1o396nz1tlq3x8",
+          "photoAuto": "Coronel3348"
         },
         {
           "id": "s-jllmath",
           "name": "jllmath",
           "nick": "jllmath",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144625-qgfsdj.png",
           "roles": [
             "chief"
-          ]
+          ],
+          "photoSig": "920d-7p17og141mhun",
+          "photoAuto": "jllmath"
         }
+      ],
+      "engine": "honda",
+      "drivers": [
+        {
+          "id": "capyvaradoo",
+          "name": "Paixas",
+          "nick": "Capyvaradoo",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747143653-ndaf7j.png",
+          "photoSig": "jexd-z22zcg9aia3t",
+          "photoAuto": "Capyvaradoo"
+        },
+        {
+          "id": "akeidoverse",
+          "name": "Akeidoverse",
+          "nick": "Akeidoverse",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144081-fkrbiu.png",
+          "photoSig": "bs8b-c1n3nionfbtq",
+          "photoAuto": "Akeidoverse"
+        },
+        {
+          "id": "samuelrubens123456",
+          "name": "SamuelRubens",
+          "nick": "SamuelRubens123456",
+          "photo": "",
+          "role": "R"
+        }
+      ],
+      "engineers": [
+        "bruninhopeixotino",
+        "Queijinsks"
       ]
     },
     {
       "cc": "DE",
+      "id": "porsche",
       "ceo": "Mabaso",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483941535-7odr1a.png",
+      "name": "TAG Heuer Porsche FRB Team",
       "chief": "Iuri Amorim",
       "color": "#c8a06a",
-      "drivers": [
-        {
-          "id": "ntnetooh",
-          "name": "Neto",
-          "nick": "NT_NETOOH",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "foldupjarl16279",
-          "name": "Fold",
-          "nick": "FOLDUPJARL16279",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "bruninhogamer44322",
-          "name": "Bruno Tulio",
-          "nick": "bruninhogamer44322",
-          "photo": "",
-          "role": "R"
-        },
-        {
-          "id": "pudim3114",
-          "name": "Luiz Migliorini",
-          "nick": "Pudim3114",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "audi",
-      "engineers": [
-        "Tresinho",
-        "Ghregorius",
-        "Nuke",
-        "Iuri Amorim"
-      ],
-      "id": "porsche",
-      "logo": "assets/t-porsche.png",
-      "name": "TAG Heuer Porsche FRB Team",
       "short": "Porsche",
       "staff": [
         {
           "id": "s-mabas00",
           "name": "Mabaso",
           "nick": "Mabas00",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147057-5xe9tn.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoSig": "9vej-1c0gts5mteh3n",
+          "photoAuto": "Mabas00"
         },
         {
           "id": "s-iuriamorim",
           "name": "Iuri Amorim",
           "nick": "iuriamorim",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146775-lmrkyg.png",
           "roles": [
             "chief"
-          ]
+          ],
+          "photoSig": "ep1w-14zg2eq2tr1mw",
+          "photoAuto": "iuriamorim"
         }
+      ],
+      "engine": "audi",
+      "drivers": [
+        {
+          "id": "ntnetooh",
+          "name": "Neto",
+          "nick": "NT_NETOOH",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146305-w8my19.png",
+          "photoSig": "c2v3-q9puw2i8f644",
+          "photoAuto": "NT_NETOOH"
+        },
+        {
+          "id": "foldupjarl16279",
+          "name": "Fold",
+          "nick": "FOLDUPJARL16279",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747145458-wswjlc.png",
+          "photoSig": "9gmx-t5k3ch1fqppak",
+          "photoAuto": "FOLDUPJARL16279"
+        },
+        {
+          "id": "bruninhogamer44322",
+          "name": "Bruno Tulio",
+          "nick": "bruninhogamer44322",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747145302-oj3cq4.png",
+          "photoSig": "f6wr-gwktly1icc960",
+          "photoAuto": "bruninhogamer44322"
+        },
+        {
+          "id": "pudim3114",
+          "name": "Luiz Migliorini",
+          "nick": "Pudim3114",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146103-n87qnw.png",
+          "photoSig": "acef-t0lt1hnigvgx",
+          "photoAuto": "Pudim3114"
+        }
+      ],
+      "engineers": [
+        "Tresinho",
+        "Ghregorius",
+        "Nuke",
+        "Iuri Amorim"
       ]
     },
     {
       "cc": "CN",
-      "ceo": "Clock",
-      "chief": "Divinity",
-      "color": "#f02424",
-      "drivers": [
-        {
-          "id": "aspectiorr",
-          "name": "Clock",
-          "nick": "Aspectiorr",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "xacaalthereal",
-          "name": "Xaca",
-          "nick": "Xacaalthereal",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "altdaaltdoxaca",
-          "name": "Mystery",
-          "nick": "Altda_altdoxaca",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "honda",
-      "engineers": [
-        "mamá",
-        "Henry",
-        "matheuscain21"
-      ],
       "id": "byd",
-      "logo": "assets/u-56fbf7bbaf6054d39881be55003560e0.png",
+      "ceo": "Clock",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484334545-ntmzto.png",
       "name": "BYD Allianz FRB Racing Team",
+      "chief": "Divinity",
+      "color": "#ffffff",
       "short": "BYD",
       "staff": [
         {
           "id": "s-aspectiorr",
           "name": "Clock",
           "nick": "Aspectiorr",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797745781282-xwqgng.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoAuto": "Aspectiorr"
         },
         {
           "id": "s-divinity20773813",
           "name": "Divinity",
-          "nick": "Divinity20773813",
-          "photo": "",
+          "nick": "Benizio324",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147911-zn96fd.png",
           "roles": [
             "chief"
-          ]
+          ],
+          "photoSig": "aezc-1k9amvc13hunvu",
+          "photoAuto": "Benizio324"
         }
+      ],
+      "engine": "honda",
+      "drivers": [
+        {
+          "id": "aspectiorr",
+          "name": "Clock",
+          "nick": "Aspectiorr",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147122-93ac4d.png",
+          "photoSig": "fgxb-1b774uanp076e",
+          "photoAuto": "Aspectiorr"
+        },
+        {
+          "id": "xacaalthereal",
+          "name": "Xaca",
+          "nick": "Xacaalthereal",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147664-m3plys.png",
+          "photoSig": "i01v-1j8c544yexbs8",
+          "photoAuto": "Xacaalthereal"
+        },
+        {
+          "id": "altdaaltdoxaca",
+          "name": "Mystery",
+          "nick": "Altda_altdoxaca",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147833-u36x4m.png",
+          "photoSig": "i6op-11tupgh45oo3q",
+          "photoAuto": "Altda_altdoxaca"
+        },
+        {
+          "id": "arthurgiovany09",
+          "name": "naosey",
+          "nick": "ARTHURGIOVANY09",
+          "photo": "",
+          "role": "R"
+        }
+      ],
+      "engineers": [
+        "mamá",
+        "Henry",
+        "matheuscain21"
       ]
     },
     {
       "cc": "GB",
+      "id": "apx",
       "ceo": "Matheus Leao",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483501950-yt2d50.png",
+      "name": "Expensify APX GP Team",
       "chief": "Julio Victor",
       "color": "#d4af37",
-      "drivers": [
-        {
-          "id": "lucasgabriel3103",
-          "name": "Lucas Gabriel",
-          "nick": "LucasGabriel3103",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "breno40805",
-          "name": "Breno Santos",
-          "nick": "breno40805",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "crispigou",
-          "name": "Crispigou",
-          "nick": "crispigou",
-          "photo": "",
-          "role": "R"
-        },
-        {
-          "id": "fabinhopower",
-          "name": "Fabinho Power",
-          "nick": "fabinhopower",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "mercedes",
-      "engineers": [
-        "juliovictor"
-      ],
-      "id": "apx",
-      "logo": "assets/t-apx.png",
-      "name": "Expensify APX GP Team",
-      "short": "APX GP",
+      "short": "APXGP",
       "staff": [
         {
           "id": "s-m4th35801",
           "name": "Matheus Leao",
           "nick": "M4TH35801",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149409-icxt2j.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoSig": "a2nl-1csu26w7ehu4d",
+          "photoAuto": "M4TH35801"
         },
         {
           "id": "s-juliovictor",
           "name": "Julio Victor",
           "nick": "juliovictor",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149524-onfvi2.png",
           "roles": [
             "chief"
-          ]
+          ],
+          "photoSig": "e8ld-26nsxpmn6ine",
+          "photoAuto": "juliovictor"
         }
+      ],
+      "engine": "mercedes",
+      "drivers": [
+        {
+          "id": "lucasgabriel3103",
+          "name": "Lucas Gabriel",
+          "nick": "LucasGabriel3103",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148553-4qu7ji.png",
+          "photoSig": "ej1w-139r91n1ptr5r",
+          "photoAuto": "LucasGabriel3103"
+        },
+        {
+          "id": "breno40805",
+          "name": "Breno Santos",
+          "nick": "breno40805",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148763-uxpjzx.png",
+          "photoSig": "aoni-hjsn2q15swvpj",
+          "photoAuto": "breno40805"
+        },
+        {
+          "id": "crispigou",
+          "name": "Crispigou",
+          "nick": "crispigou",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148804-wehqh3.png",
+          "photoSig": "b4cv-1t71mv71xpp1gt",
+          "photoAuto": "crispigou"
+        },
+        {
+          "id": "fabinhopower",
+          "name": "Fabinho Power",
+          "nick": "fabinhopower",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149248-g5xqpj.png",
+          "photoSig": "bhgk-1tyf6vc11blznm",
+          "photoAuto": "fabinhopower"
+        }
+      ],
+      "engineers": [
+        "juliovictor",
+        "fabiolendabr"
       ]
     },
     {
       "cc": "JP",
+      "id": "honda",
       "ceo": "Luk",
+      "logo": "assets/u-410d04a0297376b16f74804f77b24adf.png",
+      "name": "Honda Castrol Racing",
       "chief": "Luk",
       "color": "#009a4e",
+      "short": "Castrol",
+      "staff": [
+        {
+          "id": "s-david021ma",
+          "name": "Luk",
+          "nick": "david2021ma",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150764-8fp4r2.png",
+          "roles": [
+            "ceo",
+            "chief"
+          ],
+          "photoSig": "gcrh-tja0j41bn39b3",
+          "photoAuto": "david2021ma"
+        }
+      ],
+      "engine": "honda",
       "drivers": [
         {
           "id": "henryribeiro14",
           "name": "Henry Ribeiro",
           "nick": "henry_ribeiro14",
-          "photo": "",
-          "role": "T"
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149975-wdrduc.png",
+          "photoSig": "cmum-13ir47wwv8hkh",
+          "photoAuto": "henry_ribeiro14"
         },
         {
           "id": "welbhr",
           "name": "Welb",
           "nick": "welbhr",
-          "photo": "",
-          "role": "T"
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150081-q8lme4.png",
+          "photoSig": "enzy-nhcknfdbxc8g",
+          "photoAuto": "welbhr"
         },
         {
           "id": "ryanpvpgamw",
           "name": "Ryanpvp",
           "nick": "ryanpvp_gamw",
-          "photo": "",
-          "role": "R"
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150193-rcvfuj.png",
+          "photoSig": "de4j-1mztcxg13xohsm",
+          "photoAuto": "ryanpvp_gamw"
         },
         {
           "id": "ayoubuiki3",
           "name": "Joseee",
           "nick": "ayoubuiki3",
-          "photo": "",
-          "role": "R"
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150638-u5dw1f.png",
+          "photoSig": "abwe-11nnl331so5j4y",
+          "photoAuto": "ayoubuiki3"
         }
       ],
       "engineers": [
@@ -315,421 +401,479 @@ window.FRB = {
         "Batatão (artuitos)",
         "Caxx (HT1i36)",
         "Secretário: Xinin (cheiroso123)"
-      ],
-      "id": "honda",
-      "logo": "assets/u-410d04a0297376b16f74804f77b24adf.png",
-      "name": "Honda Castrol Racing",
-      "short": "Honda Castrol",
-      "staff": [
-        {
-          "id": "s-david021ma",
-          "name": "Luk",
-          "nick": "david021ma",
-          "photo": "",
-          "roles": [
-            "ceo",
-            "chief"
-          ]
-        }
       ]
     },
     {
       "cc": "IT",
+      "id": "ferrari",
       "ceo": "Bruno Silva",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483876031-f8epcq.png",
+      "name": "Scuderia Ferrari HP",
       "chief": "Bruno Silva",
       "color": "#e8002d",
-      "drivers": [
-        {
-          "id": "sinho2099900",
-          "name": "Adeilson Filho",
-          "nick": "Sinho2099900",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "brunogamer112458",
-          "name": "Bruno Silva",
-          "nick": "BrunoGamer112458",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "muritop04",
-          "name": "Muritop",
-          "nick": "Muritop04",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "ferrari",
-      "engineers": [
-        "eltjoaquim",
-        "darkkzs",
-        "lmcaio"
-      ],
-      "id": "ferrari",
-      "logo": "assets/t-ferrari.png",
-      "name": "Scuderia Ferrari HP",
       "short": "Ferrari",
       "staff": [
         {
           "id": "s-brunogamer112458",
           "name": "Bruno Silva",
           "nick": "BrunoGamer112458",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797750487169-t75i0p.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoAuto": "BrunoGamer112458"
         }
+      ],
+      "engine": "ferrari",
+      "drivers": [
+        {
+          "id": "sinho2099900",
+          "name": "Adeilson Filho",
+          "nick": "Sinho2099900",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151096-w8slrw.png",
+          "photoSig": "ai5t-1pp73eah52xmx",
+          "photoAuto": "Sinho2099900"
+        },
+        {
+          "id": "brunogamer112458",
+          "name": "Bruno Silva",
+          "nick": "BrunoGamer112458",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151407-sfg7hl.png",
+          "photoSig": "a5we-13betufa60inc",
+          "photoAuto": "BrunoGamer112458"
+        },
+        {
+          "id": "muritop04",
+          "name": "Muritop",
+          "nick": "Muritop04",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151832-xt848f.png",
+          "photoSig": "fbrh-16lu2at1b3w8jg",
+          "photoAuto": "Muritop04"
+        }
+      ],
+      "engineers": [
+        "eltjoaquim",
+        "darkkzs",
+        "lmcaio"
       ]
     },
     {
       "cc": "GB",
-      "ceo": "Gabriex",
-      "chief": "Gabriex",
-      "color": "#1fc9b0",
-      "drivers": [
-        {
-          "id": "gabriexf1",
-          "name": "Gabriex",
-          "nick": "gabriex_f1",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "jcnrll",
-          "name": "Juan",
-          "nick": "JCNRLL",
-          "photo": "",
-          "role": "T"
-        }
-      ],
-      "engine": "mercedes",
-      "engineers": [
-        "pedrogeimerrr"
-      ],
       "id": "mercedes",
-      "logo": "assets/t-mercedes.png",
+      "ceo": "Gabriex",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483862164-ty3jql.png",
       "name": "Mercedes AMG Brightline Racing Team",
+      "chief": "Gabriex",
+      "color": "#507771",
       "short": "Mercedes Brightline",
       "staff": [
         {
           "id": "s-gabriex_f1",
           "name": "Gabriex",
           "nick": "gabriex_f1",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747130195-u5fiv5.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoAuto": "gabriex_f1"
         }
+      ],
+      "engine": "mercedes",
+      "drivers": [
+        {
+          "id": "gabriexf1",
+          "name": "Gabriex",
+          "nick": "gabriex_f1",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747152247-3aq3sz.png",
+          "photoSig": "hoo5-wohxl21m39krp",
+          "photoAuto": "gabriex_f1"
+        },
+        {
+          "id": "jcnrll",
+          "name": "Juan",
+          "nick": "JCNRLL",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153213-jtl0tm.png",
+          "photoSig": "g1mp-11jfd931vwv1zo",
+          "photoAuto": "JCNRLL"
+        }
+      ],
+      "engineers": [
+        "pedrogeimerrr"
       ]
     },
     {
       "cc": "DE",
-      "ceo": "Vinini",
-      "chief": "Vinini",
-      "color": "#4f6dff",
-      "drivers": [
-        {
-          "id": "vini77spfc",
-          "name": "Vinini",
-          "nick": "vini77_spfc",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "barretoy2k",
-          "name": "Gomes",
-          "nick": "barretoy2k",
-          "photo": "",
-          "role": "T"
-        }
-      ],
-      "engine": "mercedes",
-      "engineers": [
-        "vanderzande6"
-      ],
       "id": "velkyn",
-      "logo": "assets/t-velkyn.png",
+      "ceo": "Vinini",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483795690-j3tvso.png",
       "name": "Velkyn Racing",
+      "chief": "Vinini",
+      "color": "#1737d3",
       "short": "Velkyn",
       "staff": [
         {
           "id": "s-vini77_spfc",
           "name": "Vinini",
           "nick": "vini77_spfc",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747131465-wnz2w3.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoAuto": "vini77_spfc"
         }
+      ],
+      "engine": "mercedes",
+      "drivers": [
+        {
+          "id": "vini77spfc",
+          "name": "Vinini",
+          "nick": "vini77_spfc",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747152653-b3zz30.png",
+          "photoSig": "c1wf-jc98og1inm9so",
+          "photoAuto": "vini77_spfc"
+        },
+        {
+          "id": "barretoy2k",
+          "name": "Gomes",
+          "nick": "barretoy2k",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153463-fu4v1q.png",
+          "photoSig": "byt7-1ba55az1ynbhmh",
+          "photoAuto": "barretoy2k"
+        }
+      ],
+      "engineers": [
+        "vanderzande6",
+        "randinho204"
       ]
     },
     {
       "cc": "BR",
+      "id": "sierra",
       "ceo": "Pavezao",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483519549-be9aqs.png",
+      "name": "LEMNISCATA Sierra Skorost Racing",
       "chief": "Pavezao",
       "color": "#9300f5",
-      "drivers": [
-        {
-          "id": "art123prozin",
-          "name": "Light",
-          "nick": "Art123prozin",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "refloyx",
-          "name": "Refloyx",
-          "nick": "Refloyx",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "nikolasleonardo99",
-          "name": "Nicolas Leonardo",
-          "nick": "nikolasleonardo99",
-          "photo": "",
-          "role": "R"
-        },
-        {
-          "id": "userciber13",
-          "name": "User Ciber",
-          "nick": "User_Ciber13",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "mercedes",
-      "engineers": [
-        "Matheuzinloko123456",
-        "GuestBR212"
-      ],
-      "id": "sierra",
-      "logo": "assets/t-sierra.png",
-      "name": "LEMNISCATA Sierra Skorost Racing",
-      "short": "Sierra Skorost",
+      "short": "Sierra",
       "staff": [
         {
           "id": "s-creeperbrasil1900",
           "name": "Pavezao",
           "nick": "creeperbrasil1900",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747155271-f7i6n5.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoSig": "ejms-1tihi0f1ra8hc5",
+          "photoAuto": "creeperbrasil1900"
         }
+      ],
+      "engine": "mercedes",
+      "drivers": [
+        {
+          "id": "art123prozin",
+          "name": "Light",
+          "nick": "Art123prozin",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153803-m30c6f.png",
+          "photoSig": "fl5e-cpa3zqu3pgh9",
+          "photoAuto": "Art123prozin"
+        },
+        {
+          "id": "refloyx",
+          "name": "Refloyx",
+          "nick": "Refloyx",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747154197-4uh855.png",
+          "photoSig": "c4he-k26evnrdsun8",
+          "photoAuto": "Refloyx"
+        },
+        {
+          "id": "nikolasleonardo99",
+          "name": "Nicolas Leonardo",
+          "nick": "nikolasleonardo99",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747155344-9z6mui.png",
+          "photoSig": "ac1z-2s357tei3ukb",
+          "photoAuto": "nikolasleonardo99"
+        },
+        {
+          "id": "userciber13",
+          "name": "User Ciber",
+          "nick": "User_Ciber13",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747154730-2itd14.png",
+          "photoSig": "klhg-k8dusjxk0edx",
+          "photoAuto": "UserCiber_13"
+        }
+      ],
+      "engineers": [
+        "Matheuzinloko123456",
+        "GuestBR212"
       ]
     },
     {
       "cc": "GB",
+      "id": "williams",
       "ceo": "Dudu Leone",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483531930-u6inwf.png",
+      "name": "Leone Williams FRB Team",
       "chief": "AZPEAD",
       "color": "#0043e0",
-      "drivers": [
-        {
-          "id": "ilucasg4mer2",
-          "name": "Sir Luke",
-          "nick": "IlucasG4mer2",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "vinicui0102",
-          "name": "Marcos Vinicius",
-          "nick": "vinicui0102",
-          "photo": "",
-          "role": "T"
-        }
-      ],
-      "engine": "mercedes",
-      "engineers": [
-        "Heifer"
-      ],
-      "id": "williams",
-      "logo": "assets/t-williams.png",
-      "name": "Leone Williams FRB Team",
       "short": "Williams",
       "staff": [
         {
           "id": "s-duduleone_25",
           "name": "Dudu Leone",
           "nick": "DuduLeone_25",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156803-wnnzpv.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoSig": "h7tw-uqqeil4ds6cx",
+          "photoAuto": "DuduLeone_25"
         },
         {
           "id": "s-azpead",
           "name": "AZPEAD",
           "nick": "AZPEAD",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747158684-wrvue5.png",
           "roles": [
             "chief"
-          ]
+          ],
+          "photoSig": "df0q-1k2nx2v5zn8w",
+          "photoAuto": "AZPEAD"
         }
+      ],
+      "engine": "mercedes",
+      "drivers": [
+        {
+          "id": "ilucasg4mer2",
+          "name": "Sir Luke",
+          "nick": "IlucasG4mer2",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156109-l6hcgz.png",
+          "photoSig": "gep3-1x7dkdy1ywijre",
+          "photoAuto": "IlucasG4mer2"
+        },
+        {
+          "id": "vinicui0102",
+          "name": "Marcos Vinicius",
+          "nick": "vinicui0102",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156966-q56sum.png",
+          "photoSig": "gs37-1p874zjak702t",
+          "photoAuto": "vinicui0102"
+        }
+      ],
+      "engineers": [
+        "AZPEAD"
       ]
     },
     {
       "cc": "DE",
-      "ceo": "Alfreo",
-      "chief": "Vini Ferro",
-      "color": "#b8bec6",
-      "drivers": [
-        {
-          "id": "umgamerprox",
-          "name": "Leopoldo",
-          "nick": "umgamerprox",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "iiiegalterm",
-          "name": "Guilherme",
-          "nick": "iIIegalterm",
-          "photo": "",
-          "role": "T"
-        }
-      ],
-      "engine": "audi",
-      "engineers": [
-        "George Russell",
-        "ICEman",
-        "jantalia"
-      ],
       "id": "audi",
-      "logo": "assets/t-audi.png",
+      "ceo": "Alfreo",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484467646-9yc9qq.png",
       "name": "Audi Vizor Racing Team",
+      "chief": "vini86",
+      "color": "#ff0000",
       "short": "Audi",
       "staff": [
         {
           "id": "s-alfreomacarrao1234",
           "name": "Alfreo",
           "nick": "alfreomacarrao1234",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747159261-xrtv59.png",
           "roles": [
             "ceo"
-          ]
+          ],
+          "photoSig": "fnwv-1w1qiis1sawhye",
+          "photoAuto": "alfreomacarrao1234"
         },
         {
           "id": "s-86vini2d",
-          "name": "Vini Ferro",
+          "name": "vini86",
           "nick": "86vini2d",
           "photo": "",
           "roles": [
             "chief"
           ]
         }
-      ]
-    },
-    {
-      "cc": "BR",
-      "ceo": "Michael",
-      "chief": "Michael",
-      "color": "#38319b",
+      ],
+      "engine": "audi",
       "drivers": [
         {
-          "id": "vectratur",
-          "name": "Dollotar",
-          "nick": "Vectratur",
-          "photo": "",
-          "role": "T"
+          "id": "umgamerprox",
+          "name": "Leopoldo",
+          "nick": "umgamerprox",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747158253-67jz7k.png",
+          "photoSig": "fd9o-71wz5fzs8ca7",
+          "photoAuto": "umgamerprox"
         },
         {
-          "id": "dteixeiraa7",
-          "name": "Teixeira",
-          "nick": "dteixeiraa7",
-          "photo": "",
-          "role": "T"
+          "id": "iiiegalterm",
+          "name": "Guilherme",
+          "nick": "iIIegalterm",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747161364-xxlkc2.png",
+          "photoSig": "cgg5-1p6172ududigh",
+          "photoAuto": "iIIegalterm"
         },
         {
-          "id": "r1f2r3",
-          "name": "R1F2R3",
-          "nick": "R1F2R3",
+          "id": "manugame2011",
+          "name": "px",
+          "nick": "manugame_2011",
+          "photo": "",
+          "role": "R"
+        },
+        {
+          "id": "ff1507gg",
+          "name": "Fernando",
+          "nick": "ff1507gg",
           "photo": "",
           "role": "R"
         }
       ],
-      "engine": "honda",
-      "engineers": [],
+      "engineers": [
+        "George Russell",
+        "ICEman",
+        "jantalia"
+      ]
+    },
+    {
+      "cc": "BR",
       "id": "michael",
-      "logo": "assets/t-michael.png",
+      "ceo": "Michael",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483543636-u3alv8.png",
       "name": "Michael Alpinestars Motorsports",
-      "short": "Michael Alpinestars",
+      "chief": "Michael",
+      "color": "#38319b",
+      "short": "Michael",
       "staff": [
         {
           "id": "s-vectinxx",
           "name": "Michael",
           "nick": "VECTINxx",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747161512-2jyzxf.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoSig": "a0ao-1nqqmp9o9d1p5",
+          "photoAuto": "VECTINxx"
         }
-      ]
+      ],
+      "engine": "honda",
+      "drivers": [
+        {
+          "id": "vectratur",
+          "name": "Dollotar",
+          "nick": "Vectratur",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747160046-0zzc2f.png",
+          "photoSig": "dwnh-17k438314l97w4",
+          "photoAuto": "Vectratur"
+        },
+        {
+          "id": "dteixeiraa7",
+          "name": "Teixeira",
+          "nick": "dteixeiraa7",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747160511-alt3e2.png",
+          "photoSig": "e2i7-pzj2zt4ervkd",
+          "photoAuto": "dteixeiraa7"
+        },
+        {
+          "id": "r1f2r3",
+          "name": "R1F2R3",
+          "nick": "R1F2R3",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747164094-sj677s.png",
+          "photoSig": "g30r-bgb3rd1ae1i0n",
+          "photoAuto": "R1F2R3"
+        }
+      ],
+      "engineers": []
     },
     {
       "cc": "CH",
+      "id": "stake",
       "ceo": "Slow",
+      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797667281079-85u1k0.png",
+      "name": "Stake FRB Team",
       "chief": "Slow",
       "color": "#53f42b",
-      "drivers": [
-        {
-          "id": "belseerion",
-          "name": "Galao",
-          "nick": "belseerion",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "nietata2",
-          "name": "Nicklas Nielsen",
-          "nick": "nietata2",
-          "photo": "",
-          "role": "T"
-        },
-        {
-          "id": "tiagomacedo",
-          "name": "Tiago Macedo",
-          "nick": "tiago_macedo",
-          "photo": "",
-          "role": "R"
-        },
-        {
-          "id": "henryrei467",
-          "name": "Joseph",
-          "nick": "Henryrei467",
-          "photo": "",
-          "role": "R"
-        }
-      ],
-      "engine": "ferrari",
-      "engineers": [
-        "Slow",
-        "yuki",
-        "alegames257play"
-      ],
-      "id": "stake",
-      "logo": "assets/t-stake.png",
-      "name": "KICK Stake Sauber",
       "short": "Sauber",
       "staff": [
         {
           "id": "s-minecraft123zbk1",
           "name": "Slow",
           "nick": "minecraft123zbk1",
-          "photo": "",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747184182-oo3ki7.png",
           "roles": [
             "ceo",
             "chief"
-          ]
+          ],
+          "photoSig": "fw3p-1u1lxyoag9yo3",
+          "photoAuto": "minecraft123zbk1"
         }
+      ],
+      "engine": "ferrari",
+      "drivers": [
+        {
+          "id": "belseerion",
+          "name": "Galao",
+          "nick": "belseerion",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747178789-fb7m3t.png",
+          "photoSig": "a8hu-1udvmrhkz6sv0",
+          "photoAuto": "belseerion"
+        },
+        {
+          "id": "nietata2",
+          "name": "Nicklas Nielsen",
+          "nick": "nietata2",
+          "role": "T",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747180172-f0zwfo.png",
+          "photoSig": "hpko-1aujn3g1sxtvdm",
+          "photoAuto": "nietata2"
+        },
+        {
+          "id": "tiagomacedo",
+          "name": "Tiago Macedo",
+          "nick": "tiago_macedo",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747183778-plnipz.png",
+          "photoSig": "clcv-frsc2n1neu3d5",
+          "photoAuto": "tiago_macedo"
+        },
+        {
+          "id": "henryrei467",
+          "name": "Joseph",
+          "nick": "Henryrei467",
+          "role": "R",
+          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747183530-wx7ue8.png",
+          "photoSig": "85zz-11glnkl1eov9w7",
+          "photoAuto": "Henryrei467"
+        }
+      ],
+      "engineers": [
+        "Slow",
+        "yuki",
+        "alegames257play"
       ]
     }
   ],
@@ -1450,7 +1594,7 @@ window.FRB = {
     "porsche": { "ovr": 91, "exp": 94 },
     "williams": { "ovr": 89, "exp": 87 },
     "stake": { "ovr": 84, "exp": 91 },
-    "audi": { "nick": "alfreomacarrao1234", "ovr": 88, "exp": 99 },
+    "audi": { "nick": "86vini2d", "ovr": 88, "exp": 99 },
     "michael": { "ovr": 88, "exp": 84 },
     "sierra": { "ovr": 86, "exp": 84 },
     "honda": { "ovr": null },
