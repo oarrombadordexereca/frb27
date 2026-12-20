@@ -71,3 +71,7 @@ A home e a aba Mídia mostram o vídeo mais recente de cada canal do YouTube que
 ## Chefes de equipe no FRB Fantasy
 
 A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com overall e 6 atributos calculados sozinhos com os dados da equipe (Liderança, Estratégia, Desenvolvimento, Gestão de pilotos, Mercado e Resultados). No painel, aba FRB Fantasy, a tabela "Chefes de equipe" deixa digitar notas por cima do automático.
+
+## Prévia antes de publicar
+
+No painel, ao salvar resultados, equipes e pilotos, FRB Fantasy, Track Info ou datas, abre antes uma prévia com tudo o que vai mudar no site: classificação de pilotos e construtores, estatísticas, gráficos e Team Performance, overall e atributos do Fantasy (pilotos e chefes), cartas especiais novas, notícias automáticas (e Discord), votação do Piloto do Dia, próximo evento e mudanças de line-up. Nada é gravado até clicar em **Publicar no site**; **Voltar e editar** mantém o rascunho.

@@ -528,6 +528,18 @@ a.race{color:inherit}
 .nc .nv-lg img{width:auto;height:auto;max-width:25%;max-height:38%;object-fit:contain;filter:drop-shadow(0 6px 14px #0009)}
 .nc .nv-lg.n1 img{max-width:55%;max-height:68%}.nc .nv-lg.n2 img{max-width:36%;max-height:58%}.nc .nv-lg.n3 img{max-width:27%;max-height:52%}
 .nc .nv-lg i{font-style:normal;font-weight:800;font-size:14px;padding:6px 10px;border-radius:8px;background:#ffffff14}
+/* painel: prévia do que muda no site antes de publicar */
+.pv{position:fixed;inset:0;z-index:200;background:#05030acc;backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}
+.pv-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;max-width:860px;width:100%;padding:22px 22px 18px;box-shadow:0 30px 80px #000a}
+.pv-box h3{margin:0 0 4px;font-size:21px}.pv-box>p.d{margin:0 0 14px;color:var(--mute);font-size:14px}
+.pv-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.pv-sum span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#ffffff10;border:1px solid var(--line)}
+.pv-sec{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--card)}
+.pv-sec>summary{cursor:pointer;padding:12px 14px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center}
+.pv-sec>summary::-webkit-details-marker{display:none}.pv-sec>summary small{color:var(--mute);font-weight:600;margin-left:auto}
+.pv-sec ul{margin:0;padding:0 14px 12px 32px;display:grid;gap:5px;font-size:14px}.pv-sec li{line-height:1.45}
+.pv-sec li .mute{color:var(--mute)}.pv-up{color:var(--up);font-weight:800}.pv-dn{color:var(--down);font-weight:800}.pv-new{color:var(--gold);font-weight:800}
+.pv-none{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);margin-bottom:10px}
+.pv-acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin:14px -22px -18px;position:sticky;bottom:-4vh;background:var(--bg2);padding:12px 22px 16px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
 .imp-box{border:1px solid #e10600;background:#e1060014;border-radius:12px;padding:14px 16px;margin-bottom:16px}
 .imp-box p{margin:6px 0 0;color:var(--mute);font-size:14px}
 .an-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:10px 0 14px}
@@ -3744,10 +3756,116 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m) => { try { msg(m, true, 'Salvando…'); await save(key, val); draftDone(key); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
+const doSave = async (key, val, m) => { if (PV_KEYS.has(key) && !(await pvGate(key, val))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; } try { msg(m, true, 'Salvando…'); await save(key, val); draftDone(key); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
 const newBox = () => { const box = $('admBox'); const nb = box.cloneNode(false); box.replaceWith(nb); return nb; };
 const evLabel = e => `${e.kind==='test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`;
 
+/* --- prévia: antes de publicar, mostra o que vai mudar no site (classificação, estatísticas, gráficos, Fantasy, notícias...) --- */
+const PV_KEYS = new Set(['results', 'teams', 'fantasy', 'track', 'dates']);
+function pvSnap(){
+  const { dl, tl } = standings(), sx = seasonStats(), fk = fanKeys().slice(-1)[0];
+  const ckeys = Object.keys(CHF).sort((a, b) => +a - +b), ck = ckeys[ckeys.length - 1];
+  const o = { dl: {}, tl: {}, fan: {}, ch: {}, st: sx.C, stT: sx.T, nm: {}, tn: {}, teams: clone(ST.teams || []), track: clone(ST.track || {}), fk };
+  people.forEach(d => o.nm[d.id] = { n: d.name || d.nick || d.id, t: tname(team(d.team)) });
+  teams.forEach(t => o.tn[t.id] = tname(t));
+  dl.forEach((d, i) => o.dl[d.id] = { p: i + 1, pts: d.pts });
+  tl.forEach((t, i) => o.tl[t.id] = { p: i + 1, pts: t.pts });
+  people.forEach(d => { const r = fk != null ? (FAN[fk] || {})[d.id] : null; if (r && ovrOf(r) != null) o.fan[d.id] = { o: ovrOf(r), r: { ...r } }; });
+  chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; o.nm[c.id] = o.nm[c.id] || { n: c.name || c.nick, t: tname(team(c.team)) }; if (r && chOvr(r) != null) o.ch[c.id] = chOvr(r); });
+  const done = perfRounds(); o.rounds = done; o.perf = done.length ? perfIndex(99) : {}; o.eng = done.length ? engineIndex(99) : {};
+  try { o.specs = specials().map(c => ({ uid: c.uid, type: c.type, id: c.id, ev: evLabel(c.e), note: c.note, o: ovrOf(c.r) })); } catch (e) { o.specs = []; }
+  try { const c = anCfg(), off = c.off || {}, hide = c.hide || {}; o.news = autoNewsAll().filter(n => !off[n.cat] && !hide[n.id]).map(n => ({ id: n.id, title: n.title, date: n.date })); } catch (e) { o.news = []; }
+  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.map(e => [e.key, [evLabel(e), e.date || '', e.time || '']]));
+  return o;
+}
+function pvSim(key, val){
+  const bD = DBD, bS = SPECS, bA = AUTO_NEWS; let A, B;
+  try { A = pvSnap(); DBD = { ...DBD, [key]: clone(val) }; applyState(); derive(); buildChief(); B = pvSnap(); }
+  finally { DBD = bD; applyState(); derive(); buildChief(); SPECS = bS; AUTO_NEWS = bA; pfCache = {}; }
+  return [A, B];
+}
+function pvDiff(key, A, B){
+  const S = [], nm = id => B.nm[id] || A.nm[id] || { n: id, t: '' }, wn = id => `<b>${esc(nm(id).n)}</b> <span class="mute">(${esc(nm(id).t)})</span>`;
+  const arr = (a, b, low) => { if (a == null) return `<span class="pv-new">novo: ${b}</span>`; if (b == null) return `<span class="pv-dn">${a} → sai</span>`; const better = low ? b < a : b > a; return `${a} → <span class="${b === a ? '' : better ? 'pv-up' : 'pv-dn'}">${b}</span>`; };
+  const posTx = (a, b) => a == null ? `<span class="pv-new">entra em ${b}º</span>` : b == null ? `<span class="pv-dn">sai da tabela</span>` : a === b ? `${b}º` : `${a}º → <span class="${b < a ? 'pv-up' : 'pv-dn'}">${b}º ${b < a ? '▲' : '▼'}${Math.abs(a - b)}</span>`;
+  const sec = (title, items, hint) => { if (items.length) S.push({ title, items, hint }); };
+  // classificação
+  const stand = (a, b, name) => Object.keys({ ...a, ...b }).filter(id => !a[id] || !b[id] || a[id].p !== b[id].p || a[id].pts !== b[id].pts)
+    .sort((x, y) => ((b[x] || {}).p || 99) - ((b[y] || {}).p || 99)).map(id => `${name(id)}: ${posTx((a[id] || {}).p, (b[id] || {}).p)}${(a[id] || {}).pts !== (b[id] || {}).pts ? ` · ${arr((a[id] || {}).pts, (b[id] || {}).pts)} pts` : ''}`);
+  sec('Classificação de pilotos', stand(A.dl, B.dl, wn), 'home, Classificação, perfis');
+  sec('Classificação de construtores', stand(A.tl, B.tl, id => `<b>${esc(B.tn[id] || A.tn[id] || id)}</b>`), 'home, Classificação, Equipes');
+  // estatísticas
+  const SXN = { wins: 'vitórias', poles: 'poles', pod: 'pódios', flr: 'volta + rápida (corrida)', flq: 'volta + rápida (quali)', swins: 'vitórias sprint', dnf: 'abandonos', starts: 'largadas' };
+  const stI = []; Object.keys({ ...A.st, ...B.st }).forEach(id => { const a = A.st[id] || {}, b = B.st[id] || {}, ch = Object.keys(SXN).filter(k => (a[k] || 0) !== (b[k] || 0)).map(k => `${SXN[k]} ${a[k] || 0} → <span class="${(b[k] || 0) > (a[k] || 0) && k !== 'dnf' ? 'pv-up' : 'pv-dn'}">${b[k] || 0}</span>`); if (ch.length) stI.push(`${wn(id)}: ${ch.join(' · ')}`); });
+  sec('Estatísticas', stI, 'aba Estatísticas e perfis dos pilotos');
+  // gráficos e performance
+  const gI = [], nr = B.rounds.filter(r => !A.rounds.includes(r)), gone = A.rounds.filter(r => !B.rounds.includes(r));
+  if (nr.length) gI.push(`Gráfico do campeonato, Team Performance e o gráfico das equipes ganham a etapa <b>${nr.map(r => 'R' + r).join(', ')}</b>.`);
+  if (gone.length) gI.push(`<span class="pv-dn">A etapa ${gone.map(r => 'R' + r).join(', ')} sai dos gráficos.</span>`);
+  Object.keys({ ...A.perf, ...B.perf }).forEach(id => { const a = A.perf[id], b = B.perf[id]; if (a !== b) gI.push(`Índice de performance · <b>${esc(B.tn[id] || A.tn[id] || id)}</b>: ${arr(a, b, true)} <span class="mute">(menor é melhor)</span>`); });
+  Object.keys({ ...A.eng, ...B.eng }).forEach(id => { const a = A.eng[id], b = B.eng[id]; if (a !== b) { const en = engines().find(x => x.id === id); gI.push(`Índice do motor · <b>${esc(en ? en.name : id)}</b>: ${arr(a, b, true)}`); } });
+  sec('Gráficos e Team Performance', gI, 'Classificação, Performance, páginas das equipes');
+  // fantasy
+  const fI = []; if (A.fk !== B.fk && B.fk != null) fI.push(`Novas cartas da etapa <b>${B.fk === '0' ? 'pré-temporada' : 'após R' + esc(B.fk)}</b> aparecem no FRB Fantasy.`);
+  Object.keys({ ...A.fan, ...B.fan }).sort((x, y) => ((B.fan[y] || {}).o || 0) - ((B.fan[x] || {}).o || 0)).forEach(id => { const a = A.fan[id], b = B.fan[id];
+    if (!a && b) { fI.push(`${wn(id)}: <span class="pv-new">carta nova, overall ${b.o}</span>`); return; } if (a && !b) { fI.push(`${wn(id)}: <span class="pv-dn">carta sai (era ${a.o})</span>`); return; }
+    const at = ATTRS.filter(([k]) => (+a.r[k] || 0) !== (+b.r[k] || 0)).map(([k, l]) => `${l} ${+a.r[k] || 0}→${+b.r[k] || 0}`);
+    if (a.o !== b.o || at.length) fI.push(`${wn(id)}: overall ${arr(a.o, b.o)}${at.length ? ` <span class="mute">· ${at.join(', ')}</span>` : ''}`); });
+  Object.keys({ ...A.ch, ...B.ch }).forEach(id => { const a = A.ch[id], b = B.ch[id]; if (a !== b) fI.push(`Chefe ${wn(id)}: overall ${arr(a, b)}`); });
+  sec('FRB Fantasy (overall e atributos)', fI, 'aba FRB Fantasy');
+  const had = new Set(A.specs.map(c => c.uid)), has = new Set(B.specs.map(c => c.uid));
+  sec('Cartas especiais', [...B.specs.filter(c => !had.has(c.uid)).map(c => `<span class="pv-new">nova</span> ${esc((SPT[c.type] || {}).name || c.type)} · ${wn(c.id)} · ${esc(c.ev)}${c.note ? ' · ' + esc(c.note) : ''}${c.o ? ` · overall ${c.o}` : ''}`),
+    ...A.specs.filter(c => !has.has(c.uid)).map(c => `<span class="pv-dn">sai</span> ${esc((SPT[c.type] || {}).name || c.type)} · ${wn(c.id)} · ${esc(c.ev)}`)], 'FRB Fantasy > Especiais');
+  // notícias
+  const na = new Set(A.news.map(n => n.id)), nb = new Set(B.news.map(n => n.id));
+  sec('Notícias automáticas', [...B.news.filter(n => !na.has(n.id)).map(n => `<span class="pv-new">nova</span> ${esc(n.title)}${n.date && n.date > todayStr ? ` <span class="mute">(aparece em ${esc(n.date)})</span>` : ''}`),
+    ...A.news.filter(n => !nb.has(n.id)).map(n => `<span class="pv-dn">sai</span> ${esc(n.title)}`)], IN_CLAUDE ? 'Notícias e home' : 'Notícias, home e canal do Discord');
+  // piloto do dia, próximo evento, datas
+  const oI = []; nr.forEach(r => oI.push(`Abre a votação de <b>Piloto do Dia</b> da R${r} por 24 horas na home e na página da etapa.`));
+  if (A.next !== B.next) oI.push(`Próximo evento na home e na contagem regressiva: ${esc(A.next || '—')} → <b>${esc(B.next || 'temporada encerrada')}</b>`);
+  Object.keys(B.dates).forEach(k => { const a = A.dates[k] || [], b = B.dates[k]; if (a[1] !== b[1] || a[2] !== b[2]) oI.push(`Data · <b>${esc(b[0])}</b>: ${esc([a[1], a[2]].filter(Boolean).join(' ') || 'sem data')} → ${esc([b[1], b[2]].filter(Boolean).join(' ') || 'sem data')}`); });
+  sec('Home, calendário e votação', oI, 'home e Calendário');
+  // equipes e pilotos
+  if (key === 'teams') {
+    const tI = [], ta = Object.fromEntries(A.teams.map(t => [t.id, t])), tb = Object.fromEntries(B.teams.map(t => [t.id, t]));
+    const dA = {}, dB = {}; A.teams.forEach(t => (t.drivers || []).forEach(d => dA[d.id] = { ...d, t: t.id })); B.teams.forEach(t => (t.drivers || []).forEach(d => dB[d.id] = { ...d, t: t.id }));
+    const tn = id => esc((tb[id] || ta[id] || {}).short || (tb[id] || ta[id] || {}).name || id), rl = r => r === 'R' ? 'reserva' : 'titular';
+    B.teams.filter(t => !ta[t.id]).forEach(t => tI.push(`<span class="pv-new">equipe nova</span> <b>${esc(t.name)}</b>`));
+    A.teams.filter(t => !tb[t.id]).forEach(t => tI.push(`<span class="pv-dn">equipe removida</span> <b>${esc(t.name)}</b> (some das tabelas, do portal e do Fantasy)`));
+    Object.keys(dB).filter(id => !dA[id]).forEach(id => tI.push(`<span class="pv-new">piloto novo</span> <b>${esc(dB[id].name)}</b> (${esc(dB[id].nick || '')}) · ${tn(dB[id].t)} · ${rl(dB[id].role)}${safeSrc(dB[id].photo) ? '' : ' <span class="mute">· sem foto: use “Buscar fotos do Roblox”</span>'}`));
+    Object.keys(dA).filter(id => !dB[id]).forEach(id => tI.push(`<span class="pv-dn">piloto sai</span> <b>${esc(dA[id].name)}</b> · ${tn(dA[id].t)}`));
+    Object.keys(dB).filter(id => dA[id]).forEach(id => { const a = dA[id], b = dB[id], ch = [];
+      if (a.t !== b.t) ch.push(`equipe ${tn(a.t)} → ${tn(b.t)}`); if (a.role !== b.role) ch.push(`${rl(a.role)} → ${rl(b.role)}`);
+      if (a.name !== b.name) ch.push(`nome ${esc(a.name)} → ${esc(b.name)}`); if ((a.nick || '') !== (b.nick || '')) ch.push(`Roblox ${esc(a.nick || '—')} → ${esc(b.nick || '—')}`);
+      if (ch.length) tI.push(`<b>${esc(b.name)}</b>: ${ch.join(' · ')}`); });
+    const RN = { ceo: 'CEO', chief: 'Chefe' }, stx = t => staffRaw(t).map(x => `${x.name || x.nick}${x.nick && x.nick !== x.name ? ' (' + x.nick + ')' : ''} [${(x.roles || []).map(r => RN[r] || r).join(' & ')}]`).join(', ');
+    B.teams.filter(t => ta[t.id]).forEach(t => { const a = ta[t.id], ch = [];
+      ['name', 'short', 'cc', 'engine', 'color'].forEach(f => { if ((a[f] || '') !== (t[f] || '')) ch.push(`${f === 'name' ? 'nome' : f === 'short' ? 'nome curto' : f === 'cc' ? 'país' : f === 'engine' ? 'motor' : 'cor'} ${esc(a[f] || '—')} → <b>${esc(t[f] || '—')}</b>`); });
+      if (stx(a) !== stx(t)) ch.push(`direção ${esc(stx(a) || '—')} → <b>${esc(stx(t) || '—')}</b>`);
+      if ((a.engineers || []).join(', ') !== (t.engineers || []).join(', ')) ch.push(`engenheiros ${esc((a.engineers || []).join(', ') || '—')} → <b>${esc((t.engineers || []).join(', ') || '—')}</b>`);
+      if ((a.logo || '') !== (t.logo || '')) ch.push('logo nova');
+      if (ch.length) tI.unshift(`<b>${esc(t.name)}</b>: ${ch.join(' · ')}`); });
+    sec('Equipes, direção e pilotos', tI, 'Equipes, portal, Pilotos, Fantasy');
+  }
+  if (key === 'track') { const tI = []; Object.keys({ ...A.track, ...B.track }).forEach(k => { if (JSON.stringify(A.track[k]) !== JSON.stringify(B.track[k])) { const e = events.find(x => x.key === k || String(x.round) === k); tI.push(`Track Info · <b>${esc(e ? evLabel(e) : k)}</b>: ${Object.keys({ ...(A.track[k] || {}), ...(B.track[k] || {}) }).filter(f => JSON.stringify((A.track[k] || {})[f]) !== JSON.stringify((B.track[k] || {})[f])).map(f => f === 'map' ? 'mapa do circuito novo' : esc(f)).join(', ')}`); } }); sec('Track Info e mapa do circuito', tI, 'Calendário e páginas das etapas'); }
+  return S;
+}
+function pvGate(key, val){
+  let S; try { const [A, B] = pvSim(key, val); S = pvDiff(key, A, B); } catch (e) { console.warn('FRB: prévia', e); return Promise.resolve(true); }
+  return new Promise(res => {
+    const prevFocus = document.activeElement, el = document.createElement('div'); el.className = 'pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Prévia do que muda no site');
+    const n = S.reduce((a, s) => a + s.items.length, 0);
+    el.innerHTML = `<div class="pv-box"><h3>Prévia: o que muda no site</h3><p class="d">Nada foi publicado ainda. Confira o que vai aparecer diferente para todo mundo quando você publicar.</p>
+      ${S.length ? `<div class="pv-sum">${S.map(s => `<span>${esc(s.title)} · ${s.items.length}</span>`).join('')}</div>${S.map((s, i) => `<details class="pv-sec"${i < 4 || n < 40 ? ' open' : ''}><summary>${esc(s.title)} <small>${esc(s.hint || '')}</small></summary><ul>${s.items.map(x => `<li>${x}</li>`).join('')}</ul></details>`).join('')}`
+        : '<div class="pv-none">Nenhuma mudança visível em classificação, estatísticas, gráficos, Fantasy ou notícias. Só o que você editou nesta aba muda.</div>'}
+      <div class="pv-acts"><button type="button" class="btn sm" data-pv="0">Voltar e editar</button><button type="button" class="btn w sm" data-pv="1">Publicar no site</button></div></div>`;
+    const done = ok => { el.remove(); document.removeEventListener('keydown', onKey); document.documentElement.style.overflow = ''; if (prevFocus && prevFocus.focus) prevFocus.focus(); res(ok); };
+    const onKey = e => { if (e.key === 'Escape') done(false); };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) done(b.dataset.pv === '1'); else if (e.target === el) done(false); });
+    document.addEventListener('keydown', onKey); document.documentElement.style.overflow = 'hidden';
+    document.body.appendChild(el); el.querySelector('[data-pv="1"]').focus();
+  });
+}
 /* --- results editor (visual) --- */
 let RE = null;
 function admRes(){
@@ -4288,7 +4406,7 @@ async function checkImport(){
   let box = $('impBox');
   if (same('teams') && same('sponsors')) { if (box) box.remove(); return; }
   if (!box) { box = document.createElement('div'); box.id = 'impBox'; box.className = 'imp-box'; $('admMain').prepend(box); }
-  box.innerHTML = `<b>Mudanças do site do Claude prontas para publicar</b><p>${esc(f.note || '')} Inclui ${[f.teams && 'equipes e pilotos', f.sponsors && 'patrocinadores'].filter(Boolean).join(' e ')}. Ao aplicar, elas substituem o que está hoje no site da Vercel.</p><div class="acts"><button class="btn w sm" id="impGo" type="button">Aplicar na Vercel</button><span class="msg" id="impMsg"></span></div>`;
+  box.innerHTML = `<b>Mudanças preparadas, prontas para publicar</b><p>${esc(f.note || '')} Inclui ${[f.teams && 'equipes e pilotos', f.sponsors && 'patrocinadores'].filter(Boolean).join(' e ')}. Ao clicar em Ver o que muda, você confere a prévia antes de publicar; elas substituem o que está hoje no site.</p><div class="acts"><button class="btn w sm" id="impGo" type="button">Ver o que muda e aplicar</button><span class="msg" id="impMsg"></span></div>`;
   $('impGo').addEventListener('click', async () => {
     const m = $('impMsg');
     if (f.teams && !(await doSave('teams', f.teams, m))) return;
