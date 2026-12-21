@@ -4566,14 +4566,18 @@ async function checkImport(){
   let f; try { const r = await fetch('import-claude.json', { cache: 'no-store' }); if (!r.ok) return; f = await r.json(); } catch (e) { return; }
   const same = k => !f[k] || JSON.stringify(f[k]) === JSON.stringify(ST[k]);
   let box = $('impBox');
-  if (same('teams') && same('sponsors')) { if (box) box.remove(); return; }
+  // fantasyAdd: notas novas que só entram para quem ainda não tem nota naquela etapa (não apaga nem troca nenhuma existente)
+  const fanAdd = () => { const all = clone(ST.fantasy || {}); let n = 0; Object.entries(f.fantasyAdd || {}).forEach(([k, ids]) => Object.entries(ids || {}).forEach(([id, r]) => { if (!byId[id]) return; const cur = all[k] = all[k] || {}; if (cur[id] && ovrOf(cur[id]) != null) return; cur[id] = r; n++; })); return { all, n }; };
+  const fa = fanAdd();
+  if (same('teams') && same('sponsors') && !fa.n) { if (box) box.remove(); return; }
   if (!box) { box = document.createElement('div'); box.id = 'impBox'; box.className = 'imp-box'; $('admMain').prepend(box); }
-  box.innerHTML = `<b>Mudanças preparadas, prontas para publicar</b><p>${esc(f.note || '')} Inclui ${[f.teams && 'equipes e pilotos', f.sponsors && 'patrocinadores'].filter(Boolean).join(' e ')}. Ao clicar em Ver o que muda, você confere a prévia antes de publicar; elas substituem o que está hoje no site.</p><div class="acts"><button class="btn w sm" id="impGo" type="button">Ver o que muda e aplicar</button><span class="msg" id="impMsg"></span></div>`;
+  box.innerHTML = `<b>Mudanças preparadas, prontas para publicar</b><p>${esc(f.note || '')} Inclui ${[!same('teams') && 'equipes e pilotos', !same('sponsors') && 'patrocinadores', fa.n && `notas do FRB Fantasy para ${fa.n} piloto${fa.n > 1 ? 's' : ''} sem rating`].filter(Boolean).join(' e ')}. Ao clicar em Ver o que muda, você confere a prévia antes de publicar.${!same('teams') || !same('sponsors') ? ' Equipes e patrocinadores substituem o que está hoje no site.' : ' As notas só entram para quem ainda não tem nota.'}</p><div class="acts"><button class="btn w sm" id="impGo" type="button">Ver o que muda e aplicar</button><span class="msg" id="impMsg"></span></div>`;
   $('impGo').addEventListener('click', async () => {
     const m = $('impMsg');
-    if (f.teams && !(await doSave('teams', f.teams, m))) return;
-    if (f.sponsors && !(await doSave('sponsors', f.sponsors, m))) return;
-    TE = null; SE = null; runTab(admTab); checkImport();
+    if (!same('teams') && !(await doSave('teams', f.teams, m))) return;
+    if (!same('sponsors') && !(await doSave('sponsors', f.sponsors, m))) return;
+    if (fanAdd().n && !(await doSave('fantasy', fanAdd().all, m))) return;
+    fIdx = -1; TE = null; SE = null; runTab(admTab); checkImport();
   });
 }
 function openPanel(){
