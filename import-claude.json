@@ -1,6 +1,6 @@
 {
  "id": "fantasy-novatos-2026-12-21",
- "note": "Notas de pré-temporada do FRB Fantasy para os pilotos sem rating que andaram no teste do Dia 1 (máximo 82), pelo gap para a volta mais rápida e pelo número de voltas.",
+ "note": "Notas de pré-temporada do FRB Fantasy para os pilotos sem rating que andaram no teste do Dia 1 (máximo 82), com os ajustes de 21/12 (Vinini, Paixas e Clock 74, Samuel Rubens 63).",
  "fantasyAdd": {
   "0": {
    "ayoubuiki3": {
@@ -31,7 +31,7 @@
     "rit": 74,
     "cla": 75,
     "ult": 72,
-    "def": 71,
+    "def": 72,
     "con": 74,
     "ger": 74
    },
@@ -46,8 +46,8 @@
    "aspectiorr": {
     "rit": 74,
     "cla": 75,
-    "ult": 72,
-    "def": 71,
+    "ult": 73,
+    "def": 72,
     "con": 73,
     "ger": 74
    },
@@ -60,12 +60,12 @@
     "ger": 72
    },
    "vini77spfc": {
-    "rit": 71,
-    "cla": 72,
-    "ult": 69,
-    "def": 68,
-    "con": 68,
-    "ger": 69
+    "rit": 74,
+    "cla": 74,
+    "ult": 74,
+    "def": 73,
+    "con": 73,
+    "ger": 73
    },
    "paj7jts": {
     "rit": 70,
@@ -100,12 +100,12 @@
     "ger": 65
    },
    "p974ivt": {
-    "rit": 61,
-    "cla": 62,
-    "ult": 59,
-    "def": 58,
-    "con": 56,
-    "ger": 58
+    "rit": 63,
+    "cla": 63,
+    "ult": 63,
+    "def": 63,
+    "con": 62,
+    "ger": 62
    }
   }
  }
