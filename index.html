@@ -2430,70 +2430,42 @@ function renderTeams(){
 $('teamTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('teamTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); $('teamPortals').hidden = b.dataset.v !== 'portal'; $('teamCars').hidden = b.dataset.v !== 'cars'; });
 
 /* ================= team performance (from results) ================= */
-/* pré-temporada (rodada 0 da Team/Engine Performance): sessões de teste com resultado.
-   Chegada = posição em cada sessão (sem tempo conta como último); "campeonato" = posição do piloto pela melhor volta de toda a pré-temporada. */
+/* ================= Team / Engine Performance em segundos =================
+   Em cada sessão (testes, treinos livres, classificação, sprint e corrida) vale a volta mais rápida de cada equipe
+   (o melhor entre os seus pilotos). O gap da equipe é a diferença, em segundos, para a equipe mais rápida daquela sessão.
+   O índice é o gap médio de todas as sessões até a rodada. Pré-temporada (PST, rodada 0) = só os testes; da R1 em diante = só os fins de semana de corrida.
+   O índice do motor é a média do gap médio das equipes que usam ele (cada equipe pesa igual). Quanto menor, melhor. */
 const testDone = () => events.filter(e => e.kind === 'test' && Object.values((R[e.key] || {}).sessions || {}).some(a => a && a.length));
-function preRows(){ return testDone().flatMap(e => Object.values((R[e.key] || {}).sessions || {}).filter(a => a && a.length)); }
-function preIndex(){
-  const fin = {}, best = {};
-  preRows().forEach(rows => { const tm = timing(rows); rows.forEach((x, i) => { const d = byId[x.d]; if (!d) return; (fin[d.team] = fin[d.team] || []).push(x.st ? rows.length : i + 1);
-    const p = !x.st && pT(tm[i].t); if (p && !p.rel && (best[x.d] == null || p.v < best[x.d])) best[x.d] = p.v; }); });
-  const cp = Object.fromEntries(Object.keys(best).sort((a, b) => best[a] - best[b]).map((id, i) => [id, i + 1])), idx = {};
-  teams.forEach(t => { const f = fin[t.id]; if (!f || !f.length) return;
-    let ds = (t.drivers || []).filter(d => d.role !== 'R' && cp[d.id]); if (!ds.length) ds = (t.drivers || []).filter(d => cp[d.id]);
-    const avgF = f.reduce((a, b) => a + b, 0) / f.length, avgC = ds.length ? ds.reduce((a, d) => a + cp[d.id], 0) / ds.length : avgF;
-    idx[t.id] = +((avgF + avgC) / 2).toFixed(2); });
-  return idx;
+function perfSessions(n){
+  const evs = n === 0 ? testDone() : races.filter(r => r.round <= n && raceDone(r.round)), out = [];
+  evs.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, rows]) => { if (!rows || !rows.length) return;
+    const tm = timing(rows), best = {};
+    rows.forEach((x, i) => { const d = byId[x.d]; if (!d) return; const p = pT(k === 'race' || k === 'sprint' ? x.best : (x.st ? '' : tm[i].t)); if (!p || p.rel || !(p.v > 0)) return; if (best[d.team] == null || p.v < best[d.team]) best[d.team] = p.v; });
+    if (Object.keys(best).length >= 2) out.push(best); }));
+  return out;
 }
 function perfIndex(n){
-  if (n === 0) return preIndex();
-  const done = races.filter(r => r.round <= n && raceDone(r.round));
-  const fin = {};
-  done.forEach(r => { const rows = R[r.key].sessions.race; rows.forEach((x,i) => { const d = byId[x.d]; if (!d) return; (fin[d.team] = fin[d.team] || []).push(x.st ? rows.length : i+1); }); });
-  const st = standings(n).dl; const cp = Object.fromEntries(st.map((d,i) => [d.id, i+1]));
-  const idx = {};
-  teams.forEach(t => {
-    const f = fin[t.id]; if (!f || !f.length) return;
-    const tit = (t.drivers||[]).filter(d => d.role!=='R' && cp[d.id]);
-    const avgF = f.reduce((a,b)=>a+b,0)/f.length;
-    const avgC = tit.length ? tit.reduce((a,d)=>a+cp[d.id],0)/tit.length : avgF;
-    idx[t.id] = +((avgF + avgC)/2).toFixed(2);
-  });
+  const acc = {};
+  perfSessions(n).forEach(best => { const top = Math.min(...Object.values(best)); Object.entries(best).forEach(([t, v]) => (acc[t] = acc[t] || []).push(v - top)); });
+  const idx = {}; teams.forEach(t => { const a = acc[t.id]; if (a && a.length) idx[t.id] = +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(3); });
   return idx;
-}
-function paceRanks(n){
-  const D = Math.max(2, people.filter(d => d.role !== 'R').length), acc = {};
-  const ev = n === 0 ? testDone() : races.filter(r => r.round <= n && raceDone(r.round));
-  ev.forEach(r => {
-    const S = (R[r.key]||{}).sessions || {}, best = {};
-    const take = (id, p) => { const d = byId[id]; if (!d || !p || p.rel) return; if (best[d.team] == null || p.v < best[d.team]) best[d.team] = p.v; };
-    if (n === 0) Object.values(S).forEach(rows => { const tm = timing(rows || []); (rows || []).forEach((x, i) => { if (!x.st) take(x.d, pT(tm[i].t)); }); });
-    [...(S.race||[]), ...(S.sprint||[])].forEach(x => take(x.d, pT(x.best)));
-    const q = S.quali || [], qt = timing(q); q.forEach((x,i) => take(x.d, pT(qt[i].t)));
-    const ord = Object.keys(best).sort((a,b) => best[a] - best[b]); const N = ord.length; if (N < 2) return;
-    ord.forEach((t,i) => (acc[t] = acc[t] || []).push(1 + i * (D - 1) / (N - 1)));
-  });
-  const o = {}; Object.keys(acc).forEach(t => o[t] = acc[t].reduce((a,c) => a+c, 0) / acc[t].length); return o;
 }
 const engines = () => (ST.engines || []);
 function engineIndex(n){
-  const ti = perfIndex(n), pr = paceRanks(n), out = {};
-  engines().forEach(en => {
-    const sc = teams.filter(t => t.engine === en.id && ti[t.id] !== undefined).map(t => pr[t.id] != null ? 0.7 * ti[t.id] + 0.3 * pr[t.id] : ti[t.id]);
-    if (sc.length) out[en.id] = +(sc.reduce((a,c) => a+c, 0) / sc.length).toFixed(2);
-  });
+  const ti = perfIndex(n), out = {};
+  engines().forEach(en => { const sc = teams.filter(t => t.engine === en.id && ti[t.id] !== undefined).map(t => ti[t.id]); if (sc.length) out[en.id] = +(sc.reduce((a, c) => a + c, 0) / sc.length).toFixed(3); });
   return out;
 }
 let pfMode = 't';
 const ENT = () => pfMode === 'e' ? engines().map(en => ({...en, short: en.name})) : teams;
 const PF_TXT = {
-  t: '<b>Como o índice da equipe é calculado:</b> a média das posições de chegada dos seus pilotos em todas as corridas até a rodada (abandono conta como última posição) somada à média da posição dos seus titulares no campeonato de pilotos, dividida por 2. Quanto menor, melhor. Na pré-temporada (PST), o ponto de partida usa os testes: a média das posições dos pilotos da equipe em cada sessão de teste somada à média da posição dos titulares pela melhor volta de toda a pré-temporada, dividida por 2.',
-  e: '<b>Como o índice do motor é calculado:</b> cada equipe recebe uma nota que junta 70% do seu índice de equipe (resultados e campeonato) e 30% do ritmo puro, que é a posição da sua volta mais rápida entre as equipes em cada etapa (melhor volta da corrida e da sprint e tempo da classificação). A nota do motor é a média das equipes que usam ele, e cada equipe pesa 1 dividido pelo número de clientes do motor: numa marca com 5 equipes cada uma vale 1/5, numa com 2 equipes cada uma vale 1/2. Assim, ter mais equipes não dá vantagem nem desvantagem. Quanto menor, melhor. Na pré-temporada, o ritmo puro é a melhor volta da equipe em cada sessão de teste.'
+  t: '<b>Como o índice da equipe é calculado:</b> em cada sessão (treinos livres, classificação, sprint e corrida) vale a volta mais rápida da equipe, a melhor entre os seus pilotos. O gap é a diferença, em segundos, para a equipe mais rápida daquela sessão, e o índice é o gap médio de todas as sessões até a rodada. Na pré-temporada (PST) entram só as sessões de teste. Quanto menor, melhor.',
+  e: '<b>Como o índice do motor é calculado:</b> é a média do índice (gap médio em segundos) das equipes que usam o motor, e cada equipe pesa igual. Numa marca com 5 equipes cada uma vale 1/5, numa com 2 equipes cada uma vale 1/2, então ter mais clientes não dá vantagem nem desvantagem. Quanto menor, melhor.'
 };
 $('pfTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; pfMode = b.dataset.m; $('pfTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); chSel = null; renderPerf(); });
 const perfRounds = () => [...(testDone().length ? [0] : []), ...races.filter(r => raceDone(r.round)).map(r => r.round)];
 let pfIdx = -1, pfCache = {};
-const gapsFor = n => { const ck = pfMode + n; if (!pfCache[ck]) { const ix = (pfMode === 'e' ? engineIndex : perfIndex)(n); const best = Math.min(...Object.values(ix)); const g = {}; Object.keys(ix).forEach(k => g[k] = +(ix[k]-best).toFixed(2)); pfCache[ck] = {g, ix}; } return pfCache[ck]; };
+const gapsFor = n => { const ck = pfMode + n; if (!pfCache[ck]) { const ix = (pfMode === 'e' ? engineIndex : perfIndex)(n); const best = Math.min(...Object.values(ix)); const g = {}; Object.keys(ix).forEach(k => g[k] = +(ix[k]-best).toFixed(3)); pfCache[ck] = {g, ix}; } return pfCache[ck]; };
 function renderPerf(){
   pfCache = {};
   const rs = perfRounds();
@@ -2507,28 +2479,27 @@ function renderPerf(){
   const order = ENT().slice().sort((a,b) => (g[a.id] ?? 1e9) - (g[b.id] ?? 1e9));
   const posPrev = pg ? Object.fromEntries(ENT().slice().sort((a,b) => (pg[a.id] ?? 1e9) - (pg[b.id] ?? 1e9)).map((t,i) => [t.id, i])) : null;
   const vals = Object.values(g).concat(pg ? Object.values(pg) : []);
-  const max = Math.max(2, Math.ceil(Math.max(0, ...vals)) + 1);
+  const vmax = Math.max(0, ...vals), step = vmax > 6 ? 2 : vmax > 3 ? 1 : vmax > 1.5 ? 0.5 : vmax > 0.6 ? 0.25 : 0.1, max = Math.max(step * 2, (Math.floor(vmax / step) + 1) * step);
   const L = innerWidth < 700 ? 24 : 12, Rr = 80, x = v => L + (v / max) * (Rr - L);
-  const step = max > 16 ? 4 : max > 8 ? 2 : 1;
   $('pfL').innerHTML = '<div class="pf-h">Corrida pela liderança</div>' + order.map((t,i) => {
     const has = g[t.id] !== undefined; let ch = '';
     if (posPrev && has && pg[t.id] !== undefined) { const d = posPrev[t.id] - i; if (d > 0) ch = `<span class="chg u">${d}</span>`; else if (d < 0) ch = `<span class="chg d">${-d}</span>`; }
     return `<div class="pf-row ${i===0 && has ? 'lead' : ''}">${tlogo(t)}<b>${esc(tname(t).toUpperCase())}${pfMode==='e' ? `<small class="cl">${teams.filter(x => x.engine === t.id).length} equipes</small>` : ''}</b>${ch}</div>`;
   }).join('');
-  const ticks = []; for (let s = 0; s <= max; s += step) ticks.push(s);
-  $('pfR').innerHTML = `<div class="pf-scale">${ticks.map(s => `<span style="left:${x(s)}%">${s === 0 ? 'Líder' : '+' + s + ' pos'}</span>`).join('')}</div>` +
+  const ticks = []; for (let k = 0; k * step <= max + 1e-9; k++) ticks.push(+(k * step).toFixed(2));
+  $('pfR').innerHTML = `<div class="pf-scale">${ticks.map(s => `<span style="left:${x(s)}%">${s === 0 ? 'Líder' : '+' + s.toFixed(step < 0.25 ? 1 : 2) + 's'}</span>`).join('')}</div>` +
     ticks.map(s => `<div class="pf-grid" style="left:${x(s)}%"></div>`).join('') +
     order.map((t,i) => {
       if (g[t.id] === undefined) return `<div class="pf-lane"><span class="nm">${esc(tname(t))}</span></div>`;
       const v = g[t.id], p = pg && pg[t.id] !== undefined ? pg[t.id] : null;
-      const lead = i === 0, delta = p === null ? null : +(v - p).toFixed(2);
+      const lead = i === 0, delta = p === null ? null : +(v - p).toFixed(3);
       const bc = delta === null || lead || delta === 0 ? null : delta < 0 ? 'var(--up)' : 'var(--down)';
       const bar = bc ? `<div class="pf-bar" style="--bc:${bc};left:${x(Math.min(v,p))}%;width:${Math.max(.6, Math.abs(x(v)-x(p)))}%"></div>` : '';
-      const lbl = lead ? `<em class="f">LÍDER · ${ix[t.id].toFixed(2)}</em>` : delta === null || delta === 0 ? `<em>+${v.toFixed(2)}</em>` : `<em class="${delta<0?'u':'d'}">${delta<0?'−':'+'}${Math.abs(delta).toFixed(2)}</em>`;
+      const lbl = lead ? `<em class="f">LÍDER · ${ix[t.id].toFixed(3)}s</em>` : delta === null || delta === 0 ? `<em>+${v.toFixed(3)}s</em>` : `<em class="${delta<0?'u':'d'}">${delta<0?'−':'+'}${Math.abs(delta).toFixed(3)}s</em>`;
       const flip = (!lead && delta !== null && delta < 0) || x(v) > 86;
-      return `<div class="pf-lane"><span class="nm">${esc(tname(t))} · índice ${ix[t.id].toFixed(2)}</span>${bar}<div class="pf-mk ${flip?'flip':''}" style="--c:${esc(t.color)};left:${x(v)}%"><i>${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</i>${lbl}</div></div>`;
+      return `<div class="pf-lane"><span class="nm">${esc(tname(t))} · gap médio ${ix[t.id].toFixed(3)}s · +${v.toFixed(3)}s do líder</span>${bar}<div class="pf-mk ${flip?'flip':''}" style="--c:${esc(t.color)};left:${x(v)}%"><i>${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}</i>${lbl}</div></div>`;
     }).join('');
-  $('pfHint').textContent = rs.length ? 'A posição mostra a distância de cada equipe para a líder do índice. A faixa e o número colorido mostram quanto ela ganhou (verde) ou perdeu (vermelho) em relação à rodada anterior.' : 'O índice aparece depois dos testes da pré-temporada ou da Rodada 1. Ele é calculado sozinho a partir dos resultados.';
+  $('pfHint').textContent = rs.length ? 'A posição mostra a distância, em segundos, de cada equipe para a líder do índice (gap médio). A faixa e o número colorido mostram quanto ela ganhou (verde) ou perdeu (vermelho) em relação à rodada anterior.' : 'O índice aparece depois dos testes da pré-temporada ou da Rodada 1. Ele é calculado sozinho a partir dos resultados.';
   $('pfFormula').innerHTML = PF_TXT[pfMode];
   drawChart();
 }
@@ -2539,11 +2510,11 @@ function drawChart(){
   const svg = $('chSvg'); const W = svg.clientWidth || 700, H = 340, pl = 44, pr = 14, pt = 14, pb = 64;
   const rs = perfRounds(); const all = {}; rs.forEach(n => all[n] = gapsFor(n).ix);
   const vals = rs.flatMap(n => Object.values(all[n]));
-  const lo = Math.max(1, Math.floor(Math.min(...vals, 99))), hi = Math.max(lo + 2, Math.ceil(Math.max(...vals, 0)));
+  const vm = Math.max(0, ...vals), cst = vm > 6 ? 2 : vm > 3 ? 1 : vm > 1.5 ? 0.5 : vm > 0.6 ? 0.25 : 0.1, lo = 0, hi = Math.max(cst * 2, (Math.floor(vm / cst) + 1) * cst);
   const x0 = rs[0] === 0 ? 0 : 1, xs = n => pl + ((n - x0) / Math.max(1, races.length - x0)) * (W - pl - pr);
   const ys = v => pt + ((v - lo) / (hi - lo)) * (H - pt - pb);
   let o = '';
-  if (rs.length) for (let s = lo; s <= hi; s += Math.max(1, Math.round((hi-lo)/6))) o += `<line x1="${pl}" x2="${W-pr}" y1="${ys(s)}" y2="${ys(s)}" stroke="#2b2733"/><text x="${pl-8}" y="${ys(s)+4}" text-anchor="end" fill="#a59fb6" font-size="12">${s}</text>`;
+  if (rs.length) for (let k = 0; k * cst <= hi + 1e-9; k++) { const s = +(k * cst).toFixed(2); o += `<line x1="${pl}" x2="${W-pr}" y1="${ys(s)}" y2="${ys(s)}" stroke="#2b2733"/><text x="${pl-8}" y="${ys(s)+4}" text-anchor="end" fill="#a59fb6" font-size="12">${s.toFixed(cst < 0.25 ? 1 : 2)}s</text>`; }
   if (x0 === 0) o += `<text x="${xs(0)}" y="${H-pb+18}" text-anchor="middle" fill="#a59fb6" font-size="12">PST</text>`;
   races.forEach(r => { o += `<text x="${xs(r.round)}" y="${H-pb+18}" text-anchor="middle" fill="#a59fb6" font-size="12">R${r.round}</text><svg x="${xs(r.round)-9}" y="${H-pb+26}" width="18" height="12" viewBox="0 0 30 20" preserveAspectRatio="none">${FL[r.cc]||''}</svg>`; });
   ENT().forEach(t => {
@@ -2696,7 +2667,7 @@ function autoNewsAll(){
       const enm = id => (engines().find(x => x.id === id) || {}).name || id;
       add('forcas', 'perf-' + n, { o: ord(r, 15), date: r.date, tag: 'Team Performance', vis: { t: rk.slice(0, 3), k: 'TOP' },
         title: !prk.length ? `Ordem de forças: ${tname(team(rk[0]))} sai da R${n} como a equipe mais forte` : prk[0] !== rk[0] ? `Ordem de forças: ${tname(team(rk[0]))} assume o topo após a R${n}` : `Ordem de forças: ${tname(team(rk[0]))} segue como a referência do grid`,
-        text: `O índice de Team Performance, que combina a média de chegada dos pilotos nas corridas com a posição deles no campeonato, coloca a ${team(rk[0]).name} como a equipe mais forte depois da Rodada ${n} (índice ${ix[rk[0]].toFixed(2)}; quanto menor, melhor).${mv.length ? `\n\nQuem mais se mexeu: ${mv.map(x => `${tname(team(x.t))} ${x.n > 0 ? 'subiu' : 'caiu'} ${Math.abs(x.n)} ${Math.abs(x.n) > 1 ? 'posições' : 'posição'}`).join('; ')}.` : ''}${ek.length ? `\n\nEntre os motores, ${enm(ek[0])} aparece como a unidade de potência mais competitiva até aqui.` : ''}\n\nTop 5 da ordem de forças:\n${rk.slice(0, 5).map((t, i) => `${posW(i + 1)} ${tname(team(t))} · ${ix[t].toFixed(2)}`).join('\n')}\n\nO gráfico completo, etapa por etapa, está na aba Team Performance.` });
+        text: `O índice de Team Performance, que mede o gap médio em segundos da volta mais rápida de cada equipe para a equipe mais rápida de cada sessão, coloca a ${team(rk[0]).name} como a equipe mais forte depois da Rodada ${n} (gap médio de ${ix[rk[0]].toFixed(3)}s; quanto menor, melhor).${mv.length ? `\n\nQuem mais se mexeu: ${mv.map(x => `${tname(team(x.t))} ${x.n > 0 ? 'subiu' : 'caiu'} ${Math.abs(x.n)} ${Math.abs(x.n) > 1 ? 'posições' : 'posição'}`).join('; ')}.` : ''}${ek.length ? `\n\nEntre os motores, ${enm(ek[0])} aparece como a unidade de potência mais competitiva até aqui.` : ''}\n\nTop 5 da ordem de forças:\n${rk.slice(0, 5).map((t, i) => `${posW(i + 1)} ${tname(team(t))} · ${ix[t].toFixed(3)}s`).join('\n')}\n\nO gráfico completo, etapa por etapa, está na aba Team Performance.` });
     }
   });
 
@@ -3939,7 +3910,7 @@ function pvSnap(){
     o.drx[d.id] = { avgF: av(fins), avgG: av(grids), best: fins.length ? Math.min(...fins) : null, top: (sx.C[d.id] || {}).top || 0, gap: dd && dd.p > 1 && leadPts > 0 ? leadPts - dd.pts : null }; });
   o.h2h = {}; teams.forEach(t => { const tit = (t.drivers || []).filter(d => d.role !== 'R'); if (tit.length < 2) return; const [x, y] = tit; o.h2h[t.id] = { a: x.id, b: y.id, race: h2h(x.id, y.id, 'race'), quali: h2h(x.id, y.id, 'quali') }; });
   const rk = (ix, low = true) => { const ids = Object.keys(ix).sort((p, q) => low ? ix[p] - ix[q] : ix[q] - ix[p]), best = ids.length ? ix[ids[0]] : 0, r = {}; ids.forEach((id, i) => r[id] = { p: i + 1, g: +Math.abs(ix[id] - best).toFixed(2) }); return r; };
-  o.perfR = rk(o.perf); o.engR = rk(o.eng); o.pace = done.length ? paceRanks(99) : {}; Object.keys(o.pace).forEach(k => o.pace[k] = +o.pace[k].toFixed(2)); o.paceR = rk(o.pace);
+  o.perfR = rk(o.perf); o.engR = rk(o.eng); o.pace = {}; Object.keys(o.pace).forEach(k => o.pace[k] = +o.pace[k].toFixed(2)); o.paceR = rk(o.pace);
   o.tRate = {}; teams.forEach(t => { const v = (t.drivers || []).filter(d => d.role !== 'R').map(d => (o.fan[d.id] || {}).o).filter(x => x != null); if (v.length) o.tRate[t.id] = Math.round(v.reduce((p, q) => p + q, 0) / v.length); });
   o.fanR = {}; Object.keys(o.fan).filter(id => (byId[id] || {}).role !== 'R').sort((p, q) => o.fan[q].o - o.fan[p].o).forEach((id, i) => o.fanR[id] = i + 1);
   o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
@@ -3986,9 +3957,8 @@ function pvDiff(key, A, B){
   if (nr.length) gI.push(`Gráfico do campeonato, Team Performance e o gráfico das equipes ganham a etapa <b>${nr.map(r => 'R' + r).join(', ')}</b>.`);
   if (gone.length) gI.push(`<span class="pv-dn">A etapa ${gone.map(r => 'R' + r).join(', ')} sai dos gráficos.</span>`);
   const tN = id => `<b>${esc(B.tn[id] || A.tn[id] || id)}</b>`, eN = id => { const en = engines().find(x => x.id === id); return `<b>${esc(en ? en.name : id)}</b>`; };
-  const rkI = (a, b, nm, label, ia, ib) => Object.keys({ ...a, ...b }).filter(id => JSON.stringify(a[id]) !== JSON.stringify(b[id]) || ia[id] !== ib[id]).sort((x, y) => ((b[y] || {}).p ? 0 : 1) - ((b[x] || {}).p ? 0 : 1) || ((b[x] || {}).p || 99) - ((b[y] || {}).p || 99)).map(id => `${label} · ${nm(id)}: índice ${arr(ia[id], ib[id], true)} · ${posTx((a[id] || {}).p, (b[id] || {}).p)}${(a[id] || {}).g !== (b[id] || {}).g && (b[id] || {}).g != null ? ` · diferença para o 1º ${(a[id] || {}).g ?? '—'} → <b>${b[id].g}</b> <span class="mute">(menor é melhor)</span>` : ''}`);
+  const rkI = (a, b, nm, label, ia, ib) => Object.keys({ ...a, ...b }).filter(id => JSON.stringify(a[id]) !== JSON.stringify(b[id]) || ia[id] !== ib[id]).sort((x, y) => ((b[y] || {}).p ? 0 : 1) - ((b[x] || {}).p ? 0 : 1) || ((b[x] || {}).p || 99) - ((b[y] || {}).p || 99)).map(id => `${label} · ${nm(id)}: gap médio ${arr(ia[id], ib[id], true)}s · ${posTx((a[id] || {}).p, (b[id] || {}).p)}${(a[id] || {}).g !== (b[id] || {}).g && (b[id] || {}).g != null ? ` · diferença para o 1º ${(a[id] || {}).g ?? '—'} → <b>${b[id].g}s</b> <span class="mute">(menor é melhor)</span>` : ''}`);
   gI.push(...rkI(A.perfR, B.perfR, tN, 'Team Performance', A.perf, B.perf), ...rkI(A.engR, B.engR, eN, 'Engine Performance', A.eng, B.eng));
-  Object.keys({ ...A.pace, ...B.pace }).forEach(id => { if (A.pace[id] !== B.pace[id]) gI.push(`Ritmo puro (volta mais rápida entre as equipes) · ${tN(id)}: ${arr(A.pace[id], B.pace[id], true)} · ${posTx((A.paceR[id] || {}).p, (B.paceR[id] || {}).p)}`); });
   sec('Gráficos e Team Performance', gI, 'Classificação, Performance, páginas das equipes');
   // fantasy
   const fI = []; if (A.fk !== B.fk && B.fk != null) fI.push(`Novas cartas da etapa <b>${B.fk === '0' ? 'pré-temporada' : 'após R' + esc(B.fk)}</b> aparecem no FRB Fantasy.`);
