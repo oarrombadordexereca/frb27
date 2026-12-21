@@ -2679,6 +2679,58 @@ function autoNewsAll(){
         title: pick(rr, [`${dN(w)} é o mais rápido no ${evNm(e)}`, `${dN(w)} lidera o ${evNm(e)} com a ${tN(w)}`]),
         text: `${dN(w)} terminou o ${String(e.round).toLowerCase()} dos testes de pré-temporada no topo da tabela de tempos, no ${e.circuit}${g ? `, ${g}s à frente de ${dN(rows[1].d)}` : ''}. ${rows.length} pilotos foram à pista na sessão.${dup ? `\n\nA ${tname(dup)} chamou atenção ao colocar os dois carros entre os três primeiros.` : ''}\n\nMais rápidos do dia:\n${top(rows, 5)}\n\nOs tempos de pré-temporada não valem pontos, mas já dão as primeiras pistas da ordem de forças de 2027.` });
     }
+    // análises do dia de testes (saem no dia seguinte): voltas, motores, equipes, duelos e diferenças
+    if ((S.test || []).length && S.test[0].d && dnum(e.date)) {
+      const rows = S.test, tm = timing(rows), dA = addDays(e.date, 1), day = String(e.round).toLowerCase(), r3 = rngOf('ta' + e.key);
+      const fx = v => v.toFixed(3).replace(/^0\./, '0.');
+      const L = rows.map((x, i) => { const p = pT(tm[i].t); return { d: x.d, i, laps: +x.laps || 0, v: p && !p.rel ? p.v : null }; }).filter(x => x.d);
+      const lead = L[0] && L[0].v, timed = L.filter(x => x.v != null && lead != null && x.v - lead < 8);
+      const totLaps = L.reduce((a, x) => a + x.laps, 0);
+      // 1. quilometragem
+      const byLaps = L.filter(x => x.laps).sort((a, b) => b.laps - a.laps || a.i - b.i);
+      if (byLaps.length >= 5) {
+        const m = byLaps[0], tl = {}; L.forEach(x => { const t = tOf(x.d); if (t && t.id) tl[t.id] = (tl[t.id] || 0) + x.laps; });
+        const tt = Object.keys(tl).sort((a, b) => tl[b] - tl[a]), fastBusy = L.slice(0, 10).filter(x => x.laps >= 45);
+        add('pilotos', e.key + '-tlaps', { o: ord(e, 15), date: dA, tag: 'Pré-temporada', vis: { d: [m.d], k: m.laps + ' V' },
+          title: pick(r3, [`${dN(m.d)} é o maratonista do ${day} de testes, com ${m.laps} voltas`, `Ninguém andou mais que ${dN(m.d)}: ${m.laps} voltas no ${day} de testes`]),
+          text: `${dN(m.d)} (${tN(m.d)}) foi quem mais acumulou quilometragem no ${day} de testes ${inC(e)}: ${m.laps} voltas no ${e.circuit}${m.i ? `, terminando em ${m.i + 1}º na tabela de tempos` : ', e ainda terminou no topo da tabela de tempos'}. Somados, os ${L.length} pilotos completaram ${totLaps} voltas na sessão.\n\nQuem mais andou:\n${byLaps.slice(0, 5).map((x, i) => `${posW(i + 1)} ${dN(x.d)} (${tN(x.d)}): ${x.laps} voltas`).join('\n')}\n\nEntre as equipes, a ${tname(team(tt[0]))} foi a que mais rodou, com ${tl[tt[0]]} voltas somando todos os seus pilotos${tt[1] ? `, seguida pela ${tname(team(tt[1]))} (${tl[tt[1]]})` : ''}.${fastBusy.length ? `\n\nRápidos e regulares: ${listPt(fastBusy.map(x => `${dN(x.d)} (${x.laps})`))} ${fastBusy.length > 1 ? 'ficaram' : 'ficou'} no top 10 e ${fastBusy.length > 1 ? 'passaram' : 'passou'} das 45 voltas.` : ''}` });
+      }
+      // 2. motores
+      const ens = engines(), eg = {};
+      timed.forEach(x => { const t = tOf(x.d), en = t && t.engine; if (!en) return; (eg[en] = eg[en] || []).push(x); });
+      const eIds = Object.keys(eg).filter(k => eg[k].length >= 2), eName = k => (ens.find(x => x.id === k) || {}).name || k;
+      if (eIds.length >= 2) {
+        const avg3 = k => { const a = eg[k].slice(0, 3); return a.reduce((s, x) => s + x.v, 0) / a.length; };
+        const er = eIds.slice().sort((a, b) => avg3(a) - avg3(b)), top10 = k => eg[k].filter(x => x.i < 10).length, b = er[0];
+        add('forcas', e.key + '-teng', { o: ord(e, 14), date: dA, tag: 'Motores', vis: { t: [...new Set(eg[b].slice(0, 4).map(x => tOf(x.d).id))], k: 'MOTOR' },
+          title: pick(r3, [`Motor ${eName(b)} sai na frente no ${day} de testes`, `${eName(b)} tem o motor mais rápido do ${day} de testes ${inC(e)}`]),
+          text: `Na média dos três melhores tempos de cada fornecedor, o motor ${eName(b)} foi o mais rápido do ${day} de testes ${inC(e)}, com ${fT(avg3(b))}. ${top10(b)} dos 10 primeiros da tabela usam essa unidade de potência.\n\nMédia dos 3 melhores por motor:\n${er.map((k, i) => `${posW(i + 1)} ${eName(k)}: ${fT(avg3(k))}${i ? ` (+${fx(avg3(k) - avg3(b))})` : ''} · melhor: ${dN(eg[k][0].d)} (${tN(eg[k][0].d)})`).join('\n')}\n\nNo top 10:\n${er.map(k => `${eName(k)}: ${top10(k)} ${top10(k) === 1 ? 'piloto' : 'pilotos'}`).join('\n')}\n\nA comparação usa só os tempos do teste e ainda não leva em conta programas diferentes de combustível e pneus.` });
+      }
+      // 3. equipes: média da dupla mais rápida
+      const tg = {}; timed.forEach(x => { const t = tOf(x.d); if (t && t.id) (tg[t.id] = tg[t.id] || []).push(x); });
+      const tIds = Object.keys(tg).filter(k => tg[k].length >= 2), av2 = k => (tg[k][0].v + tg[k][1].v) / 2;
+      if (tIds.length >= 3) {
+        const tr = tIds.sort((a, b) => av2(a) - av2(b)), w = tr[0], wt = team(w);
+        add('forcas', e.key + '-tteam', { o: ord(e, 13), date: dA, tag: 'Equipes', vis: { d: tg[w].slice(0, 2).map(x => x.d), k: 'DUPLA' },
+          title: pick(r3, [`${tname(wt)} tem a dupla mais rápida do ${day} de testes`, `Força em dobro: ${tname(wt)} lidera a média por equipe ${inC(e)}`]),
+          text: `Somando os dois pilotos mais rápidos de cada equipe, a ${tname(wt)} foi quem andou mais forte no ${day} de testes ${inC(e)}: ${dN(tg[w][0].d)} (${fT(tg[w][0].v)}) e ${dN(tg[w][1].d)} (${fT(tg[w][1].v)}) deram à equipe uma média de ${fT(av2(w))}.\n\nMédia da dupla mais rápida:\n${tr.slice(0, 6).map((k, i) => `${posW(i + 1)} ${tname(team(k))}: ${fT(av2(k))}${i ? ` (+${fx(av2(k) - av2(w))})` : ''}`).join('\n')}${tr.length > 6 ? `\n\nAs outras ${tr.length - 6} equipes ficaram a mais de ${fx(av2(tr[6]) - av2(w))}s da ${tname(wt)}.` : ''}` });
+      }
+      // 4. duelos entre companheiros
+      const du = tIds.map(k => ({ k, a: tg[k][0], b: tg[k][1], g: tg[k][1].v - tg[k][0].v })).sort((a, b) => a.g - b.g);
+      if (du.length >= 3) {
+        const c = du[0], f = du[du.length - 1];
+        add('pilotos', e.key + '-tduel', { o: ord(e, 12), date: dA, tag: 'Duelos', vis: { d: [c.a.d, c.b.d], k: '+' + fx(c.g).replace('.', ',') },
+          title: pick(r3, [`Duelo apertado na ${tname(team(c.k))}: ${dN(c.a.d)} e ${dN(c.b.d)} separados por ${fx(c.g)}s`, `${fx(c.g)}s: ${dN(c.a.d)} e ${dN(c.b.d)} fazem o duelo interno mais equilibrado do ${day} de testes`]),
+          text: `O duelo entre companheiros de equipe mais equilibrado do ${day} de testes ${inC(e)} foi na ${tname(team(c.k))}: ${dN(c.a.d)} fez ${fT(c.a.v)}, e ${dN(c.b.d)} ficou só ${fx(c.g)}s atrás.\n\nDuelos mais equilibrados:\n${du.slice(0, 4).map(x => `${tname(team(x.k))}: ${dN(x.a.d)} ${fx(x.g)}s à frente de ${dN(x.b.d)}`).join('\n')}\n\nNa outra ponta, a maior diferença interna foi na ${tname(team(f.k))}, onde ${dN(f.a.d)} ficou ${fx(f.g)}s à frente de ${dN(f.b.d)}.` });
+      }
+      // 5. diferenças no grid
+      if (timed.length >= 10) {
+        const t10 = timed[9].v - lead, in05 = timed.filter(x => x.v - lead <= 0.5).length, in1 = timed.filter(x => x.v - lead <= 1).length, last = timed[timed.length - 1];
+        add('sessao', e.key + '-tgap', { o: ord(e, 11), date: dA, tag: 'Pré-temporada', vis: { d: timed.slice(0, 3).map(x => x.d), k: fx(t10).replace('.', ',') + 's' },
+          title: pick(r3, [`Grid embolado: ${in1} pilotos a menos de 1s do mais rápido no ${day} de testes`, `Top 10 separado por apenas ${fx(t10)}s no ${day} de testes ${inC(e)}`]),
+          text: `A tabela de tempos do ${day} de testes ${inC(e)} mostrou um grid apertado. Do 1º ao 10º, a diferença foi de ${fx(t10)}s, e ${in05} pilotos ficaram a menos de meio segundo de ${dN(timed[0].d)}, o mais rápido do dia.\n\n${in1} dos ${timed.length} pilotos com tempo válido ficaram a menos de 1s da ponta. Entre o 1º e o ${timed.length}º colocado, a diferença foi de ${fx(last.v - lead)}s.\n\nDo 6º ao 10º:\n${timed.slice(5, 10).map(x => `${posW(x.i + 1)} ${dN(x.d)} (${tN(x.d)}) +${fx(x.v - lead)}`).join('\n')}` });
+      }
+    }
     // treinos livres (uma notícia por etapa, que vai crescendo a cada treino)
     const fps = ['fp1', 'fp2', 'fp3'].filter(s => (S[s] || []).length && S[s][0].d);
     if (fps.length) {
@@ -2912,7 +2964,7 @@ function autoNewsAll(){
   return out.filter(n => !AN_RETIRED.has(n.id));
 }
 /* notícias automáticas aposentadas (substituídas por outras, a pedido da liga) */
-const AN_RETIRED = new Set(['auto-fan-0', 'auto-perf-0', 'auto-arr-t1']);
+const AN_RETIRED = new Set(['auto-fan-0', 'auto-perf-0', 'auto-arr-t1', 'auto-nv-jogo']);
 let AUTO_NEWS = [];
 const anCfg = () => ST.newsAuto || {};
 function autoNewsVisible(){
