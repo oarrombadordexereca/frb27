@@ -6,7 +6,8 @@ então quem copia é o Claude, uma vez por dia. Este script:
   1. baixa todos os blocos da tabela `league` do Supabase (só leitura, chave pública);
   2. troca os links de imagens do Supabase Storage por `assets/sb/<arquivo>`;
   3. baixa as imagens para OUT/img/ (para publicar no artefato as que faltarem);
-  4. grava OUT/<chave>.json com o conteúdo de cada bloco e OUT/manifest.json.
+  4. grava OUT/<chave>.json com o conteúdo de cada bloco e OUT/manifest.json
+     (claudeSeen[<chave>] = `at` em ms da última edição do Claude já importada na Vercel).
 
 Uso: python3 -I tools/sync-claude.py OUT_DIR
 """
@@ -24,7 +25,7 @@ out = sys.argv[1]
 os.makedirs(os.path.join(out, 'img'), exist_ok=True)
 req = urllib.request.Request(URL + '/rest/v1/league?select=key,data,at', headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY})
 rows = json.load(urllib.request.urlopen(req, timeout=60))
-manifest = {'keys': {}, 'images': []}
+manifest = {'keys': {}, 'images': [], 'claudeSeen': next((r['data'] for r in rows if r['key'] == 'claudeSeen'), {})}
 imgs = set()
 for r in rows:
     if r['key'] not in SITE_KEYS:

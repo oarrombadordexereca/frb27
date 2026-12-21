@@ -3016,7 +3016,7 @@ async function discordSync(list){
     if (first) vis.forEach(n => ids[n.id] = ids[n.id] || now - 1);  // na estreia, as notícias antigas contam como já enviadas
     (j.sent || []).forEach(id => ids[id] = now);
     if (!(j.sent || []).length && !first) return;
-    await save('newsSent', { ids: Object.fromEntries(Object.entries(ids).sort((a, b) => b[1] - a[1]).slice(0, 300)) });
+    await save('newsSent', { ids: Object.fromEntries(Object.entries(ids).sort((a, b) => b[1] - a[1]).slice(0, 300)) }, { force: true });
   } catch (e) { dcState = 'erro: ' + (e && e.message || e); }
   finally { dcBusy = false; }
 }
@@ -3944,16 +3944,74 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && YT
 function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
 
 /* ================= database & uploads ================= */
-let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {};
+let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
 const setStat = (ok, tx) => { $('admStat').classList.toggle('ok', ok); $('admStatTx').textContent = tx; };
 setStat(false, 'Sem conexão com o banco de dados do site: o que você salvar fica só neste navegador. Use a aba Exportar para gerar o data.js.');
 const friendly = e => { const m = String(e && e.message || e || ''); return /row-level|permission|not authorized|jwt/i.test(m) ? 'esta conta não tem permissão de administrador' : m || 'erro desconhecido'; };
-async function save(key, value){
+/* ---- nunca gravar por cima: cada salvamento lê de novo o que está no banco e junta as mudanças ----
+   base = como o bloco estava quando a edição começou; mine = o que está sendo salvo; theirs = o que está no banco agora.
+   Só o que mudou de verdade em mine entra; o resto fica como está no banco. Se os dois lados mudaram o mesmo ponto, é conflito. */
+const canon = v => Array.isArray(v) ? v.map(x => x === undefined ? null : canon(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, canon(v[k])])) : v;
+const eqv = (a, b) => a === b || JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const idList = v => Array.isArray(v) && v.every(x => isObj(x) && x.id) && new Set(v.map(x => x.id)).size === v.length;
+function merge3(b, m, t, conf, path = ''){
+  if (eqv(m, t) || eqv(t, b)) return m;
+  if (eqv(m, b)) return t;
+  if (isObj(m) && isObj(t)) {
+    const o = {}, B = isObj(b) ? b : {};
+    new Set([...Object.keys(t), ...Object.keys(m)]).forEach(k => { const v = merge3(B[k], m[k], t[k], conf, path ? path + '.' + k : k); if (v !== undefined) o[k] = v; });
+    return o;
+  }
+  if (idList(m) && idList(t) && (b == null || idList(b))) {
+    const map = L => new Map((L || []).map(x => [x.id, x])), B = map(b), M = map(m), T = map(t);
+    const common = L => L.filter(x => B.has(x.id) && M.has(x.id) && T.has(x.id)).map(x => x.id).join('|');
+    const [first, second] = common(m) === common(b || []) ? [t, m] : [m, t], out = [];
+    new Set([...first, ...second].map(x => x.id)).forEach(id => {
+      const x = B.get(id), y = M.get(id), z = T.get(id);
+      if (y && z) out.push(merge3(x, y, z, conf, path + '[' + id + ']'));
+      else if (!x || !eqv(y || z, x)) out.push(y || z);  // item novo, ou apagado de um lado mas editado do outro: fica
+    });
+    return out;
+  }
+  conf.push(path || 'tudo'); return m;
+}
+const baseNow = key => ({ v: clone(ST[key] !== undefined ? ST[key] : DBD[key]), raw: clone(DBD[key]) });
+let BASES = {};  // estado de cada bloco quando a aba do painel foi aberta
+const CONF_OK = {};  // conflito já avisado: salvar de novo sobre a mesma versão do banco fica com a do painel
+function mergeSave(key, value, theirs, base, force){
+  if (theirs === undefined || (base.raw !== undefined && eqv(theirs, base.raw))) return { out: value, merged: false };
+  const conf = [], out = merge3(base.v, value, theirs, conf);
+  if (conf.length && !force) { const e = new Error(`${SYNC_NAME[key] || key} mudou em outro lugar (outra aba, outro aparelho ou outro admin) no mesmo ponto que você editou. Nada foi gravado`); e.conflict = true; throw e; }
+  return { out, merged: !eqv(out, value) };
+}
+async function save(key, value, opt = {}){
   if (key === 'teams') await autoFreeze(true);
-  if (BACK === 'claude') { const at = Date.now(); await db.doc('league/' + key).set({ data: value, at, src: 'claude' }); DBD[key] = value; CL_EDIT[key] = at; }
-  else if (BACK === 'supa') { const { error } = await sb.from('league').upsert({ key, data: value, at: new Date().toISOString() }); if (error) throw new Error(friendly(error)); DBD[key] = value; }
+  const base = opt.base || baseNow(key); let res = { out: value, merged: false };
+  const run = (theirs, sig) => { try { return mergeSave(key, value, theirs, base, opt.force === true || (sig && opt.force === sig)); } catch (e) { e.sig = sig; throw e; } };
+  if (BACK === 'claude') {
+    res = run(DBD[key], 'c' + JSON.stringify(canon(DBD[key] ?? null)));
+    const at = Date.now(), from = CL_EDIT[key] ? CL_BASE[key] : (DBD[key] !== undefined ? DBD[key] : ST[key]);
+    await db.doc('league/' + key).set({ data: res.out, at, src: 'claude', ...(from !== undefined ? { base: from } : {}) });
+    DBD[key] = res.out; CL_EDIT[key] = at; CL_BASE[key] = from;
+  }
+  else if (BACK === 'supa') {
+    let ok = false;
+    for (let i = 0; i < 4 && !ok; i++) {
+      const { data: rows, error } = await sb.from('league').select('data,at').eq('key', key); if (error) throw new Error(friendly(error));
+      const row = (rows || [])[0], at = new Date().toISOString();
+      if (!row) { const { error: e2 } = await sb.from('league').insert({ key, data: value, at }); if (!e2) ok = true; else if (e2.code !== '23505') throw new Error(friendly(e2)); continue; }
+      res = run(row.data, row.at);
+      // só grava se ninguém salvou entre a leitura e agora
+      const { data: done, error: e3 } = await sb.from('league').update({ data: res.out, at }).eq('key', key).eq('at', row.at).select('key'); if (e3) throw new Error(friendly(e3));
+      ok = !!(done && done.length);
+    }
+    if (!ok) throw new Error('o banco não aceitou a gravação (outra pessoa salvando agora, ou esta conta sem permissão). Tente de novo');
+    DBD[key] = res.out;
+  }
   else { LOCAL[key] = value; try { localStorage.setItem('frb-local5', JSON.stringify(LOCAL)); } catch (e) { throw new Error('o navegador não tem espaço para guardar (imagens grandes?)'); } }
-  applyState(); renderAll();
+  applyState(); renderAll(); BASES[key] = baseNow(key);
+  return res;
 }
 /* Congela no banco os resultados antigos que ainda não têm o snap (piloto e equipe da sessão).
    Só no site da Vercel e só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
@@ -4051,8 +4109,8 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
       db = d; BACK = 'claude';
       setStat(true, 'Você está editando no site do Claude: o que salvar aparece aqui na hora. Para levar as mudanças ao site da Vercel, use a aba Enviar para a Vercel.');
       db.collection('league').onSnapshot(snap => {
-        const n = {}, ce = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) { n[s.id] = v.data; if (v.src === 'claude') ce[s.id] = v.at || 0; } });
-        DBD = n; CL_EDIT = ce; applyState(); renderAll();
+        const n = {}, ce = {}, cb = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) { n[s.id] = v.data; if (v.src === 'claude') { ce[s.id] = v.at || 0; cb[s.id] = v.base; } } });
+        DBD = n; CL_EDIT = ce; CL_BASE = cb; applyState(); renderAll();
       }, () => {});
       try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
       return;
@@ -4075,8 +4133,14 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m) => { if (PV_KEYS.has(key) && !(await pvGate(key, val))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; } try { msg(m, true, 'Salvando…'); await save(key, val); draftDone(key); msg(m, true, BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.'); return true; } catch (e) { msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.'); return false; } };
-const newBox = () => { const box = $('admBox'); const nb = box.cloneNode(false); box.replaceWith(nb); return nb; };
+const doSave = async (key, val, m, base) => {
+  base = base || BASES[key];
+  if (PV_KEYS.has(key) && !(await pvGate(key, val))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; }
+  try { msg(m, true, 'Salvando…'); const r = await save(key, val, { base, force: CONF_OK[key] }); delete CONF_OK[key]; draftDone(key);
+    msg(m, true, (BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.') + (r.merged ? ' Juntei com mudanças feitas em outro lugar, sem apagar nenhuma.' : '')); return true; }
+  catch (e) { if (e && e.conflict) CONF_OK[key] = e.sig; msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.' + (e && e.conflict ? ' Recarregue a página para ver a versão do site, ou clique em Salvar de novo para ficar com a sua.' : '')); return false; }
+};
+const newBox = () => { SYNC_KEYS.forEach(k => BASES[k] = baseNow(k)); const box = $('admBox'); const nb = box.cloneNode(false); box.replaceWith(nb); return nb; };
 const evLabel = e => `${e.kind==='test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`;
 
 /* --- prévia: antes de publicar, mostra o que vai mudar no site (classificação, estatísticas, gráficos, Fantasy, notícias...) --- */
@@ -4228,8 +4292,9 @@ function admRes(){
   const stored = (((R[RE.ev]||{}).sessions||{})[RE.ss]) || [];
   const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
   RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl }; draftSave(); };
+  const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -4239,7 +4304,7 @@ function admRes(){
       <div><div class="order ${isRace ? 'm-race' : isPrac ? 'm-prac' : 'm-q'}" id="reOrder"></div>
         ${RE.ss==='race'?`<label class="fld" style="margin-top:12px">Volta mais rápida (automático pela melhor volta, ou escolha)<select id="reFl"></select></label>`:''}</div>
     </div>
-    ${rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
+    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
@@ -4259,6 +4324,7 @@ function admRes(){
   if ($('reFl')) $('reFl').addEventListener('change', ev => { RE.fl = ev.target.value; touch(); });
   $('reEv').addEventListener('change', ev => { RE.ev = ev.target.value; RE.ss = sessFor(events.find(x => x.key===RE.ev))[0]; admRes(); });
   $('reSess').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; RE.ss = b.dataset.s; admRes(); });
+  if ($('reSite')) $('reSite').addEventListener('click', () => { delete DRAFT.res[rk]; draftSave(); admRes(); });
   $('reClear').addEventListener('click', () => { RE.rows = []; touch(); drawPool(); drawOrder(); });
   $('reSave').addEventListener('click', async () => {
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
@@ -4271,11 +4337,33 @@ function admRes(){
   });
 }
 
+/* --- rascunhos de Equipes, Links, Patrocínios e Mídia: guardam de qual versão partiram ---
+   Sem edição, o painel sempre abre com o que está no site. Com edição e o site mais novo, junta os dois. */
+let SB = {}, stNote = '';
+function openDraft(key, cur, make, norm = clone){
+  stNote = '';
+  if (cur && !SB[key]) cur = null;
+  if (cur && DBD[key] !== undefined && !eqv(DBD[key], SB[key].raw)) {
+    const mine = norm(cur);
+    if (eqv(mine, SB[key].v)) cur = null;
+    else { cur = clone(merge3(SB[key].v, mine, DBD[key], [])); SB[key] = { v: clone(DBD[key]), raw: clone(DBD[key]) }; SB[key].joined = true; }
+  }
+  if (!cur) { cur = make(); SB[key] = { v: norm(cur), raw: clone(DBD[key]) }; }
+  if (SB[key].joined) stNote = '<div class="draft-note">O site mudou depois deste rascunho. Juntei as duas versões: confira antes de salvar.</div>';
+  return cur;
+}
+const showNote = box => { const h = stNote && box.querySelector('h3'); if (h) h.insertAdjacentHTML('afterend', stNote); stNote = ''; };
+/* depois de salvar: volta a mostrar o que está no site, mantendo a mensagem */
+const reopen = (tab, msgId) => { const tx = $(msgId) ? $(msgId).textContent : ''; draftSave(); if (admTab === tab) { ADM[tab](); if ($(msgId)) msg($(msgId), true, tx); } };
+
 /* --- teams & drivers editor --- */
+const teOut = L => { const out = clone(L); out.forEach(t => { t.drivers = (t.drivers||[]).filter(d => (d.name||'').trim() || (d.nick||'').trim()).map(d => ({...d, name: (d.name||'').trim() || d.nick.trim(), nick: (d.nick||'').trim()})); if (!t.short) t.short = t.name;
+  t.staff = (t.staff||[]).filter(x => (x.name||'').trim() || (x.nick||'').trim()).map(x => ({...x, name: (x.name||'').trim() || x.nick.trim().replace(/^@/,''), nick: (x.nick||'').trim().replace(/^@/,'')}));
+  t.staff = staffRaw(t); t.ceo = staffNames(t, 'ceo'); t.chief = staffNames(t, 'chief'); }); return out; };
 let TE = null;
 function admTeams(){
   const box = newBox();
-  if (!TE) { TE = clone(teams); TE.forEach(t => { t.staff = staffRaw(t).map(x => ({...x, id: x.id || uid('s'), nick: x.nick || '', photo: x.photo || ''})); }); }
+  TE = openDraft('teams', TE, () => { const L = clone(teams); L.forEach(t => { t.staff = staffRaw(t).map(x => ({...x, id: x.id || uid('s'), nick: x.nick || '', photo: x.photo || ''})); }); return L; }, teOut);
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
@@ -4339,10 +4427,7 @@ function admTeams(){
       for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
       if (bad.length) msg($('teMsg'), false, 'Sem foto do Roblox para: ' + bad.join(', ') + '. Salvando o resto…');
     }
-    const out = clone(TE); out.forEach(t => { t.drivers = (t.drivers||[]).filter(d => (d.name||'').trim() || (d.nick||'').trim()).map(d => ({...d, name: (d.name||'').trim() || d.nick.trim(), nick: (d.nick||'').trim()})); if (!t.short) t.short = t.name;
-      t.staff = (t.staff||[]).filter(x => (x.name||'').trim() || (x.nick||'').trim()).map(x => ({...x, name: (x.name||'').trim() || x.nick.trim().replace(/^@/,''), nick: (x.nick||'').trim().replace(/^@/,'')}));
-      t.staff = staffRaw(t); t.ceo = staffNames(t, 'ceo'); t.chief = staffNames(t, 'chief'); });
-    if (await doSave('teams', out, $('teMsg'))) TE = null;
+    if (await doSave('teams', teOut(TE), $('teMsg'), SB.teams)) { TE = null; reopen('teams', 'teMsg'); }
   });
 }
 
@@ -4461,7 +4546,7 @@ function admDates(){
 let LE = null;
 function admLinks(){
   const box = newBox();
-  if (!LE) LE = clone(ST.links || []);
+  LE = openDraft('links', LE, () => clone(ST.links || []));
   const draw = () => {
     box.innerHTML = `<h3>Links oficiais</h3><p class="d">Os links da aba Links do site. Use endereços completos começando com https://. O primeiro link aparece em destaque.</p>
       <div class="lk-ed" id="leList">${LE.map((l,i) => `<div class="lk-row" data-i="${i}" style="--k:${(LK_KIND[l.kind]||LK_KIND.link)[1]}">
@@ -4486,7 +4571,7 @@ function admLinks(){
     if (b.id === 'leSave') {
       const bad = LE.find(l => l.url && !safeUrl(l.url));
       if (bad) { msg($('leMsg'), false, 'Um dos endereços não começa com https:// ou tem espaços.'); return; }
-      const ok = await doSave('links', LE.filter(l => l.url), $('leMsg')); if (ok) LE = null; return;
+      if (await doSave('links', LE.filter(l => l.url), $('leMsg'), SB.links)) { LE = null; reopen('links', 'leMsg'); } return;
     }
     const r = b.closest('.lk-row'); if (!r) return; const i = +r.dataset.i, m = b.dataset.m;
     if (m==='up' && i>0) [LE[i-1],LE[i]] = [LE[i],LE[i-1]]; if (m==='down' && i<LE.length-1) [LE[i+1],LE[i]] = [LE[i],LE[i+1]]; if (m==='rm') LE.splice(i,1); draw();
@@ -4494,10 +4579,12 @@ function admLinks(){
 }
 
 /* --- patrocínios editor --- */
+const seOut = S => { const out = clone(S); out.tiers = (out.tiers || []).map(t => ({ ...t, items: (t.items || []).filter(p => p.name || p.logo) })).filter(t => t.name || t.items.length);
+  if (!out.title || (!out.title.name && !out.title.logo)) out.title = null; return out; };
 let SE = null;
 function admSpons(){
   const box = newBox();
-  if (!SE) SE = clone(ST.sponsors || { titleLabel: 'Patrocinador master', title: null, tiers: [] });
+  SE = openDraft('sponsors', SE, () => clone(ST.sponsors || { titleLabel: 'Patrocinador master', title: null, tiers: [] }), seOut);
   if (!SE.title) SE.title = { id: uid('s'), name: '', logo: '', url: '' };
   const lgBox = (p, path) => `<label class="logoBox sp-lg" title="Enviar logo">${safeSrc(p.logo) ? `<img src="${esc(safeSrc(p.logo))}" alt="">` : PT_WM[p.id] ? `<span class="wm wm-${esc(p.id)}">${PT_WM[p.id]}</span>` : '<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="${path}" aria-label="Logo de ${esc(p.name || 'patrocinador')}"></label>`;
   const item = (p, ti, ii) => `<div class="sp-it" data-t="${ti}" data-i="${ii}">${lgBox(p, ti + ':' + ii)}
@@ -4534,9 +4621,7 @@ function admSpons(){
     if (b.id === 'seSave') {
       const all = [SE.title, ...SE.tiers.flatMap(t => t.items)];
       if (all.some(p => p && p.url && !safeUrl(p.url))) { msg($('seMsg'), false, 'Um dos sites não começa com https:// ou tem espaços.'); return; }
-      const out = clone(SE); out.tiers = out.tiers.map(t => ({ ...t, items: t.items.filter(p => p.name || p.logo) })).filter(t => t.name || t.items.length);
-      if (!out.title.name && !out.title.logo) out.title = null;
-      if (await doSave('sponsors', out, $('seMsg'))) SE = null; return;
+      if (await doSave('sponsors', seOut(SE), $('seMsg'), SB.sponsors)) { SE = null; reopen('spons', 'seMsg'); } return;
     }
     const tm = b.dataset.tm;
     if (tm) { const i = +b.closest('.sp-tier').dataset.t, L = SE.tiers;
@@ -4550,10 +4635,11 @@ function admSpons(){
 }
 
 /* --- mídia editor --- */
+const meOut = M => ({ ...clone(M), streams: clone((M.streams || []).filter(x => x.url)), photos: clone((M.photos || []).filter(x => x.img)) });
 let ME = null;
 function admMedia(){
   const box = newBox();
-  if (!ME) ME = clone(ST.media || {}); ME.streams = ME.streams || []; ME.photos = ME.photos || [];
+  ME = openDraft('media', ME, () => clone(ST.media || {}), meOut); ME.streams = ME.streams || []; ME.photos = ME.photos || [];
   const evOpts = sel => opt('', 'Galeria da liga', !sel) + events.map(e => opt(e.key, (e.kind === 'race' ? 'R' + e.round : e.round) + ' · ' + e.country, sel === e.key)).join('');
   const evOptsS = sel => opt('', 'Sem etapa', !sel) + events.map(e => opt(e.key, (e.kind === 'race' ? 'R' + e.round : e.round) + ' · ' + e.country, sel === e.key)).join('');
   let dest = box.dataset.dest || '';
@@ -4599,8 +4685,7 @@ function admMedia(){
     if (b.id === 'meAddS') { ME.streams.push({ id: uid('t'), title: '', url: '', kind: 'youtube', ev: '', date: '', desc: '' }); draw(); return; }
     if (b.id === 'meSave') {
       if (ME.streams.some(x => x.url && !safeUrl(x.url))) { msg($('meMsg'), false, 'Um dos endereços não começa com https:// ou tem espaços.'); return; }
-      const out = { streams: ME.streams.filter(x => x.url), photos: ME.photos.filter(x => x.img) };
-      if (await doSave('media', out, $('meMsg'))) ME = null; return;
+      if (await doSave('media', meOut(ME), $('meMsg'), SB.media)) { ME = null; reopen('media', 'meMsg'); } return;
     }
     const m = b.dataset.m, [L, i] = list(b); if (!m || !L) return;
     if (m === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]]; if (m === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]]; if (m === 'rm') L.splice(i, 1); draw();
@@ -4653,9 +4738,9 @@ function admSync(){
       let miss = 0;
       const conv = async s => { if (!s.startsWith('/_blob/')) return s; try { const r = await fetch(s); if (!r.ok) throw 0; return await blobToData(await r.blob()); } catch (e) { miss++; return s; } };
       try {
-        const out = { frb: 'claude-import', v: 1, at: Date.now(), keys: {} };
+        const out = { frb: 'claude-import', v: 1, at: Date.now(), keys: {}, base: {}, ats: {} };
         const memo = new Map();
-        for (const k of keys) out.keys[k] = await mapStr(DBD[k], conv, memo);
+        for (const k of keys) { out.keys[k] = await mapStr(DBD[k], conv, memo); if (CL_BASE[k] !== undefined) out.base[k] = CL_BASE[k]; out.ats[k] = CL_EDIT[k]; }
         $('syTx').value = JSON.stringify(out); $('syTx').hidden = false; $('syActs').hidden = false;
         msg(m, !miss, miss ? `Pronto, mas ${miss} imagem(ns) não puderam ir junto: envie de novo pela Vercel.` : 'Pronto. Copie e cole no painel da Vercel.');
       } catch (e) { msg(m, false, 'Não deu para gerar: ' + (e && e.message || 'erro desconhecido') + '.'); }
@@ -4677,7 +4762,7 @@ function admSync(){
     P.list = keys;
     const ch = keys.map(k => ({ k, same: JSON.stringify(P.keys[k]) === JSON.stringify(DBD[k]) }));
     msg(m, true, 'Código conferido.');
-    $('imPrev').innerHTML = `<p class="d">Gerado no Claude em ${esc(new Date(P.at || 0).toLocaleString('pt-BR'))}. Ao aplicar, estas partes do site da Vercel são substituídas pela versão do Claude:</p><ul class="d">${ch.map(x => `<li>${esc(SYNC_NAME[x.k])}${x.same ? ' <small class="mute">(já está igual)</small>' : ''}</li>`).join('')}</ul>
+    $('imPrev').innerHTML = `<p class="d">Gerado no Claude em ${esc(new Date(P.at || 0).toLocaleString('pt-BR'))}. Ao aplicar, só o que você mudou no Claude entra nestas partes do site da Vercel. O que mudou na Vercel depois disso continua:</p><ul class="d">${ch.map(x => `<li>${esc(SYNC_NAME[x.k])}${x.same ? ' <small class="mute">(já está igual)</small>' : ''}</li>`).join('')}</ul>
       <div class="acts"><button class="btn w sm" id="imGo" type="button">Aplicar na Vercel</button><span class="msg" id="imMsg2"></span></div>`;
     $('imGo').addEventListener('click', async () => {
       const m2 = $('imMsg2'); $('imGo').disabled = true;
@@ -4690,11 +4775,16 @@ function admSync(){
       };
       try {
         const memo = new Map();
-        for (const k of P.list) { const v = await mapStr(P.keys[k], conv, memo); msg(m2, true, 'Salvando ' + SYNC_NAME[k] + '…'); await save(k, v); draftDone(k); }
+        for (const k of P.list) { if ((P.done = P.done || {})[k]) continue;
+          const v = await mapStr(P.keys[k], conv, memo), b = P.base && P.base[k] !== undefined ? await mapStr(P.base[k], conv, memo) : undefined;
+          msg(m2, true, 'Salvando ' + SYNC_NAME[k] + '…');
+          try { await save(k, v, { base: { v: b, raw: b }, force: CONF_OK['im:' + k] }); } catch (e) { if (e && e.conflict) CONF_OK['im:' + k] = e.sig; throw e; }
+          delete CONF_OK['im:' + k]; P.done[k] = true; draftDone(k);
+          if (P.ats && P.ats[k]) await save('claudeSeen', { ...(DBD.claudeSeen || {}), [k]: P.ats[k] }, { force: true }); }
         TE = null; LE = null; SE = null; ME = null;
         msg(m2, true, 'Aplicado. O site da Vercel já mostra as mudanças, e o site do Claude recebe a cópia na próxima sincronização diária.');
         $('imTx').value = '';
-      } catch (e) { msg(m2, false, 'Parou no meio: ' + (e && e.message || 'erro desconhecido') + '. O que já foi salvo continua salvo; tente de novo.'); }
+      } catch (e) { msg(m2, false, 'Parou no meio: ' + (e && e.message || 'erro desconhecido') + '. O que já foi salvo continua salvo. ' + (e && e.conflict ? 'Clique em Aplicar de novo para ficar com a versão do Claude nesse ponto.' : 'Tente de novo.')); }
       $('imGo').disabled = false;
     });
   });
@@ -4707,7 +4797,7 @@ const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () =>
 const SAVE_TAB = { track: 'track', news: 'news', fantasy: 'fan', dates: 'dates' };
 let draftT = null, restoring = false;
 function draftSave(now){
-  DRAFT.st = { teams: TE, links: LE, spons: SE, media: ME }; DRAFT.tab = admTab;
+  DRAFT.st = { teams: TE, links: LE, spons: SE, media: ME }; DRAFT.sb = SB; DRAFT.tab = admTab;
   if (RE) { DRAFT.ctx.resEv = RE.ev; DRAFT.ctx.resSs = RE.ss; }
   const w = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(DRAFT)); } catch (e) {} };
   clearTimeout(draftT); if (now) w(); else draftT = setTimeout(w, 250);
@@ -4720,6 +4810,8 @@ const formFields = box => [...box.querySelectorAll('input,textarea,select')].fil
 const fieldKey = (el, i) => i + ':' + (el.id || el.dataset.a || el.dataset.w || el.dataset.f || el.name || el.type);
 function draftRestoreForm(tab, box){
   const fk = FORM_TABS[tab] && FORM_TABS[tab](); if (!fk) return;
+  const snapF = () => { const o = {}; formFields(box).forEach((el, i) => o[fieldKey(el, i)] = el.type === 'checkbox' ? el.checked : el.value); return o; };
+  const init = snapF();  // como está no site: o rascunho guarda só os campos que você mudou
   const saved = DRAFT.forms[fk];
   if (saved && Object.keys(saved).length) {
     restoring = true;
@@ -4727,10 +4819,10 @@ function draftRestoreForm(tab, box){
     restoring = false;
     const h = box.querySelector('h3'); if (h && !box.querySelector('.draft-note')) h.insertAdjacentHTML('afterend', '<div class="draft-note">Rascunho não salvo restaurado. Clique em Salvar para publicar.</div>');
   }
-  const grab = () => { const o = {}; formFields(box).forEach((el, i) => o[fieldKey(el, i)] = el.type === 'checkbox' ? el.checked : el.value); DRAFT.forms[fk] = o; draftSave(); };
+  const grab = () => { const o = Object.fromEntries(Object.entries(snapF()).filter(([k, v]) => v !== init[k])); if (Object.keys(o).length) DRAFT.forms[fk] = o; else delete DRAFT.forms[fk]; draftSave(); };
   box.addEventListener('input', () => { if (!restoring) grab(); }); box.addEventListener('change', () => { if (!restoring) grab(); });
 }
-if (DRAFT.st) { TE = DRAFT.st.teams || null; LE = DRAFT.st.links || null; SE = DRAFT.st.spons || null; ME = DRAFT.st.media || null; }
+if (DRAFT.st) { TE = DRAFT.st.teams || null; LE = DRAFT.st.links || null; SE = DRAFT.st.spons || null; ME = DRAFT.st.media || null; SB = DRAFT.sb || {}; }
 if (DRAFT.ctx.resEv) RE = { ev: DRAFT.ctx.resEv, ss: DRAFT.ctx.resSs };
 if (DRAFT.tab) admTab = DRAFT.tab;
 const STATE_TABS = ['teams','links','spons','media'];
@@ -4738,7 +4830,7 @@ const STATE_TABS = ['teams','links','spons','media'];
 document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#admBox') && STATE_TABS.includes(admTab)) setTimeout(draftSave, 0); }, true);
 window.addEventListener('pagehide', () => draftSave(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftSave(true); });
-const runTab = t => { ADM[t](); draftRestoreForm(t, $('admBox')); draftSave(); };
+const runTab = t => { ADM[t](); showNote($('admBox')); draftRestoreForm(t, $('admBox')); draftSave(); };
 
 const ADM = { sync: admSync, res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
 $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; runTab(admTab); });
