@@ -2090,7 +2090,7 @@ function applyState(){
   if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
 }
 let teams, people, drivers, byId, cal, events, races, R, next;
-const team = id => teams.find(t => t.id === id) || {name:'—', short:'—', color:'#666', logo:''};
+const team = id => teams.find(t => t.id === id) || TSNAP[id] || {name:'—', short:'—', color:'#666', logo:''};
 const tlogo = (t, cls='') => safeSrc(t.logo) ? `<img class="tlogo ${cls}" src="${esc(safeSrc(t.logo))}" alt="${esc(t.short||t.name)}">` : '';
 const tname = t => t.short || t.name;
 const SESS = { test:'Sessão de testes', fp1:'Treino Livre 1', fp2:'Treino Livre 2', fp3:'Treino Livre 3', quali:'Classificação', sprint:'Sprint', race:'Corrida' };
@@ -2173,6 +2173,43 @@ function buildFan(){
 }
 const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1','fp2','fp3','quali', ...(e.sprint ? ['sprint'] : []), 'race'];
 const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
+/* ================= resultados congelados =================
+   Cada linha de resultado guarda em "snap" o piloto como ele estava naquela sessão: nome, apelido, foto e a equipe
+   (nome, cor e logo). Se depois o piloto troca de equipe ou sai do grid, a sessão continua mostrando o mesmo piloto
+   com a mesma equipe, e os pontos, vitórias e estatísticas da equipe continuam com a equipe em que ele correu.
+   Quem saiu do grid continua com página de piloto e na classificação de pilotos, com os pontos que já tinha. */
+let GONE = {}, TSNAP = {};
+const baseDrv = id => { for (const t of BASE.teams || []) { const d = (t.drivers || []).find(x => x.id === id); if (d) return { ...d, team: t.id, _t: t }; } return null; };
+// o piloto como está agora: no grid atual ou, se já saiu e a sessão não tinha foto do momento, como está no data.js
+function snapNow(id){
+  const cur = byId[id] && !byId[id].gone ? byId[id] : null, d = cur || baseDrv(id); if (!d) return null;
+  const t = (cur ? teams.find(x => x.id === d.team) : d._t) || {};
+  const o = { n: d.name || d.nick || id, k: d.nick || '', f: d.photo || '', t: d.team || '' };
+  if (t.id) Object.assign(o, { tn: t.name || '', ts: t.short || '', tc: t.color || '', tl: t.logo || '' });
+  return o;
+}
+function freezeView(){
+  GONE = {}; TSNAP = {};
+  events.forEach(e => Object.values((R[e.key] || {}).sessions || {}).forEach(rows => (rows || []).forEach(x => {
+    if (!x || !x.d) return;
+    const s = x.snap || (byId[x.d] && !byId[x.d].gone ? null : snapNow(x.d));
+    if (!s) return;
+    if (s.t && s.tn && !teams.some(t => t.id === s.t)) TSNAP[s.t] = { id: s.t, name: s.tn, short: s.ts || s.tn, color: s.tc || '#666', logo: s.tl || '', drivers: [], gone: true };
+    if (!byId[x.d] || byId[x.d].gone) GONE[x.d] = { id: x.d, name: s.n || x.d, nick: s.k || '', photo: s.f || '', team: s.t || '', role: 'X', gone: true };
+  })));
+  Object.assign(byId, GONE);
+}
+// piloto de uma linha de resultado, com a equipe e o nome que ele tinha na sessão
+const rowD = x => { if (!x || !x.d) return null; const cur = byId[x.d], s = x.snap; if (!s) return cur || null;
+  return { ...(cur || {}), id: x.d, name: s.n || (cur || {}).name || x.d, nick: s.k ?? (cur || {}).nick, photo: cur && !cur.gone && cur.photo ? cur.photo : s.f, team: s.t ?? (cur || {}).team ?? '' }; };
+const rowT = x => team((rowD(x) || {}).team);
+// grava o snap nas linhas que ainda não têm (as que já têm ficam como estão); devolve quantas linhas mudaram
+function freezeRows(all){
+  let n = 0;
+  Object.values(all || {}).forEach(ev => Object.values((ev && ev.sessions) || {}).forEach(rows => (rows || []).forEach(x => {
+    if (!x || !x.d || x.snap) return; const s = snapNow(x.d); if (s) { x.snap = s; n++; } })));
+  return n;
+}
 function derive(){
   teams = ST.teams || [];
   people = teams.flatMap(t => (t.drivers||[]).map(d => ({...d, team: t.id})));
@@ -2183,6 +2220,7 @@ function derive(){
   events.forEach(e => e.key = evKey(e));
   races = events.filter(e => e.kind === 'race');
   R = ST.results || {};
+  freezeView();
   const hasAny = e => Object.values((R[e.key]||{}).sessions||{}).some(a => a && a.length);
   const isDone = e => e.kind === 'race' ? raceDone(e.round) : (hasAny(e) || (dnum(e.date) && dnum(e.date) < today));
   events.forEach(e => { e._done = isDone(e); e._has = hasAny(e); });
@@ -2192,19 +2230,19 @@ function derive(){
 
 /* ================= standings ================= */
 function standings(upTo = 99){
-  const P = ST.points||[], SP = ST.sprintPoints||[], FLP = ST.fastestLapPoint||0, dp = {}, w = {}, pod = {}, pole = {}, fin = {}, ran = {};
+  const P = ST.points||[], SP = ST.sprintPoints||[], FLP = ST.fastestLapPoint||0, dp = {}, w = {}, pod = {}, pole = {}, fin = {}, ran = {}, tp = {}, tw = {};
   races.filter(r => r.round <= upTo).forEach(r => {
     const s = (R[r.key]||{}).sessions || {};
-    (s.race||[]).forEach((x,i) => { if (!x.d) return; const ok = !x.st; dp[x.d] = (dp[x.d]||0) + (ok ? (P[i]||0) : 0) + (ok && FLP && flOf(r.key)===x.d && i<10 ? FLP : 0); if (ok && !i) w[x.d]=(w[x.d]||0)+1; if (ok && i<3) pod[x.d]=(pod[x.d]||0)+1; });
-    (s.sprint||[]).forEach((x,i) => { if (x.d && !x.st) dp[x.d] = (dp[x.d]||0) + (SP[i]||0); });
+    (s.race||[]).forEach((x,i) => { if (!x.d) return; const ok = !x.st, tid = rowT(x).id, pt = (ok ? (P[i]||0) : 0) + (ok && FLP && flOf(r.key)===x.d && i<10 ? FLP : 0); dp[x.d] = (dp[x.d]||0) + pt; if (tid) tp[tid] = (tp[tid]||0) + pt; if (ok && !i) { w[x.d]=(w[x.d]||0)+1; if (tid) tw[tid]=(tw[tid]||0)+1; } if (ok && i<3) pod[x.d]=(pod[x.d]||0)+1; });
+    (s.sprint||[]).forEach((x,i) => { if (x.d && !x.st) { const tid = rowT(x).id; dp[x.d] = (dp[x.d]||0) + (SP[i]||0); if (tid) tp[tid] = (tp[tid]||0) + (SP[i]||0); } });
     const q = (s.quali||[])[0]; if (q && q.d) pole[q.d] = (pole[q.d]||0) + 1;
     (s.race||[]).forEach((x,i) => { if (x.d) (fin[x.d] = fin[x.d] || []).push(i+1); });
     [...(s.race||[]), ...(s.sprint||[])].forEach(x => { if (x.d) ran[x.d] = 1; });
   });
   const avg = id => fin[id] ? fin[id].reduce((a,c) => a+c, 0) / fin[id].length : 99;
-  const dl = people.filter(d => d.role!=='R' || dp[d.id] || ran[d.id]).map(d => ({...d, pts: dp[d.id]||0, wins: w[d.id]||0, pod: pod[d.id]||0, poles: pole[d.id]||0, avg: avg(d.id)}))
+  const dl = [...people, ...Object.values(GONE)].filter(d => d.gone ? dp[d.id] || ran[d.id] : d.role!=='R' || dp[d.id] || ran[d.id]).map(d => ({...d, pts: dp[d.id]||0, wins: w[d.id]||0, pod: pod[d.id]||0, poles: pole[d.id]||0, avg: avg(d.id)}))
     .sort((a,b) => b.pts-a.pts || b.wins-a.wins || b.poles-a.poles || a.avg-b.avg);
-  const tl = teams.map(t => { const ids = people.filter(d => d.team===t.id).map(d => d.id); return {...t, pts: ids.reduce((s,id) => s + (dp[id]||0), 0), wins: ids.reduce((s,id) => s + (w[id]||0), 0)}; })
+  const tl = [...teams, ...Object.values(TSNAP).filter(t => tp[t.id])].map(t => ({...t, pts: tp[t.id]||0, wins: tw[t.id]||0}))
     .sort((a,b) => b.pts-a.pts || b.wins-a.wins);
   return {dl, tl};
 }
@@ -2244,7 +2282,7 @@ const raceCard = (e,i=0) => {
   const isT = e.kind === 'test';
   const cls = [isT?'test':'', e===next?'next':'', e._done?'done':''].join(' ');
   const rr = ((R[e.key]||{}).sessions||{})[isT ? 'test' : 'race'] || [];
-  const win = rr[0] && byId[rr[0].d];
+  const win = rr[0] && rowD(rr[0]);
   const tags = [isT?'<span class="tag ts">Pré-temporada</span>':'', e.sprint?'<span class="tag sp">Sprint</span>':'', e.custom?'<span class="tag cu">Circuito FRB</span>':'', e.laps?`<span class="tag">${esc(e.laps)} voltas</span>`:'', e.info?`<span class="tag">${esc(e.info)}</span>`:''].join('');
   return `<a class="race rise ${cls}" style="--i:${i}" href="#etapa-${esc(e.key)}"><span class="bgnum">${isT ? 'T'+esc(String(e.round).replace(/\D/g,'')) : esc(e.round)}</span>
     <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(shortDate(e.date))}</span></div>
@@ -2302,12 +2340,12 @@ function renderResults(){
     const P = selSess === 'race' ? (ST.points||[]) : selSess === 'sprint' ? (ST.sprintPoints||[]) : [];
     const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : 'Practice ' + selSess.slice(2)) + ' · Classification';
     const tm = timing(rows), flD = isRace ? flOf(e.key, selSess) : '';
-    const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r hide-s">Melhor volta</th><th class="r pth">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = byId[x.d] || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}${isFl ? '<i class="flm" title="Volta mais rápida" aria-label="Volta mais rápida"></i>' : ''}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl hide-s ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
+    const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r hide-s">Melhor volta</th><th class="r pth">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = rowD(x) || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}${isFl ? '<i class="flm" title="Volta mais rápida" aria-label="Volta mais rápida"></i>' : ''}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl hide-s ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
     let side = '';
     if (isRace) {
-      const wd = byId[rows[0].d]; if (wd) { const t = team(wd.team); side = `<div class="winner" style="--c:${esc(t.color)}"><span class="ttl">VENCEDOR</span><span class="ghost">1</span><div class="pic">${photo(wd)}</div><b>${esc(wd.name)}</b><small>${tlogo(t,'sm')}${esc(t.name)}</small>${(() => { const f = byId[flOf(e.key, selSess)]; if (!f) return ''; const r = rows.find(x => x.d === f.id) || {}; return `<div class="flnote"><i></i><span>Volta mais rápida</span><b>${esc(f.name)}</b>${r.best?`<em>${esc(r.best)}</em>`:''}</div>`; })()}</div>`; }
+      const wd = rowD(rows[0]); if (wd) { const t = team(wd.team); side = `<div class="winner" style="--c:${esc(t.color)}"><span class="ttl">VENCEDOR</span><span class="ghost">1</span><div class="pic">${photo(wd)}</div><b>${esc(wd.name)}</b><small>${tlogo(t,'sm')}${esc(t.name)}</small>${(() => { const r = rows.find(x => x.d && x.d === flOf(e.key, selSess)), f = rowD(r); if (!f) return ''; return `<div class="flnote"><i></i><span>Volta mais rápida</span><b>${esc(f.name)}</b>${r.best?`<em>${esc(r.best)}</em>`:''}</div>`; })()}</div>`; }
     } else {
-      const top = rows.slice(0,3).map((x,i) => ({x, i, d: byId[x.d]})).filter(o => o.d);
+      const top = rows.slice(0,3).map((x,i) => ({x, i, d: rowD(x)})).filter(o => o.d);
       const orderP = [1,0,2].map(i => top[i]).filter(Boolean);
       side = `<div class="fastest"><h3>MAIS RÁPIDOS</h3><p>${esc(SESS[selSess].toUpperCase())}</p><div class="podium">${orderP.map(o => { const t = team(o.d.team); return `<div class="pod ${o.i===0?'p1':''}" style="--c:${esc(t.color)}"><span class="ps">${enOrd(o.i+1)}</span><div class="pic">${photo(o.d)}</div><div class="nm">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:''}<span>${esc(o.d.name)}</span></div></div>`; }).join('')}</div></div>`;
     }
@@ -2344,7 +2382,7 @@ const AW_CAT = { test: 'pst', fp1: 'fp', fp2: 'fp', fp3: 'fp', quali: 'pole', sp
 const AW_SES = { test: 'Pre-Season Test', fp1: 'Free Practice 1', fp2: 'Free Practice 2', fp3: 'Free Practice 3', quali: 'Qualifying', sprint: 'Sprint', race: 'Grand Prix' };
 function awardsOf(e){
   const ses = (R[e.key] || {}).sessions || {};
-  return sessFor(e).map(ss => { const x = (ses[ss] || [])[0], d = x && !x.st && byId[x.d]; return d ? { e, ss, cat: AW_CAT[ss], d } : null; }).filter(Boolean);
+  return sessFor(e).map(ss => { const x = (ses[ss] || [])[0], d = x && !x.st && rowD(x); return d ? { e, ss, cat: AW_CAT[ss], d } : null; }).filter(Boolean);
 }
 const awWhat = a => a.cat === 'pole' ? 'Pole position' : a.cat === 'race' ? 'Vencedor da corrida' : a.cat === 'sprint' ? 'Vencedor da sprint' : 'Mais rápido · ' + SESS[a.ss];
 const hexLum = h => { const m = /^#([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return .3; const n = parseInt(m[1], 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
@@ -2440,7 +2478,7 @@ function perfSessions(n){
   const evs = n === 0 ? testDone() : races.filter(r => r.round <= n && raceDone(r.round)), out = [];
   evs.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, rows]) => { if (!rows || !rows.length) return;
     const tm = timing(rows), best = {};
-    rows.forEach((x, i) => { const d = byId[x.d]; if (!d) return; const p = pT(k === 'race' || k === 'sprint' ? x.best : (x.st ? '' : tm[i].t)); if (!p || p.rel || !(p.v > 0)) return; if (best[d.team] == null || p.v < best[d.team]) best[d.team] = p.v; });
+    rows.forEach((x, i) => { const d = rowD(x); if (!d) return; const p = pT(k === 'race' || k === 'sprint' ? x.best : (x.st ? '' : tm[i].t)); if (!p || p.rel || !(p.v > 0)) return; if (best[d.team] == null || p.v < best[d.team]) best[d.team] = p.v; });
     if (Object.keys(best).length >= 2) out.push(best); }));
   return out;
 }
@@ -2568,6 +2606,9 @@ function autoNewsAll(){
   /* ---------- resultados das sessões ---------- */
   events.forEach(e => {
     const S = (R[e.key] || {}).sessions || {}, rr = rngOf(e.key);
+    // nome e equipe de cada piloto como estavam nesta etapa (resultados congelados)
+    const evT = {}, evN = {}; Object.values(S).forEach(rows => (rows || []).forEach(x => { const d = rowD(x); if (d) { evT[x.d] = d.team; evN[x.d] = d.name; } }));
+    const dN = id => evN[id] || (byId[id] || {}).name || id, tOf = id => team(id in evT ? evT[id] : (byId[id] || {}).team), tN = id => tname(tOf(id));
     const top = (rows, n) => { const tm = timing(rows); return rows.slice(0, n).filter(x => x.d).map((x, i) => `${posW(i + 1)} ${dN(x.d)} (${tN(x.d)})${i ? (tm[i].g ? ' ' + tm[i].g : '') : (tm[i].t ? ' · ' + tm[i].t : '')}`).join('\n'); };
     const gap2 = rows => { const tm = timing(rows); return rows[1] && tm[1].g ? tm[1].g.replace(/^\+/, '') : ''; };
     const sameTeam = rows => { const c = {}; rows.slice(0, 3).forEach(x => { if (x.d) c[tOf(x.d).id] = (c[tOf(x.d).id] || 0) + 1; }); const t = Object.keys(c).find(k => c[k] >= 2); return t ? team(t) : null; };
@@ -2610,7 +2651,7 @@ function autoNewsAll(){
       const rows = S.race, ok = rows.filter(x => x.d && !x.st), w = ok[0] && ok[0].d; if (!w) return;
       const q = (S.quali || []).map(x => x.d), grid = id => q.indexOf(id) + 1;
       const prevWins = races.filter(r => r.round < e.round && raceDone(r.round) && R[r.key].sessions.race[0]?.d === w && !R[r.key].sessions.race[0]?.st).length;
-      const teamPrev = races.filter(r => r.round < e.round && raceDone(r.round) && tOf(R[r.key].sessions.race[0]?.d).id === tOf(w).id).length;
+      const teamPrev = races.filter(r => r.round < e.round && raceDone(r.round) && rowT(R[r.key].sessions.race[0]).id === tOf(w).id).length;
       let gain = null; rows.forEach((x, i) => { if (!x.d || x.st || !grid(x.d)) return; const gpos = grid(x.d) - (i + 1); if (gpos >= 3 && (!gain || gpos > gain.n)) gain = { d: x.d, n: gpos, from: grid(x.d), to: i + 1 }; });
       const dnf = rows.filter(x => x.d && x.st).map(x => dN(x.d)), fl = flOf(e.key), g = gap2(rows);
       const pod = ok.slice(0, 3).map(x => x.d);
@@ -3433,21 +3474,23 @@ const pTeam = id => byId[id] ? team(byId[id].team) : null;
 function seasonStats(){
   const C = {}, T = {}, rounds = [];
   const inc = (o, id, k, n = 1) => { if (!id) return; (o[id] = o[id] || {})[k] = (o[id][k] || 0) + n; };
-  const both = (id, k) => { inc(C, id, k); const t = pTeam(id); if (t && t.id) inc(T, t.id, k); };
+  // x = a linha do resultado: a conta vai para a equipe em que o piloto estava naquela sessão
+  const both = (id, k, x) => { inc(C, id, k); const t = x ? rowT(x) : pTeam(id); if (t && t.id) inc(T, t.id, k); };
+  const rowOf = (rows, id) => (rows || []).find(y => y.d && y.d === id);
   const P = ST.points || [], SP = ST.sprintPoints || [], FLP = ST.fastestLapPoint || 0;
   races.forEach(r => {
     const s = (R[r.key] || {}).sessions || {}, race = s.race || [], q = s.quali || [], sp = s.sprint || [];
     const done = race.length > 0; let pole = q[0] && q[0].d || '';
     const flr = done ? flOf(r.key) : '', flq = q.length ? (flOf(r.key, 'quali') || pole) : '';
-    if (pole) both(pole, 'poles');
-    if (flq) both(flq, 'flq');
-    if (flr) both(flr, 'flr');
-    race.forEach((x, i) => { if (!x.d) return; both(x.d, 'starts'); if (x.st) { both(x.d, 'dnf'); return; }
-      if (!i) both(x.d, 'wins'); if (i < 3) both(x.d, 'pod'); if (i < 10 && P[i]) both(x.d, 'top');
+    if (pole) both(pole, 'poles', q[0]);
+    if (flq) both(flq, 'flq', rowOf(q, flq));
+    if (flr) both(flr, 'flr', rowOf(race, flr));
+    race.forEach((x, i) => { if (!x.d) return; both(x.d, 'starts', x); if (x.st) { both(x.d, 'dnf', x); return; }
+      if (!i) both(x.d, 'wins', x); if (i < 3) both(x.d, 'pod', x); if (i < 10 && P[i]) both(x.d, 'top', x);
       inc(C, x.d, 'pts', (P[i] || 0) + (FLP && flr === x.d && i < 10 ? FLP : 0)); });
-    sp.forEach((x, i) => { if (!x.d || x.st) return; if (!i) both(x.d, 'swins'); inc(C, x.d, 'pts', SP[i] || 0); });
+    sp.forEach((x, i) => { if (!x.d || x.st) return; if (!i) both(x.d, 'swins', x); inc(C, x.d, 'pts', SP[i] || 0); });
     const win = done && race[0] && !race[0].st ? race[0].d : '';
-    if (done || q.length || sp.length) rounds.push({ r, pole, win, flr, flq, sw: sp[0] && !sp[0].st ? sp[0].d : '' });
+    if (done || q.length || sp.length) rounds.push({ r, pole, win, flr, flq, sw: sp[0] && !sp[0].st ? sp[0].d : '', rx: { pole: q[0], win: race[0], flr: rowOf(race, flr), flq: rowOf(q, flq) } });
   });
   return { C, T, rounds };
 }
@@ -3472,8 +3515,8 @@ function renderStats(){
     return `<article class="sx-card"><h3>${esc(title)}</h3>${list.length ? `<ol>${list.map(([id, n], i) => row(id, n, max, i)).join('')}</ol>` : '<p class="sx-none">Ainda sem dados.</p>'}</article>`;
   }).join('');
   reveal($('sxGrid').querySelectorAll('.sx-card'));
-  const cell = id => { if (!id) return '<span class="mute">—</span>'; const t = pTeam(id); return `<div class="who">${t ? tlogo(t) : ''}<div><b>${esc(pName(id))}</b>${t ? `<small>${esc(tname(t))}</small>` : ''}</div></div>`; };
-  $('sxRounds').innerHTML = rounds.length ? `<table><thead><tr><th>Etapa</th><th>Pole</th><th>Vencedor</th><th>Volta mais rápida · corrida</th><th class="hide-s">Volta mais rápida · classificação</th></tr></thead><tbody>${rounds.map(x => `<tr><td><a class="lnk" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td><td>${cell(x.pole)}</td><td>${cell(x.win)}</td><td>${cell(x.flr)}</td><td class="hide-s">${cell(x.flq)}</td></tr>`).join('')}</tbody></table>`
+  const cell = (id, rw) => { if (!id) return '<span class="mute">—</span>'; const d = rw && rowD(rw), t = d ? team(d.team) : pTeam(id); return `<div class="who">${t ? tlogo(t) : ''}<div><b>${esc(d ? d.name : pName(id))}</b>${t ? `<small>${esc(tname(t))}</small>` : ''}</div></div>`; };
+  $('sxRounds').innerHTML = rounds.length ? `<table><thead><tr><th>Etapa</th><th>Pole</th><th>Vencedor</th><th>Volta mais rápida · corrida</th><th class="hide-s">Volta mais rápida · classificação</th></tr></thead><tbody>${rounds.map(x => `<tr><td><a class="lnk" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td><td>${cell(x.pole, x.rx.pole)}</td><td>${cell(x.win, x.rx.win)}</td><td>${cell(x.flr, x.rx.flr)}</td><td class="hide-s">${cell(x.flq, x.rx.flq)}</td></tr>`).join('')}</tbody></table>`
     : '<div class="empty">As estatísticas aparecem sozinhas assim que o primeiro resultado for lançado no painel.</div>';
 }
 $('sxTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('sxTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sxTab = b.dataset.v; renderStats(); });
@@ -3491,6 +3534,10 @@ function renderTeamPage(){
   const c = esc(t.color || '#666');
   const tit = (t.drivers||[]).filter(d => d.role !== 'R'), resv = (t.drivers||[]).filter(d => d.role === 'R');
   const ids = (t.drivers||[]).map(d => d.id);
+  // quem correu pela equipe e não está mais nela (trocou de equipe ou saiu do grid) continua no etapa por etapa
+  const exD = [];
+  races.forEach(r => Object.values((R[r.key]||{}).sessions||{}).forEach(rows => (rows||[]).forEach(x => { if (x.d && !ids.includes(x.d) && !exD.some(d => d.id === x.d) && rowT(x).id === t.id) exD.push(rowD(x)); })));
+  exD.forEach(d => ids.push(d.id));
   const { C, T } = seasonStats(), TS = T[t.id] || {};
   const tPos = S.tl.findIndex(x => x.id === t.id), tRow = S.tl[tPos] || { pts: 0 };
   const anyPts = S.tl.some(x => x.pts > 0);
@@ -3507,7 +3554,7 @@ function renderTeamPage(){
   let bestF = null, bestG = null; const perRace = [];
   races.forEach(r => {
     const s = (R[r.key]||{}).sessions || {}; if (!(s.race||[]).length && !(s.quali||[]).length && !(s.sprint||[]).length) return;
-    const pos = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id); if (i < 0) return null; return arr[i].st ? arr[i].st : i + 1; };
+    const pos = (arr, id) => { const i = (arr||[]).findIndex(x => x.d === id && rowT(x).id === t.id); if (i < 0) return null; return arr[i].st ? arr[i].st : i + 1; };
     const row = { r, d: {} };
     ids.forEach(id => { const q = pos(s.quali, id), rc = pos(s.race, id), sp = pos(s.sprint, id); if (q == null && rc == null && sp == null) return; row.d[id] = { q, rc, sp };
       if (typeof rc === 'number' && (bestF == null || rc < bestF.p)) bestF = { p: rc, n: 1 }; else if (typeof rc === 'number' && rc === bestF.p) bestF.n++;
@@ -3561,7 +3608,7 @@ function renderTeamPage(){
   const memHtml = `<div class="sec alt tp-sec"><div class="wrap"><h2>Membros da equipe<small>Quem faz a ${esc(tname(t))} funcionar.</small></h2><div class="tp-mem">${SF.filter(x => !x.driver).map(x => mCard(staffRoleTxt(x), x.name, (x.nick || safeSrc(x.photo)) ? x : null)).join('')}${mem.map(([r,n]) => mCard(r, n)).join('')}${tit.map(d => mCard('Piloto titular' + (sfDrv[d.id] ? ' · ' + sfDrv[d.id] : ''), d.name, d)).join('')}${resv.map(d => mCard('Piloto reserva' + (sfDrv[d.id] ? ' · ' + sfDrv[d.id] : ''), d.name, d)).join('')}</div></div></div>`;
   // etapa por etapa
   const cellR = x => x == null ? '<span class="mute">–</span>' : typeof x === 'string' ? `<span class="st">${esc(x)}</span>` : `<span class="${x === 1 ? 'w' : ''}">${ord(x)}</span>`;
-  const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
+  const rrHtml = `<div class="sec tp-sec"><div class="wrap"><h2>Etapa por etapa<small>Posição de largada (classificação) e de chegada de cada piloto.</small></h2>${perRace.length ? `<div class="tbl scroll tp-rr"><table><thead><tr><th>Etapa</th>${tit.concat(resv.filter(d => perRace.some(x => x.d[d.id])), exD.filter(d => perRace.some(x => x.d[d.id]))).map(d => `<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${perRace.map(x => `<tr><td><a class="lnk" style="padding:0;border:0" href="#etapa-${esc(x.r.key)}">${flag(x.r.cc)} R${esc(x.r.round)} · ${esc(x.r.country)}</a></td>${tit.concat(resv.filter(d => perRace.some(y => y.d[d.id])), exD.filter(d => perRace.some(y => y.d[d.id]))).map(d => { const o = x.d[d.id]; return `<td class="p">${o ? `${cellR(o.rc)} <small style="color:var(--mute);font-weight:500">larg. ${o.q == null ? '–' : typeof o.q === 'number' ? ord(o.q) : esc(o.q)}${o.sp != null ? ` · sprint ${typeof o.sp === 'number' ? ord(o.sp) : esc(o.sp)}` : ''}</small>` : '<span class="mute">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Os resultados da equipe aparecem aqui etapa por etapa assim que forem lançados no painel.</div>'}</div></div>`;
   const duelHtml = tit.length >= 2 ? `<div class="sec tp-sec" style="padding-top:0"><div class="wrap"><h2>Duelo de companheiros<small>Quem largou e chegou na frente em cada etapa, e os pontos de cada um.</small></h2>${fxDuel(tit[0], tit[1])}</div></div>` : '';
   box.innerHTML = hero + drvHtml + duelHtml + stHtml + infoHtml + memHtml + rrHtml;
   document.title = `${t.name} · Globant FRB 2027`;
@@ -3576,15 +3623,15 @@ const fxBanner = (d, ey, st) => { const t = team(d.team);
   return `<a class="fx fxb" href="#piloto-${esc(d.id)}" style="--c:${esc(t.color || '#666')}">${fxBg(d, t)}<div class="fx-pic" aria-hidden="true">${photo(d)}</div>
     <span class="ey">${ey}</span><b class="nm">${esc(d.name)}</b>${fxTeam(t)}<div class="st">${st.filter(Boolean).map(([b,s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div></a>`; };
 function fxPodium(rows, P){
-  const tm = timing(rows), top = rows.slice(0,3).map((x,i) => ({ x, i, d: byId[x.d] })).filter(o => o.d && !o.x.st);
+  const tm = timing(rows), top = rows.slice(0,3).map((x,i) => ({ x, i, d: rowD(x) })).filter(o => o.d && !o.x.st);
   if (!top.length) return '';
   return `<div class="fxpod" role="list" aria-label="Pódio">${[1,0,2].map(i => top.find(o => o.i === i)).filter(Boolean).map(o => { const t = team(o.d.team), pts = P[o.i] || 0, tt = o.i ? tm[o.i].g : tm[o.i].t;
     return `<a class="fx fxp p${o.i+1}" role="listitem" href="#piloto-${esc(o.d.id)}" style="--c:${esc(t.color || '#666')};--i:${2 - o.i}"><span class="gh" aria-hidden="true">${o.i+1}</span>${fxBg(o.d, t)}<div class="fx-pic" aria-hidden="true">${photo(o.d)}</div>
       <div class="tx"><span class="ey">${o.i+1}º lugar</span><b class="nm">${esc(o.d.name)}</b>${fxTeam(t)}${tt || pts ? `<em>${esc(tt || '')}${tt && pts ? ' · ' : ''}${pts ? `+${pts} pts` : ''}</em>` : ''}</div></a>`; }).join('')}</div>`;
 }
 function fxPole(e){
-  const q = ((R[e.key]||{}).sessions||{}).quali || [], d = q[0] && !q[0].st && byId[q[0].d]; if (!d) return '';
-  const tm = timing(q), d2 = q[1] && !q[1].st && byId[q[1].d], lap = tm[0].t || q[0].best || '', poles = (seasonStats().C[d.id] || {}).poles || 0;
+  const q = ((R[e.key]||{}).sessions||{}).quali || [], d = q[0] && !q[0].st && rowD(q[0]); if (!d) return '';
+  const tm = timing(q), d2 = q[1] && !q[1].st && rowD(q[1]), lap = tm[0].t || q[0].best || '', poles = (seasonStats().C[d.id] || {}).poles || 0;
   return fxBanner(d, `Pole position · ${e.kind === 'test' ? esc(e.round) : 'R' + esc(e.round)} · ${esc(e.country)}`,
     [lap && [lap, 'volta da pole'], d2 && tm[1].g && [tm[1].g.replace(/^\+/, '') + 's', `à frente de ${esc(d2.name)}`], [poles, poles === 1 ? 'pole na temporada' : 'poles na temporada']]);
 }
@@ -3644,12 +3691,12 @@ function renderDriverPage(){
     if (typeof q === 'number' && (bestG == null || q < bestG)) bestG = q;
   });
   const fins = rows.map(x => x.rc).filter(v => typeof v === 'number'), avg = fins.length ? (fins.reduce((a,b) => a+b, 0) / fins.length).toFixed(1) : null;
-  const all = people, ix = all.findIndex(x => x.id === d.id), prv = all[(ix - 1 + all.length) % all.length], nxt = all[(ix + 1) % all.length];
+  const all = d.gone ? [d, ...people] : people, ix = all.findIndex(x => x.id === d.id), prv = all[(ix - 1 + all.length) % all.length], nxt = all[(ix + 1) % all.length];
   const navA = (x, dir) => `<a href="#piloto-${esc(x.id)}" aria-label="${dir < 0 ? 'Piloto anterior' : 'Próximo piloto'}: ${esc(x.name)}">${dir < 0 ? '← ' : ''}<span class="hide-s">${esc(x.name)}</span>${dir > 0 ? ' →' : ''}</a>`;
   const kpi = [[pos ? ord(pos) : 'P–', 'no campeonato'], [row.pts || 0, 'pontos'], [CS.wins || 0, CS.wins === 1 ? 'vitória' : 'vitórias'], [o ?? '–', 'rating FRB Fantasy']];
   const hero = `<div class="tp-hero dp-hero" style="--c:${c}"><div class="dp-bg" aria-hidden="true">${safeSrc(d.photo) ? `<div class="dp-bgph"><img src="${esc(safeSrc(d.photo))}" alt="" decoding="async"></div>` : ''}${safeSrc(t.logo) ? `<div class="dp-bglg"><img src="${esc(safeSrc(t.logo))}" alt="" decoding="async"></div>` : ''}</div><div class="wrap">
     <div class="tp-nav"><span style="display:flex;gap:8px;flex-wrap:wrap"><a href="#pilotos">← Todos os pilotos</a><a href="#comparar-${encodeURIComponent(d.id)}">⇄ Comparar</a></span>${all.length > 1 ? `<div class="tp-pn">${navA(prv,-1)}${navA(nxt,1)}</div>` : ''}</div>
-    <div class="dp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · ${d.role === 'R' ? 'Piloto reserva' : 'Piloto titular'}</div><h1>${esc(d.name)}</h1><div class="nk">@${esc(d.nick||d.name)}</div>
+    <div class="dp-top"><div class="rise"><div class="eyebrow">Globant FRB 2027® · ${d.gone ? 'Ex-piloto · ' + esc(tname(t)) : d.role === 'R' ? 'Piloto reserva' : 'Piloto titular'}</div><h1>${esc(d.name)}</h1><div class="nk">@${esc(d.nick||d.name)}</div>
       <div class="tp-chips"><span><a class="dp-tm" href="#equipe-${esc(t.id)}">${tlogo(t)}${esc(t.name)}</a></span>${mates.map(m => `<span><a class="dp-tm" href="#piloto-${esc(m.id)}">Companheiro: ${esc(m.name)}</a></span>`).join('')}</div></div>
       <div class="dp-ph">${photo(d)}</div></div>
     <div class="tp-kpis">${kpi.map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
@@ -3769,10 +3816,21 @@ const setStat = (ok, tx) => { $('admStat').classList.toggle('ok', ok); $('admSta
 setStat(false, 'Sem conexão com o banco de dados do site: o que você salvar fica só neste navegador. Use a aba Exportar para gerar o data.js.');
 const friendly = e => { const m = String(e && e.message || e || ''); return /row-level|permission|not authorized|jwt/i.test(m) ? 'esta conta não tem permissão de administrador' : m || 'erro desconhecido'; };
 async function save(key, value){
+  if (key === 'teams') await autoFreeze(true);
   if (BACK === 'claude') { const at = Date.now(); await db.doc('league/' + key).set({ data: value, at, src: 'claude' }); DBD[key] = value; CL_EDIT[key] = at; }
   else if (BACK === 'supa') { const { error } = await sb.from('league').upsert({ key, data: value, at: new Date().toISOString() }); if (error) throw new Error(friendly(error)); DBD[key] = value; }
   else { LOCAL[key] = value; try { localStorage.setItem('frb-local5', JSON.stringify(LOCAL)); } catch (e) { throw new Error('o navegador não tem espaço para guardar (imagens grandes?)'); } }
   applyState(); renderAll();
+}
+/* Congela no banco os resultados antigos que ainda não têm o snap (piloto e equipe da sessão).
+   Só no site da Vercel e só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
+let FROZE_AT = null;
+async function autoFreeze(force){
+  if (BACK !== 'supa' || ADMIN !== true || !DBD || DBD.results === undefined) return;
+  if (!force && FROZE_AT === DBD.results) return;
+  FROZE_AT = DBD.results;
+  const all = clone(DBD.results || {}); if (!freezeRows(all)) return;
+  try { await save('results', all); FROZE_AT = DBD.results; } catch (e) { console.warn('FRB: não consegui congelar os resultados', e); }
 }
 function shrink(file, max, type){
   return new Promise((res, rej) => {
@@ -3850,7 +3908,7 @@ const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(Stri
 const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"],.fx[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
 { let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); fxWatch(); }); }).observe(document.body, {childList: true, subtree: true}); }
 const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
-async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); }
+async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); if (ADMIN === true) autoFreeze().catch(() => {}); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
   try {
@@ -4057,8 +4115,8 @@ function admRes(){
   const drawOrder = () => {
     const o = $('reOrder');
     o.innerHTML = `<div class="oh"><span>Pos</span><span>Piloto</span><span>${isRace ? 'Tempo total / diferença' : 'Tempo da volta'}</span><span class="c-laps">Voltas</span><span class="c-best">Melhor volta</span><span class="c-st">Status</span><span></span></div>` +
-      (RE.rows.length ? RE.rows.map((r,i) => { const d = byId[r.d] || {name:'?', team:''}; return `<div class="or" data-i="${i}"><b>${i+1}</b>${who(d)}<input data-f="time" placeholder="${i===0 ? (isRace ? '1:27:36.635' : '1:13.978') : (isRace ? '+5.226' : '1:14.204')}" value="${esc(r.time||'')}" aria-label="Tempo"><input class="c-laps" data-f="laps" inputmode="numeric" placeholder="30" value="${esc(r.laps||'')}" aria-label="Voltas"><input class="c-best" data-f="best" placeholder="1:14.512" value="${esc(r.best||'')}" aria-label="Melhor volta"><select class="c-st" data-f="st" aria-label="Status">${['','DNF','DNS','DSQ'].map(s => opt(s, s||'—', (r.st||'')===s)).join('')}</select><div class="ctl"><button type="button" data-m="up" aria-label="Subir">↑</button><button type="button" data-m="down" aria-label="Descer">↓</button><button type="button" data-m="rm" aria-label="Remover">✕</button></div></div>`; }).join('') : '<div class="none">Toque nos pilotos ao lado para montar a ordem.</div>');
-    if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (byId[r.d]||{}).name || r.d, r.d === RE.fl)).join('');
+      (RE.rows.length ? RE.rows.map((r,i) => { const d = rowD(r) || {name:'?', team:''}; return `<div class="or" data-i="${i}"><b>${i+1}</b>${who(d)}<input data-f="time" placeholder="${i===0 ? (isRace ? '1:27:36.635' : '1:13.978') : (isRace ? '+5.226' : '1:14.204')}" value="${esc(r.time||'')}" aria-label="Tempo"><input class="c-laps" data-f="laps" inputmode="numeric" placeholder="30" value="${esc(r.laps||'')}" aria-label="Voltas"><input class="c-best" data-f="best" placeholder="1:14.512" value="${esc(r.best||'')}" aria-label="Melhor volta"><select class="c-st" data-f="st" aria-label="Status">${['','DNF','DNS','DSQ'].map(s => opt(s, s||'—', (r.st||'')===s)).join('')}</select><div class="ctl"><button type="button" data-m="up" aria-label="Subir">↑</button><button type="button" data-m="down" aria-label="Descer">↓</button><button type="button" data-m="rm" aria-label="Remover">✕</button></div></div>`; }).join('') : '<div class="none">Toque nos pilotos ao lado para montar a ordem.</div>');
+    if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (rowD(r)||{}).name || r.d, r.d === RE.fl)).join('');
   };
   drawPool(); drawOrder();
   $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); touch(); drawPool(); drawOrder(); });
@@ -4071,9 +4129,10 @@ function admRes(){
   $('reClear').addEventListener('click', () => { RE.rows = []; touch(); drawPool(); drawOrder(); });
   $('reSave').addEventListener('click', async () => {
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
-    const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); return o; });
+    const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); const sn = r.snap || snapNow(r.d); if (sn) o.snap = sn; return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
     if (RE.ss === 'race') ev.fl = RE.fl || '';
+    freezeRows(all);
     pfIdx = -1;
     if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
@@ -4556,6 +4615,7 @@ let ADMIN = null, SB_SIGNED = false;
 function setAdmin(ok, force){
   const changed = force || ADMIN !== ok; ADMIN = ok;
   if (ok) setTimeout(() => discordSync().catch(() => {}), 0);
+  if (ok) setTimeout(() => autoFreeze().catch(() => {}), 0);
   document.documentElement.classList.toggle('is-admin', ok);
   if (changed && location.hash === '#painel') show();
 }
@@ -4653,7 +4713,7 @@ function dotdBlock(p, where){
   DOTD._race = p.race;
   const open = p.open && dvLeft(p) > 0;
   const mine = dotdMine(p.race), voted = p.voted || !!mine;
-  const cands = (p.candidates||[]).map(c => ({ ...c, drv: byId[c.d] })).filter(c => c.drv);
+  const cands = (p.candidates||[]).map(c => ({ ...c, drv: rowD((((R[DOTD._race]||{}).sessions||{}).race||[]).find(x => x.d === c.d)) || byId[c.d] })).filter(c => c.drv);
   const tot = cands.reduce((s,c) => s + ((p.votes||{})[c.d]||0), 0);
   const pct = c => tot ? Math.round(((p.votes||{})[c.d]||0) * 100 / tot) : 0;
   const ranked = [...cands].sort((a,b) => ((p.votes||{})[b.d]||0) - ((p.votes||{})[a.d]||0));
