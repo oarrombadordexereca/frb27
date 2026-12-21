@@ -2710,10 +2710,10 @@ function autoNewsAll(){
       const tg = {}; timed.forEach(x => { const t = tOf(x.d); if (t && t.id) (tg[t.id] = tg[t.id] || []).push(x); });
       const tIds = Object.keys(tg).filter(k => tg[k].length >= 2), av2 = k => (tg[k][0].v + tg[k][1].v) / 2;
       if (tIds.length >= 3) {
-        const tr = tIds.sort((a, b) => av2(a) - av2(b)), w = tr[0], wt = team(w);
+        const tr = tIds.sort((a, b) => av2(a) - av2(b)), w = tr[0], wt = team(w), solo = Object.keys(tg).filter(k => tg[k].length === 1);
         add('forcas', e.key + '-tteam', { o: ord(e, 13), date: dA, tag: 'Equipes', vis: { d: tg[w].slice(0, 2).map(x => x.d), k: 'DUPLA' },
           title: pick(r3, [`${tname(wt)} tem a dupla mais rápida do ${day} de testes`, `Força em dobro: ${tname(wt)} lidera a média por equipe ${inC(e)}`]),
-          text: `Somando os dois pilotos mais rápidos de cada equipe, a ${tname(wt)} foi quem andou mais forte no ${day} de testes ${inC(e)}: ${dN(tg[w][0].d)} (${fT(tg[w][0].v)}) e ${dN(tg[w][1].d)} (${fT(tg[w][1].v)}) deram à equipe uma média de ${fT(av2(w))}.\n\nMédia da dupla mais rápida:\n${tr.slice(0, 6).map((k, i) => `${posW(i + 1)} ${tname(team(k))}: ${fT(av2(k))}${i ? ` (+${fx(av2(k) - av2(w))})` : ''}`).join('\n')}${tr.length > 6 ? `\n\nAs outras ${tr.length - 6} equipes ficaram a mais de ${fx(av2(tr[6]) - av2(w))}s da ${tname(wt)}.` : ''}` });
+          text: `Somando os dois pilotos mais rápidos de cada equipe, a ${tname(wt)} foi quem andou mais forte no ${day} de testes ${inC(e)}: ${dN(tg[w][0].d)} (${fT(tg[w][0].v)}) e ${dN(tg[w][1].d)} (${fT(tg[w][1].v)}) deram à equipe uma média de ${fT(av2(w))}.\n\nMédia da dupla mais rápida:\n${tr.map((k, i) => `${posW(i + 1)} ${tname(team(k))}: ${fT(av2(k))}${i ? ` (+${fx(av2(k) - av2(w))})` : ''}`).join('\n')}${tr.length >= 8 ? `\n\nNo meio do pelotão, ${listPt(tr.slice(3, -3).map(k => tname(team(k))))} ficaram separadas por ${fx(av2(tr[tr.length - 4]) - av2(tr[3]))}s. ${listPt(tr.slice(-3).map(k => tname(team(k))))} fecharam a lista, a até ${fx(av2(tr[tr.length - 1]) - av2(w))}s da ponta.` : ''}${solo.length ? `\n\nSó um piloto com tempo válido, fora da conta: ${listPt(solo.map(k => tname(team(k))))}.` : ''}` });
       }
       // 4. duelos entre companheiros
       const du = tIds.map(k => ({ k, a: tg[k][0], b: tg[k][1], g: tg[k][1].v - tg[k][0].v })).sort((a, b) => a.g - b.g);
@@ -2729,6 +2729,27 @@ function autoNewsAll(){
         add('sessao', e.key + '-tgap', { o: ord(e, 11), date: dA, tag: 'Pré-temporada', vis: { d: timed.slice(0, 3).map(x => x.d), k: fx(t10).replace('.', ',') + 's' },
           title: pick(r3, [`Grid embolado: ${in1} pilotos a menos de 1s do mais rápido no ${day} de testes`, `Top 10 separado por apenas ${fx(t10)}s no ${day} de testes ${inC(e)}`]),
           text: `A tabela de tempos do ${day} de testes ${inC(e)} mostrou um grid apertado. Do 1º ao 10º, a diferença foi de ${fx(t10)}s, e ${in05} pilotos ficaram a menos de meio segundo de ${dN(timed[0].d)}, o mais rápido do dia.\n\n${in1} dos ${timed.length} pilotos com tempo válido ficaram a menos de 1s da ponta. Entre o 1º e o ${timed.length}º colocado, a diferença foi de ${fx(last.v - lead)}s.\n\nDo 6º ao 10º:\n${timed.slice(5, 10).map(x => `${posW(x.i + 1)} ${dN(x.d)} (${tN(x.d)}) +${fx(x.v - lead)}`).join('\n')}` });
+      }
+      // 6-8. pelotão do meio, fundo do grid e raio-X equipe a equipe
+      const TS = teams.map(t => { const a = L.filter(x => tOf(x.d) && tOf(x.d).id === t.id); const tv = a.filter(x => x.v != null && lead != null && x.v - lead < 8); return { t, a, tv, best: tv[0] || null, v2: tv[1] ? (tv[0].v + tv[1].v) / 2 : null, laps: a.reduce((s2, x) => s2 + x.laps, 0) }; }).filter(x => x.best);
+      // mesma ordem da notícia das duplas: média dos dois pilotos mais rápidos; equipes com um só tempo ficam à parte
+      const tsr = TS.filter(x => x.v2 != null).sort((a, b) => a.v2 - b.v2), one = TS.filter(x => x.v2 == null).sort((a, b) => a.best.v - b.best.v);
+      if (tsr.length >= 8) {
+        const n = tsr.length, mid = tsr.slice(3, n - 3), back = tsr.slice(n - 3), gp = x => fx(x.v2 - tsr[0].v2);
+        const sh = shuf(rngOf('mid' + e.key), mid), mb = mid.slice().sort((a, b) => b.laps - a.laps)[0];
+        const tw = mid.map(x => ({ x, g: x.tv[1] ? x.tv[1].v - x.tv[0].v : null })).filter(y => y.g != null).sort((a, b) => a.g - b.g)[0];
+        add('forcas', e.key + '-tmid', { o: ord(e, 10), date: dA, tag: 'Meio do pelotão', vis: { t: mid.slice(0, 5).map(x => x.t.id), k: 'MEIO' },
+          title: pick(r3, [`Meio do pelotão embolado: ${listPt(mid.slice(0, 3).map(x => tname(x.t)))} brigam por décimos`, `Briga no meio: ${mid.length} equipes separadas por ${fx(mid[mid.length - 1].v2 - mid[0].v2)}s no ${day} de testes`]),
+          text: `Atrás das três equipes mais rápidas do ${day} de testes ${inC(e)}, a briga no meio do pelotão ficou apertada. Pela média dos dois pilotos mais rápidos de cada equipe, ${mid.length} times ficaram separados por ${fx(mid[mid.length - 1].v2 - mid[0].v2)}s.\n\n${mid.map(x => `${tname(x.t)}: média ${fT(x.v2)} (+${gp(x)}) · melhor: ${dN(x.best.d)}, ${x.best.i + 1}º · ${x.laps} voltas`).join('\n')}\n\n${tname(mid[0].t)} abriu o grupo com ${dN(mid[0].best.d)}. ${mb ? `A ${tname(mb.t)} foi quem mais rodou entre elas, com ${mb.laps} voltas.` : ''}${tw && tw.g < 0.6 ? ` ${tw.x === mb ? 'Lá' : `Na ${tname(tw.x.t)}`}, os dois primeiros pilotos ficaram a ${fx(tw.g)}s um do outro, sinal de um carro equilibrado.` : ''}\n\nNa classificação, poucos décimos vão decidir quem chega ao Q3 nesse grupo.` });
+        if (back.length >= 2 && mid.length) {
+          const bl = back.slice().sort((a, b) => b.laps - a.laps)[0];
+          add('forcas', e.key + '-tback', { o: ord(e, 9), date: dA, tag: 'Pré-temporada', vis: { t: back.map(x => x.t.id), k: 'FUNDO' },
+            title: pick(r3, [`${listPt(back.slice(-2).map(x => tname(x.t)))} buscam reação depois do ${day} de testes`, `Fundo do grid: quanto falta para ${listPt(back.slice(0, 2).map(x => tname(x.t)))} chegarem ao meio`]),
+            text: `Nem todo mundo encontrou o ritmo no ${day} de testes ${inC(e)}. Pela média dos dois pilotos mais rápidos, ${listPt(back.map(x => tname(x.t)))} ficaram no fim da lista.\n\n${back.map(x => `${tname(x.t)}: média ${fT(x.v2)} (+${gp(x)}) · melhor: ${dN(x.best.d)}, ${x.best.i + 1}º · ${x.laps} voltas`).join('\n')}\n\nPara entrar no meio do pelotão, a ${tname(back[0].t)} precisa achar ${fx(back[0].v2 - mid[mid.length - 1].v2)}s na média em relação à ${tname(mid[mid.length - 1].t)}.${bl ? ` ${bl === back[0] ? 'Ela' : `A ${tname(bl.t)}`} pelo menos acumulou quilometragem, com ${bl.laps} voltas, e tem dados de sobra para trabalhar.` : ''}\n\nOs próximos dias de teste são a chance desse grupo mostrar evolução antes da primeira corrida.` });
+        }
+        add('forcas', e.key + '-tall', { o: ord(e, 8), date: dA, tag: 'Equipes', vis: { t: tsr.slice(0, 6).map(x => x.t.id), k: TS.length + ' EQ' },
+          title: `Equipe por equipe: como as ${TS.length} equipes se saíram no ${day} de testes ${inC(e)}`,
+          text: `O resumo de todas as equipes no ${day} de testes ${inC(e)}, pela média dos dois pilotos mais rápidos de cada uma:\n\n${tsr.map((x, i) => `${posW(i + 1)} ${tname(x.t)}: ${fT(x.v2)}${i ? ` (+${gp(x)})` : ''} · melhor: ${dN(x.best.d)}, ${x.best.i + 1}º · ${x.laps} voltas`).join('\n')}${one.length ? `\n\nCom um só piloto com tempo válido:\n${one.map(x => `${tname(x.t)}: ${dN(x.best.d)}, ${x.best.i + 1}º · ${x.laps} voltas`).join('\n')}` : ''}\n\nNa frente, ${listPt(tsr.slice(0, 3).map(x => tname(x.t)))}. No meio, ${listPt(mid.map(x => tname(x.t)))}. No fim da lista, ${listPt(back.map(x => tname(x.t)))}.` });
       }
     }
     // treinos livres (uma notícia por etapa, que vai crescendo a cada treino)
