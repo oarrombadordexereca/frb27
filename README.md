@@ -25,7 +25,7 @@ Para tirar um admin, apague o e-mail dele da tabela `admins` (Table Editor) e o 
 
 ## Editar pelo site do Claude
 
-O painel também abre no site hospedado no Claude (`#painel`), só para o dono do artefato. O que é salvo lá aparece na hora no site do Claude. Para levar ao site da Vercel: no Claude, aba **Enviar para a Vercel** > **Gerar código** > **Copiar código**; na Vercel, aba **Importar do Claude** > colar > **Conferir** > **Aplicar na Vercel**. As imagens enviadas no Claude vão junto e são enviadas ao Supabase. A cópia diária Vercel → Claude não apaga um bloco editado no Claude enquanto ele for mais novo que o da Vercel.
+O painel também abre no site hospedado no Claude (`#painel`), só para o dono do artefato. O que é salvo lá aparece na hora no site do Claude. Para levar ao site da Vercel: no Claude, aba **Enviar para a Vercel** > **Gerar código** > **Copiar código**; na Vercel, aba **Importar do Claude** > colar > **Conferir** > **Aplicar na Vercel**. As imagens enviadas no Claude vão junto e são enviadas ao Supabase. A cópia diária Vercel → Claude não apaga um bloco editado no Claude enquanto essa edição não tiver sido importada na Vercel (bloco `claudeSeen`).
 
 ## Como atualizar
 
@@ -71,6 +71,10 @@ A home e a aba Mídia mostram o vídeo mais recente de cada canal do YouTube que
 ## Chefes de equipe no FRB Fantasy
 
 A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com overall e 6 atributos calculados sozinhos com os dados da equipe (Liderança, Estratégia, Desenvolvimento, Gestão de pilotos, Mercado e Resultados). No painel, aba FRB Fantasy, a tabela "Chefes de equipe" deixa digitar notas por cima do automático.
+
+## Uma versão antiga nunca grava por cima da nova
+
+Ao salvar, o painel lê de novo o que está no banco e junta as mudanças (`merge3` em `index.html`): só entra o que foi editado ali, e o que mudou em outra aba, aparelho ou pelo código do Claude continua. A gravação só vale se ninguém salvou entre a leitura e a escrita. Se os dois lados mudaram o mesmo ponto, nada é gravado e o painel avisa; salvar de novo fica com a versão de quem está salvando. Os rascunhos guardam de qual versão partiram, e um rascunho sem edição é trocado pelo que está no site.
 
 ## Prévia antes de publicar
 
