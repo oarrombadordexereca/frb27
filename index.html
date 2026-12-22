@@ -2969,7 +2969,7 @@ function autoNewsAll(){
   const chs = (typeof chiefList === 'function' ? chiefList() : []).map(c => ({ ...c, r: chR[c.team] || {} })).filter(c => c.r.ovr != null && teams.some(t => t.id === c.team)).sort((a, b) => b.r.ovr - a.r.ovr || (b.r.exp || 0) - (a.r.exp || 0));
   if (chs.length >= 3) {
     const top = chs[0], xp = chs.slice().sort((a, b) => (b.r.exp || 0) - (a.r.exp || 0))[0], cn = c => c.name || c.nick, tn = c => tname(team(c.team));
-    const aud = chs.find(c => c.team === 'audi'), noR = Object.keys(chR).filter(k => k !== '_info' && chR[k] && chR[k].ovr == null && teams.some(t => t.id === k)).map(k => tname(team(k)));
+    const aud = chs.find(c => c.team === 'audi'), noR = Object.keys(chR).filter(k => k !== '_info' && chR[k] && chR[k].ovr == null && teams.some(t => t.id === k) && !chiefList().some(c => c.team === k && chOvr((CHF['0'] || {})[c.id]) != null)).map(k => tname(team(k)));
     add('fantasy', 'nv-chefes', { o: 903, date: NV, tag: 'FRB Fantasy', vis: { t: chs.slice(0, 3).map(c => c.team), k: 'OVR ' + top.r.ovr },
       title: `Chefes de equipe chegam ao FRB Fantasy, e ${cn(top)} (${tn(top)}) estreia como o mais bem avaliado`,
       text: `O FRB Fantasy agora tem cartas para os chefes de equipe. Cada carta tem seis atributos: Liderança, Estratégia, Desenvolvimento, Gestão de pilotos, Experiência (EXP) e Resultados. Durante a temporada, as notas sobem e descem com o desempenho da equipe, igual às dos pilotos.\n\nOs mais bem avaliados da pré-temporada:\n${chs.slice(0, 5).map((c, i) => `${posW(i + 1)} ${cn(c)} (${tn(c)}): ${c.r.ovr}${c.r.exp ? ` · EXP ${c.r.exp}` : ''}`).join('\n')}\n\n${xp.r.exp ? `A maior experiência do grid é de ${cn(xp)}, ${xp === top ? 'que também lidera no overall' : `da ${tn(xp)}`}, com EXP ${xp.r.exp}.` : ''}${aud && aud !== xp ? ` ${cn(aud)} assume como chefe da ${tn(aud)}, com overall ${aud.r.ovr}.` : aud ? ` ${cn(aud)} chega como novo chefe da ${tn(aud)}.` : ''}${noR.length ? `\n\n${listPt(noR)} ${noR.length > 1 ? 'ainda não têm' : 'ainda não tem'} chefe avaliado.` : ''}\n\nAs cartas completas estão na aba FRB Fantasy, em Chefes de equipe.` });
@@ -3089,17 +3089,19 @@ function buildChief(){
       const des = dP[c.team] != null ? 50 + 45 * dP[c.team] : lid, rs = rP[c.team] != null && standings(n).tl.some(x => x.pts) ? 50 + 45 * rP[c.team] : lid;
       const fxe = (BASE.chiefRatings || {})[c.team], T = { lid, est, des, ges, exp: fxe && isFinite(+fxe.exp) && fxe.exp != null ? +fxe.exp : mer, res: rs }, a = {};
       CH_ATTRS.forEach(([x]) => { const p = prev && prev[c.id] && +prev[c.id][x]; a[x] = p ? cl(p + Math.max(-FAN_STEP, Math.min(FAN_STEP, Math.round(T[x]) - p))) : cl(T[x]); });
+      // notas digitadas no painel: valem sempre, mesmo para chefe sem rating automático (ovr null no data.js)
+      const m = {}; Object.entries(man[c.id] || {}).forEach(([x, v]) => { if (CH_NAME[x] && isFinite(+v) && String(v) !== '') m[x] = Math.max(0, Math.min(99, +v)); });
+      const noAuto = () => { tgt[c.id] = null; if (Object.keys(m).length) res[c.id] = m; };
       const fx = k === '0' ? (BASE.chiefRatings || {})[c.team] : null;
       if (fx && 'ovr' in fx) { // overall fixo da pré-temporada: mantém o formato dos atributos e ajusta a média
-        if (fx.ovr == null) { tgt[c.id] = null; return; }
+        if (fx.ovr == null) { noAuto(); return; }
         const want = Math.max(40, Math.min(99, +fx.ovr)), fixE = fx.exp != null && isFinite(+fx.exp), oth = CH_ATTRS.map(([y]) => y).filter(y => !(fixE && y === 'exp'));
         if (fixE) a.exp = cl(+fx.exp);
         const sh = (want * CH_ATTRS.length - CH_ATTRS.reduce((t, [y]) => t + a[y], 0)) / oth.length; oth.forEach(x => a[x] = cl(a[x] + sh));
         for (let g = 0; g < 30 && chOvr(a) !== want; g++) { const up = chOvr(a) < want, x = oth.slice().sort((p, q) => up ? a[p] - a[q] : a[q] - a[p])[0]; a[x] = cl(a[x] + (up ? 1 : -1)); }
       }
-      if (prev && !prev[c.id] && k !== '0' && (BASE.chiefRatings || {})[c.team] && (BASE.chiefRatings[c.team].ovr == null)) { tgt[c.id] = null; return; }
+      if (prev && !prev[c.id] && k !== '0' && (BASE.chiefRatings || {})[c.team] && (BASE.chiefRatings[c.team].ovr == null)) { noAuto(); return; }
       tgt[c.id] = a;
-      const m = {}; Object.entries(man[c.id] || {}).forEach(([x, v]) => { if (CH_NAME[x] && isFinite(+v) && String(v) !== '') m[x] = Math.max(0, Math.min(99, +v)); });
       res[c.id] = { ...a, ...m };
     });
     out[k] = res; auto[k] = tgt; prev = res;
@@ -4528,7 +4530,9 @@ function admFan(){
   if ($('fAuto')) $('fAuto').addEventListener('click', () => { rowsAll().forEach(tr => { tr.querySelectorAll('input').forEach(i => i.value = ''); upd(tr); }); msg($('fMsg'), true, 'Tudo no automático. Clique em Salvar ratings para valer.'); });
   $('fSave').addEventListener('click', () => {
     const out = {}; rowsAll().forEach(tr => { const r = {}; tr.querySelectorAll('input').forEach(i => { const v = parseInt(i.value, 10); if (isFinite(v)) r[i.dataset.a] = Math.max(0, Math.min(99, v)); }); if (Object.keys(r).length) out[tr.dataset.id] = r; });
-    const all = clone(ST.fantasy || {}); if (Object.keys(out).length) all[k] = out; else delete all[k];
+    const all = clone(ST.fantasy || {}), shown = new Set(rowsAll().map(tr => tr.dataset.id));
+    Object.entries(all[k] || {}).forEach(([id, r]) => { if (!shown.has(id)) out[id] = r; });  // quem saiu do line-up mantém as notas guardadas
+    if (Object.keys(out).length) all[k] = out; else delete all[k];
     fIdx = -1; doSave('fantasy', all, $('fMsg'));
   });
 }
