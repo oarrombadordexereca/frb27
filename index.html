@@ -2124,11 +2124,6 @@ function applyState(){
   // CEO/chefe com usuário do Roblox: equipe salva antes dessa lista existir usa a do data.js (line-ups 19/12) até o painel salvar a sua
   // (também quando a lista salva só tem nomes, sem usuário do Roblox nem foto: foi convertida dos campos antigos de CEO/chefe)
   (ST.teams || []).forEach(t => { if (Array.isArray(t.staff) && (!t.staff.length || t.staff.some(x => String(x.nick||'').trim() || String(x.photo||'').trim()))) return; const b = (BASE.teams || []).find(x => x.id === t.id); if (b && Array.isArray(b.staff) && b.staff.length) { t.staff = clone(b.staff); t.ceo = b.ceo; t.chief = b.chief; } });
-  // chefe de equipe definido em data.js > chiefRatings[equipe].nick: essa pessoa vira o chefe e o cargo sai de quem tinha
-  Object.entries(BASE.chiefRatings || {}).forEach(([tid, c]) => { const t = (ST.teams || []).find(x => x.id === tid), k = String(c && c.nick || '').trim().toLowerCase();
-    if (!t || !k || !Array.isArray(t.staff) || !t.staff.some(x => String(x.nick||'').trim().toLowerCase() === k)) return;
-    t.staff = t.staff.map(x => { const me = String(x.nick||'').trim().toLowerCase() === k, roles = (x.roles||[]).filter(r => r !== 'chief'); if (me) roles.push('chief'); return {...x, roles}; });
-    t.chief = t.staff.filter(x => x.roles.includes('chief')).map(x => x.name || x.nick).join(' / '); });
   const dates = src('dates');
   if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
 }
@@ -2966,7 +2961,7 @@ function autoNewsAll(){
   /* ---------- novidades da liga (20/12/2026): chefes no Fantasy, YouTube no site e atualização do jogo ---------- */
   const NV = '2026-12-20';
   const chR = BASE.chiefRatings || {};
-  const chs = (typeof chiefList === 'function' ? chiefList() : []).map(c => ({ ...c, r: chR[c.team] || {} })).filter(c => c.r.ovr != null && teams.some(t => t.id === c.team)).sort((a, b) => b.r.ovr - a.r.ovr || (b.r.exp || 0) - (a.r.exp || 0));
+  const chs = (typeof chiefList === 'function' ? chiefList() : []).map(c => ({ ...c, r: chFix(c) || {} })).filter(c => c.r.ovr != null && teams.some(t => t.id === c.team)).sort((a, b) => b.r.ovr - a.r.ovr || (b.r.exp || 0) - (a.r.exp || 0));
   if (chs.length >= 3) {
     const top = chs[0], xp = chs.slice().sort((a, b) => (b.r.exp || 0) - (a.r.exp || 0))[0], cn = c => c.name || c.nick, tn = c => tname(team(c.team));
     const aud = chs.find(c => c.team === 'audi'), noR = Object.keys(chR).filter(k => k !== '_info' && chR[k] && chR[k].ovr == null && teams.some(t => t.id === k) && !chiefList().some(c => c.team === k && chOvr((CHF['0'] || {})[c.id]) != null)).map(k => tname(team(k)));
@@ -3065,6 +3060,8 @@ const CH_NAME = { lid:'Liderança', est:'Estratégia', des:'Desenvolvimento', ge
 const chOvr = r => { if (!r) return null; const v = CH_ATTRS.map(([k]) => +r[k]).filter(n => isFinite(n) && n > 0); return v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length) : null; };
 const chiefList = () => teams.flatMap(t => staffOf(t).filter(x => (x.roles||[]).includes('chief')).map(x => ({ ...x, id: String(x.id || t.id + '-chief'), team: t.id, ch: 1 })));
 let CHF = {}, CHF_AUTO = {};
+// nota fixa do data.js (chiefRatings) é da pessoa em "of", não da equipe: se o painel trocar o chefe, o novo não herda a nota do antigo
+const chFix = c => { const f = (BASE.chiefRatings || {})[c.team]; return f && (!f.of || f.of.toLowerCase() === staffKey(c)) ? f : null; };
 function buildChief(){
   const out = {}, auto = {}, M = ST.fantasy || {}, L = chiefList(), cl = v => Math.max(40, Math.min(99, Math.round(v)));
   const avg = a => { a = a.filter(x => x != null && isFinite(x)); return a.length ? a.reduce((x,y)=>x+y,0) / a.length : null; };
@@ -3087,12 +3084,12 @@ function buildChief(){
       const rated = all.filter(d => ovrOf(cur[d.id]) != null);
       const mer = (avg(rated.map(d => ovrOf(cur[d.id]))) ?? lid) + Math.min(4, Math.max(0, rated.length - 2));
       const des = dP[c.team] != null ? 50 + 45 * dP[c.team] : lid, rs = rP[c.team] != null && standings(n).tl.some(x => x.pts) ? 50 + 45 * rP[c.team] : lid;
-      const fxe = (BASE.chiefRatings || {})[c.team], T = { lid, est, des, ges, exp: fxe && isFinite(+fxe.exp) && fxe.exp != null ? +fxe.exp : mer, res: rs }, a = {};
+      const fxe = chFix(c), T = { lid, est, des, ges, exp: fxe && isFinite(+fxe.exp) && fxe.exp != null ? +fxe.exp : mer, res: rs }, a = {};
       CH_ATTRS.forEach(([x]) => { const p = prev && prev[c.id] && +prev[c.id][x]; a[x] = p ? cl(p + Math.max(-FAN_STEP, Math.min(FAN_STEP, Math.round(T[x]) - p))) : cl(T[x]); });
       // notas digitadas no painel: valem sempre, mesmo para chefe sem rating automático (ovr null no data.js)
       const m = {}; Object.entries(man[c.id] || {}).forEach(([x, v]) => { if (CH_NAME[x] && isFinite(+v) && String(v) !== '') m[x] = Math.max(0, Math.min(99, +v)); });
       const noAuto = () => { tgt[c.id] = null; if (Object.keys(m).length) res[c.id] = m; };
-      const fx = k === '0' ? (BASE.chiefRatings || {})[c.team] : null;
+      const fx = k === '0' ? fxe : null;
       if (fx && 'ovr' in fx) { // overall fixo da pré-temporada: mantém o formato dos atributos e ajusta a média
         if (fx.ovr == null) { noAuto(); return; }
         const want = Math.max(40, Math.min(99, +fx.ovr)), fixE = fx.exp != null && isFinite(+fx.exp), oth = CH_ATTRS.map(([y]) => y).filter(y => !(fixE && y === 'exp'));
@@ -3100,7 +3097,7 @@ function buildChief(){
         const sh = (want * CH_ATTRS.length - CH_ATTRS.reduce((t, [y]) => t + a[y], 0)) / oth.length; oth.forEach(x => a[x] = cl(a[x] + sh));
         for (let g = 0; g < 30 && chOvr(a) !== want; g++) { const up = chOvr(a) < want, x = oth.slice().sort((p, q) => up ? a[p] - a[q] : a[q] - a[p])[0]; a[x] = cl(a[x] + (up ? 1 : -1)); }
       }
-      if (prev && !prev[c.id] && k !== '0' && (BASE.chiefRatings || {})[c.team] && (BASE.chiefRatings[c.team].ovr == null)) { noAuto(); return; }
+      if (prev && !prev[c.id] && k !== '0' && fxe && fxe.ovr == null) { noAuto(); return; }
       tgt[c.id] = a;
       res[c.id] = { ...a, ...m };
     });

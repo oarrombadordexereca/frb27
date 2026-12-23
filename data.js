@@ -1582,18 +1582,18 @@ window.FRB = {
     "titleLabel": "Patrocinador master"
   }
   ,"chiefRatings": {
-    "_info": "Overall fixo dos chefes de equipe no FRB Fantasy (pré-temporada). ovr null = sem rating. exp = experiência (EXP) na carta. nick = quem é o chefe da equipe (troca o cargo).",
-    "porsche": { "ovr": 91, "exp": 94 },
-    "williams": { "ovr": 89, "exp": 87 },
-    "stake": { "ovr": 84, "exp": 91 },
-    "audi": { "nick": "alfreomacarrao1234", "ovr": 88, "exp": 99 },
-    "michael": { "ovr": 88, "exp": 84 },
-    "sierra": { "ovr": 86, "exp": 84 },
+    "_info": "Overall fixo dos chefes de equipe no FRB Fantasy (pré-temporada). ovr null = sem rating. exp = experiência (EXP) na carta. of = usuário do Roblox do dono da nota (se o chefe mudar no painel, a nota não passa para o novo).",
+    "porsche": { "of": "iuriamorim", "ovr": 91, "exp": 94 },
+    "williams": { "of": "AZPEAD", "ovr": 89, "exp": 87 },
+    "stake": { "of": "minecraft123zbk1", "ovr": 84, "exp": 91 },
+    "audi": { "of": "alfreomacarrao1234", "ovr": 88, "exp": 99 },
+    "michael": { "of": "VECTINxx", "ovr": 88, "exp": 84 },
+    "sierra": { "of": "creeperbrasil1900", "ovr": 86, "exp": 84 },
     "honda": { "ovr": null },
     "velkyn": { "ovr": null },
-    "mercedes": { "ovr": 81, "exp": 82 },
-    "ferrari": { "ovr": 84, "exp": 86 },
-    "apx": { "ovr": 84, "exp": 84 },
+    "mercedes": { "of": "gabriex_f1", "ovr": 81, "exp": 82 },
+    "ferrari": { "of": "BrunoGamer112458", "ovr": 84, "exp": 86 },
+    "apx": { "of": "juliovictor", "ovr": 84, "exp": 84 },
     "byd": { "ovr": null },
     "aston": { "ovr": null }
   }
