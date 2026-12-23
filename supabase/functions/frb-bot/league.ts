@@ -104,14 +104,14 @@ export function build(base: any, rows: { key: string; data: any }[], today: stri
     return `**${evName(e)}**\n` + sess(e).map(([k, l]) => `${SESS[k] || k}: ` + l.slice(0, n).map((x, i) => `${i + 1}. ${nameOf(x)} (${tName(teamOf(x))}) ${x.st || x.time || ''}`.trim()).join(' | ')).join('\n');
   };
   const equipe = (q: string) => {
-    const t = teams.find(t => [t.id, t.short, t.name].some(v => norm(v).includes(norm(q))));
+    const t = teams.find(t => [t.id, t.short, t.name].some(v => norm(v).includes(norm(q)))) || teams.find(t => [t.ceo, t.chief].some(v => v && norm(v) === norm(q)));
     if (!t) return 'Não achei essa equipe. Tem: ' + teams.map(t => t.short || t.name).join(', ') + '.';
     const role = (r: string) => (t.drivers || []).filter((d: any) => (d.role === 'R') === (r === 'R')).map((d: any) => d.name + (ovr(d.id) ? ` (${ovr(d.id)})` : '')).join(', ');
     return [`**${t.name}**`, t.ceo ? 'CEO: ' + t.ceo : '', t.chief ? 'Chefe: ' + t.chief : '', 'Titulares: ' + (role('T') || 'vaga aberta'), role('R') ? 'Reservas: ' + role('R') : '', 'Motor: ' + (t.engine || '?')].filter(Boolean).join('\n');
   };
   const piloto = (q: string) => {
     const d = people.find(d => [d.name, d.nick, d.id].some(v => norm(v) === norm(q))) || people.find(d => [d.name, d.nick].some(v => norm(v).includes(norm(q))));
-    if (!d) return 'Não achei esse piloto no grid.';
+    if (!d) { const g = gente.find(g => norm(g.name) === norm(q)); return g ? `${g.name} não corre: é ${g.role} da ${g.team}.` : 'Não achei esse piloto no grid.'; }
     const f = fan[d.id] || {}, a = ['rit', 'cla', 'ult', 'def', 'con', 'ger'].filter(k => f[k]).map(k => k.toUpperCase() + ' ' + f[k]).join(' · ');
     return `**${d.name}** (${d.nick || 'sem nick'}), ${d.role === 'R' ? 'reserva' : 'titular'} da ${tName(d.team)}` + (ovr(d.id) ? `\nOverall ${ovr(d.id)} · ${a}` : '');
   };
@@ -120,7 +120,13 @@ export function build(base: any, rows: { key: string; data: any }[], today: stri
   const lastRows = lastTest ? sess(lastTest).at(-1)![1] : [];
   const pilotos = people.map(d => { const i = lastRows.findIndex(x => x.d === d.id); return { id: d.id, name: d.name, nick: d.nick || '', team: tName(d.team), teamId: d.team, reserva: d.role === 'R', ovr: ovr(d.id), attrs: Object.fromEntries(['rit', 'cla', 'ult', 'def', 'con', 'ger'].filter(k => +fan[d.id]?.[k] > 0).map(k => [k, +fan[d.id][k]])) as Record<string, number>, pos: i < 0 ? null : i + 1, de: lastRows.length, time: i < 0 ? '' : String(lastRows[i].time || '') }; });
   const equipes = teams.map(t => { const i = perf.findIndex(p => p.t === t.id); return { id: t.id, name: t.short || t.name, full: t.name, pos: i < 0 ? null : i + 1, de: perf.length, gap: i < 0 ? null : (perf[i].ix - perf[0].ix).toFixed(3) }; });
+  // CEO, chefes e engenheiros (quem já é piloto fica só como piloto)
+  const nicks = new Set(people.flatMap(d => [norm(d.nick), norm(d.name)]));
+  const gente: { name: string; nick: string; role: string; team: string }[] = teams.flatMap(t => [
+    ...[['CEO', t.ceo], ['chefe de equipe', t.chief]].filter(x => x[1]).map(([role, name]) => ({ name, nick: (t.staff || []).find((s: any) => s.name === name)?.nick || '', role: t.ceo === t.chief ? 'CEO e chefe de equipe' : role, team: tName(t.id) })),
+    ...(t.engineers || []).map((x: any) => { const m = String(x).replace(/^.*?:\s*/, '').match(/^([^(]+?)\s*(?:\(([^)]+)\))?$/); return { name: m?.[1] || String(x), nick: m?.[2] || '', role: 'engenharia', team: tName(t.id) }; }),
+  ]).filter(g => !nicks.has(norm(g.name)) && !(g.nick && nicks.has(norm(g.nick))));
   const chuva = Math.max(0, ...String((next && infoOf(next)?.rain) || '').match(/\d+/g)?.map(Number) || []);
-  return { clima, calendario, performance, classificacao, resultado, equipe, piloto, pilotos, equipes, chuva, pista: next ? next.circuit.replace(/\s*(International )?Circuit$/, '') : '' };
+  return { clima, calendario, performance, classificacao, resultado, equipe, piloto, pilotos, equipes, gente, chuva, pista: next ? next.circuit.replace(/\s*(International )?Circuit$/, '') : '' };
 }
 export type League = ReturnType<typeof build>;

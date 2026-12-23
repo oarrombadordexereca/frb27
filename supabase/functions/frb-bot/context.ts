@@ -3,6 +3,7 @@
 import { type League, norm } from './league.ts';
 import { type Cx, type Eq, pick, type Pil, pilotJoke, teamJoke } from './jokes.ts';
 import { isGeneral } from './talk.ts';
+import { wantsMore } from './social.ts';
 import { type Tone, tone } from './tone.ts';
 
 const squeeze = (s: string) => s.replace(/(.)\1+/g, '$1');
@@ -21,7 +22,25 @@ function found<T>(text: string, list: T[], names: (x: T) => string[]): T[] {
   const ws = t.trim().split(' ').filter(w => w.length >= 5 && !COMMON.has(w));
   return list.filter(x => names(x).some(n => { const k = words(n).trim(); return !k.includes(' ') && (k.length >= 5 && ws.some(w => oneTypo(w, k)) || k.length >= 4 && ws.some(w => squeeze(w) === squeeze(k))); }));
 }
-export const findPilots = (text: string, L: League) => found(text, L.pilotos, p => [p.name, p.nick]);
+/** Apelido sem número ("Pudim3114" -> "Pudim") e primeiro nome quando só um piloto tem ("Breno"). */
+const SKIP = new Set(['user', 'clock', 'light', 'joseph', 'alternativo']);
+const AFTER = new Set('esta estao corre pega bate bateu roda rodou anda ganha ganhou perde vence joga freia merece precisa hoje agora aqui jarvis mano melhor quando porque'.split(' '));
+function shortNames(text: string, L: League): Pil[] {
+  const ws = words(text).trim().split(' ');
+  return L.pilotos.filter(p => {
+    const nick = norm(p.nick).replace(/[\d_]+$/, ''), first = norm(p.name).split(' ')[0];
+    if (/\d$/.test(p.nick) && /^[a-z]{5,}$/.test(nick) && ws.includes(nick)) return true;
+    if (first.length < 4 || SKIP.has(first) || !p.name.includes(' ') || L.pilotos.some(x => x.id !== p.id && norm(x.name).split(' ')[0] === first)) return false;
+    const i = ws.indexOf(first); return i >= 0 && (!ws[i + 1] || ws[i + 1].length <= 3 || AFTER.has(ws[i + 1]));
+  });
+}
+/** "do Bruno Tulio, não do Fold": quem vem depois do "não" sai da conversa. */
+export function findPilots(text: string, L: League): Pil[] {
+  const all = found(text, L.pilotos, p => [p.name, p.nick]), ps = all.length ? all : shortNames(text, L);
+  if (ps.length < 2) return ps;
+  const t = words(text), keep = ps.filter(p => !new RegExp(` nao (d?[oa] )?(${words(p.name).trim()}) `).test(t));
+  return keep.length ? keep : ps;
+}
 export const findTeams = (text: string, L: League) => found(text.replace(/michael (jackson|jordan|schumacher)/gi, ' '), L.equipes, e => [e.name, e.id]);
 
 type Say = (p: Pil) => string;
@@ -102,7 +121,7 @@ export function ranking(t: string, L: League): string | null {
 }
 
 const MORE = /\b(mais (uma|um)|outra|outro|continua|manda mais|faz mais|(zoa|faz|manda|conta) de novo)\b/;
-const PRON = /\b(ele|ela|dele|dela|nele|nela|esse|essa|ess[ea] (cara|piloto|equipe|ai)|o cara|deles)\b/;
+const PRON = /\b(ele|ela|dele|dela|nele|nela|esse|essa|ess[ea] (cara|piloto|equipe|ai)|o cara|deles|disso)\b/;
 const FOLLOW = /^\s*(e (o|a|ele|ela|eu)\b|por ?que|serio|concorda|verdade|mentira|sera|oq (acha|acham)|o que (voce |vc |tu )?ach\w+|que acha|zoa|defende|fala (ai|dele|dela|sobre))/;
 const ME = /\b(sou (um |uma |o |a |muito |mt |tao |mais )*(bo[ma]|ruim|lent[oa]|rapid[oa]|brab[oa]|melhor|pior|lenda|mito|fera|pilot[oa])|eu (bati|rodei|ganh\w+|corro|mereco|consigo)|fui (bem|mal|rapid[oa]|lent[oa]|o|a)|me (zoa|cornet\w+)|zoa eu|e eu|(de|sobre) mim|minha (nota|posicao|volta|pilotagem|carta)|meu (overall|tempo|ritmo|companheiro|ponto|resultado))\b/;
 const MYTEAM = /\b(minha|nossa) (equipe|escuderia|garagem)\b|\bmeu time\b/;
@@ -117,7 +136,7 @@ export function subject(text: string, L: League, cx: Cx): Subject {
     if (ME.test(t) && !isGeneral(t)) return { ps: [cx.me], es: [], from: 'eu' };
   }
   // "esse bot" é o próprio bot, não o último piloto citado.
-  if (isGeneral(t) || /\b(bot|jarvis)\b/.test(t) || !MORE.test(t) && !PRON.test(t) && !FOLLOW.test(t)) return { ps: [], es: [], from: '' };
+  if (isGeneral(t) || /\b(esse|o) bot\b|\b(voce|vc|tu) (e|eh)\b/.test(t) || !MORE.test(t) && !wantsMore(t) && !PRON.test(t) && !FOLLOW.test(t)) return { ps: [], es: [], from: '' };
   if (cx.reply) { const a = findPilots(cx.reply, L).slice(0, 1), b = findTeams(cx.reply, L).slice(0, 1); if (a.length || b.length) return { ps: a, es: a.length ? [] : b, from: 'resposta' }; }
   for (const h of cx.history || []) { const a = findPilots(h, L).slice(0, 1), b = findTeams(h, L).slice(0, 1); if (a.length || b.length) return { ps: a, es: a.length ? [] : b, from: 'conversa' }; }
   return { ps: [], es: [], from: '' };

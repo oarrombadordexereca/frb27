@@ -6,10 +6,11 @@ export type Pil = League['pilotos'][number];
 export type Eq = League['equipes'][number];
 /** recent = o que o bot já falou há pouco no canal, para não repetir frase; reply = mensagem que a pessoa respondeu;
  *  history = conversa recente, da mais nova para a mais antiga; me = piloto que está falando. */
-export interface Cx { rnd: () => number; recent: string; reply?: string; history?: string[]; me?: Pil | null; now?: Date }
+export interface Cx { rnd: () => number; recent: string; reply?: string; history?: string[]; me?: Pil | null; now?: Date; hide?: (s: string) => string }
 
 export function pick(list: string[], cx: Cx): string {
-  const fresh = list.filter(x => !cx.recent.includes(x)), a = fresh.length ? fresh : list;
+  // cx.hide troca os nomes do grid por "#": a mesma piada com outro nome também conta como repetida.
+  const h = cx.hide || ((x: string) => x), seen = h(cx.recent), fresh = list.filter(x => !seen.includes(h(x))), a = fresh.length ? fresh : list;
   return a[Math.floor(cx.rnd() * a.length)];
 }
 const any = <T>(a: T[], cx: Cx) => a[Math.floor(cx.rnd() * a.length)];
