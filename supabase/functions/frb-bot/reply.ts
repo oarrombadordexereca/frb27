@@ -1,0 +1,87 @@
+// Decide se e como o bot responde. Sem rede e sem IA: comandos, perguntas por palavra-chave e piadas (jokes.ts) com dados do site.
+import { type League, norm, SITE } from './league.ts';
+import { BYE, chance, CHAT, type Cx, HELLO, LAUGH, LOVE, palpite, pick, pilotJoke, randomJoke, simNao, teamJoke, THANKS, topic, WHO } from './jokes.ts';
+
+export interface User { id: string; username?: string; global_name?: string | null; bot?: boolean }
+export interface Msg { id: string; content: string; author: User; mentions?: User[] }
+
+export const HELP = 'Me marca e pergunta do clima, calendário, performance, resultado, ou fala o nome de um piloto ou equipe que eu zoo. Comandos:\n`!clima` `!calendario` `!performance` `!classificacao` `!resultado` `!equipe <nome>` `!piloto <nome>` `!piada <nome>` `!palpite` `!duelo <a> x <b>`\nTudo sai do site: ' + SITE;
+export const cleanText = (m: Msg, bot: string) => m.content.replace(new RegExp(`<@!?${bot}>`, 'g'), ' ').trim();
+export const isMention = (m: Msg, bot: string) => new RegExp(`<@!?${bot}>`).test(m.content) || !!m.mentions?.some(u => u.id === bot);
+export const clip = (s: string) => s.length > 1900 ? s.slice(0, 1899) + '…' : s;
+
+const CX: Cx = { rnd: Math.random, recent: '' };
+
+export function command(text: string, L: League, cx = CX): string | null {
+  const m = text.trim().match(/^!(\S+)\s*([\s\S]*)$/);
+  if (!m) return null;
+  const arg = m[2].trim().slice(0, 60);
+  switch (norm(m[1])) {
+    case 'ajuda': case 'help': case 'comandos': return HELP;
+    case 'clima': case 'tempo': return L.clima();
+    case 'calendario': case 'proxima': return L.calendario();
+    case 'performance': case 'desempenho': return L.performance();
+    case 'classificacao': case 'tabela': return L.classificacao();
+    case 'resultado': case 'resultados': return L.resultado();
+    case 'equipe': return arg ? L.equipe(arg) : 'Fala a equipe: `!equipe audi`';
+    case 'piloto': return arg ? L.piloto(arg) : 'Fala o piloto: `!piloto neto`';
+    case 'piada': return arg ? joke(arg, L, cx) : randomJoke(L, cx);
+    case 'palpite': case 'previsao': return palpite(L, cx);
+    case 'duelo': return duel(findPilots(arg, L)) ?? 'Fala dois pilotos do grid: `!duelo neto x fold`';
+    default: return null;
+  }
+}
+
+// ---- quem foi citado ----
+const words = (s: string) => ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const has = (t: string, name: string) => { const n = words(name); return n.trim().length > 2 && t.includes(n); };
+const findPilots = (text: string, L: League) => { const t = words(text); return L.pilotos.filter(p => has(t, p.name) || has(t, p.nick)); };
+const findTeams = (text: string, L: League) => { const t = words(text); return L.equipes.filter(e => has(t, e.name) || has(t, e.id)); };
+
+const duel = (ps: League['pilotos']): string | null => {
+  if (ps.length < 2 || !ps[0].ovr || !ps[1].ovr) return null;
+  const [a, b] = ps[0].ovr >= ps[1].ovr ? ps : [ps[1], ps[0]];
+  return a.ovr === b.ovr ? `${a.name} e ${b.name} empatados em ${a.ovr} no Fantasy. Resolve no par ou ímpar.` : `No Fantasy dá ${a.name} (${a.ovr}) contra ${b.name} (${b.ovr}). ${b.name}, qualquer coisa culpa o motor.`;
+};
+const joke = (text: string, L: League, cx: Cx) => {
+  const p = findPilots(text, L)[0], e = findTeams(text, L)[0];
+  return p ? pilotJoke(p, L, cx) : e ? teamJoke(e, L, cx) : 'Não achei esse nome no grid. Tenta o nome que tá no site.';
+};
+
+const CARE = 'Ei, sem piada agora: se você tá mal de verdade, conta pra alguém de confiança. O CVV atende de graça, 24 horas, no 188 ou em cvv.org.br. Você não precisa passar por isso sem ajuda.';
+
+// ---- xingamento ----
+const HARD = /\b(vsf\w*|vtnc|vtmnc|tnc|se fod\w+|se fud\w+|tomar no \w+|cala a boca|chupa|mama aqui)\b/;
+const SOFT = /\b(fdp|filh[oa] da put\w+|cuz\w+|arrombad\w+|lixo|inutil|otari\w+|babaca|idiota|imbecil|retardad\w+|burr[oa]|corno|desgracad\w+|merda|bosta|pnc|viad\w+)\b/;
+/** Xingamento dirigido ao bot. Palavrão leve sobre um piloto, equipe ou outra pessoa citada não conta. */
+export const insultsBot = (text: string, others: boolean) => { const t = norm(text); return HARD.test(t) || (SOFT.test(t) && !others); };
+
+export function chat(m: Msg, bot: string, L: League, cx = CX): string | null {
+  const raw = cleanText(m, bot), people = (m.mentions || []).filter(u => u.id !== bot && m.content.includes(u.id));
+  const text = raw.replace(/<@!?(\d+)>/g, (_, id) => { const u = people.find(x => x.id === id); return u ? ` ${u.global_name || ''} ${u.username || ''} ` : ' '; });
+  const t = norm(text), ps = findPilots(text, L), es = findTeams(text, L);
+  if (/\b(me matar|suicid\w+|me cortar|quero morrer|tirar minha vida)\b/.test(t)) return CARE;
+  if (insultsBot(text, ps.length + es.length + people.length > 0)) return null;
+  if (/\b(clima|chuva|chove\w*|chover|previsao|umidade|molhad[oa])\b/.test(t)) return L.clima() + (L.chuva >= 40 ? '\nLeva o guarda-chuva pro pit wall.' : '');
+  if (/\b(calendario|que dia|que horas|proxim[oa] (corrida|etapa|teste|gp)|quando (e|eh|vai|tem|sera|comeca))\b/.test(t)) return L.calendario();
+  if (/\b(palpite|quem (vai )?(ganha|ganhar|vence|vencer|leva)|favorit\w+|aposta\w*)\b/.test(t) && !/ganhou|venceu/.test(t)) return palpite(L, cx);
+  if (/\b(chances?|probabilidade)\b/.test(t)) return chance(cx);
+  if (/\b(classificacao|tabela|lider|campeonato|pontos)\b/.test(t)) return L.classificacao();
+  if (/\b(resultado\w*|quem (ganhou|venceu)|ultima (corrida|sessao)|ultimo teste)\b/.test(t)) return L.resultado();
+  if (/\b(performance|desempenho|ritmo|(equipe|carro) mais (rapid[oa]|lent[oa]))\b/.test(t) && !ps.length) return L.performance();
+  const d = duel(ps); if (d) return d;
+  const info = /\b(quem e|quem sao|info\w*|dados|overall|nota|equipe d[oae]|line ?up|pilotos d[ao]|motor)\b/.test(t);
+  if (ps.length) return info ? L.piloto(ps[0].nick || ps[0].name) + '\n' + pilotJoke(ps[0], L, cx) : pilotJoke(ps[0], L, cx);
+  if (es.length) return info ? L.equipe(es[0].full) + '\n' + teamJoke(es[0], L, cx) : teamJoke(es[0], L, cx);
+  if (/\b(piada|zoa\w*|zoeira|me faz rir|cornet\w+)\b/.test(t)) return randomJoke(L, cx);
+  if (/\b(ajuda|help|comandos?|o que (voce|vc|tu) (faz|sabe))\b/.test(t)) return HELP;
+  if (/\bquem (e|eh) (voce|vc|tu)\b/.test(t)) return pick(WHO, cx);
+  if (/\b(obrigad[oa]|valeu|vlw|tmj|brigad[oa])\b/.test(t)) return pick(THANKS, cx);
+  if (/\b(te amo|bom bot|gostei|brabo|melhor bot)\b/.test(t)) return pick(LOVE, cx);
+  if (/\b(tchau|falou|flw|ate mais|boa noite|fui)\b/.test(t)) return pick(BYE, cx);
+  const tp = topic(t, cx); if (tp) return tp;
+  if (/k{3,}|(ha){2,}|(rs){2,}/.test(t)) return pick(LAUGH, cx);
+  if (!t.trim() || /\b(oi+|ola|opa|salve|eae|eai|e ai|fala|bom dia|boa tarde|coe|hello|hi)\b/.test(t)) return pick(HELLO, cx);
+  if (/\?\s*$/.test(text)) return simNao(cx);
+  return cx.rnd() < .4 ? randomJoke(L, cx) : pick(CHAT, cx);
+}

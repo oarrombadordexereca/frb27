@@ -64,6 +64,12 @@ O site posta as notícias novas (automáticas e manuais) no canal da liga por um
 
 O envio passa por `api/discord-news.js`, que só aceita pedidos de contas administradoras. As notícias já enviadas ficam marcadas no bloco `newsSent` do banco, então nada é postado duas vezes.
 
+## Bot do Discord
+
+O bot da liga responde no chat geral e no canal de comandos quando alguém o marca ou usa um comando (`!ajuda`, `!clima`, `!calendario`, `!performance`, `!classificacao`, `!resultado`, `!equipe`, `!piloto`, `!piada`). Ele não usa IA: as piadas e respostas ficam em `supabase/functions/frb-bot/reply.ts` e os dados vêm do banco do site. Xingamento dirigido ao bot fica sem resposta.
+
+Ele roda no Supabase: a função `frb-bot`, acordada a cada 10 segundos pelo `supabase/bot-discord.sql`. O token do bot fica só em **Edge Functions > Secrets**, com o nome `DISCORD_BOT_TOKEN`. A Vercel não publica essa função: depois de mudar o código, publique-a de novo no Supabase. Para desligar o bot, rode `select cron.unschedule('frb-bot');` no SQL Editor.
+
 ## Vídeos e transmissões do YouTube
 
 A home e a aba Mídia mostram o vídeo mais recente de cada canal do YouTube que está nos Links oficiais (endereços `youtube.com/@canal`), com a thumbnail. Se algum desses canais estiver ao vivo, aparece um aviso "AO VIVO" no topo da home, na aba Mídia e um ponto vermelho no menu. Quem lê o YouTube é `api/youtube.js` (sem chave de API, atualiza a cada 2 minutos). Só funciona no site da Vercel.
