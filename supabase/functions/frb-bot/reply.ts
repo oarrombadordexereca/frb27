@@ -75,7 +75,7 @@ const CHAT = [
 const HELLO = ['Fala, piloto! Tô na escuta. Quer clima, calendário ou fofoca de performance?', 'Salve! Pneu aquecido e rádio ligado. Manda.', 'Opa, cheguei. Quem a gente zoa hoje?'];
 const LAUGH = ['kkkkkk para, que eu derrubo a chave de roda', 'Ri não que o próximo é você kkkk', 'kkkkk os comissários tão anotando'];
 const THANKS = ['Tmj! Fatura vai pro teu CEO.', 'Nada, é nós. Agora acelera.', 'De nada. Aceito pagamento em pneu macio.'];
-const LOVE = ['Eu sei, só eu aqui nunca bateu na largada.', 'Valeu! Vou contar pro meu engenheiro que alguém gosta de mim.'];
+const LOVE = ['Eu sei. Nunca bati na largada, diferente de uns e outros.', 'Valeu! Vou contar pro meu engenheiro que alguém gosta de mim.'];
 const WHO = 'Sou o jarvis da FRB: metade engenheiro de pista, metade corneteiro. Manda `!ajuda` pra ver o que eu faço.';
 const CARE = 'Ei, sem piada agora: se você tá mal de verdade, conta pra alguém de confiança. O CVV atende de graça, 24 horas, no 188 ou em cvv.org.br. Você não precisa passar por isso sem ajuda.';
 
