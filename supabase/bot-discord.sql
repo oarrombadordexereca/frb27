@@ -30,6 +30,8 @@ alter table public.bot_cursor  enable row level security;
 alter table public.bot_replies enable row level security;
 revoke all on public.bot_secret, public.bot_cursor, public.bot_replies from anon, authenticated;
 grant select, insert, update, delete on public.bot_secret, public.bot_cursor, public.bot_replies to service_role;
+-- O bot só lê os dados da liga (os mesmos que o site mostra)
+grant select on public.league to service_role;
 
 select cron.schedule('frb-bot', '10 seconds', $$
   select net.http_post(
