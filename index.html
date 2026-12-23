@@ -994,6 +994,12 @@ nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
 .fan-sort select{min-height:38px;border-radius:10px;border:1px solid #1f4a33;background:#101a15;color:#fff;padding:0 10px;font:inherit;font-weight:700}
 .fr-bar i.t-gold{background:linear-gradient(90deg,#b8860b,#f5c542,#fff3b0)}.fr-bar i.t-silver{background:linear-gradient(90deg,#8a96a5,#cfd6df,#fff)}.fr-bar i.t-bronze{background:linear-gradient(90deg,#8a4b17,#cd7f32,#ffd2a8)}
 @media(max-width:700px){.fan-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.fan-cats button{flex:none}.fan-sort{width:100%}.fan-sort select{flex:1}}
+.gm-box{margin:0 0 22px;padding:14px 16px;border-radius:14px;border:1px solid #ffffff24;background:#ffffff08}
+.gm-box>summary{cursor:pointer;font-weight:700;font-size:17px}
+.gm{margin-top:12px;padding:14px;border-radius:12px;border:1px solid #ffffff1f;background:#0000002e}
+.gm-h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.gm-h span,.gm li span{color:var(--mute);font-size:14px}
+.gm p{margin:6px 0 0;font-size:14px;color:#ffe9a3}.gm details{margin:10px 0}.gm summary{cursor:pointer;font-size:14px;min-height:28px}
+.gm ol{margin:8px 0 0;padding-left:28px}.gm li{padding:3px 0}
 .draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
 .drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
 .stE,.stE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 200px 40px}.stE:not(:has(.rbx)){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 200px 40px}
@@ -4282,6 +4288,122 @@ function pvGate(key, val){
     document.body.appendChild(el); el.querySelector('[data-pv="1"]').focus();
   });
 }
+/* --- rascunhos do jogo: o jogo (Roblox) manda o resultado de cada sessão para a tabela game_results ---
+   Aqui o admin confere e abre no editor de resultados. Nada vai para o site sem passar por Salvar e pela prévia. */
+const GM_NAME = { fp:'Treino Livre', test:'Sessão de testes', quali:'Classificação', q1:'Q1', q2:'Q2', q3:'Q3', sprint:'Sprint', race:'Corrida' };
+const GM_Q = ['q3','q2','q1'];
+let GM = { rows: null, key: '', err: '', sel: {}, undo: null };
+const gmNick = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
+async function gmLoad(){
+  try {
+    const { data, error } = await sb.from('game_results').select('id,data,at').eq('status', 'draft').order('at', { ascending: false }).limit(60);
+    if (error) throw error;
+    GM.rows = data || []; GM.err = '';
+    const k = await sb.rpc('game_key'); GM.key = k.error ? '' : (k.data || '');
+  } catch (e) { GM.rows = []; GM.err = /game_results|schema cache|does not exist/i.test(e.message || '') ? 'sql' : friendly(e); }
+}
+// sessões do site que servem para o rascunho, e a etapa mais provável
+const gmSess = s => s === 'fp' ? ['fp1','fp2','fp3'] : GM_Q.includes(s) ? ['quali'] : [s];
+function gmGuess(g){
+  const want = gmSess(g.data.sess), has = (e, s) => (((R[e.key]||{}).sessions||{})[s]||[]).length > 0;
+  const d = new Date((g.data.ended || 0) * 1000), day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const away = e => { const n = dnum(e.date); return n ? Math.abs(Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) - day) / 864e5 : 99; };
+  const L = events.filter(e => sessFor(e).some(s => want.includes(s)));
+  const e = L.filter(x => away(x) <= 3).sort((a, b) => away(a) - away(b))[0] || L.find(x => sessFor(x).some(s => want.includes(s) && !has(x, s))) || L[0];
+  if (!e) return null;
+  const ss = sessFor(e).filter(s => want.includes(s));
+  return { ev: e.key, ss: ss.find(s => !has(e, s)) || ss[ss.length - 1] };
+}
+// Q1, Q2 e Q3 do mesmo dia viram uma classificação só: Q3 na frente, depois quem parou no Q2, depois no Q1
+function gmParts(g){
+  if (!GM_Q.includes(g.data.sess)) return [g];
+  return GM_Q.map(q => q === g.data.sess ? g : GM.rows.filter(x => x.data.sess === q && !!x.data.studio === !!g.data.studio && Math.abs(x.data.ended - g.data.ended) < 6 * 3600).sort((a, b) => b.data.ended - a.data.ended)[0]).filter(Boolean);
+}
+// linhas do jogo no formato do editor; out = quem correu e não está em nenhuma equipe do site
+function gmRows(g){
+  const byNick = {}; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
+  const rows = [], out = [], used = new Set();
+  gmParts(g).forEach(p => {
+    const race = p.data.sess === 'race' || p.data.sess === 'sprint', L = p.data.rows || [], top = L[0] || {};
+    const conv = L.map((x, i) => {
+      const o = { u: x.u, d: byNick[gmNick(x.u)], time: '', laps: '', st: '', best: '' };
+      if (!race) { o.time = x.best ? fT(x.best) : ''; o.laps = x.laps ? String(x.laps) : ''; o.q = p.data.sess; return o; }
+      o.best = x.best ? fT(x.best) : '';
+      // sem bandeirada e com menos de 90% das voltas do vencedor = abandono
+      if (x.dsq) o.st = 'DSQ'; else if (!x.fin && x.laps < (top.laps || 0) * .9) o.st = 'DNF';
+      else if (i === 0) o.time = x.total ? fT(x.total) : '';
+      else if (x.gapL) o.time = `+${x.gapL} volta${x.gapL > 1 ? 's' : ''}`;
+      else if (x.gapT != null) o.time = '+' + fT(Math.max(0, x.gapT));
+      return o;
+    });
+    if (race) conv.sort((a, b) => (a.st ? (a.st === 'DSQ' ? 2 : 1) : 0) - (b.st ? (b.st === 'DSQ' ? 2 : 1) : 0));
+    conv.forEach(o => { const k = gmNick(o.u); if (used.has(k)) return; used.add(k); if (o.d) rows.push(o); else out.push(o.u); });
+  });
+  return { rows, out };
+}
+function gmDraw(){
+  const box = $('gmBox'); if (!box) return;
+  const when = t => new Date(t * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const card = g => {
+    const s = GM.sel[g.id] = GM.sel[g.id] || gmGuess(g); if (!s) return '';
+    const e = events.find(x => x.key === s.ev), want = gmSess(g.data.sess), { rows, out } = gmRows(g), parts = gmParts(g), race = g.data.sess === 'race' || g.data.sess === 'sprint';
+    const has = (((R[s.ev]||{}).sessions||{})[s.ss]||[]).length;
+    const notes = [];
+    if (g.data.studio) notes.push('Teste feito no Roblox Studio.');
+    if (!g.data.final) notes.push('A FIA ainda não encerrou a sessão no jogo: este rascunho pode mudar.');
+    if (GM_Q.includes(g.data.sess)) { const miss = GM_Q.filter(q => !parts.some(p => p.data.sess === q)).map(q => GM_NAME[q]).reverse(); if (miss.length) notes.push(`Ainda sem ${miss.join(' e ')}.`); }
+    if (out.length) notes.push(`Fora do resultado, porque o usuário não está em nenhuma equipe do site: ${out.join(', ')}.`);
+    if (race && rows[0] && !rows[0].time && !rows[0].st) notes.push('O jogo não tinha todas as voltas do vencedor: preencha o tempo total dele.');
+    if (has) notes.push(`${SESS[s.ss]} desta etapa já tem resultado no site. Se salvar, este substitui.`);
+    return `<div class="gm" data-g="${esc(g.id)}"><div class="gm-h"><b>${GM_Q.includes(g.data.sess) ? 'Classificação · ' + parts.map(p => GM_NAME[p.data.sess]).reverse().join(' + ') : esc(GM_NAME[g.data.sess] || g.data.sess)}</b><span>${esc(when(g.data.ended))} · ${rows.length} piloto${rows.length === 1 ? '' : 's'}</span></div>
+      ${notes.map(n => `<p>${esc(n)}</p>`).join('')}
+      <details><summary>Ver a ordem</summary><ol>${rows.map(r => `<li><b>${esc((byId[r.d]||{}).name || r.u)}</b> <span>${esc(r.st || r.time || 'sem tempo')}${r.q && parts.length > 1 ? ' · ' + r.q.toUpperCase() : ''}</span></li>`).join('')}</ol></details>
+      <div class="row"><label class="fld">Etapa<select data-gf="ev">${events.filter(x => sessFor(x).some(k => want.includes(k))).map(x => opt(x.key, `${x.kind === 'test' ? x.round : 'R' + x.round} · ${x.country}`, x.key === s.ev)).join('')}</select></label>
+      <label class="fld">Sessão<select data-gf="ss">${sessFor(e).filter(k => want.includes(k)).map(k => opt(k, SESS[k], k === s.ss)).join('')}</select></label>
+      <button class="btn w sm" type="button" data-gb="open" ${rows.length ? '' : 'disabled'}>Abrir para conferir</button><button class="btn sm" type="button" data-gb="drop">Descartar</button></div></div>`;
+  };
+  // Q1 e Q2 já aparecem dentro do cartão da parte mais avançada
+  const list = (GM.rows || []).filter(g => gmParts(g)[0].id === g.id), n = list.length;
+  box.innerHTML = `<details class="gm-box" ${n || GM.undo || GM.err ? 'open' : ''}><summary>Rascunhos do jogo${n ? ` (${n})` : ''}</summary>
+    <p class="d">Quando uma sessão termina no Roblox, o resultado chega aqui. Nada aparece no site até você abrir, conferir e salvar.</p>
+    ${GM.err === 'sql' ? '<p class="d"><b>Falta ligar no banco:</b> rode o arquivo supabase/resultados-do-jogo.sql no SQL Editor do Supabase.</p>' : GM.err ? `<p class="d">${esc(GM.err)}</p>` : GM.rows === null ? '<p class="d">Carregando…</p>' : n ? list.map(card).join('') : '<p class="d">Nenhum rascunho esperando.</p>'}
+    <div class="acts"><button class="btn sm" type="button" data-gb="load">Atualizar</button>${GM.key ? '<button class="btn sm" type="button" data-gb="key">Copiar chave do jogo</button>' : ''}${GM.undo ? '<button class="btn sm" type="button" data-gb="undo">Desfazer descarte</button>' : ''}<span class="msg" id="gmMsg"></span></div></details>`;
+}
+async function gmStatus(ids, status){
+  const { data, error } = await sb.from('game_results').update({ status }).in('id', ids).select('id');
+  if (error) throw new Error(friendly(error)); if (!data || !data.length) throw new Error('o banco não aceitou a mudança');
+}
+function gmInit(){
+  const box = $('gmBox'); if (!box) return;
+  gmDraw(); if (GM.rows === null || GM.err) gmLoad().then(gmDraw);
+  box.addEventListener('change', ev => {
+    const f = ev.target.dataset.gf, c = ev.target.closest('.gm'); if (!f || !c) return;
+    const s = GM.sel[c.dataset.g]; s[f] = ev.target.value;
+    if (f === 'ev') { const g = GM.rows.find(x => x.id === c.dataset.g), L = sessFor(events.find(x => x.key === s.ev)).filter(k => gmSess(g.data.sess).includes(k)); if (!L.includes(s.ss)) s.ss = L[0]; }
+    gmDraw();
+  });
+  box.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-gb]'); if (!b) return; const act = b.dataset.gb, c = b.closest('.gm'), g = c && GM.rows.find(x => x.id === c.dataset.g);
+    try {
+      if (act === 'load') { await gmLoad(); gmDraw(); }
+      if (act === 'key') { await navigator.clipboard.writeText(GM.key); msg($('gmMsg'), true, 'Chave copiada. No Studio, cole em ServerStorage > FRB_SiteKey > Value.'); }
+      if (act === 'drop') { const ids = gmParts(g).map(p => p.id); await gmStatus(ids, 'discarded'); GM.undo = ids; await gmLoad(); gmDraw(); }
+      if (act === 'undo') { await gmStatus(GM.undo, 'draft'); GM.undo = null; await gmLoad(); gmDraw(); }
+      if (act === 'open') {
+        const s = GM.sel[g.id], rk = s.ev + '|' + s.ss, stored = (((R[s.ev]||{}).sessions||{})[s.ss]) || [];
+        if (DRAFT.res[rk] && !DRAFT.res[rk].g && !confirm('Já existe um rascunho seu, não salvo, nesta sessão. Trocar pelo resultado do jogo?')) return;
+        DRAFT.res[rk] = { rows: gmRows(g).rows.map(({ d, time, laps, st, best }) => ({ d, time, laps, st, best })), fl: '', from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
+        RE = { ev: s.ev, ss: s.ss }; draftSave(); admRes(); $('reOrder').scrollIntoView({ block: 'center' });
+      }
+    } catch (e) { msg($('gmMsg'), false, e.message); }
+  });
+}
+// publicou: os rascunhos usados saem da lista
+async function gmPublished(ids){
+  if (!ids || !ids.length) return;
+  try { await gmStatus(ids, 'published'); await gmLoad(); gmDraw(); } catch (e) { msg($('gmMsg'), false, 'Resultado publicado, mas o rascunho do jogo não saiu da lista: ' + e.message); }
+}
+
 /* --- results editor (visual) --- */
 let RE = null;
 function admRes(){
@@ -4292,10 +4414,11 @@ function admRes(){
   const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
   RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
   const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from }; draftSave(); };
+  const g = rd ? rd.g : undefined;  // rascunhos do jogo que deram origem a este
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
-  box.innerHTML = `<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
+  box.innerHTML = `${BACK === 'supa' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
     <div class="sess" id="reSess">${sessFor(e).map(s => `<button type="button" data-s="${s}" class="${s===RE.ss?'on':''} ${((R[RE.ev]||{}).sessions||{})[s]?.length?'has':''}">${SESS[s]}</button>`).join('')}</div>
     <div class="pick">
@@ -4303,7 +4426,7 @@ function admRes(){
       <div><div class="order ${isRace ? 'm-race' : isPrac ? 'm-prac' : 'm-q'}" id="reOrder"></div>
         ${RE.ss==='race'?`<label class="fld" style="margin-top:12px">Volta mais rápida (automático pela melhor volta, ou escolha)<select id="reFl"></select></label>`:''}</div>
     </div>
-    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
+    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos e os abandonos, e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
@@ -4315,7 +4438,7 @@ function admRes(){
       (RE.rows.length ? RE.rows.map((r,i) => { const d = rowD(r) || {name:'?', team:''}; return `<div class="or" data-i="${i}"><b>${i+1}</b>${who(d)}<input data-f="time" placeholder="${i===0 ? (isRace ? '1:27:36.635' : '1:13.978') : (isRace ? '+5.226' : '1:14.204')}" value="${esc(r.time||'')}" aria-label="Tempo"><input class="c-laps" data-f="laps" inputmode="numeric" placeholder="30" value="${esc(r.laps||'')}" aria-label="Voltas"><input class="c-best" data-f="best" placeholder="1:14.512" value="${esc(r.best||'')}" aria-label="Melhor volta"><select class="c-st" data-f="st" aria-label="Status">${['','DNF','DNS','DSQ'].map(s => opt(s, s||'—', (r.st||'')===s)).join('')}</select><div class="ctl"><button type="button" data-m="up" aria-label="Subir">↑</button><button type="button" data-m="down" aria-label="Descer">↓</button><button type="button" data-m="rm" aria-label="Remover">✕</button></div></div>`; }).join('') : '<div class="none">Toque nos pilotos ao lado para montar a ordem.</div>');
     if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (rowD(r)||{}).name || r.d, r.d === RE.fl)).join('');
   };
-  drawPool(); drawOrder();
+  drawPool(); drawOrder(); gmInit();
   $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); touch(); drawPool(); drawOrder(); });
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
@@ -4332,7 +4455,7 @@ function admRes(){
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
-    if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
+    if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
 }
 
