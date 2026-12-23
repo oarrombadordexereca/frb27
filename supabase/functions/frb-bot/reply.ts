@@ -1,9 +1,10 @@
 // Decide se e como o bot responde. Sem rede e sem IA: comandos, perguntas por palavra-chave e piadas (jokes.ts) com dados do site.
 import { type League, norm, SITE } from './league.ts';
+import { answer, compose, findPilots, findTeams, followUp, ranking, subject } from './context.ts';
 import { BYE, chance, CHAT, type Cx, HELLO, LAUGH, LOVE, palpite, pick, pilotJoke, randomJoke, simNao, teamJoke, THANKS, topic, WHO } from './jokes.ts';
 
 export interface User { id: string; username?: string; global_name?: string | null; bot?: boolean }
-export interface Msg { id: string; content: string; author: User; mentions?: User[] }
+export interface Msg { id: string; content: string; author: User; mentions?: User[]; referenced_message?: { content: string; author: User } | null }
 
 export const HELP = 'Me marca e pergunta do clima, calendário, performance, resultado, ou fala o nome de um piloto ou equipe que eu zoo. Comandos:\n`!clima` `!calendario` `!performance` `!classificacao` `!resultado` `!equipe <nome>` `!piloto <nome>` `!piada <nome>` `!palpite` `!duelo <a> x <b>`\nTudo sai do site: ' + SITE;
 export const cleanText = (m: Msg, bot: string) => m.content.replace(new RegExp(`<@!?${bot}>`, 'g'), ' ').trim();
@@ -32,12 +33,6 @@ export function command(text: string, L: League, cx = CX): string | null {
   }
 }
 
-// ---- quem foi citado ----
-const words = (s: string) => ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-const has = (t: string, name: string) => { const n = words(name); return n.trim().length > 2 && t.includes(n); };
-const findPilots = (text: string, L: League) => { const t = words(text); return L.pilotos.filter(p => has(t, p.name) || has(t, p.nick)); };
-const findTeams = (text: string, L: League) => { const t = words(text); return L.equipes.filter(e => has(t, e.name) || has(t, e.id)); };
-
 const duel = (ps: League['pilotos']): string | null => {
   if (ps.length < 2 || !ps[0].ovr || !ps[1].ovr) return null;
   const [a, b] = ps[0].ovr >= ps[1].ovr ? ps : [ps[1], ps[0]];
@@ -56,20 +51,23 @@ const SOFT = /\b(fdp|filh[oa] da put\w+|cuz\w+|arrombad\w+|lixo|inutil|otari\w+|
 /** Xingamento dirigido ao bot. Palavrão leve sobre um piloto, equipe ou outra pessoa citada não conta. */
 export const insultsBot = (text: string, others: boolean) => { const t = norm(text); return HARD.test(t) || (SOFT.test(t) && !others); };
 
-export function chat(m: Msg, bot: string, L: League, cx = CX): string | null {
+export function chat(m: Msg, bot: string, L: League, cx = CX, nickOf: (u: User) => string = () => ''): string | null {
   const raw = cleanText(m, bot), people = (m.mentions || []).filter(u => u.id !== bot && m.content.includes(u.id));
-  const text = raw.replace(/<@!?(\d+)>/g, (_, id) => { const u = people.find(x => x.id === id); return u ? ` ${u.global_name || ''} ${u.username || ''} ` : ' '; });
-  const t = norm(text), ps = findPilots(text, L), es = findTeams(text, L);
+  const text = raw.replace(/<@!?(\d+)>/g, (_, id) => { const u = people.find(x => x.id === id); return u ? ` ${nickOf(u) || `${u.global_name || ''} ${u.username || ''}`} ` : ' '; });
+  const t = norm(text), s = subject(text, L, cx), { ps, es } = s, named = findPilots(text, L).length + findTeams(text, L).length + people.length > 0;
   if (/\b(me matar|suicid\w+|me cortar|quero morrer|tirar minha vida)\b/.test(t)) return CARE;
-  if (insultsBot(text, ps.length + es.length + people.length > 0)) return null;
-  if (/\b(clima|chuva|chove\w*|chover|previsao|umidade|molhad[oa])\b/.test(t)) return L.clima() + (L.chuva >= 40 ? '\nLeva o guarda-chuva pro pit wall.' : '');
+  if (insultsBot(text, named)) return null;
+  if (/\b(clima|previsao|umidade|vai chover)\b/.test(t) || !ps.length && /\b(clima|chuva|chove\w*|chover|previsao|umidade|molhad[oa])\b/.test(t)) return L.clima() + (L.chuva >= 40 ? '\nLeva o guarda-chuva pro pit wall.' : '');
   if (/\b(calendario|que dia|que horas|proxim[oa] (corrida|etapa|teste|gp)|quando (e|eh|vai|tem|sera|comeca))\b/.test(t)) return L.calendario();
-  if (/\b(palpite|quem (vai )?(ganha|ganhar|vence|vencer|leva)|favorit\w+|aposta\w*)\b/.test(t) && !/ganhou|venceu/.test(t)) return palpite(L, cx);
+  if (/\b(palpite|quem (vai )?(ganha|ganhar|vence|vencer|leva)|favorit\w+|aposta\w*)\b/.test(t) && !/ganhou|venceu/.test(t) && !ps.length) return palpite(L, cx);
+  const rank = ps.length ? null : ranking(t, L); if (rank) return rank;
   if (/\b(chances?|probabilidade)\b/.test(t)) return chance(cx);
-  if (/\b(classificacao|tabela|lider|campeonato|pontos)\b/.test(t)) return L.classificacao();
-  if (/\b(resultado\w*|quem (ganhou|venceu)|ultima (corrida|sessao)|ultimo teste)\b/.test(t)) return L.resultado();
+  if (!ps.length && /\b(classificacao|tabela|lider|campeonato|pontos)\b/.test(t)) return L.classificacao();
+  if (!ps.length && /\b(resultado\w*|quem (ganhou|venceu)|ultima (corrida|sessao)|ultimo teste)\b/.test(t)) return L.resultado();
   if (/\b(performance|desempenho|ritmo|(equipe|carro) mais (rapid[oa]|lent[oa]))\b/.test(t) && !ps.length) return L.performance();
   const d = duel(ps); if (d) return d;
+  const fu = followUp(t, s, L, cx); if (fu) return fu;
+  const cp = ps.length ? answer(ps[0], t, L) ?? compose(ps[0], t, L, cx) : null; if (cp) return cp;
   const info = /\b(quem e|quem sao|info\w*|dados|overall|nota|equipe d[oae]|line ?up|pilotos d[ao]|motor)\b/.test(t);
   if (ps.length) return info ? L.piloto(ps[0].nick || ps[0].name) + '\n' + pilotJoke(ps[0], L, cx) : pilotJoke(ps[0], L, cx);
   if (es.length) return info ? L.equipe(es[0].full) + '\n' + teamJoke(es[0], L, cx) : teamJoke(es[0], L, cx);
@@ -77,7 +75,7 @@ export function chat(m: Msg, bot: string, L: League, cx = CX): string | null {
   if (/\b(ajuda|help|comandos?|o que (voce|vc|tu) (faz|sabe))\b/.test(t)) return HELP;
   if (/\bquem (e|eh) (voce|vc|tu)\b/.test(t)) return pick(WHO, cx);
   if (/\b(obrigad[oa]|valeu|vlw|tmj|brigad[oa])\b/.test(t)) return pick(THANKS, cx);
-  if (/\b(te amo|bom bot|gostei|brabo|melhor bot)\b/.test(t)) return pick(LOVE, cx);
+  if (/\b(te amo|bom bot|gostei|brabo|melhor bot|(bot|voce|vc) (e|eh|ta) (muito |mt )?(bom|top|demais|foda))\b/.test(t)) return pick(LOVE, cx);
   if (/\b(tchau|falou|flw|ate mais|boa noite|fui)\b/.test(t)) return pick(BYE, cx);
   const tp = topic(t, cx); if (tp) return tp;
   if (/k{3,}|(ha){2,}|(rs){2,}/.test(t)) return pick(LAUGH, cx);

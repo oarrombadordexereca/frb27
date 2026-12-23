@@ -25,11 +25,16 @@ create table if not exists public.bot_replies (
 );
 create index if not exists bot_replies_at on public.bot_replies (at);
 
+-- Usuário do Discord -> usuário do Roblox, para o bot saber quem está falando.
+-- Mudou o line-up? insert into public.bot_people values ('usuario_do_discord', 'NickDoRoblox') on conflict (discord) do update set nick = excluded.nick;
+create table if not exists public.bot_people (discord text primary key, nick text not null);
+
+alter table public.bot_people  enable row level security;
 alter table public.bot_secret  enable row level security;
 alter table public.bot_cursor  enable row level security;
 alter table public.bot_replies enable row level security;
-revoke all on public.bot_secret, public.bot_cursor, public.bot_replies from anon, authenticated;
-grant select, insert, update, delete on public.bot_secret, public.bot_cursor, public.bot_replies to service_role;
+revoke all on public.bot_secret, public.bot_cursor, public.bot_replies, public.bot_people from anon, authenticated;
+grant select, insert, update, delete on public.bot_secret, public.bot_cursor, public.bot_replies, public.bot_people to service_role;
 -- O bot só lê os dados da liga (os mesmos que o site mostra)
 grant select on public.league to service_role;
 

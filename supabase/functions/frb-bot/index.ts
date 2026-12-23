@@ -42,22 +42,40 @@ async function count(since: number, user?: string) {
   return n ?? 0;
 }
 
-// O que o bot falou há pouco neste canal, para não repetir piada.
-async function recent(ch: string): Promise<string> {
+// As últimas mensagens do canal: servem para entender a conversa e não repetir piada. Nada disso é guardado.
+async function recent(ch: string): Promise<Msg[]> {
   const r = await discord(`/channels/${ch}/messages?limit=100`).catch(() => null);
-  return r?.ok ? ((await r.json()) as Msg[]).filter(x => x.author.id === BOT).map(x => x.content).join('\n') : '';
+  return r?.ok ? await r.json() : [];
+}
+
+// Quem é quem: usuário do Discord -> usuário do Roblox (tabela bot_people, copiada das escalações oficiais).
+let people: { at: number; nick: Map<string, string> } | null = null;
+async function nicks() {
+  if (people && Date.now() - people.at < 600_000) return people.nick;
+  const rows = must(await db.from('bot_people').select('discord,nick')) || [];
+  people = { at: Date.now(), nick: new Map(rows.map(r => [r.discord, r.nick])) };
+  return people.nick;
 }
 
 async function handle(ch: string, m: Msg) {
   const text = cleanText(m, BOT), mention = isMention(m, BOT);
   if (!mention && !/^![a-zà-ú]/i.test(text)) return;
-  const L = await league(), rec = mention || /^!piada|^!palpite/i.test(text) ? await recent(ch) : '', cx = { rnd: Math.random, recent: rec }, cmd = command(text, L, cx);
+  const L = await league(), nick = await nicks(), nickOf = (u: { username?: string }) => nick.get(u.username || '') || '';
+  const last = mention || /^!piada|^!palpite/i.test(text) ? await recent(ch) : [], mine = nickOf(m.author).toLowerCase();
+  const cx = {
+    rnd: Math.random,
+    recent: last.filter(x => x.author.id === BOT).map(x => x.content).join('\n'),
+    reply: m.referenced_message?.content || '',
+    history: last.filter(x => BigInt(x.id) < BigInt(m.id) && sentAt(m.id) - sentAt(x.id) < 10 * 60_000).slice(0, 8).map(x => x.content),
+    me: mine ? L.pilotos.find(p => p.nick.toLowerCase() === mine) || null : null,
+  };
+  const cmd = command(text, L, cx);
   if (!cmd && !mention) return;
   if (await count(60_000, m.author.id) >= USER_PER_MIN || await count(60_000) >= ALL_PER_MIN) return;
   // A chave primária garante uma resposta só, mesmo com duas execuções ao mesmo tempo.
   const claim = await db.from('bot_replies').insert({ message_id: m.id, channel: ch, author: m.author.id });
   if (claim.error) { if (claim.error.code === '23505') return; throw new Error(claim.error.message); }
-  const out = cmd ?? chat(m, BOT, L, cx);
+  const out = cmd ?? chat(m, BOT, L, cx, nickOf);
   let status = 'sent';
   if (!out) status = 'ignored';
   else {
