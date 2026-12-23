@@ -57,7 +57,7 @@ export function chat(m: Msg, bot: string, L: League, cx = CX, nickOf: (u: User) 
   const text = raw.replace(/<@!?(\d+)>/g, (_, id) => { const u = people.find(x => x.id === id); return u ? ` ${nickOf(u) || `${u.global_name || ''} ${u.username || ''}`} ` : ' '; });
   const t = norm(text), s = subject(text, L, cx), { ps, es } = s, named = findPilots(text, L).length + findTeams(text, L).length + people.length > 0;
   if (/\b(me matar|suicid\w+|me cortar|quero morrer|tirar minha vida)\b/.test(t)) return CARE;
-  if (insultsBot(text, named)) return null;
+  if (insultsBot(text, named || isGeneral(t) && !/\b(voce|vc|tu|bot|teu|seu)\b/.test(t))) return null;
   const grave = serious(t); if (grave !== undefined) return grave;
   if (ps.length < 2) { const h = handy(raw, t, cx); if (h) return h; }
   if (s.from === 'texto' && ps.length === 1) { const w = withPilot(ps[0].name, t, cx); if (w) return w; }
