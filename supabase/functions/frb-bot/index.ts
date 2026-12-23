@@ -42,16 +42,22 @@ async function count(since: number, user?: string) {
   return n ?? 0;
 }
 
+// O que o bot falou há pouco neste canal, para não repetir piada.
+async function recent(ch: string): Promise<string> {
+  const r = await discord(`/channels/${ch}/messages?limit=100`).catch(() => null);
+  return r?.ok ? ((await r.json()) as Msg[]).filter(x => x.author.id === BOT).map(x => x.content).join('\n') : '';
+}
+
 async function handle(ch: string, m: Msg) {
   const text = cleanText(m, BOT), mention = isMention(m, BOT);
   if (!mention && !/^![a-zà-ú]/i.test(text)) return;
-  const L = await league(), cmd = command(text, L);
+  const L = await league(), rec = mention || /^!piada|^!palpite/i.test(text) ? await recent(ch) : '', cx = { rnd: Math.random, recent: rec }, cmd = command(text, L, cx);
   if (!cmd && !mention) return;
   if (await count(60_000, m.author.id) >= USER_PER_MIN || await count(60_000) >= ALL_PER_MIN) return;
   // A chave primária garante uma resposta só, mesmo com duas execuções ao mesmo tempo.
   const claim = await db.from('bot_replies').insert({ message_id: m.id, channel: ch, author: m.author.id });
   if (claim.error) { if (claim.error.code === '23505') return; throw new Error(claim.error.message); }
-  const out = cmd ?? chat(m, BOT, L);
+  const out = cmd ?? chat(m, BOT, L, cx);
   let status = 'sent';
   if (!out) status = 'ignored';
   else {

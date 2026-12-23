@@ -121,6 +121,6 @@ export function build(base: any, rows: { key: string; data: any }[], today: stri
   const pilotos = people.map(d => { const i = lastRows.findIndex(x => x.d === d.id); return { id: d.id, name: d.name, nick: d.nick || '', team: tName(d.team), teamId: d.team, reserva: d.role === 'R', ovr: ovr(d.id), pos: i < 0 ? null : i + 1, de: lastRows.length }; });
   const equipes = teams.map(t => { const i = perf.findIndex(p => p.t === t.id); return { id: t.id, name: t.short || t.name, full: t.name, pos: i < 0 ? null : i + 1, de: perf.length, gap: i < 0 ? null : (perf[i].ix - perf[0].ix).toFixed(3) }; });
   const chuva = Math.max(0, ...String((next && infoOf(next)?.rain) || '').match(/\d+/g)?.map(Number) || []);
-  return { clima, calendario, performance, classificacao, resultado, equipe, piloto, pilotos, equipes, chuva, pista: next ? next.circuit : '' };
+  return { clima, calendario, performance, classificacao, resultado, equipe, piloto, pilotos, equipes, chuva, pista: next ? next.circuit.replace(/\s*(International )?Circuit$/, '') : '' };
 }
 export type League = ReturnType<typeof build>;
