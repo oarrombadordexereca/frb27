@@ -72,6 +72,18 @@ A home e a aba Mídia mostram o vídeo mais recente de cada canal do YouTube que
 
 A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com overall e 6 atributos calculados sozinhos com os dados da equipe (Liderança, Estratégia, Desenvolvimento, Gestão de pilotos, Mercado e Resultados). No painel, aba FRB Fantasy, a tabela "Chefes de equipe" deixa digitar notas por cima do automático.
 
+## Ligação com o jogo no Roblox
+
+**Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) do bloco `teams` do banco, a cada minuto (`ServerScriptService.FRB_SiteTeams`). Mudou no painel, muda no jogo. Engenheiros não têm usuário do Roblox no site, então ficam em `Extras`, no `FRBTeams` do jogo.
+
+**Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para a tabela `game_results` (`ServerScriptService.FRB_SiteResults`). Ele aparece no painel, aba **Resultados > Rascunhos do jogo**, e nada vai para o site até um admin abrir, conferir, salvar e confirmar a prévia. Q1, Q2 e Q3 viram uma classificação só.
+
+Para ligar (uma vez só):
+
+1. No Supabase, **SQL Editor > New query**, cole `supabase/resultados-do-jogo.sql` e clique em **Run**.
+2. No painel, **Resultados > Rascunhos do jogo > Copiar chave do jogo**. No Studio, cole em **ServerStorage > FRB_SiteKey > Value** e publique o jogo. A chave só deixa criar rascunhos.
+3. O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado.
+
 ## Uma versão antiga nunca grava por cima da nova
 
 Ao salvar, o painel lê de novo o que está no banco e junta as mudanças (`merge3` em `index.html`): só entra o que foi editado ali, e o que mudou em outra aba, aparelho ou pelo código do Claude continua. A gravação só vale se ninguém salvou entre a leitura e a escrita. Se os dois lados mudaram o mesmo ponto, nada é gravado e o painel avisa; salvar de novo fica com a versão de quem está salvando. Os rascunhos guardam de qual versão partiram, e um rascunho sem edição é trocado pelo que está no site.
