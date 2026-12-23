@@ -1,6 +1,7 @@
 // Decide se e como o bot responde. Sem rede e sem IA: comandos, perguntas por palavra-chave e piadas (jokes.ts) com dados do site.
 import { type League, norm, SITE } from './league.ts';
 import { answer, compose, findPilots, findTeams, followUp, ranking, subject } from './context.ts';
+import { handy, isGeneral, serious, talk, talkReply, withPilot } from './talk.ts';
 import { BYE, chance, CHAT, type Cx, HELLO, LAUGH, LOVE, palpite, pick, pilotJoke, randomJoke, simNao, teamJoke, THANKS, topic, WHO } from './jokes.ts';
 
 export interface User { id: string; username?: string; global_name?: string | null; bot?: boolean }
@@ -57,8 +58,13 @@ export function chat(m: Msg, bot: string, L: League, cx = CX, nickOf: (u: User) 
   const t = norm(text), s = subject(text, L, cx), { ps, es } = s, named = findPilots(text, L).length + findTeams(text, L).length + people.length > 0;
   if (/\b(me matar|suicid\w+|me cortar|quero morrer|tirar minha vida)\b/.test(t)) return CARE;
   if (insultsBot(text, named)) return null;
+  const grave = serious(t); if (grave !== undefined) return grave;
+  if (ps.length < 2) { const h = handy(raw, t, cx); if (h) return h; }
+  if (s.from === 'texto' && ps.length === 1) { const w = withPilot(ps[0].name, t, cx); if (w) return w; }
+  // Assunto de fora da FRB: conversa antes de procurar clima da pista, calendário e afins.
+  if (!named && isGeneral(t)) { const g = talk(raw, t, cx); if (g) return g; }
   if (/\b(clima|previsao|umidade|vai chover)\b/.test(t) || !ps.length && /\b(clima|chuva|chove\w*|chover|previsao|umidade|molhad[oa])\b/.test(t)) return L.clima() + (L.chuva >= 40 ? '\nLeva o guarda-chuva pro pit wall.' : '');
-  if (/\b(calendario|que dia|que horas|proxim[oa] (corrida|etapa|teste|gp)|quando (e|eh|vai|tem|sera|comeca))\b/.test(t)) return L.calendario();
+  if (/\b(calendario|que dia|que horas|tem (corrida|etapa|teste)|proxim[oa] (corrida|etapa|teste|gp)|quando (e|eh|vai ser|tem|sera|comeca) (a |o )?(frb|corrida|etapa|teste|gp|proxim[oa]|temporada|pista))\b/.test(t)) return L.calendario();
   if (/\b(palpite|quem (vai )?(ganha|ganhar|vence|vencer|leva)|favorit\w+|aposta\w*)\b/.test(t) && !/ganhou|venceu/.test(t) && !ps.length) return palpite(L, cx);
   const rank = ps.length ? null : ranking(t, L); if (rank) return rank;
   if (/\b(chances?|probabilidade)\b/.test(t)) return chance(cx);
@@ -66,7 +72,7 @@ export function chat(m: Msg, bot: string, L: League, cx = CX, nickOf: (u: User) 
   if (!ps.length && /\b(resultado\w*|quem (ganhou|venceu)|ultima (corrida|sessao)|ultimo teste)\b/.test(t)) return L.resultado();
   if (/\b(performance|desempenho|ritmo|(equipe|carro) mais (rapid[oa]|lent[oa]))\b/.test(t) && !ps.length) return L.performance();
   const d = duel(ps); if (d) return d;
-  const fu = followUp(t, s, L, cx); if (fu) return fu;
+  const fu = !named && talkReply(cx) ? null : followUp(t, s, L, cx); if (fu) return fu;
   const cp = ps.length ? answer(ps[0], t, L) ?? compose(ps[0], t, L, cx) : null; if (cp) return cp;
   const info = /\b(quem e|quem sao|info\w*|dados|overall|nota|equipe d[oae]|line ?up|pilotos d[ao]|motor)\b/.test(t);
   if (ps.length) return info ? L.piloto(ps[0].nick || ps[0].name) + '\n' + pilotJoke(ps[0], L, cx) : pilotJoke(ps[0], L, cx);
@@ -78,6 +84,7 @@ export function chat(m: Msg, bot: string, L: League, cx = CX, nickOf: (u: User) 
   if (/\b(te amo|bom bot|gostei|brabo|melhor bot|(bot|voce|vc) (e|eh|ta) (muito |mt )?(bom|top|demais|foda))\b/.test(t)) return pick(LOVE, cx);
   if (/\b(tchau|falou|flw|ate mais|boa noite|fui)\b/.test(t)) return pick(BYE, cx);
   const tp = topic(t, cx); if (tp) return tp;
+  if (t.trim() && !/k{3,}|(ha){2,}|(rs){2,}/.test(t) && !/^\s*(oi+|ola|opa|salve|eae|eai|e ai|bom dia|boa tarde|coe|hello|hi)\b/.test(t)) { const g = talk(raw, t, cx); if (g) return g; }
   if (/k{3,}|(ha){2,}|(rs){2,}/.test(t)) return pick(LAUGH, cx);
   if (!t.trim() || /\b(oi+|ola|opa|salve|eae|eai|e ai|fala|bom dia|boa tarde|coe|hello|hi)\b/.test(t)) return pick(HELLO, cx);
   if (/\?\s*$/.test(text)) return simNao(cx);

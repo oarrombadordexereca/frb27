@@ -2,6 +2,8 @@
 // e monta a frase juntando reação + número do site + assunto.
 import { type League, norm } from './league.ts';
 import { type Cx, type Eq, pick, type Pil, pilotJoke, teamJoke } from './jokes.ts';
+import { isGeneral } from './talk.ts';
+import { type Tone, tone } from './tone.ts';
 
 const squeeze = (s: string) => s.replace(/(.)\1+/g, '$1');
 const words = (s: string) => ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -20,7 +22,7 @@ function found<T>(text: string, list: T[], names: (x: T) => string[]): T[] {
   return list.filter(x => names(x).some(n => { const k = words(n).trim(); return !k.includes(' ') && (k.length >= 5 && ws.some(w => oneTypo(w, k)) || k.length >= 4 && ws.some(w => squeeze(w) === squeeze(k))); }));
 }
 export const findPilots = (text: string, L: League) => found(text, L.pilotos, p => [p.name, p.nick]);
-export const findTeams = (text: string, L: League) => found(text, L.equipes, e => [e.name, e.id]);
+export const findTeams = (text: string, L: League) => found(text.replace(/michael (jackson|jordan|schumacher)/gi, ' '), L.equipes, e => [e.name, e.id]);
 
 type Say = (p: Pil) => string;
 // Assunto citado junto com um piloto
@@ -38,12 +40,6 @@ const WITH: [string, RegExp, Say[]][] = [
   ['mercado', /\b(contrat\w+|transferencia|mercado|vaga|troc(a|ar|ou) de equipe)\b/, [p => `o telefone de ${p.name} tocou, mas era a ${p.team} pedindo o capacete de volta`, p => `contrato de ${p.name} tem cláusula de não encostar no muro`]],
   ['pódio', /\b(podio|vitoria|campea\w*|titulo|trofeu|ganha\w*|vencer?)\b/, [p => `${p.name} já ensaiou o champanhe no espelho`, p => `o pódio cabe três, e ${p.name} já tá levando a cadeira`]],
 ];
-
-const GOOD = /\b(bom|boa|brab[oa]|melhor|mito|monstro|rapid[oa]|craque|genio|lenda|fera|joga muito|amassa\w*|carrega\w*|voa|voando|insano)\b/;
-const BAD = /\b(ruim|lent[oa]|pior|horrivel|pessim[oa]|fraco|fraca|perdid[oa]|bagre|pereba|decepc\w+|lixo|burr[oa]|merda|nao sabe|so erra|flop\w*)\b/;
-const NEG = /\b(nao e|nao eh|nunca foi|nem e) (tao |muito |o |a )?(bom|boa|melhor|rapid[oa]|brab[oa])\b/;
-export type Tone = 'bom' | 'ruim' | '';
-export const tone = (t: string): Tone => NEG.test(t) || BAD.test(t) ? 'ruim' : GOOD.test(t) ? 'bom' : '';
 
 const ATTR: Record<string, string> = { rit: 'ritmo', cla: 'classificação', ult: 'ultrapassagem', def: 'defesa', con: 'consistência', ger: 'gerenciamento' };
 const sorted = (p: Pil) => Object.entries(p.attrs).sort((a, b) => b[1] - a[1]);
@@ -96,7 +92,7 @@ export function answer(p: Pil, t: string, L: League): string | null {
 /** Quem é o melhor, o pior, o mais rápido: responde com os dados. */
 export function ranking(t: string, L: League): string | null {
   const m = t.match(/\b(melhor|pior|mais (?:rapid[oa]|lent[oa]|brab[oa]|consistente))\b.*\b(pilot[oa]s?|grid|liga|frb|reserva)\b|\bquem (?:e|eh) (?:o |a )?(melhor|pior|mais (?:rapid[oa]|lent[oa]|brab[oa]))\b/);
-  if (!m || /\bequipe|carro\b/.test(t)) return null;
+  if (!m || /\b(equipe|carro|jogador\w*|mundo|time|filme|serie|musica|jogo)\b/.test(t)) return null;
   const bad = /pior|lent/.test(m[0]), fast = /rapid|lent/.test(m[0]), res = /reserva/.test(t);
   const pool = L.pilotos.filter(p => (!res || p.reserva) && (fast && !res ? p.pos : p.ovr));
   if (!pool.length) return null;
@@ -108,7 +104,7 @@ export function ranking(t: string, L: League): string | null {
 const MORE = /\b(mais (uma|um)|outra|outro|continua|manda mais|faz mais|(zoa|faz|manda|conta) de novo)\b/;
 const PRON = /\b(ele|ela|dele|dela|nele|nela|esse|essa|ess[ea] (cara|piloto|equipe|ai)|o cara|deles)\b/;
 const FOLLOW = /^\s*(e (o|a|ele|ela|eu)\b|por ?que|serio|concorda|verdade|mentira|sera|oq (acha|acham)|o que (voce |vc |tu )?ach\w+|que acha|zoa|defende|fala (ai|dele|dela|sobre))/;
-const ME = /\b(sou|eu (bati|rodei|ganh\w+|corro|mereco|consigo)|fui (bem|mal|rapid[oa]|lent[oa]|o|a)|me (zoa|cornet\w+)|zoa eu|e eu|(de|sobre) mim|minha (nota|posicao|volta|pilotagem|carta)|meu (overall|tempo|ritmo|companheiro|ponto|resultado))\b/;
+const ME = /\b(sou (um |uma |o |a |muito |mt |tao |mais )*(bo[ma]|ruim|lent[oa]|rapid[oa]|brab[oa]|melhor|pior|lenda|mito|fera|pilot[oa])|eu (bati|rodei|ganh\w+|corro|mereco|consigo)|fui (bem|mal|rapid[oa]|lent[oa]|o|a)|me (zoa|cornet\w+)|zoa eu|e eu|(de|sobre) mim|minha (nota|posicao|volta|pilotagem|carta)|meu (overall|tempo|ritmo|companheiro|ponto|resultado))\b/;
 const MYTEAM = /\b(minha|nossa) (equipe|escuderia|garagem)\b|\bmeu time\b/;
 
 export interface Subject { ps: Pil[]; es: Eq[]; from: 'texto' | 'eu' | 'resposta' | 'conversa' | '' }
@@ -118,10 +114,10 @@ export function subject(text: string, L: League, cx: Cx): Subject {
   if (ps.length || es.length) return { ps, es, from: 'texto' };
   if (cx.me) {
     if (MYTEAM.test(t)) return { ps: [], es: L.equipes.filter(e => e.id === cx.me!.teamId), from: 'eu' };
-    if (ME.test(t)) return { ps: [cx.me], es: [], from: 'eu' };
+    if (ME.test(t) && !isGeneral(t)) return { ps: [cx.me], es: [], from: 'eu' };
   }
   // "esse bot" é o próprio bot, não o último piloto citado.
-  if (/\b(bot|jarvis)\b/.test(t) || !MORE.test(t) && !PRON.test(t) && !FOLLOW.test(t)) return { ps: [], es: [], from: '' };
+  if (isGeneral(t) || /\b(bot|jarvis)\b/.test(t) || !MORE.test(t) && !PRON.test(t) && !FOLLOW.test(t)) return { ps: [], es: [], from: '' };
   if (cx.reply) { const a = findPilots(cx.reply, L).slice(0, 1), b = findTeams(cx.reply, L).slice(0, 1); if (a.length || b.length) return { ps: a, es: a.length ? [] : b, from: 'resposta' }; }
   for (const h of cx.history || []) { const a = findPilots(h, L).slice(0, 1), b = findTeams(h, L).slice(0, 1); if (a.length || b.length) return { ps: a, es: a.length ? [] : b, from: 'conversa' }; }
   return { ps: [], es: [], from: '' };
@@ -130,7 +126,7 @@ export function subject(text: string, L: League, cx: Cx): Subject {
 /** Continuação da conversa com o próprio bot. */
 export function followUp(t: string, s: Subject, L: League, cx: Cx): string | null {
   if (MORE.test(t)) return s.ps[0] ? pilotJoke(s.ps[0], L, cx) : s.es[0] ? teamJoke(s.es[0], L, cx) : null;
-  if (!cx.reply) return null;
+  if (!cx.reply || t.trim().split(/\s+/).length > 5) return null;
   const n = s.ps[0]?.name || s.es[0]?.name || findPilots(cx.reply, L)[0]?.name || findTeams(cx.reply, L)[0]?.name || '';
   if (/\b(mentira|nada a ver|discordo|errado|errou|nao e verdade|fake|cao)\b/.test(t)) return pick(['Eu só leio a telemetria, quem escreve é o piloto.', 'Protesto recebido. Custa uma taxa e um pedido de desculpas ao engenheiro.', `Tá defendendo${n ? ' ' + n : ''} demais. Tem contrato de patrocínio aí?`, 'Pode discordar, mas entrega na sala dos comissários em três vias.', 'Errar é humano, culpar o bot é estratégia.'], cx);
   if (/\b(verdade|concordo|real|exato|isso ai|certissimo|fato|sim)\b/.test(t)) return pick(['Finalmente alguém que lê a telemetria.', 'Viu? Falo pouco e falo bonito.', `Anota aí e manda pra${n ? ' ' + n : ' equipe'}.`, 'Dois votos contra zero. Decisão dos comissários mantida.', 'Tamo alinhado igual grid de largada.'], cx);
