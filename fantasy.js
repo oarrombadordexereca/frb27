@@ -36,7 +36,7 @@ function timeExemplo(i) {
   for (let g = 0; g < 60 && !F.completo(u); g++) {
     F.TIPOS.forEach(t => u.time[t] = []); u.col = []; u.saldo = F.CFG.inicial;
     // escolhe ao acaso entre o que cabe no bolso, guardando o mínimo para as outras vagas
-    ped.forEach((t, i) => { const r = ped.slice(i + 1).reduce((s, x) => s + min(x) * (x === 'p' ? 1.2 : 1), 0), l = Object.values(M[t]).filter(a => a.preco <= u.saldo - r && !u.time[t].some(c => c.id === a.id)); if (l.length) F.ACOES.comprar(u, X, { t, id: rnd(l).id }); });
+    ped.forEach((t, i) => { const r = ped.slice(i + 1).reduce((s, x) => s + min(x) * (x === 'p' ? 1.2 : 1), 0), l = Object.values(M[t]).filter(a => a.preco <= u.saldo - r && !u.time[t].some(c => c.id === a.id)); if (l.length) { const a = rnd(l); F.ACOES.comprar(u, X, { t, id: a.id, preco: a.preco, tem: 0 }); } });
   }
   const c = F.cartas(u); if (c.length) { const x = rnd(c); u.x2 = x.t + x.id; } u.fav = rnd(Object.keys(M.e)); u.ext = [];
   return u;
@@ -91,23 +91,39 @@ const Previa = {
 
 /* ---------- Cloudflare ---------- */
 const TK = 'frb-fantasy-tk', DV = 'frb-fantasy-dv';
+let VD = '', DUV = null, SEQ = 0, APL = 0; // versão dos preços que esta página tem; clique que ficou sem resposta; ordem dos pedidos
+const espere = ms => new Promise(ok => setTimeout(ok, ms));
+const novoPid = () => hx(crypto.getRandomValues(new Uint8Array(12)));
 const Nuvem = {
   async chama(acao, d = {}) {
-    LIDO = now(); let r, j; try { r = await fetch(API + '/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { throw new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'); }
+    LIDO = now(); const n = ++SEQ; let r, j; try { r = await fetch(API + '/api', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, vd: VD || undefined, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { LIDO = 0; throw Object.assign(new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'), { rede: 1 }); }
     if (r.status === 401) { mem.set(TK, null); U = null; }
-    if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
     if (j.tk) mem.set(TK, j.tk); if (j.dv) mem.set(DV, j.dv);
-    if (j.d) { D = j.d; M = F.mercado(D); } if (j.ov) OV = j.ov; if (j.closes) CL = j.closes; if (j.u !== undefined) U = j.u; if (j.rank) RANK = j.rank;
-    if (D) rec(); return j;
+    // resposta atrasada de um pedido mais antigo não troca o saldo mais novo que já está na tela
+    if (n < APL) { if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.'); return j; }
+    APL = n; if (j.d) { D = j.d; M = F.mercado(D); VD = j.vd; CH = {}; } if (j.ov) OV = j.ov; if (j.closes) CL = j.closes; if (j.u !== undefined) U = j.u; if (j.rank) RANK = j.rank;
+    if (D) rec(); if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
+    if (acao === 'estado') DUV = null; return j;
   },
   async sync() { try { await this.chama('estado'); } catch (e) { if (mem.get(TK)) await this.chama('estado').catch(() => {}); else throw e; } },
-  async acao(a, d) { const j = await this.chama(a, d); if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; } return j.saiu; }
+  async acao(a, d) {
+    let j; if (!F.ACOES[a]) j = await this.chama(a, d);
+    else {
+      // cada clique tem um código. Sem resposta, manda o mesmo de novo: o servidor reconhece e não cobra duas vezes
+      const k = a + JSON.stringify(d), pid = DUV && DUV.k === k ? DUV.pid : novoPid(); DUV = { k, pid };
+      for (let i = 0; !j; i++) try { j = await this.chama(a, { ...d, pid }); } catch (e) { if (!e.rede) { DUV = null; throw e; } if (i >= 2) throw new Error('A internet falhou e não sei se deu certo. Seu saldo e suas cartas aparecem certos quando a conexão voltar. Você não paga duas vezes.'); await espere(800 * (i + 1)); }
+      DUV = null;
+    }
+    mem.set('frb-fantasy-mud', now()); // avisa as outras abas
+    if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; }
+    return j.saiu;
+  }
 };
 const Vitrine = { sync() { D = S.mercado(); M = F.mercado(D); CL = {}; F.fecharRodadas(D, CL, now(), OV, CL); rec(); RANK = []; }, async acao() { throw new Error('O jogo ainda não está aberto aqui.'); } };
 const B = MODO === 'previa' ? Previa : MODO === 'api' ? Nuvem : Vitrine;
 
 /* ================= tela ================= */
-const V = Object.assign({ aba: 'ratings', tipo: 'p', cf: '', troca: '', conta: false, ord: 'preco', dir: -1, busca: '', abre: '', vt: '', graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
+const V = Object.assign({ aba: 'ratings', tipo: 'p', cf: '', troca: '', conta: false, ord: 'preco', dir: -1, busca: '', abre: '', vt: '', dup: '', extT: false, graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
 const guarda = () => { try { sessionStorage.setItem('fz-v', JSON.stringify({ aba: V.aba, tipo: V.tipo })); } catch (e) {} };
 const nomeP = id => (M.p[id] || S.piloto(id) || { nome: id }).nome || (S.piloto(id) || {}).name || id;
 const cor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#5b6470';
@@ -123,7 +139,7 @@ const marca = i => i.logo ? `<img class="lg" src="${esc(i.logo)}" alt="" loading
 // logo da equipe favorita, ao lado do nick
 const escudo = id => { if (!id || !M.e[id]) return ''; const i = info('e', id); return `<span class="fav" style="--c:${i.cor}" title="Equipe favorita: ${esc(i.nome)}">${i.logo ? `<img src="${esc(i.logo)}" alt="${esc(i.nome)}">` : `<span class="ini">${ini(i.nome)}</span>`}</span>`; };
 const noTime = (t, id) => !!U && U.time[t].some(c => c.id === id);
-const copias = (t, id) => !U ? 0 : U.col.filter(c => c.t === t && c.id === id).length + (noTime(t, id) ? 1 : 0);
+const copias = (t, id) => !U ? 0 : F.copias(U, t, id);
 const RAR = Object.fromEntries(F.RARIDADES.map(([k, n]) => [k, n])), selo = r => { const k = F.raridade(r); return `<span class="rr r-${k}">${RAR[k]}</span>`; };
 const nivel = r => `<span class="rt t-${S.tierOf(r)}">${Math.round(r)}</span>`;
 
@@ -154,6 +170,11 @@ function carteira() {
   const vt = F.valorTime(U, M) + F.valorCol(U, M), ej = F.emJogo(U), p = U.saldo + vt + ej;
   return `<div class="fz-cart"><div><small>Saldo</small><b>${cr(U.saldo)}</b></div><div><small>Suas cartas</small><b>${cr(vt)}</b></div><div><small>Em apostas</small><b>${cr(ej)}</b></div><div><small>Patrimônio</small><b>${cr(p)}</b></div><div class="nk"><small>Jogador</small><b>${escudo(U.fav)}${esc(U.nick)}</b><span><button type="button" class="fz-lk" data-z="conta" aria-expanded="${V.conta}">Conta</button><button type="button" class="fz-lk" data-z="sair">Sair</button></span></div></div>${V.conta ? contaHtml() : ''}`;
 }
+// extrato com o saldo que ficou depois de cada linha: começa no saldo de agora e volta no tempo
+function extratoHtml() {
+  let s = U.saldo; const l = U.ext.map(x => { const y = { ...x, s }; s -= x.v; return y; }), v = V.extT ? l : l.slice(0, 8);
+  return `<p class="ext-s">Saldo agora ${cr(U.saldo)}</p><ul class="ext">${v.map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span>${x.v ? `<span class="vl"><b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b><small>ficou ${nf(x.s)}</small></span>` : ''}</li>`).join('')}</ul>${l.length > 8 ? `<button type="button" class="fz-lk" data-z="extrato">${V.extT ? 'Mostrar menos' : `Ver tudo (${l.length})`}</button>` : ''}`;
+}
 function contaHtml() {
   const op = (id, h, n) => `<button type="button" data-z="favorita" data-id="${esc(id)}" class="${(U.fav || '') === id ? 'on' : ''}" aria-pressed="${(U.fav || '') === id}">${h}<span>${esc(n)}</span></button>`;
   return `<section class="fz-in fz-fav"><div><h2>Equipe favorita no grid</h2><p>O logo aparece ao lado do seu nick, no ranking e na sua conta. Não muda pontos nem preços.</p></div>
@@ -183,7 +204,7 @@ function slot(t, i, larga) {
     ${R.aberto || on ? `<button type="button" class="x2${on ? ' on' : ''}" data-z="x2" data-t="${t}" data-id="${esc(c.id)}" aria-pressed="${on}" aria-label="Pontuação em dobro para ${esc(x.nome)}" ${R.aberto ? '' : 'disabled'}>2X</button>` : ''}
     ${R.aberto ? `<button type="button" class="rm" data-z="guardar" data-t="${t}" data-id="${esc(c.id)}" title="Tirar do time e guardar na coleção" aria-label="Tirar ${esc(x.nome)} do time e guardar na coleção">✕</button>` : ''}
     <div class="nm"><small>${F.NOME_TIPO[t]}</small><b>${esc(x.nome)}</b>${nivel(a.rat)}</div>
-    <div class="pr">${cr(a.preco)}<span title="Diferença para o preço que você pagou">${vr(d)}</span>${R.aberto ? `<button type="button" class="fz-lk" data-z="vender" data-time="1" data-t="${t}" data-id="${esc(c.id)}" aria-label="Vender ${esc(x.nome)} por ${nf(a.preco)} cristais">Vender</button>` : ''}</div></div>`;
+    <div class="pr">${cr(a.preco)}<span title="Diferença para o preço que você pagou">${vr(d)}</span>${R.aberto ? `<button type="button" class="fz-lk" data-z="vender" data-time="1" data-t="${t}" data-id="${esc(c.id)}" data-v="${a.preco}" aria-label="Vender ${esc(x.nome)} por ${nf(a.preco)} cristais">Vender</button>` : ''}</div></div>`;
 }
 function rodadaHtml() {
   const ks = U ? D.eventos.map(e => e.k).filter(k => U.rod[k] && Object.values(U.rod[k].s).some(x => x.c.length)).reverse() : [];
@@ -204,7 +225,7 @@ function telaTime() {
     <div><div class="fz-pit"><div class="l2">${slot('p', 0)}${slot('p', 1)}</div><div class="l2">${slot('m', 0)}${slot('c', 0)}</div>${slot('e', 0, true)}</div>
       <p class="fz-st ${U && !F.podeCorrer(U) ? 'no' : falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n && !F.podeCorrer(U) ? `Mercado fechado. Seu time não corre nesta sessão: falta ${F.faltaCorrer(U)}.` : n ? 'Mercado fechado. Este é o time que está valendo nesta sessão.' : 'Mercado fechado. Você monta o time assim que sair o resultado desta sessão.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : !F.podeCorrer(U) ? `Seu time não corre sem ${F.faltaCorrer(U)}. Escale para pontuar na próxima sessão.`: falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para correr assim, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro na próxima sessão, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p>${aviso()}</div>
     <div class="fz-side">${rodadaHtml()}
-      ${U ? `<div class="fz-box"><h3>Extrato</h3><ul class="ext">${U.ext.slice(0, 8).map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span>${x.v ? `<b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b>` : ''}</li>`).join('')}</ul></div>` : ''}</div></div>`;
+      ${U ? `<div class="fz-box"><h3>Extrato</h3>${extratoHtml()}</div>` : ''}</div></div>`;
 }
 
 /* ---------- mercado ---------- */
@@ -231,7 +252,7 @@ function linhas() {
   if (!l.length) return '<div class="empty">Nenhuma carta com esse nome.</div>';
   return l.map(({ a, x }) => {
     const n = copias(t, a.id), meu = n > 0, sem = U && U.saldo < a.preco, ab = V.abre === t + a.id;
-    const bt = `<span class="bts">${meu ? `<button type="button" class="bt v" data-z="vender" data-t="${t}" data-id="${esc(a.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button>` : ''}<button type="button" class="bt" data-z="comprar" data-t="${t}" data-id="${esc(a.id)}" ${!U || !R.aberto || sem ? 'disabled' : ''} title="${!U ? 'Crie sua conta para comprar' : !R.aberto ? 'Mercado fechado' : sem ? 'Saldo insuficiente' : ''}">${sem && !meu ? 'Sem saldo' : meu ? 'Mais uma' : 'Comprar'}</button></span>`;
+    const bt = `<span class="bts">${meu ? `<button type="button" class="bt v" data-z="vender" data-t="${t}" data-id="${esc(a.id)}" data-v="${a.preco}" ${R.aberto ? '' : 'disabled'}>Vender</button>` : ''}<button type="button" class="bt" data-z="comprar" data-t="${t}" data-id="${esc(a.id)}" data-v="${a.preco}" data-n="${n}" ${!U || !R.aberto || sem ? 'disabled' : ''} title="${!U ? 'Crie sua conta para comprar' : !R.aberto ? 'Mercado fechado' : sem ? 'Saldo insuficiente' : ''}">${sem && !meu ? 'Sem saldo' : meu ? (V.dup === t + a.id ? 'Confirmar' : 'Mais uma') : 'Comprar'}</button></span>`;
     return `<div class="mk${meu ? ' meu' : ''}${ab ? ' ab' : ''}" style="--c:${x.cor}"><div class="rw">
       <span class="es">${marca(x)}</span><span class="ft">${t === 'p' || t === 'c' ? rosto(x) : marca(x)}</span>
       <span class="nm"><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small><small>${meu ? `Você tem ${n}` : `${a.jogos} ${a.jogos === 1 ? 'sessão' : 'sessões'}`}</small></span>
@@ -278,9 +299,9 @@ function telaColecao() {
     return `<div class="fz-c cl r-${F.raridade(a.rat)} k-${c.t}" style="--c:${x.cor}"><div class="im">${pes ? marca(x) + rosto(x) : (marca(x) || `<span class="ini">${ini(x.nome)}</span>`)}</div>${c.n > 1 ? `<span class="qt">${c.n}x</span>` : ''}${selo(a.rat)}
       <div class="nm"><small>${F.NOME_TIPO[c.t]}</small><b>${esc(x.nome)}</b>${nivel(a.rat)}</div><div class="pr">${cr(a.preco)}<span title="Diferença para o preço médio que você pagou">${vr(a.preco - Math.round(c.pago / c.n))}</span></div>
       ${tr ? `<div class="ac tr"><small>Quem sai do time?</small>${U.time.p.map(y => `<button type="button" class="bt" data-z="escalar" data-t="p" data-id="${esc(c.id)}" data-sai="${esc(y.id)}">${esc(info('p', y.id).nome)}</button>`).join('')}</div>`
-        : `<div class="ac">${c.tm ? '<em class="tg g">No time</em>' : `<button type="button" class="bt" data-z="escalar" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Escalar</button>`}<button type="button" class="bt v" data-z="vender" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button></div>`}</div>`; };
+        : `<div class="ac">${c.tm ? '<em class="tg g">No time</em>' : `<button type="button" class="bt" data-z="escalar" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Escalar</button>`}<button type="button" class="bt v" data-z="vender" data-t="${c.t}" data-id="${esc(c.id)}" data-v="${M[c.t][c.id].preco}" ${R.aberto ? '' : 'disabled'}>Vender</button></div>`}</div>`; };
   return `${carteira()}<div class="fz-f"><div class="tabs">${[['', 'Todas'], ['p', 'Pilotos'], ['e', 'Equipes'], ['m', 'Motores'], ['c', 'Chefes']].map(([k, n]) => `<button type="button" data-z="cf" data-k="${k}" class="${V.cf === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    ${nr ? `<button type="button" class="btn sm" data-z="repetidas" ${R.aberto ? '' : 'disabled'}>Vender ${nr} ${nr > 1 ? 'repetidas' : 'repetida'} por ${cr(rep)}</button>` : ''}</div>
+    ${nr ? `<button type="button" class="btn sm" data-z="repetidas" data-v="${rep}" ${R.aberto ? '' : 'disabled'}>Vender ${nr} ${nr > 1 ? 'repetidas' : 'repetida'} por ${cr(rep)}</button>` : ''}</div>
     ${R.aberto ? '' : `<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar assim que sair o resultado desta sessão. Os pacotinhos continuam abertos.</p>`}
     ${l.length ? `<div class="cls">${l.map(carta).join('')}</div>` : `<div class="empty"><b>Nenhuma carta aqui ainda</b>Compre no mercado ou abra um pacotinho.</div>`}
     <p class="fz-nt">${U.col.length} de ${F.CFG.colecaoMax} cartas guardadas, fora as do time. Você vende cada cópia pelo preço de mercado do momento.</p>`;
@@ -390,7 +411,7 @@ let FILA = null;
 async function abre(fn) { let s; await faz(async () => { s = await fn(); }); if (s) { FILA = { ...s, i: 0 }; revela(); } }
 function revela() {
   const s = FILA, c = s.cartas[s.i], x = info(c.t, c.id), a = x.a, P = s.pacote && F.PACOTES[s.pacote], q = s.cartas.length, fim = s.i === q - 1, tot = s.cartas.reduce((v, y) => v + M[y.t][y.id].preco, 0), d = s.pacote ? tot - s.preco : 0;
-  const at = `data-t="${c.t}" data-id="${esc(c.id)}"`, est = noTime(c.t, c.id), P2 = P && !P.unico && fim && F.pacote(M, s.pacote), n = copias(c.t, c.id), bt = (z, t, m = '') => `<button type="button" class="btn sm${m ? ' w' : ''}" data-z="${z}" ${z === 'pacote' ? `data-k="${s.pacote}" data-v="${P2.preco}"` : at}>${t}</button>`;
+  const at = `data-t="${c.t}" data-id="${esc(c.id)}"`, est = noTime(c.t, c.id), P2 = P && !P.unico && fim && F.pacote(M, s.pacote), n = copias(c.t, c.id), bt = (z, t, m = '') => `<button type="button" class="btn sm${m ? ' w' : ''}" data-z="${z}" ${z === 'pacote' ? `data-k="${s.pacote}" data-v="${P2.preco}"` : `${at} data-v="${a.preco}"`}>${t}</button>`;
   S.abrirCarta({ t: c.t, id: c.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[c.t], pacote: P && P.nome, cores: P && CORES[s.pacote],
     info: `<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${q > 1 ? `Carta ${s.i + 1} de ${q} · ` : ''}${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${n > 1 ? ` · você tem ${n}` : ''}${c.time ? ' · entrou no time' : ''}</p>${P && fim ? `<p>${q > 1 ? `As ${q} cartas valem ${cr(tot)}` : ''}${d ? `${q > 1 ? ' · ' : ''}<b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : ''}</p>` : ''}`,
     acts: fim ? bt('ok', q > 1 ? 'Concluir' : c.time ? 'Está no time' : 'Guardar', 'w') + (!c.time && !est && R.aberto ? bt('escalar', 'Escalar') : '') + (R.aberto && P ? bt('vender', `Vender por ${nf(a.preco)}`) : '') + (P2 && U.saldo >= P2.preco ? bt('pacote', `Abrir outro · ${nf(P2.preco)}`) : '')
@@ -417,19 +438,24 @@ document.addEventListener('click', ev => {
   else if (z === 'limpa') { V.sel = ''; desenha(); }
   else if (z === 'val') { V.val = +d.v; desenha(); }
   else if (z === 'tenta') carrega();
-  else if (z === 'comprar') abre(() => B.acao('comprar', { t: d.t, id: d.id }));
+  else if (z === 'comprar') {
+    // segunda cópia pede confirmação: custa de novo e não rende mais pontos
+    const k = d.t + d.id; if (+d.n > 0 && (V.dup !== k || now() - V.dupEm < 700)) { if (V.dup === k) return; V.dup = k; V.dupEm = now(); setTimeout(() => { if (V.dup === k) { V.dup = ''; const q = $('fzLista'); if (q) q.innerHTML = linhas(); } }, 8e3); $('fzLista').innerHTML = linhas(); toast(`Você já tem ${info(d.t, d.id).nome}. Clique em Confirmar para pagar C$ ${nf(+d.v)} por outra cópia.`); return; }
+    V.dup = ''; abre(() => B.acao('comprar', { t: d.t, id: d.id, preco: +d.v, tem: +d.n }));
+  }
   else if (z === 'pacote') abre(() => B.acao('pacote', { p: d.k, preco: +d.v }));
   else if (z === 'cf') { V.cf = d.k; V.troca = ''; desenha(); }
   else if (z === 'login') { V.form = d.k; if (V.aba === 'ratings') V.aba = 'time'; guarda(); desenha(); const i = $('fzNick'); if (i) { i.focus({ preventScroll: true }); i.closest('form').scrollIntoView({ block: 'center' }); } }
   else if (z === 'vertime') { V.vt = V.vt === d.n ? '' : d.n; desenha(); }
+  else if (z === 'extrato') { V.extT = !V.extT; desenha(); }
   else if (z === 'conta') { V.conta = !V.conta; desenha(); }
   else if (z === 'guardar') faz(() => B.acao('guardar', { t: d.t, id: d.id }), `${info(d.t, d.id).nome} foi para a coleção.`);
   else if (z === 'escalar') { const k = d.t + d.id; if (d.t === 'p' && !d.sai && U.time.p.length > 1) { V.aba = 'colecao'; V.cf = V.cf && 'p'; V.troca = k; desenha(); const q = document.querySelector('.ac.tr'); if (q) q.scrollIntoView({ block: 'center' }); return; } faz(async () => { await B.acao('escalar', { t: d.t, id: d.id, sai: d.sai }); V.troca = ''; }, `${info(d.t, d.id).nome} está no time.`); }
-  else if (z === 'repetidas') faz(() => B.acao('repetidas', {}), 'Repetidas vendidas.');
+  else if (z === 'repetidas') faz(() => B.acao('repetidas', { preco: +d.v }), 'Repetidas vendidas.');
   else if (z === 'ok') return;
   else if (z === 'prox') { FILA.i++; revela(); }
   else if (z === 'sairtodos') faz(() => B.acao('sairtodos', {}), 'Sua conta saiu de todos os aparelhos.');
-  else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0 }), `${a.nome} vendido por ${nf(a.preco)} cristais.`); }
+  else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0, preco: +d.v }), `${a.nome} vendido por ${nf(+d.v)} cristais.`); }
   else if (z === 'favorita') faz(() => B.acao('favorita', { id: d.id }), d.id ? 'Equipe favorita salva.' : 'Equipe favorita retirada.');
   else if (z === 'x2') faz(() => B.acao('x2', { t: d.t, id: d.id }));
   else if (z === 'cancelar') faz(() => B.acao('cancelar', { id: d.id }), 'Aposta cancelada.');
@@ -460,7 +486,18 @@ document.addEventListener('change', ev => {
 });
 const aqui = () => /^#(fantasy|apostas)$/.test(location.hash);
 addEventListener('hashchange', () => { if (!aqui()) return; if (!CARGA && MODO === 'api') carrega(); else desenha(); });
-setInterval(() => { if (!M || document.hidden || !aqui()) return; const a = R.aberto, k = R.ev && R.ev.k + R.ss; rec(); if (R.aberto !== a || (R.ev && R.ev.k + R.ss) !== k || (MODO === 'api' && now() - LIDO > 12e4)) { MODO === 'api' ? carrega() : (B.sync(), desenha()); return; } document.querySelectorAll('[data-prazo]').forEach(e => e.textContent = prazo()); }, 20e3);
+// busca preços, saldo e mercado de novo sem ninguém clicar. Só refaz a tela se algo mudou
+let REN = false;
+async function renova() {
+  if (REN || ocup) return; REN = true; const f = () => JSON.stringify([U, VD, CL, OV, R && R.aberto]), a = f(), vd = VD;
+  try { await B.sync(); if (f() !== a || !CARGA) { CARGA = true; ERRO = ''; desenha(); if (vd && VD !== vd) toast('Os preços do mercado foram atualizados.'); } } catch (e) {} finally { REN = false; }
+}
+if (MODO === 'api') {
+  addEventListener('storage', e => { if ((e.key === 'frb-fantasy-mud' || e.key === TK) && M) { LIDO = 0; if (!document.hidden && aqui()) renova(); } });
+  const volta = () => { if (M && !document.hidden && aqui() && now() - LIDO > 1e4) renova(); };
+  document.addEventListener('visibilitychange', volta); addEventListener('focus', volta); addEventListener('online', () => { LIDO = 0; volta(); });
+}
+setInterval(() => { if (!M || document.hidden || !aqui()) return; const a = R.aberto, k = R.ev && R.ev.k + R.ss; rec(); if (R.aberto !== a || (R.ev && R.ev.k + R.ss) !== k || (MODO === 'api' && now() - LIDO > 6e4)) { MODO === 'api' ? renova() : (B.sync(), desenha()); return; } document.querySelectorAll('[data-prazo]').forEach(e => e.textContent = prazo()); }, 20e3);
 // o site chama isto quando os dados do campeonato mudam. No modo api, os dados vêm do Cloudflare.
 window.FRBJogo = { dados() { if (MODO !== 'api') carrega(); else if (CARGA) desenha(); } };
 if (MODO !== 'api' || aqui()) carrega(); else desenha();

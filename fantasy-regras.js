@@ -282,7 +282,11 @@ const patrimonio = (U, M) => U.saldo + valorTime(U, M) + valorCol(U, M) + emJogo
 const podeCorrer = U => U.time.m.length > 0 && U.time.e.length > 0;
 const faltaCorrer = U => [!U.time.m.length && 'motor', !U.time.e.length && 'equipe'].filter(Boolean).join(' e ');
 const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
-const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); if (U.ext.length > 60) U.ext.length = 60; };
+const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); while (U.ext.length > 100) U.extv = (U.extv || 0) + U.ext.pop().v; };
+// todo cristal que entra ou sai passa pelo extrato, então o saldo é sempre a soma dele (extv = linhas antigas que saíram da lista).
+// Diferente de zero é erro nosso: o servidor não grava uma ação que mude este número
+const diferenca = U => U.saldo - (U.extv || 0) - U.ext.reduce((s, x) => s + x.v, 0);
+const copias = (U, t, id) => U.col.filter(c => c.t === t && c.id === id).length + (U.time[t].some(c => c.id === id) ? 1 : 0);
 // cobra um valor; se o saldo não der, vende as cartas guardadas mais baratas até cobrir (o time escalado fica)
 function cobra(U, M, v, agora, m) {
   while (U.saldo < v && U.col.length) { const c = U.col.reduce((a, b) => M[b.t][b.id].preco < M[a.t][a.id].preco ? b : a), a = M[c.t][c.id]; U.col.splice(U.col.indexOf(c), 1); U.saldo += a.preco; extrato(U, agora, a.preco, `Vendida pela liga: ${a.nome}`); }
@@ -348,7 +352,7 @@ function atualiza(U, D, M, closes, agora) {
     if (r !== a.r || d) { a.r = r; a.pg = pg; if (d < 0) corrige(U, M, -d, agora); else U.saldo += d; extrato(U, agora, d, d < 0 ? 'Aposta corrigida' : (r === 'd' ? 'Aposta devolvida' : 'Aposta ganha') + (M.p[a.d] ? `: ${M.p[a.d].nome}` : '')); }
   });
   if (U.ap.length > 120) { const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null); U.ap = [...ab, ...fe].slice(0, 120); }
-  if (U.saldo < 0) U.saldo = 0;
+  if (U.saldo < 0) { const v = -U.saldo; U.saldo = 0; extrato(U, agora, v, 'Correção maior que o saldo: o resto não foi cobrado'); }
   const p = patrimonio(U, M);
   // a ajuda vem no máximo uma vez por etapa, para ninguém arriscar tudo sem parar e ser coberto sempre
   const rd = D.eventos.filter(e => e.ss.some(ss => closes[e.k + ':' + ss])).length;
@@ -362,32 +366,41 @@ const CHEIA = `Sua coleção está cheia (${CFG.colecaoMax} cartas). Venda algum
 const FECHADO = 'O mercado está fechado agora.';
 // contas novas não abrem pacote atrás de sorte: quem quer uma conta boa precisa jogar
 const PRIMEIRA = 'Este pacotinho libera depois da sua primeira etapa com time escalado.';
+// a página manda o preço que estava na tela. Se não for o de agora, nada é cobrado nem pago
+const VELHA = 'Sua página está desatualizada. Recarregue a página e tente de novo. Nada foi cobrado.';
+const mudou = (nome, de, para) => `O preço mudou: ${nome} foi de C$ ${de.toLocaleString('pt-BR')} para C$ ${para.toLocaleString('pt-BR')}. Nada foi feito. Confira e tente de novo.`;
 const ACOES = {
-  comprar(U, X, { t, id }) {
+  comprar(U, X, { t, id, preco, tem }) {
     if (!TIPOS.includes(t)) return 'Carta inválida.';
     if (!X.R.aberto) return FECHADO;
     const a = Object.prototype.hasOwnProperty.call(X.M[t], id) && X.M[t][id]; if (!a) return 'Essa carta não está no mercado.';
     const cabe = U.time[t].length < VAGAS[t] && !U.time[t].some(c => c.id === id);
     if (!cabe && U.col.length >= CFG.colecaoMax) return CHEIA;
-    if (U.saldo < a.preco) return `Faltam ${a.preco - U.saldo} cristais.`;
-    U.saldo -= a.preco; if (cabe) U.time[t].push({ id, pago: a.preco }); else U.col.push({ t, id, pago: a.preco }); X.saiu = { cartas: [{ t, id, time: cabe }] }; extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
+    if (typeof preco !== 'number' || typeof tem !== 'number') return VELHA;
+    if (preco !== a.preco) return mudou(a.nome, preco, a.preco);
+    // tem = quantas cópias a tela mostrava: pega compra repetida sem querer, por exemplo em duas abas
+    if (tem !== copias(U, t, id)) return `Sua tela estava desatualizada: você tem ${copias(U, t, id)} de ${a.nome}. Nada foi cobrado.`;
+    if (U.saldo < a.preco) return `${a.nome} custa C$ ${a.preco.toLocaleString('pt-BR')} e você tem C$ ${U.saldo.toLocaleString('pt-BR')}. Nada foi cobrado.`;
+    U.saldo -= a.preco; if (cabe) U.time[t].push({ id, pago: a.preco }); else U.col.push({ t, id, pago: a.preco }); X.saiu = { cartas: [{ t, id, time: cabe }] }; extrato(U, X.agora, -a.preco, `Comprou ${a.nome} (${cabe ? 'entrou no time' : 'foi para a coleção'})`);
   },
   // vende uma cópia: primeiro a que está guardada, depois a do time (time = vender a que está escalada)
-  vender(U, X, { t, id, time }) {
+  vender(U, X, { t, id, time, preco }) {
     if (!TIPOS.includes(t)) return 'Carta inválida.';
     if (!X.R.aberto) return FECHADO;
     const g = !time && U.col.find(y => y.t === t && y.id === id), c = g || U.time[t].find(y => y.id === id); if (!c) return 'Você não tem essa carta.';
-    const a = X.M[t][id], v = a.preco; U.saldo += v;
+    const a = X.M[t][id], v = a.preco; if (typeof preco !== 'number') return VELHA; if (preco !== v) return mudou(a.nome, preco, v);
+    U.saldo += v;
     if (g) U.col.splice(U.col.indexOf(g), 1); else { U.time[t] = U.time[t].filter(y => y !== c); if (U.x2 === t + id) U.x2 = null; }
     extrato(U, X.agora, v, `Vendeu ${a.nome}${v !== c.pago ? ` (${v > c.pago ? 'lucro' : 'prejuízo'} de ${Math.abs(v - c.pago)})` : ''}`);
   },
   // vende as repetidas e deixa uma cópia de cada carta (a do time conta como a cópia)
-  repetidas(U, X) {
-    if (!X.R.aberto) return FECHADO;
+  repetidas(U, X, { preco }) {
+    if (!X.R.aberto) return FECHADO; if (typeof preco !== 'number') return VELHA;
     const tem = new Set(cartas(U).map(c => c.t + c.id)); let n = 0, s = 0;
-    U.col = U.col.filter(c => { const k = c.t + c.id; if (!tem.has(k)) { tem.add(k); return true; } n++; s += X.M[c.t][c.id].preco; return false; });
+    const fica = U.col.filter(c => { const k = c.t + c.id; if (!tem.has(k)) { tem.add(k); return true; } n++; s += X.M[c.t][c.id].preco; return false; });
     if (!n) return 'Você não tem cartas repetidas.';
-    U.saldo += s; extrato(U, X.agora, s, `Vendeu ${n} ${n > 1 ? 'repetidas' : 'repetida'}`);
+    if (preco !== s) return mudou('o total das repetidas', preco, s);
+    U.col = fica; U.saldo += s; extrato(U, X.agora, s, `Vendeu ${n} ${n > 1 ? 'repetidas' : 'repetida'}`);
   },
   // tira do time e guarda na coleção
   guardar(U, X, { t, id }) {
@@ -418,8 +431,8 @@ const ACOES = {
     if (P.unico && U.un[p]) return 'Esse pacote só pode ser aberto uma vez.';
     if (U.col.length + P.qt > CFG.colecaoMax) return CHEIA;
     const dia = Math.floor((X.agora - 3 * 36e5) / 864e5), n = U.pc.d === dia ? U.pc.n : 0; if (n >= CFG.pacotesDia) return `O limite é ${CFG.pacotesDia} pacotinhos por dia. Volte amanhã.`;
-    if (preco && preco !== P.preco) return 'O preço do pacote mudou. Confira e abra de novo.';
-    if (U.saldo < P.preco) return `Faltam ${P.preco - U.saldo} cristais.`;
+    if (typeof preco !== 'number') return VELHA; if (preco !== P.preco) return mudou(`o pacote ${P.nome}`, preco, P.preco);
+    if (U.saldo < P.preco) return `O pacote custa C$ ${P.preco.toLocaleString('pt-BR')} e você tem C$ ${U.saldo.toLocaleString('pt-BR')}. Nada foi cobrado.`;
     const saiu = [];
     P.cs.forEach(c => { for (let i = 0; i < c.n; i++) {
       let z = X.sorte(), g = c.g[c.g.length - 1]; for (const x of c.g) { if (z < x.p) { g = x; break; } z -= x.p; }
@@ -456,7 +469,7 @@ const ACOES = {
     if (typeof d !== 'string' || !Object.prototype.hasOwnProperty.call(X.M.p, d)) return 'Piloto inválido.';
     if (ab.some(a => a.ev === ev && a.ss === ss && a.d === d && a.t === t && a.pos === pos)) return 'Você já fez essa aposta.';
     const o = cota(chances(X.M, ss, d), t, pos); if (!o) return 'Cotação indisponível.';
-    if (odd && Math.abs(odd - o) > .001) return 'A cotação mudou. Confira e aposte de novo.';
+    if (typeof odd !== 'number') return VELHA; if (Math.abs(odd - o) > .001) return 'A cotação mudou. Confira e aposte de novo.';
     U.saldo -= v; U.ap.unshift({ id: X.agora.toString(36) + Math.floor(Math.random() * 1e6).toString(36), ev, ss, d, t, pos, v, o, ret: Math.min(CFG.retornoMax, Math.floor(v * o)), em: X.agora, r: null, pg: 0 });
     extrato(U, X.agora, -v, `Aposta: ${X.M.p[d].nome}`);
   },
@@ -486,5 +499,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, tm: cartas(U).filter(c => M[c.t][c.id]).map(c => [c.t, c.id]), x: U.x2, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, diferenca, copias, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

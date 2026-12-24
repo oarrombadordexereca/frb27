@@ -7,7 +7,7 @@ import '../fantasy-regras.js';
 import { rascunho, rotaRascunhos } from './rascunhos.js';
 const F = globalThis.FRBRegras;
 
-class Erro extends Error { constructor(m, s = 400) { super(m); this.s = s; } }
+class Erro extends Error { constructor(m, s = 400, x) { super(m); this.s = s; this.x = x; } }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sorte = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
@@ -37,6 +37,7 @@ export class Liga extends DurableObject {
       CREATE TABLE IF NOT EXISTS aparelho (dv TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (dv, id));
       CREATE INDEX IF NOT EXISTS aparelho_id ON aparelho (id);
       CREATE TABLE IF NOT EXISTS antes (id TEXT NOT NULL, em INTEGER NOT NULL, u TEXT NOT NULL, PRIMARY KEY (id, em));
+      CREATE TABLE IF NOT EXISTS feito (id TEXT NOT NULL, pid TEXT NOT NULL, em INTEGER NOT NULL, r TEXT NOT NULL, PRIMARY KEY (id, pid));
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
@@ -45,7 +46,7 @@ export class Liga extends DurableObject {
     if (v === undefined) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
     this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', k, JSON.stringify(v));
   }
-  usa(d) { this.D = d; this.M = F.mercado(d); this.txt = JSON.stringify(d); this.rk = null; }
+  usa(d) { this.D = d; this.M = F.mercado(d); this.txt = JSON.stringify(d); this.rk = null; let h = 5381; for (let i = 0; i < this.txt.length; i++) h = (h * 33 ^ this.txt.charCodeAt(i)) >>> 0; this.vd = h.toString(36); }
   async dados() {
     if (Date.now() - this.lidoEm < 60e3 && this.D) return;
     this.lidoEm = Date.now();
@@ -158,19 +159,28 @@ export class Liga extends DurableObject {
     // daqui para baixo não há await fora de 'org': cada pedido lê, decide e grava sem ser interrompido
     if (acao === 'org') await this.org(b, ip);
     const agora = Date.now(); let saiu; this.rodadas(agora);
+    // vd = versão dos preços que a página tem: se for outra, os dados novos vão junto em qualquer resposta
+    const base = () => ({ ov: this.ov, closes: this.closes, u, vd: this.vd, ...(b.vd !== this.vd ? { d: this.D } : {}) });
     if (u) {
       u = this.ler(u.id); if (!u) throw new Erro('Conta não encontrada.', 401);
       let mudou = F.atualiza(u, this.D, this.M, this.closes, agora);
-      if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) {
-        const antes = JSON.stringify(u), X = { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov, this.closes), ov: this.ov, closes: this.closes, agora, sorte: dado }, e = F.ACOES[acao](u, X, b); saiu = X.saiu;
-        if (e) { if (mudou) this.gravar(u); throw new Erro(e); }
+      // pid = código que a página dá a cada clique. Se a internet cair e o mesmo clique chegar de novo, não faz nem cobra outra vez
+      const eh = Object.prototype.hasOwnProperty.call(F.ACOES, acao), pid = eh && typeof b.pid === 'string' && /^[\w-]{8,40}$/.test(b.pid) ? b.pid : '';
+      const ja = pid && this.sql.exec('SELECT r FROM feito WHERE id = ? AND pid = ?', u.id, pid).toArray()[0];
+      if (ja) saiu = JSON.parse(ja.r).saiu;
+      else if (eh) {
+        const antes = JSON.stringify(u), dif = F.diferenca(u), X = { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov, this.closes), ov: this.ov, closes: this.closes, agora, sorte: dado }, e = F.ACOES[acao](u, X, b); saiu = X.saiu;
+        if (e) { if (mudou) this.gravar(u); throw new Erro(e, 400, base()); }
+        if (u.saldo < 0 || !Number.isInteger(u.saldo) || F.diferenca(u) !== dif) { console.error('saldo não bate com o extrato', acao, u.id); throw new Erro('Algo não bateu na conta de cristais e nada foi feito. Avise a organização.', 500); }
         this.guarda(u.id, antes, agora);
         F.atualiza(u, this.D, this.M, this.closes, agora); mudou = true;
+        if (pid) { this.sql.exec('DELETE FROM feito WHERE id = ? AND em < ?', u.id, agora - 36e5); this.sql.exec('INSERT INTO feito (id, pid, em, r) VALUES (?, ?, ?, ?)', u.id, pid, agora, JSON.stringify({ saiu })); }
       }
       if (mudou) this.gravar(u);
     } else if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) throw new Erro('Entre na sua conta primeiro.', 401);
-    const out = { ov: this.ov, closes: this.closes, u, tk, dv, saiu };
-    if (acao === 'estado' || acao === 'criar' || acao === 'entrar') out.d = this.D;
+    const out = { ...base(), tk, dv, saiu };
+    // conferência das contas: quantas são e em quais o saldo não é a soma do extrato
+    if (acao === 'conferir') { this.limite('conferir', 30, 60e3); const l = this.sql.exec('SELECT u FROM jogador').toArray().map(r => JSON.parse(r.u)); return { contas: l.length, erradas: l.filter(x => F.diferenca(x)).map(x => ({ n: x.nick, dif: F.diferenca(x) })) }; }
     if (['estado', 'ranking', 'org', 'criar', 'entrar'].includes(acao)) out.rank = this.rankingDe(u, agora);
     return out;
   }
@@ -186,7 +196,7 @@ export class Liga extends DurableObject {
     if (b.nick !== undefined) {
       const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', F.chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
       const n = String(b.novo || '').trim();
-      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM antes WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
+      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM antes WHERE id = ?', r.id); this.sql.exec('DELETE FROM feito WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
       else {
         if (!F.nickOk(n)) throw new Erro('Nick novo inválido.');
         if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', F.chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');
@@ -200,7 +210,7 @@ export class Liga extends DurableObject {
   async fetch(req) {
     let s = 200, j;
     try { j = await this.pedido(JSON.parse(await req.text()), req.headers.get('x-ip') || '-'); }
-    catch (e) { if (e instanceof Erro) { s = e.s; j = { erro: e.message }; } else if (e instanceof SyntaxError) { s = 400; j = { erro: 'Pedido inválido.' }; } else { console.error(e.stack || e); s = 500; j = { erro: 'Erro no servidor. Tente de novo.' }; } }
+    catch (e) { if (e instanceof Erro) { s = e.s; j = { ...e.x, erro: e.message }; } else if (e instanceof SyntaxError) { s = 400; j = { erro: 'Pedido inválido.' }; } else { console.error(e.stack || e); s = 500; j = { erro: 'Erro no servidor. Tente de novo.' }; } }
     return Response.json(j, { status: s });
   }
 }
