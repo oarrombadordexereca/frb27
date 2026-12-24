@@ -4,6 +4,7 @@
    O navegador só pede ações: preço, cotação, prazo e saldo são sempre conferidos aqui. */
 import { DurableObject } from 'cloudflare:workers';
 import '../fantasy-regras.js';
+import { rascunho, rotaRascunhos } from './rascunhos.js';
 const F = globalThis.FRBRegras;
 
 class Erro extends Error { constructor(m, s = 400) { super(m); this.s = s; } }
@@ -194,6 +195,8 @@ export class Liga extends DurableObject {
       this.rk = null;
     }
   }
+  // rascunhos de resultado do jogo: usados só na instância 'rascunhos', com banco separado das contas
+  rascunho(op, arg) { return rascunho(this.sql, op, arg); }
   async fetch(req) {
     let s = 200, j;
     try { j = await this.pedido(JSON.parse(await req.text()), req.headers.get('x-ip') || '-'); }
@@ -204,6 +207,7 @@ export class Liga extends DurableObject {
 
 export default {
   async fetch(req, env) {
+    const rs = await rotaRascunhos(req, env); if (rs) return rs;
     const o = req.headers.get('origin') || '', ok = String(env.ORIGENS || '').split(',').map(x => x.trim()).includes(o), h = { 'access-control-allow-origin': ok ? o : 'null', vary: 'origin', 'cache-control': 'no-store' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (new URL(req.url).pathname !== '/api' || req.method !== 'POST') return new Response('FRB Fantasy', { status: 404, headers: h });

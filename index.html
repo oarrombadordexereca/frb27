@@ -4319,19 +4319,34 @@ function pvGate(key, val){
     document.body.appendChild(el); el.querySelector('[data-pv="1"]').focus();
   });
 }
-/* --- rascunhos do jogo: o jogo (Roblox) manda o resultado de cada sessão para a tabela game_results ---
+/* --- rascunhos do jogo: o jogo (Roblox) manda o resultado de cada sessão para o servidor do Cloudflare (cloudflare/rascunhos.js) ---
+   Esta página não acessa outros sites, então lê os rascunhos pelo conector "Jogo FRB" da conta Claude de quem abre o painel.
    Aqui o admin confere e abre no editor de resultados. Nada vai para o site sem passar por Salvar e pela prévia. */
+const GM_CON = 'Jogo FRB';
 const GM_NAME = { fp:'Treino Livre', test:'Sessão de testes', quali:'Classificação', q1:'Q1', q2:'Q2', q3:'Q3', sprint:'Sprint', race:'Corrida' };
 const GM_Q = ['q3','q2','q1'];
-let GM = { rows: null, key: '', err: '', sel: {}, undo: null };
+let GM = { rows: null, err: '', sel: {}, undo: null, sure: '' };
 const gmNick = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
+async function gmCall(tool, input, opts){
+  const mcp = await window.claude.use('mcp'); if (!mcp) throw { code: 'server_not_connected' };
+  return (await mcp.callTool(GM_CON, tool, input, opts)).payload;
+}
+const gmErr = e => {
+  const c = e && e.code;
+  if (['server_not_connected', 'server_not_found', 'not_granted', 'capability_disabled', 'capability_removed'].includes(c)) return 'con';
+  if (['not_in_manifest', 'approval_required', 'consent_required', 'cancelled'].includes(c)) return `O painel precisa da sua permissão para usar o conector ${GM_CON}. Clique em Atualizar e permita.`;
+  if (c === 'blocked_by_policy') return `O conector ${GM_CON} está com ferramentas desligadas. Ligue em claude.ai > Configurações > Conectores.`;
+  if (c === 'needs_reauth') return `Reconecte ${GM_CON} em claude.ai > Configurações > Conectores.`;
+  if (c === 'selection_required') return `Há mais de um conector chamado ${GM_CON}. Apague o que sobra em claude.ai > Configurações > Conectores.`;
+  if (c === 'server_unavailable' || c === 'rate_limited') return 'O servidor dos rascunhos não respondeu. Tente de novo em um minuto.';
+  return 'Não consegui ler os rascunhos do jogo: ' + (e && e.message || 'erro desconhecido');
+};
 async function gmLoad(){
   try {
-    const { data, error } = await sb.from('game_results').select('id,data,at').eq('status', 'draft').order('at', { ascending: false }).limit(60);
-    if (error) throw error;
-    GM.rows = data || []; GM.err = '';
-    const k = await sb.rpc('game_key'); GM.key = k.error ? '' : (k.data || '');
-  } catch (e) { GM.rows = []; GM.err = /game_results|schema cache|does not exist/i.test(e.message || '') ? 'sql' : friendly(e); }
+    const r = await gmCall('rascunhos_listar', {}, { cache: { refresh: true } });
+    if (!r || !Array.isArray(r.rascunhos)) throw new Error('resposta inesperada do servidor');
+    GM.rows = r.rascunhos.filter(g => g && g.id && g.data && Array.isArray(g.data.rows)); GM.err = '';
+  } catch (e) { GM.err = gmErr(e); if (!GM.rows || GM.err === 'con') GM.rows = []; }
 }
 // sessões do site que servem para o rascunho, e a etapa mais provável
 const gmSess = s => s === 'fp' ? ['fp1','fp2','fp3'] : GM_Q.includes(s) ? ['quali'] : [s];
@@ -4397,12 +4412,17 @@ function gmDraw(){
   const list = (GM.rows || []).filter(g => gmParts(g)[0].id === g.id), n = list.length;
   box.innerHTML = `<details class="gm-box" ${n || GM.undo || GM.err ? 'open' : ''}><summary>Rascunhos do jogo${n ? ` (${n})` : ''}</summary>
     <p class="d">Quando uma sessão termina no Roblox, o resultado chega aqui. Nada aparece no site até você abrir, conferir e salvar.</p>
-    ${GM.err === 'sql' ? '<p class="d"><b>Falta ligar no banco:</b> rode o arquivo supabase/resultados-do-jogo.sql no SQL Editor do Supabase.</p>' : GM.err ? `<p class="d">${esc(GM.err)}</p>` : GM.rows === null ? '<p class="d">Carregando…</p>' : n ? list.map(card).join('') : '<p class="d">Nenhum rascunho esperando.</p>'}
-    <div class="acts"><button class="btn sm" type="button" data-gb="load">Atualizar</button>${GM.key ? '<button class="btn sm" type="button" data-gb="key">Copiar chave do jogo</button>' : ''}${GM.undo ? '<button class="btn sm" type="button" data-gb="undo">Desfazer descarte</button>' : ''}<span class="msg" id="gmMsg"></span></div></details>`;
+    ${GM.err === 'con' ? `<p class="d"><b>Falta ligar o conector do jogo.</b> Em claude.ai, abra Configurações > Conectores > Adicionar conector personalizado. O nome precisa ser exatamente <b>${GM_CON}</b>, e o endereço está no Studio, em ServerStorage > FRB_PainelURL. Depois volte aqui e clique em Atualizar.</p>` : `${GM.err ? `<p class="d">${esc(GM.err)}</p>` : ''}${GM.rows === null ? '<p class="d">Carregando…</p>' : n ? list.map(card).join('') : GM.err ? '' : '<p class="d">Nenhum rascunho esperando.</p>'}`}
+    <div class="acts"><button class="btn sm" type="button" data-gb="load">Atualizar</button>${GM.undo ? '<button class="btn sm" type="button" data-gb="undo">Desfazer descarte</button>' : ''}<span class="msg" id="gmMsg"></span></div></details>`;
 }
-async function gmStatus(ids, status){
-  const { data, error } = await sb.from('game_results').update({ status }).in('id', ids).select('id');
-  if (error) throw new Error(friendly(error)); if (!data || !data.length) throw new Error('o banco não aceitou a mudança');
+async function gmStatus(ids, situacao){
+  let r; try { r = await gmCall('rascunhos_marcar', { ids, situacao }); } catch (e) { const t = gmErr(e); throw new Error(t === 'con' ? `o conector ${GM_CON} não está ligado` : t); }
+  if (!r || !r.marcados) throw new Error('o servidor não aceitou a mudança');
+}
+// hora em que a sessão foi aberta no jogo, em Brasília, no formato do campo "Começo da sessão"
+function gmIni(g){
+  const t = Math.min(...gmParts(g).map(p => +p.data.started || Infinity));
+  return isFinite(t) ? new Date(t * 1000 - 3 * 36e5).toISOString().slice(0, 16) : undefined;
 }
 function gmInit(){
   const box = $('gmBox'); if (!box) return;
@@ -4417,13 +4437,13 @@ function gmInit(){
     const b = ev.target.closest('[data-gb]'); if (!b) return; const act = b.dataset.gb, c = b.closest('.gm'), g = c && GM.rows.find(x => x.id === c.dataset.g);
     try {
       if (act === 'load') { await gmLoad(); gmDraw(); }
-      if (act === 'key') { await navigator.clipboard.writeText(GM.key); msg($('gmMsg'), true, 'Chave copiada. No Studio, cole em ServerStorage > FRB_SiteKey > Value.'); }
       if (act === 'drop') { const ids = gmParts(g).map(p => p.id); await gmStatus(ids, 'discarded'); GM.undo = ids; await gmLoad(); gmDraw(); }
       if (act === 'undo') { await gmStatus(GM.undo, 'draft'); GM.undo = null; await gmLoad(); gmDraw(); }
       if (act === 'open') {
         const s = GM.sel[g.id], rk = s.ev + '|' + s.ss, stored = (((R[s.ev]||{}).sessions||{})[s.ss]) || [];
-        if (DRAFT.res[rk] && !DRAFT.res[rk].g && !confirm('Já existe um rascunho seu, não salvo, nesta sessão. Trocar pelo resultado do jogo?')) return;
-        DRAFT.res[rk] = { rows: gmRows(g).rows.map(({ d, time, laps, st, best }) => ({ d, time, laps, st, best })), fl: '', from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
+        // a página do Claude não abre caixas de confirmação: o segundo clique confirma
+        if (DRAFT.res[rk] && !DRAFT.res[rk].g && GM.sure !== g.id + rk) { GM.sure = g.id + rk; msg($('gmMsg'), false, 'Já existe um rascunho seu, não salvo, nesta sessão. Clique de novo em Abrir para trocar pelo resultado do jogo.'); return; }
+        DRAFT.res[rk] = { rows: gmRows(g).rows.map(({ d, time, laps, st, best }) => ({ d, time, laps, st, best })), fl: '', ini: gmIni(g), from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
         RE = { ev: s.ev, ss: s.ss }; draftSave(); admRes(); $('reOrder').scrollIntoView({ block: 'center' });
       }
     } catch (e) { msg($('gmMsg'), false, e.message); }
@@ -4450,7 +4470,7 @@ function admRes(){
   if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g };
   const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
-  box.innerHTML = `${BACK === 'supa' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
+  box.innerHTML = `${BACK === 'claude' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
     <div class="sess" id="reSess">${sessFor(e).map(s => `<button type="button" data-s="${s}" class="${s===RE.ss?'on':''} ${((R[RE.ev]||{}).sessions||{})[s]?.length?'has':''}">${SESS[s]}</button>`).join('')}</div>
     <div class="pick">
@@ -4460,7 +4480,7 @@ function admRes(){
     </div>
     <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
     <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
-    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos e os abandonos, e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
+    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
