@@ -149,3 +149,5 @@ button.fz-mi{padding:4px;border:0;border-radius:10px;background:none;font:inheri
 .fz-rk li{flex-wrap:wrap}.fz-rk .fz-tm{order:5;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 6px;padding:0;list-style:none}
 .fz-rk .fz-tm li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;min-height:0;margin:0;padding:9px 12px;border-radius:10px;background:#0b1610;box-shadow:none}.fz-tm small{grid-column:1/-1;font-size:13px;color:#a9c4b5}.fz-tm b{font-size:15px;overflow-wrap:anywhere}
 @media(max-width:700px){button.fz-mi{padding:4px 4px 4px 46px;justify-content:flex-start}.fz-rk .fz-tm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* extrato com o saldo depois de cada linha */
+.ext-s{margin:0 0 6px;font-size:15px}.ext .vl{flex:none;text-align:right}
