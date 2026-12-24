@@ -4,7 +4,7 @@
 window.FRB_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
-  // Servidor do FRB Fantasy e das Apostas no Cloudflare (pasta cloudflare/), por exemplo https://frb-fantasy.CONTA.workers.dev
+  // Servidor do FRB Fantasy e das Apostas no Cloudflare (pasta cloudflare/), por exemplo https://frb27.CONTA.workers.dev
   // Vazio: as abas mostram preços e cotações, mas ninguém joga ainda.
-  fantasyApi: 'https://frb-fantasy.tvsaaron16.workers.dev'
+  fantasyApi: 'https://frb27.tvsaaron16.workers.dev'
 };

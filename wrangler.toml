@@ -1,6 +1,7 @@
 # Servidor do FRB Fantasy e das Apostas (plano grátis do Cloudflare).
-name = "frb-fantasy"
-main = "worker.js"
+# o nome precisa ser igual ao do projeto no painel do Cloudflare: ele também faz parte do endereço
+name = "frb27"
+main = "cloudflare/worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
@@ -17,4 +18,4 @@ class_name = "Liga"
 tag = "v1"
 new_sqlite_classes = ["Liga"]
 
-# A chave da organização é um segredo, não fica aqui: npx wrangler secret put CHAVE_ORG
+# A chave da organização é um segredo, não fica aqui: no painel, Settings > Variables and Secrets
