@@ -479,11 +479,11 @@ function senhaRuim(s, nick) {
 }
 const nickOk = n => typeof n === 'string' && NICK.test(n) && !/ {2}/.test(n);
 
-/* linha do ranking. O time que aparece é o da última sessão com resultado, nunca o que está sendo montado. */
+/* linha do ranking. tm e x = o time montado agora e a carta 2X, à vista de todos; rod = o time da última sessão de cada etapa */
 function linhaRanking(U, D, M) {
   const cs = cartas(U).map(c => M[c.t][c.id]).filter(Boolean), rod = {};
   D.eventos.forEach(e => { const R = U.rod[e.k], ss = R && e.ss.filter(x => M.pts[e.k + ':' + x] && R.s[x] && R.s[x].c.length).pop(); if (ss) rod[e.k] = { pt: R.pt, ...R.s[ss], g: R.g }; });
-  return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
+  return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, tm: cartas(U).filter(c => M[c.t][c.id]).map(c => [c.t, c.id]), x: U.x2, rod };
 }
 
 G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };

@@ -143,3 +143,9 @@
 @media(max-width:700px){.fz-fav>div.fvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fz-c .pr{flex-wrap:wrap;gap:2px 8px}}
 .fz-st.no{background:#4a1a1f;color:#ffd9dc}
+
+/* time de cada jogador no ranking */
+button.fz-mi{padding:4px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;cursor:pointer}button.fz-mi:hover,button.fz-mi[aria-expanded=true]{background:#ffffff14}.fz-mi.vz{font-size:14px;color:#a9c4b5}
+.fz-rk li{flex-wrap:wrap}.fz-rk .fz-tm{order:5;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 6px;padding:0;list-style:none}
+.fz-rk .fz-tm li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;min-height:0;margin:0;padding:9px 12px;border-radius:10px;background:#0b1610;box-shadow:none}.fz-tm small{grid-column:1/-1;font-size:13px;color:#a9c4b5}.fz-tm b{font-size:15px;overflow-wrap:anywhere}
+@media(max-width:700px){button.fz-mi{padding:4px 4px 4px 46px;justify-content:flex-start}.fz-rk .fz-tm{grid-template-columns:repeat(2,minmax(0,1fr))}}

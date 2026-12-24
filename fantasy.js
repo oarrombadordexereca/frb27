@@ -107,7 +107,7 @@ const Vitrine = { sync() { D = S.mercado(); M = F.mercado(D); CL = {}; F.fecharR
 const B = MODO === 'previa' ? Previa : MODO === 'api' ? Nuvem : Vitrine;
 
 /* ================= tela ================= */
-const V = Object.assign({ aba: 'ratings', tipo: 'p', cf: '', troca: '', conta: false, ord: 'preco', dir: -1, busca: '', abre: '', graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
+const V = Object.assign({ aba: 'ratings', tipo: 'p', cf: '', troca: '', conta: false, ord: 'preco', dir: -1, busca: '', abre: '', vt: '', graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
 const guarda = () => { try { sessionStorage.setItem('fz-v', JSON.stringify({ aba: V.aba, tipo: V.tipo })); } catch (e) {} };
 const nomeP = id => (M.p[id] || S.piloto(id) || { nome: id }).nome || (S.piloto(id) || {}).name || id;
 const cor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#5b6470';
@@ -290,9 +290,12 @@ function telaColecao() {
 function telaRanking() {
   const l = RANK || [], evs = D.eventos.filter(e => l.some(x => x.rod[e.k])).reverse(), ev = evs.some(e => e.k === V.rkEv) ? V.rkEv : (evs[0] || {}).k;
   const val = { pat: x => x.pat, ovr: x => x.ovr, rod: x => (x.rod[ev] || {}).pt }[V.rk], L2 = l.filter(x => val(x) != null).sort((a, b) => val(b) - val(a) || (a.n < b.n ? -1 : 1)), top = L2.slice(0, 100), eu = L2.findIndex(x => x.eu);
-  const mini = x => V.rk === 'rod' ? `<span class="fz-mi">${x.rod[ev].c.map(([t, id]) => { const i = info(t, id); return `<span class="${x.rod[ev].x === t + id ? 'on' : ''}" style="--c:${i.cor}" title="${esc(i.nome)}">${t === 'p' || t === 'c' ? rosto(i) : marca(i)}</span>`; }).join('')}</span>` : '';
-  const linha = (x, i) => `<li class="${x.eu ? 'eu' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><b class="ps">${i + 1}</b><span class="nk"><span class="nn">${escudo(x.fav)}${esc(x.n)}</span>${x.ex ? '<small>jogador de exemplo</small>' : x.eu ? '<small>você</small>' : ''}</span>${mini(x)}<b class="vl">${V.rk === 'pat' ? cr(x.pat) : V.rk === 'ovr' ? nivel(x.ovr) + n1(x.ovr) : sinal(val(x)) + ' pts'}</b></li>`;
-  const tx = { pat: 'Saldo, valor de todas as cartas e apostas em aberto, somados.', ovr: 'Média do rating das cinco cartas. Só entra time completo.', rod: 'Pontos do time no fim de semana, com o 2X contado. O time mostrado é o da última sessão.' }[V.rk];
+  // o time de cada um: o da última sessão, no ranking do fim de semana, ou o que está montado agora. Tocar abre os nomes
+  const timeDe = x => V.rk === 'rod' ? x.rod[ev] : { c: x.tm || [], x: x.x }, abertoT = x => V.vt === x.n;
+  const mini = x => { const T = timeDe(x); return T.c.length ? `<button type="button" class="fz-mi" data-z="vertime" data-n="${esc(x.n)}" aria-expanded="${abertoT(x)}" aria-label="Ver o time de ${esc(x.n)}">${T.c.map(([t, id]) => { const i = info(t, id); return `<span class="${T.x === t + id ? 'on' : ''}" style="--c:${i.cor}" title="${esc(i.nome)}">${t === 'p' || t === 'c' ? rosto(i) : marca(i)}</span>`; }).join('')}</button>` : '<span class="fz-mi vz">Sem time ainda</span>'; };
+  const cartasDe = x => { const T = timeDe(x); return abertoT(x) && T.c.length ? `<ul class="fz-tm">${T.c.map(([t, id]) => { const i = info(t, id); return `<li><small>${F.NOME_TIPO[t]}</small><b>${esc(i.nome)}${T.x === t + id ? ' <em class="dx">2X</em>' : ''}</b>${i.a.rat == null ? '' : nivel(i.a.rat)}</li>`; }).join('')}</ul>` : ''; };
+  const linha = (x, i) => `<li class="${x.eu ? 'eu' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><b class="ps">${i + 1}</b><span class="nk"><span class="nn">${escudo(x.fav)}${esc(x.n)}</span>${x.ex ? '<small>jogador de exemplo</small>' : x.eu ? '<small>você</small>' : ''}</span>${mini(x)}<b class="vl">${V.rk === 'pat' ? cr(x.pat) : V.rk === 'ovr' ? nivel(x.ovr) + n1(x.ovr) : sinal(val(x)) + ' pts'}</b>${cartasDe(x)}</li>`;
+  const tx = { pat: 'Saldo, valor de todas as cartas e apostas em aberto, somados. Toque no time para ver as cartas.', ovr: 'Média do rating das cinco cartas. Só entra time completo. Toque no time para ver as cartas.', rod: 'Pontos do time no fim de semana, com o 2X contado. O time mostrado é o da última sessão.' }[V.rk];
   return `${carteira()}${entrar()}<div class="fz-f"><div class="tabs">${[['pat', 'Mais ricos'], ['ovr', 'Melhor rating'], ['rod', 'Fim de semana']].map(([k, n]) => `<button type="button" data-z="rk" data-k="${k}" class="${V.rk === k ? 'on' : ''}">${n}</button>`).join('')}</div>${V.rk === 'rod' && evs.length ? `<select id="fzRkEv" aria-label="Rodada">${evs.map(e => `<option value="${esc(e.k)}" ${e.k === ev ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>` : ''}</div>
     <p class="fz-nt" style="margin:0 0 16px">${tx}</p>${top.length ? `<ol class="fz-rk">${top.map(linha).join('')}${eu >= 100 ? linha(L2[eu], eu) : ''}</ol>` : `<div class="empty"><b>${V.rk === 'rod' ? 'Nenhuma rodada pontuada ainda' : 'Ninguém no ranking ainda'}</b>${V.rk === 'rod' ? 'O ranking do fim de semana começa na primeira sessão com times escalados.' : 'Crie sua conta e seja o primeiro.'}</div>`}`;
 }
@@ -418,6 +421,7 @@ document.addEventListener('click', ev => {
   else if (z === 'pacote') abre(() => B.acao('pacote', { p: d.k, preco: +d.v }));
   else if (z === 'cf') { V.cf = d.k; V.troca = ''; desenha(); }
   else if (z === 'login') { V.form = d.k; if (V.aba === 'ratings') V.aba = 'time'; guarda(); desenha(); const i = $('fzNick'); if (i) { i.focus({ preventScroll: true }); i.closest('form').scrollIntoView({ block: 'center' }); } }
+  else if (z === 'vertime') { V.vt = V.vt === d.n ? '' : d.n; desenha(); }
   else if (z === 'conta') { V.conta = !V.conta; desenha(); }
   else if (z === 'guardar') faz(() => B.acao('guardar', { t: d.t, id: d.id }), `${info(d.t, d.id).nome} foi para a coleção.`);
   else if (z === 'escalar') { const k = d.t + d.id; if (d.t === 'p' && !d.sai && U.time.p.length > 1) { V.aba = 'colecao'; V.cf = V.cf && 'p'; V.troca = k; desenha(); const q = document.querySelector('.ac.tr'); if (q) q.scrollIntoView({ block: 'center' }); return; } faz(async () => { await B.acao('escalar', { t: d.t, id: d.id, sai: d.sai }); V.troca = ''; }, `${info(d.t, d.id).nome} está no time.`); }
