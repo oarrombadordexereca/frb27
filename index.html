@@ -1387,6 +1387,8 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .fc-nm{position:absolute;left:8%;right:8%;top:51.5%;text-align:center;font:800 1.42em/1 var(--f);letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.32em;z-index:2}
 .fc-nm::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;background:currentColor;opacity:.3}
 .fc-at{position:absolute;left:12%;right:12%;top:61%;display:grid;grid-template-columns:1fr 1px 1fr;column-gap:7%;z-index:2}
+.fc-at .sn{grid-column:1/-1!important;justify-content:center}
+.fc-lg{display:grid;place-items:center;width:78%;height:88%;align-self:center}.fc-lg img{object-position:50%}
 .fc-at>i{background:currentColor;opacity:.25;grid-row:1/4;grid-column:2}
 .fc-at div{display:flex;align-items:baseline;gap:.32em;font-size:1.04em;line-height:1.36}
 .fc-at div:nth-of-type(3n+1){grid-row:1}.fc-at div:nth-of-type(3n+2){grid-row:2}.fc-at div:nth-of-type(3n){grid-row:3}
@@ -3267,6 +3269,13 @@ function specials(){
 const spOf = (id, upTo = 99) => SPECS.filter(c => c.id === id && c.e.round <= upTo);
 const spBadges = (id, upTo) => { const l = spOf(id, upTo); return l.length ? `<span class="spb" title="${l.length} carta${l.length > 1 ? 's' : ''} especial${l.length > 1 ? 'is' : ''}">${l.slice(-6).map(c => `<i style="--a:${SPT[c.type].a};--b:${SPT[c.type].b}"></i>`).join('')}</span>` : ''; };
 function fcard(d, r, o = {}){
+  if (o.g) { const g = o.g, tr = tierOf(g.ov); // carta de equipe, motor ou piloto ainda sem notas: logo ou foto, sem precisar dos 6 atributos
+    return `<div class="fc t-${tr} ${o.size || ''}${g.logo ? ' fc-g' : ''}" style="--tc:${esc(g.cor || '#888')}" role="img" aria-label="Carta de ${esc(d.name)}, overall ${g.ov}">
+    <div class="fc-sh"><div class="fc-tc"></div><span class="fc-wm">27</span></div>
+    <svg class="fc-rim" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="${FCM_D}" transform="translate(3.4 4.6) scale(.932)"/></svg>
+    <div class="fc-l"><b class="fc-ovr" data-v="${g.ov}">${g.ov}</b><span class="fc-pos">OVR</span><img class="lg27" src="assets/logo-frb27.png" alt=""></div>
+    <div class="fc-ph">${g.logo ? `<span class="fc-lg"><img src="${esc(safeSrc(g.logo))}" alt=""></span>` : safeSrc(d.photo) ? `<img src="${esc(safeSrc(d.photo))}" alt="">` : `<span class="ini">${esc(initials(d.name))}</span>`}</div>
+    <div class="fc-nm">${esc(d.name)}</div><div class="fc-at">${g.at.map(([v, l]) => `<div><b data-v="${v}">${v}</b><span>${esc(l)}</span></div>`).join('')}${g.at.length ? '<i></i>' : '<div class="sn"><span>Nota provisória</span></div>'}</div><div class="fc-ft">${esc(g.ft)}</div></div>`; }
   const A = o.ch ? CH_ATTRS : ATTRS, OV = o.ch ? chOvr : ovrOf;
   const t = team(d.team), sp = o.sp, ov = OV(r) ?? 0, tier = tierOf(ov), T = sp ? SPT[sp.type] : null;
   const pov = !sp && o.pr ? OV(o.pr) : null, up = pov != null && ov > pov ? ov - pov : 0;
@@ -3352,22 +3361,22 @@ function countUp(root){
 }
 function pkRender(anim){
   pkClear();
-  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = (it.ch ? chOvr : ovrOf)(it.r), tier = tierOf(ov);
+  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = it.g ? it.g.ov : (it.ch ? chOvr : ovrOf)(it.r), tier = tierOf(ov);
   box.style.setProperty('--glow', T ? `color-mix(in srgb, ${T.b} 45%, transparent)` : TIER_PACK[tier][2]);
   box.classList.remove('rev');
   const info = T ? `<h3>${esc(T.name)} · ${esc(d.name)}</h3><p>${flag(sp.e.cc)} R${esc(sp.e.round)} · ${esc(sp.e.name)}${sp.note ? ' · ' + esc(sp.note) : ''}</p><p>${sp.demo ? 'Exemplo de carta. ' : ''}Overall ${ovrOf(sp.base)} → <b>${ov}</b>. A carta original do piloto continua igual.</p>`
     : `<h3>${esc(d.name)}</h3><p>${it.ch ? 'Chefe de equipe · ' : ''}${esc(t.name)} · Carta ${TIER_NAME[tier]} · ${esc(fanLbl(it.k))}</p>`;
   const others = !sp && !it.ch ? spOf(d.id).length : 0;
-  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { pr: it.pr, sp, size: 'lg', ch: it.ch })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
-    <div class="pk-info">${info}</div>
-    <div class="pk-acts">${it.ch ? `<a class="btn sm" href="#equipe-${esc(d.team)}">Página da equipe</a>${d.driver ? `<a class="btn sm" href="#piloto-${esc(d.driver.id)}">Perfil de piloto</a>` : ''}` : `<a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>`}${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button></div>`;
+  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { g: it.g, pr: it.pr, sp, size: 'lg', ch: it.ch })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
+    <div class="pk-info">${it.info || info}</div>
+    <div class="pk-acts">${it.acts ? it.acts : it.ch ? `<a class="btn sm" href="#equipe-${esc(d.team)}">Página da equipe</a>${d.driver ? `<a class="btn sm" href="#piloto-${esc(d.driver.id)}">Perfil de piloto</a>` : ''}` : `<a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>`}${it.acts ? '' : `${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button>`}</div>`;
   $('pkP').hidden = $('pkN').hidden = PK.list.length < 2;
   const wo = $('pkWo'); wo.innerHTML = '';
   const doRev = () => { box.classList.add('rev'); const f = $('pkFlip'); if (f) { f.classList.remove('back', 'hide'); pkAt(anim && !reduced ? 1050 : 0, () => f.classList.add('done')); } const c = box.querySelector('.fc'); if (c) { c.classList.add('shine'); countUp(c); } };
   if (!anim || reduced) { const pp = $('pkPack'); pp.hidden = true; doRev(); return; }
   const pack = $('pkPack'), [pa, pb] = T ? [T.b, T.a] : TIER_PACK[tier];
-  pack.style.setProperty('--pa', pa); pack.style.setProperty('--pb', pb);
-  pack.querySelector('b').textContent = T ? T.name : 'Carta ' + TIER_NAME[tier];
+  pack.style.setProperty('--pa', it.cores ? it.cores[0] : pa); pack.style.setProperty('--pb', it.cores ? it.cores[1] : pb);
+  pack.querySelector('b').textContent = T ? T.name : it.pct || 'Carta ' + TIER_NAME[tier];
   pack.hidden = false; pack.className = 'pk-pack'; void pack.offsetWidth; pack.classList.add('in');
   let tt = 1700;
   pkAt(tt, () => { pack.classList.add('out'); const fl = $('pkFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); });
@@ -5207,7 +5216,17 @@ function mercadoDados(sim){
       ativos: { p: people.map(d => ({ id: d.id, nome: d.name, t: d.team, papel: d.role })), e: teams.map(t => ({ id: t.id, nome: tname(t), m: t.engine || '' })), m: eng.map(n => ({ id: n.id, nome: n.name })), c: chiefList().map(x => ({ id: x.id, nome: x.name, t: x.team })) } };
   } finally { if (sim) { ST.results = R0; derive(); buildChief(); } }
 }
-window.FRB_SITE = { mercado: mercadoDados, esc, safeSrc, flag, trackSvg, tierOf, inClaude: IN_CLAUDE,
+// abre a carta comprada ou sorteada com a mesma animação das cartas do FRB Fantasy (x: { t, id, ov, rotulo, cor, info, acts })
+function abrirCarta(x){
+  const ks = fanKeys(), k = ks[ks.length - 1], m = l => { l = l.filter(v => +v > 0); return l.length ? Math.round(l.reduce((a, b) => a + +b, 0) / l.length) : 0; };
+  const attr = l => ATTRS.map(([a, n]) => [m(l.map(d => ((FAN[k] || {})[d.id] || {})[a])), n]).filter(y => y[0]), tit = l => l.flatMap(t => (t.drivers || []).filter(d => d.role !== 'R'));
+  let it;
+  if (x.t === 'p') { const d = byId[x.id]; it = fcItem(d, k); if (!it.r || ovrOf(it.r) !== x.ov) it = { d, k, r: null, g: { ov: x.ov, cor: x.cor, at: it.r ? attr([d]) : [], ft: x.rotulo } }; }
+  else if (x.t === 'c') { const c = chiefList().find(y => y.id === x.id); it = chItem(c, k); }
+  else { const o = x.t === 'e' ? team(x.id) : engines().find(y => y.id === x.id); it = { d: { id: x.id, name: x.t === 'e' ? tname(o) : o.name, team: x.t === 'e' ? x.id : '' }, k, r: null, g: { ov: x.ov, cor: x.cor, logo: o.logo, at: attr(tit(x.t === 'e' ? [o] : teams.filter(t => t.engine === x.id))), ft: x.rotulo } }; }
+  it.info = x.info; it.acts = x.acts; it.pct = x.pacote; it.cores = x.cores; openPack([it], 0, true);
+}
+window.FRB_SITE = { mercado: mercadoDados, abrirCarta, fecharCarta: closePack, esc, safeSrc, flag, trackSvg, tierOf, inClaude: IN_CLAUDE,
   piloto: id => byId[id], equipe: id => team(id), motor: id => engines().find(e => e.id === id) || {}, chefe: id => chiefList().find(c => c.id === id) || {}, evento: k => events.find(e => e.key === k) || {}, sessao: s => SESS[s] || s,
   // resultado com tempos plausíveis, para a simulação passar pelas mesmas contas da Team Performance
   tempo: fT, versao: () => COPIA_AT };

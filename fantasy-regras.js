@@ -21,8 +21,23 @@ const CFG = {
   abertasMax: 2000,     // soma das apostas em aberto por sessão
   retornoMax: 4500,     // o máximo que uma aposta paga
   margem: 0.90,         // 1 = cotação justa; 0.90 deixa 10% com a casa
+  colecaoMax: 60,       // cartas guardadas fora do time
+  pacotesDia: 20,       // pacotinhos por dia
   momentoMax: 3,        // quanto a forma recente mexe no rating de mercado
   semMomento: ['t1:test', 't2:test'] // sessões anteriores ao lançamento: não mexem nos preços iniciais
+};
+/* ---------- pacotinhos ----------
+   Cada um solta 1 carta. A raridade vem do rating de mercado; dentro dela, todas as cartas têm a mesma chance.
+   O preço não é fixo: é o valor médio do que sai, dividido por CFG.margem, então acompanha o mercado e abrir
+   pacote nunca vira lucro garantido. Repetidas são normais, e cada cópia vale o preço da carta. */
+const RARIDADES = [['com', 'Comum', 0], ['inc', 'Incomum', 70], ['rar', 'Rara', 78], ['epi', 'Épica', 84], ['len', 'Lendária', 89]];
+const raridade = r => { let k = 'com'; RARIDADES.forEach(x => { if (r >= x[2]) k = x[0]; }); return k; };
+const PACOTES = {
+  bronze: { nome: 'Bronze', t: ['p'], txt: 'Pilotos para começar a coleção.', ch: { com: 55, inc: 34, rar: 9, epi: 1.8, len: .2 } },
+  prata: { nome: 'Prata', t: ['p'], txt: 'Mais raras, com chance de épica.', ch: { com: 20, inc: 44, rar: 26, epi: 8.5, len: 1.5 } },
+  ouro: { nome: 'Ouro', t: ['p'], txt: 'Nunca sai carta comum.', ch: { inc: 25, rar: 42, epi: 26, len: 7 } },
+  elite: { nome: 'Elite', t: ['p'], txt: 'Só raras, épicas e lendárias.', ch: { rar: 25, epi: 50, len: 25 } },
+  paddock: { nome: 'Paddock', t: ['c', 'm', 'e'], txt: 'Chefes, motores e equipes.', ch: { inc: 48, rar: 30, epi: 18, len: 4 } }
 };
 const VAGAS = { p: 2, e: 1, m: 1, c: 1 };
 const TIPOS = ['p', 'e', 'm', 'c'];
@@ -140,6 +155,15 @@ function mercado(D) {
   return M;
 }
 
+// o que pode sair de um pacote: [{ k, nome, p (chance de 0 a 1), l (cartas) }] e o preço dele agora
+function pacote(M, id) {
+  const P = PACOTES[id], todas = P.t.flatMap(t => Object.values(M[t]));
+  let g = RARIDADES.map(([k, nome]) => ({ k, nome, p: P.ch[k] || 0, l: todas.filter(a => raridade(a.rat) === k) })).filter(x => x.p && x.l.length);
+  const s = g.reduce((a, x) => a + x.p, 0); g.forEach(x => x.p /= s);
+  const vm = g.reduce((a, x) => a + x.p * media(x.l.map(c => c.preco)), 0);
+  return { id, ...P, g, preco: Math.ceil(vm / CFG.margem / 10) * 10 };
+}
+
 /* ---------- calendário ----------
    Horários em Brasília. Sem horário, o dia inteiro conta como já começado.
    ov = ajustes da organização: { 'r1': 'fechado' | 'aberto', 'r1:quali': 'fechado' | 'aberto' } */
@@ -212,13 +236,19 @@ function resultadoAposta(D, a) {
 }
 
 /* ---------- jogador ---------- */
-const novo = (id, nick, agora) => ({ id, nick, criado: agora, saldo: CFG.inicial, time: { p: [], e: [], m: [], c: [] }, x2: null, rod: {}, ap: [], ext: [{ em: agora, v: CFG.inicial, m: 'Cristais de boas-vindas' }] });
+const novo = (id, nick, agora) => ({ id, nick, criado: agora, saldo: CFG.inicial, time: { p: [], e: [], m: [], c: [] }, col: [], pc: { d: 0, n: 0 }, x2: null, rod: {}, ap: [], ext: [{ em: agora, v: CFG.inicial, m: 'Cristais de boas-vindas' }] });
 const cartas = U => TIPOS.flatMap(t => U.time[t].map(c => ({ ...c, t })));
 const valorTime = (U, M) => cartas(U).reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
+const valorCol = (U, M) => U.col.reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
 const emJogo = U => U.ap.filter(a => a.r == null).reduce((s, a) => s + a.v, 0);
-const patrimonio = (U, M) => U.saldo + valorTime(U, M) + emJogo(U);
+const patrimonio = (U, M) => U.saldo + valorTime(U, M) + valorCol(U, M) + emJogo(U);
 const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
 const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); if (U.ext.length > 60) U.ext.length = 60; };
+// cobra um valor; se o saldo não der, vende as cartas guardadas mais baratas até cobrir (o time escalado fica)
+function cobra(U, M, v, agora, m) {
+  while (U.saldo < v && U.col.length) { const c = U.col.reduce((a, b) => M[b.t][b.id].preco < M[a.t][a.id].preco ? b : a), a = M[c.t][c.id]; U.col.splice(U.col.indexOf(c), 1); U.saldo += a.preco; extrato(U, agora, a.preco, `Vendida pela liga: ${a.nome}`); }
+  const x = Math.min(Math.max(0, U.saldo), v); U.saldo -= x; extrato(U, agora, -x, m); return x;
+}
 const pontosRodada = (R, evk, M) => {
   const out = { total: 0, ss: {}, c: {} };
   Object.keys(M.pts).filter(s => s.split(':')[0] === evk).forEach(s => {
@@ -233,6 +263,7 @@ function atualiza(U, D, M, closes, agora) {
   const antes = JSON.stringify(U);
   // carta que saiu do jogo (piloto sem vaga, por exemplo): devolve o que foi pago
   TIPOS.forEach(t => U.time[t] = U.time[t].filter(c => { if (M[t][c.id]) return true; U.saldo += c.pago; extrato(U, agora, c.pago, 'Carta fora do mercado: valor devolvido'); if (U.x2 === t + c.id) U.x2 = null; return false; }));
+  U.col = U.col.filter(c => { if (M[c.t][c.id]) return true; U.saldo += c.pago; extrato(U, agora, c.pago, 'Carta fora do mercado: valor devolvido'); return false; });
   D.eventos.forEach(e => {
     if (!closes[e.k]) return;
     if (!U.rod[e.k] && U.criado <= closes[e.k]) U.rod[e.k] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2, g: 0, pt: 0 };
@@ -240,8 +271,7 @@ function atualiza(U, D, M, closes, agora) {
     const P = pontosRodada(R, e.k, M), g = lim(Math.round(P.total * CFG.porPonto), CFG.ganhoMin, CFG.ganhoMax), d = g - R.g;
     R.pt = P.total; if (d) { U.saldo += d; R.g = g; extrato(U, agora, d, `Pontos do time · ${e.nome}`); }
     if (temRes(D, e.k, e.ss[e.ss.length - 1]) && R.lx == null) {
-      const x = patrimonio(U, M) - CFG.luxo; R.lx = x > 0 ? Math.min(Math.max(0, U.saldo), Math.round(x * CFG.luxoTaxa)) : 0;
-      U.saldo -= R.lx; extrato(U, agora, -R.lx, 'Taxa de luxo');
+      const x = patrimonio(U, M) - CFG.luxo; R.lx = x > 0 ? cobra(U, M, Math.round(x * CFG.luxoTaxa), agora, 'Taxa de luxo') : 0;
     }
   });
   U.ap.forEach(a => {
@@ -253,29 +283,75 @@ function atualiza(U, D, M, closes, agora) {
   if (U.ap.length > 120) { const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null); U.ap = [...ab, ...fe].slice(0, 120); }
   if (U.saldo < 0) U.saldo = 0;
   const p = patrimonio(U, M);
-  if (p < M.piso) { U.saldo += M.piso - p; extrato(U, agora, M.piso - p, 'Ajuda da liga (patrimônio mínimo)'); }
-  else if (p > CFG.teto) { const c = Math.min(U.saldo, p - CFG.teto); U.saldo -= c; extrato(U, agora, -c, 'Passou do patrimônio máximo'); }
+  // a ajuda vem no máximo uma vez por rodada, para ninguém arriscar tudo sem parar e ser coberto sempre
+  const rd = Object.keys(closes).length;
+  if (p < M.piso) { if (U.aj === rd) return JSON.stringify(U) !== antes; U.aj = rd; U.saldo += M.piso - p; extrato(U, agora, M.piso - p, 'Ajuda da liga (patrimônio mínimo)'); }
+  else if (p > CFG.teto) cobra(U, M, p - CFG.teto, agora, 'Passou do patrimônio máximo');
   return JSON.stringify(U) !== antes;
 }
 
 /* ---------- ações: devolvem uma mensagem de erro, ou nada se deu certo ---------- */
+const CHEIA = `Sua coleção está cheia (${CFG.colecaoMax} cartas). Venda alguma antes.`;
 const FECHADO = 'O mercado está fechado durante o fim de semana de corrida.';
 const ACOES = {
   comprar(U, X, { t, id }) {
     if (!TIPOS.includes(t)) return 'Carta inválida.';
     if (!X.R.aberto) return FECHADO;
     const a = Object.prototype.hasOwnProperty.call(X.M[t], id) && X.M[t][id]; if (!a) return 'Essa carta não está no mercado.';
-    if (U.time[t].some(c => c.id === id)) return 'Essa carta já está no seu time.';
-    if (U.time[t].length >= VAGAS[t]) return t === 'p' ? 'Você já tem 2 pilotos. Venda um antes.' : `Você já tem ${NOME_TIPO[t].toLowerCase()}. Venda antes de trocar.`;
+    const cabe = U.time[t].length < VAGAS[t] && !U.time[t].some(c => c.id === id);
+    if (!cabe && U.col.length >= CFG.colecaoMax) return CHEIA;
     if (U.saldo < a.preco) return `Faltam ${a.preco - U.saldo} cristais.`;
-    U.saldo -= a.preco; U.time[t].push({ id, pago: a.preco }); extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
+    U.saldo -= a.preco; if (cabe) U.time[t].push({ id, pago: a.preco }); else U.col.push({ t, id, pago: a.preco }); X.saiu = { t, id, time: cabe }; extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
   },
-  vender(U, X, { t, id }) {
+  // vende uma cópia: primeiro a que está guardada, depois a do time (time = vender a que está escalada)
+  vender(U, X, { t, id, time }) {
+    if (!TIPOS.includes(t)) return 'Carta inválida.';
+    if (!X.R.aberto) return FECHADO;
+    const g = !time && U.col.find(y => y.t === t && y.id === id), c = g || U.time[t].find(y => y.id === id); if (!c) return 'Você não tem essa carta.';
+    const a = X.M[t][id], v = a.preco; U.saldo += v;
+    if (g) U.col.splice(U.col.indexOf(g), 1); else { U.time[t] = U.time[t].filter(y => y !== c); if (U.x2 === t + id) U.x2 = null; }
+    extrato(U, X.agora, v, `Vendeu ${a.nome}${v !== c.pago ? ` (${v > c.pago ? 'lucro' : 'prejuízo'} de ${Math.abs(v - c.pago)})` : ''}`);
+  },
+  // vende as repetidas e deixa uma cópia de cada carta (a do time conta como a cópia)
+  repetidas(U, X) {
+    if (!X.R.aberto) return FECHADO;
+    const tem = new Set(cartas(U).map(c => c.t + c.id)); let n = 0, s = 0;
+    U.col = U.col.filter(c => { const k = c.t + c.id; if (!tem.has(k)) { tem.add(k); return true; } n++; s += X.M[c.t][c.id].preco; return false; });
+    if (!n) return 'Você não tem cartas repetidas.';
+    U.saldo += s; extrato(U, X.agora, s, `Vendeu ${n} ${n > 1 ? 'repetidas' : 'repetida'}`);
+  },
+  // tira do time e guarda na coleção
+  guardar(U, X, { t, id }) {
     if (!TIPOS.includes(t)) return 'Carta inválida.';
     if (!X.R.aberto) return FECHADO;
     const c = U.time[t].find(y => y.id === id); if (!c) return 'Essa carta não está no seu time.';
-    const a = X.M[t][id], v = a.preco; U.time[t] = U.time[t].filter(y => y !== c); U.saldo += v; if (U.x2 === t + id) U.x2 = null;
-    extrato(U, X.agora, v, `Vendeu ${a.nome}${v !== c.pago ? ` (${v > c.pago ? 'lucro' : 'prejuízo'} de ${Math.abs(v - c.pago)})` : ''}`);
+    if (U.col.length >= CFG.colecaoMax) return CHEIA;
+    U.time[t] = U.time[t].filter(y => y !== c); U.col.push({ t, id, pago: c.pago }); if (U.x2 === t + id) U.x2 = null;
+  },
+  // põe no time uma carta da coleção; com a vaga cheia, troca pela carta "sai"
+  escalar(U, X, { t, id, sai }) {
+    if (!TIPOS.includes(t)) return 'Carta inválida.';
+    if (!X.R.aberto) return FECHADO;
+    const c = U.col.find(y => y.t === t && y.id === id); if (!c) return 'Essa carta não está na sua coleção.';
+    if (U.time[t].some(y => y.id === id)) return 'Essa carta já está no seu time.';
+    if (U.time[t].length >= VAGAS[t]) {
+      const v = VAGAS[t] === 1 ? U.time[t][0] : U.time[t].find(y => y.id === sai); if (!v) return 'Escolha qual piloto sai do time.';
+      U.time[t] = U.time[t].filter(y => y !== v); U.col.push({ t, id: v.id, pago: v.pago }); if (U.x2 === t + v.id) U.x2 = null;
+    }
+    U.col.splice(U.col.indexOf(c), 1); U.time[t].push({ id, pago: c.pago });
+  },
+  // abre um pacotinho. Funciona também com o mercado fechado: a carta vai para a coleção
+  pacote(U, X, { p, preco }) {
+    if (typeof p !== 'string' || !Object.prototype.hasOwnProperty.call(PACOTES, p)) return 'Pacote inválido.';
+    if (U.col.length >= CFG.colecaoMax) return CHEIA;
+    const dia = Math.floor((X.agora - 3 * 36e5) / 864e5), n = U.pc.d === dia ? U.pc.n : 0; if (n >= CFG.pacotesDia) return `O limite é ${CFG.pacotesDia} pacotinhos por dia. Volte amanhã.`;
+    const P = pacote(X.M, p); if (!P.g.length) return 'Esse pacote está vazio agora.';
+    if (preco && preco !== P.preco) return 'O preço do pacote mudou. Confira e abra de novo.';
+    if (U.saldo < P.preco) return `Faltam ${P.preco - U.saldo} cristais.`;
+    let z = X.sorte(), g = P.g[P.g.length - 1]; for (const x of P.g) { if (z < x.p) { g = x; break; } z -= x.p; }
+    const a = g.l[Math.min(g.l.length - 1, Math.floor(X.sorte() * g.l.length))];
+    U.saldo -= P.preco; U.pc = { d: dia, n: n + 1 }; U.col.push({ t: a.tipo, id: a.id, pago: a.preco }); X.saiu = { t: a.tipo, id: a.id, pacote: p, preco: P.preco };
+    extrato(U, X.agora, -P.preco, `Pacote ${P.nome}: ${a.nome}`);
   },
   x2(U, X, { t, id }) {
     if (!X.R.aberto) return FECHADO;
@@ -304,7 +380,17 @@ const ACOES = {
     U.ap = U.ap.filter(y => y !== a); U.saldo += a.v; extrato(U, X.agora, a.v, 'Aposta cancelada');
   }
 };
-const NICK = /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{1,14}[\p{L}\p{N}]$/u;
+const NICK = /^[\p{Script=Latin}\d][\p{Script=Latin}\d _.\-]{1,14}[\p{Script=Latin}\d]$/u;
+// nicks que parecem iguais contam como o mesmo: acento, maiúscula, separador, 0/o e 1/l/i não diferenciam
+const chaveNick = n => String(n).normalize('NFKD').replace(/[\u0300-\u036f _.\-]/g, '').toLowerCase().replace(/0/g, 'o').replace(/[1l|]/g, 'i');
+const OBVIAS = ['12345678', '123456789', '1234567890', 'password', 'senha123', 'senha1234', 'qwertyui', 'qwerty123', 'abcd1234', 'abc12345', '11111111', '00000000', 'roblox123', 'iloveyou', 'brasil123', 'flamengo', 'corinthians'];
+function senhaRuim(s, nick) {
+  s = String(s || ''); const l = s.toLowerCase();
+  if (s.length < 8 || s.length > 72) return 'A senha precisa ter de 8 a 72 caracteres.';
+  if (OBVIAS.includes(l) || /^(.)\1+$/.test(s)) return 'Essa senha é muito fácil de adivinhar. Escolha outra.';
+  if (nick && chaveNick(nick).length > 2 && chaveNick(l).includes(chaveNick(nick))) return 'A senha não pode conter o seu nick.';
+  return '';
+}
 const nickOk = n => typeof n === 'string' && NICK.test(n) && !/ {2}/.test(n);
 
 /* linha do ranking. O time de um jogador só aparece depois que a rodada fecha. */
@@ -314,5 +400,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, emJogo, patrimonio, completo, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

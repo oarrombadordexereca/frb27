@@ -16,7 +16,8 @@ async function hashSenha(s, sal) {
 }
 // compara sem revelar pelo tempo onde está a diferença
 const igual = async (a, b) => { const [x, y] = await Promise.all([sha(a), sha(b)]); let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i); return d === 0; };
-const chaveNick = n => n.normalize('NFKC').toLowerCase();
+// número de 0 a 1 para os pacotinhos, sorteado aqui e nunca no navegador
+const dado = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
 export class Liga extends DurableObject {
   constructor(ctx, env) {
@@ -24,6 +25,7 @@ export class Liga extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS jogador (id TEXT PRIMARY KEY, chave TEXT UNIQUE NOT NULL, sal TEXT NOT NULL, senha TEXT NOT NULL, u TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessao (tk TEXT PRIMARY KEY, id TEXT NOT NULL, em INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS sessao_id ON sessao (id);
+      CREATE TABLE IF NOT EXISTS freio (k TEXT PRIMARY KEY, n INTEGER NOT NULL, f INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
@@ -48,6 +50,17 @@ export class Liga extends DurableObject {
     let v = this.freio.get(k); if (!v || v.f < t) this.freio.set(k, v = { n: 0, f: t + ms });
     if (++v.n > n) throw new Erro('Muitas tentativas. Espere um pouco e tente de novo.', 429);
   }
+  // limite que fica no banco, para as tentativas de senha continuarem contadas se o servidor reiniciar
+  erros(k) { const r = this.sql.exec('SELECT n, f FROM freio WHERE k = ?', k).toArray()[0]; return r && r.f > Date.now() ? r.n : 0; }
+  errou(k, ms) { const t = Date.now(), n = this.erros(k); this.sql.exec('DELETE FROM freio WHERE f < ?', t); this.sql.exec('INSERT INTO freio (k, n, f) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = ?', k, t + ms, n + 1); }
+  // confere a senha com limite por aparelho+conta, por aparelho e por conta (este é alto, para ninguém trancar a conta de outro)
+  async confere(r, ch, senha, ip) {
+    const ks = [['a' + ip + '|' + ch, 6], ['b' + ip, 25], ['c' + ch, 100]];
+    if (ks.some(([k, n]) => this.erros(k) >= n)) throw new Erro('Muitas senhas erradas. Espere 15 minutos e tente de novo.', 429);
+    ks.forEach(([k]) => this.errou(k, 9e5)); // conta antes de conferir: pedidos ao mesmo tempo não passam do limite
+    const h = await hashSenha(senha.slice(0, 72), r ? r.sal : 'x'); if (!r || !await igual(h, r.senha)) return false;
+    ks.forEach(([k], i) => i ? this.sql.exec('UPDATE freio SET n = max(0, n - 1) WHERE k = ?', k) : this.sql.exec('DELETE FROM freio WHERE k = ?', k)); return true;
+  }
   ler(id) { const r = this.sql.exec('SELECT u FROM jogador WHERE id = ?', id).toArray()[0]; return r ? JSON.parse(r.u) : null; }
   gravar(u) { this.sql.exec('UPDATE jogador SET u = ? WHERE id = ?', JSON.stringify(u), u.id); this.rk = null; }
   rodadas(agora) { if (F.fecharRodadas(this.D, this.closes, agora, this.ov)) this.meta('closes', this.closes); }
@@ -64,7 +77,7 @@ export class Liga extends DurableObject {
     if (u && !out.some(x => x.eu)) { const x = l.find(y => y.n === u.nick); if (x) out.push({ ...x, eu: 1 }); }
     return out;
   }
-  async abrir(id) { const tk = sorte(24); this.sql.exec('DELETE FROM sessao WHERE em < ?', Date.now() - 180 * 864e5); this.sql.exec('INSERT INTO sessao (tk, id, em) VALUES (?, ?, ?)', await sha(tk), id, Date.now()); return tk; }
+  async abrir(id) { const tk = sorte(24); this.sql.exec('DELETE FROM sessao WHERE em < ?', Date.now() - 60 * 864e5); this.sql.exec('INSERT INTO sessao (tk, id, em) VALUES (?, ?, ?)', await sha(tk), id, Date.now()); return tk; }
 
   async pedido(b, ip) {
     const acao = String(b.acao || ''); this.limite('ip' + ip, 240, 60e3);
@@ -73,41 +86,54 @@ export class Liga extends DurableObject {
     if (acao === 'criar' || acao === 'entrar') {
       const nick = String(b.nick || '').trim(), senha = String(b.senha || '');
       if (!F.nickOk(nick)) throw new Erro('O nick precisa ter de 3 a 16 letras, números, espaço, ponto, hífen ou _.');
-      const ch = chaveNick(nick);
+      const ch = F.chaveNick(nick);
       if (acao === 'criar') {
-        if (senha.length < 8 || senha.length > 72) throw new Erro('A senha precisa ter de 8 a 72 caracteres.');
-        this.limite('novo' + ip, 5, 864e5);
+        const ruim = F.senhaRuim(senha, nick); if (ruim) throw new Erro(ruim);
+        if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ?', ch).toArray().length) throw new Erro('Esse nick já existe, ou é parecido demais com outro. Escolha outro.', 409);
+        if (this.erros('n' + ip) >= 5) throw new Erro('Muitas contas criadas neste aparelho hoje. Tente amanhã.', 429);
+        this.errou('n' + ip, 864e5);
         const sal = sorte(16), h = await hashSenha(senha, sal), id = sorte(8);
         // sem await daqui até gravar: dois pedidos com o mesmo nick não passam juntos
-        if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ?', ch).toArray().length) throw new Erro('Esse nick já existe. Escolha outro.', 409);
+        if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ?', ch).toArray().length) throw new Erro('Esse nick já existe, ou é parecido demais com outro. Escolha outro.', 409);
         this.sql.exec('INSERT INTO jogador (id, chave, sal, senha, u) VALUES (?, ?, ?, ?, ?)', id, ch, sal, h, JSON.stringify(F.novo(id, nick, Date.now())));
         this.rk = null; tk = await this.abrir(id); u = this.ler(id);
       } else {
-        this.limite('in' + ip, 20, 9e5); this.limite('in' + ch, 10, 9e5);
-        const r = this.sql.exec('SELECT id, sal, senha FROM jogador WHERE chave = ?', ch).toArray()[0], h = await hashSenha(senha.slice(0, 72), r ? r.sal : 'x');
-        if (!r || !await igual(h, r.senha)) throw new Erro('Nick ou senha incorretos.', 403);
+        const r = this.sql.exec('SELECT id, sal, senha FROM jogador WHERE chave = ?', ch).toArray()[0];
+        if (!await this.confere(r, ch, senha, ip)) throw new Erro('Nick ou senha incorretos.', 403);
         tk = await this.abrir(r.id); u = this.ler(r.id);
       }
     } else if (th) {
-      const s = this.sql.exec('SELECT id FROM sessao WHERE tk = ?', th).toArray()[0]; u = s ? this.ler(s.id) : null;
+      const s = this.sql.exec('SELECT id FROM sessao WHERE tk = ? AND em > ?', th, Date.now() - 60 * 864e5).toArray()[0]; u = s ? this.ler(s.id) : null;
       if (!u) throw new Erro('Sua sessão acabou. Entre de novo.', 401);
     }
     if (acao === 'sair') { if (th) this.sql.exec('DELETE FROM sessao WHERE tk = ?', th); return {}; }
 
+    if (acao === 'sairtodos' || acao === 'senha') {
+      if (!u) throw new Erro('Entre na sua conta primeiro.', 401);
+      if (acao === 'senha') {
+        const nova = String(b.nova || ''), r = this.sql.exec('SELECT sal, senha FROM jogador WHERE id = ?', u.id).toArray()[0], ruim = F.senhaRuim(nova, u.nick);
+        if (!await this.confere(r, F.chaveNick(u.nick), String(b.senha || ''), ip)) throw new Erro('A senha atual está errada.', 403);
+        if (ruim) throw new Erro(ruim);
+        const sal = sorte(16), h = await hashSenha(nova, sal); this.sql.exec('UPDATE jogador SET sal = ?, senha = ? WHERE id = ?', sal, h, u.id);
+      }
+      this.sql.exec('DELETE FROM sessao WHERE id = ?', u.id); // derruba todos os aparelhos
+      return acao === 'senha' ? { tk: await this.abrir(u.id) } : {};
+    }
+
     // daqui para baixo não há await fora de 'org': cada pedido lê, decide e grava sem ser interrompido
     if (acao === 'org') await this.org(b, ip);
-    const agora = Date.now(); this.rodadas(agora);
+    const agora = Date.now(); let saiu; this.rodadas(agora);
     if (u) {
       u = this.ler(u.id); if (!u) throw new Erro('Conta não encontrada.', 401);
       let mudou = F.atualiza(u, this.D, this.M, this.closes, agora);
       if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) {
-        const e = F.ACOES[acao](u, { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov), ov: this.ov, agora }, b);
+        const X = { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov), ov: this.ov, agora, sorte: dado }, e = F.ACOES[acao](u, X, b); saiu = X.saiu;
         if (e) { if (mudou) this.gravar(u); throw new Erro(e); }
         F.atualiza(u, this.D, this.M, this.closes, agora); mudou = true;
       }
       if (mudou) this.gravar(u);
     } else if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) throw new Erro('Entre na sua conta primeiro.', 401);
-    const out = { ov: this.ov, u, tk };
+    const out = { ov: this.ov, u, tk, saiu };
     if (acao === 'estado' || acao === 'criar' || acao === 'entrar') out.d = this.D;
     if (['estado', 'ranking', 'org', 'criar', 'entrar'].includes(acao)) out.rank = this.rankingDe(u, agora);
     return out;
@@ -127,13 +153,13 @@ export class Liga extends DurableObject {
       this.meta('ov', this.ov);
     }
     if (b.nick !== undefined) {
-      const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
+      const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', F.chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
       const n = String(b.novo || '').trim();
       if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
       else {
         if (!F.nickOk(n)) throw new Erro('Nick novo inválido.');
-        if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');
-        const u = this.ler(r.id); u.nick = n; this.gravar(u); this.sql.exec('UPDATE jogador SET chave = ? WHERE id = ?', chaveNick(n), r.id);
+        if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', F.chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');
+        const u = this.ler(r.id); u.nick = n; this.gravar(u); this.sql.exec('UPDATE jogador SET chave = ? WHERE id = ?', F.chaveNick(n), r.id);
       }
       this.rk = null;
     }

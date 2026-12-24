@@ -25,20 +25,24 @@ const now = () => Date.now();
 const rec = () => { R = F.rodada(D, now(), OV); };
 
 /* ---------- prévia: o mesmo motor de regras, rodando neste navegador ---------- */
-const LK = 'frb-fantasy-previa1';
-const NOVO_L = () => ({ u: null, sim: {}, closes: {}, ov: {}, ex: null });
+const LK = 'frb-fantasy-previa2';
+const NOVO_L = () => ({ u: null, cts: {}, sim: {}, closes: {}, ov: {}, ex: null });
 let L = MODO === 'previa' ? Object.assign(NOVO_L(), mem.get(LK) || {}) : null;
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 function timeExemplo(i) {
   const u = F.novo('ex' + i, 'Exemplo ' + (i + 1), 1), X = { D, M, R: { aberto: true }, ov: {}, agora: 1 };
   for (let g = 0; g < 60 && !F.completo(u); g++) {
-    F.TIPOS.forEach(t => u.time[t] = []); u.saldo = F.CFG.inicial;
+    F.TIPOS.forEach(t => u.time[t] = []); u.col = []; u.saldo = F.CFG.inicial;
     ['e', 'm', 'c', 'p', 'p'].forEach(t => F.ACOES.comprar(u, X, { t, id: rnd(Object.keys(M[t])) }));
   }
   const c = F.cartas(u); if (c.length) { const x = rnd(c); u.x2 = x.t + x.id; } u.ext = [];
   return u;
 }
+// contas da prévia: ficam neste navegador, com a senha embaralhada (PBKDF2), como no servidor
+const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function embaralha(s, sal) { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(s), 'PBKDF2', false, ['deriveBits']); return hx(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(sal), iterations: 100000 }, k, 256)); }
+const dado = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 const Previa = {
   sync() {
     D = S.mercado(Object.keys(L.sim).length ? L.sim : null); M = F.mercado(D); OV = L.ov;
@@ -50,10 +54,22 @@ const Previa = {
     RANK = [...L.ex.map(u => ({ ...F.linhaRanking(u, D, M), ex: 1 })), ...(U ? [{ ...F.linhaRanking(U, D, M), eu: 1 }] : [])];
   },
   async acao(a, d) {
-    if (a === 'criar') { L.u = F.novo('eu', d.nick, now()); this.sync(); return; }
-    if (a === 'sair') { L.u = null; this.sync(); return; }
-    const u = JSON.parse(JSON.stringify(L.u)), e = F.ACOES[a](u, { D, M, R, ov: OV, agora: now() }, d); if (e) throw new Error(e);
-    L.u = u; this.sync();
+    if (a === 'criar' || a === 'entrar' || a === 'senha') {
+      const ch = F.chaveNick(a === 'senha' ? L.u.nick : d.nick), c = L.cts[ch], ruim = a === 'entrar' ? '' : F.senhaRuim(a === 'senha' ? d.nova : d.senha, a === 'senha' ? L.u.nick : d.nick);
+      if (a === 'criar' && c) throw new Error('Esse nick já existe, ou é parecido demais com outro. Escolha outro.');
+      if (a !== 'criar') {
+        if (c && c.ate > now()) throw new Error('Muitas senhas erradas. Espere 15 minutos e tente de novo.');
+        if (!c || await embaralha(d.senha, c.sal) !== c.h) { if (c) { c.er = (c.er || 0) + 1; if (c.er >= 6) { c.er = 0; c.ate = now() + 9e5; } mem.set(LK, L); } throw new Error(a === 'senha' ? 'A senha atual está errada.' : 'Nick ou senha incorretos.'); }
+        c.er = 0;
+      }
+      if (ruim) throw new Error(ruim);
+      if (a === 'entrar') L.u = c.u;
+      else { const sal = hx(crypto.getRandomValues(new Uint8Array(16))), h = await embaralha(a === 'senha' ? d.nova : d.senha, sal); if (a === 'criar') { L.u = F.novo('eu', d.nick, now()); L.cts[ch] = { sal, h }; } else Object.assign(c, { sal, h }); }
+      this.sync(); return;
+    }
+    if (a === 'sair' || a === 'sairtodos') { L.cts[F.chaveNick(L.u.nick)].u = L.u; L.u = null; this.sync(); return; }
+    const u = JSON.parse(JSON.stringify(L.u)), X = { D, M, R, ov: OV, agora: now(), sorte: dado }, e = F.ACOES[a](u, X, d); if (e) throw new Error(e);
+    L.u = u; this.sync(); return X.saiu;
   },
   proxima() { const f = D.eventos.map(e => [e, F.fase(D, e, now(), OV)]), x = f.find(y => y[1] === 'andamento') || f.find(y => y[1] === 'aberto'); return x && { e: x[0], ss: x[0].ss.find(s => !F.temRes(D, x[0].k, s)) }; },
   // sorteia um resultado a partir dos ratings e passa pelo mesmo cálculo dos resultados de verdade
@@ -82,13 +98,13 @@ const Nuvem = {
     if (D) rec(); return j;
   },
   async sync() { try { await this.chama('estado'); } catch (e) { if (mem.get(TK)) await this.chama('estado').catch(() => {}); else throw e; } },
-  async acao(a, d) { await this.chama(a, d); if (a === 'sair') { mem.set(TK, null); U = null; } }
+  async acao(a, d) { const j = await this.chama(a, d); if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; } return j.saiu; }
 };
 const Vitrine = { sync() { D = S.mercado(); M = F.mercado(D); rec(); RANK = []; }, async acao() { throw new Error('O jogo ainda não está aberto aqui.'); } };
 const B = MODO === 'previa' ? Previa : MODO === 'api' ? Nuvem : Vitrine;
 
 /* ================= tela ================= */
-const V = Object.assign({ aba: 'time', tipo: 'p', ord: 'preco', dir: -1, busca: '', abre: '', graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
+const V = Object.assign({ aba: 'ratings', tipo: 'p', cf: '', troca: '', conta: false, ord: 'preco', dir: -1, busca: '', abre: '', graf: 'pts', rk: 'pat', rkEv: '', ss: '', ap: 'v', pos: 1, sel: '', val: 100, form: 'criar', res: '' }, (() => { try { return JSON.parse(sessionStorage.getItem('fz-v')) || {}; } catch (e) { return {}; } })());
 const guarda = () => { try { sessionStorage.setItem('fz-v', JSON.stringify({ aba: V.aba, tipo: V.tipo })); } catch (e) {} };
 const nomeP = id => (M.p[id] || S.piloto(id) || { nome: id }).nome || (S.piloto(id) || {}).name || id;
 const cor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#5b6470';
@@ -101,7 +117,9 @@ function info(t, id) {
 const ini = n => esc(String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
 const rosto = i => i.foto ? `<img src="${esc(i.foto)}" alt="" loading="lazy">` : `<span class="ini">${ini(i.nome)}</span>`;
 const marca = i => i.logo ? `<img class="lg" src="${esc(i.logo)}" alt="" loading="lazy">` : '';
-const tem = (t, id) => U && U.time[t].some(c => c.id === id);
+const noTime = (t, id) => !!U && U.time[t].some(c => c.id === id);
+const copias = (t, id) => !U ? 0 : U.col.filter(c => c.t === t && c.id === id).length + (noTime(t, id) ? 1 : 0);
+const RAR = Object.fromEntries(F.RARIDADES.map(([k, n]) => [k, n])), selo = r => { const k = F.raridade(r); return `<span class="rr r-${k}">${RAR[k]}</span>`; };
 const nivel = r => `<span class="rt t-${S.tierOf(r)}">${Math.round(r)}</span>`;
 
 function toast(m, ruim) { let t = $('fzToast'); if (!t) { t = document.createElement('div'); t.id = 'fzToast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = m; t.className = 'on' + (ruim ? ' ruim' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 4200); }
@@ -118,6 +136,7 @@ function topo(titulo, sub) {
   const e = R.ev, ev = e ? S.evento(e.k) : null;
   return `<div class="fz-top"><div class="wrap">
     <div class="fz-tt"><h1>${titulo}</h1><p>${sub}</p></div>
+    ${U ? `<div class="fz-eu"><small>${esc(U.nick)}</small><b>${cr(U.saldo)}</b></div>` : MODO === 'vitrine' ? '' : '<div class="fz-eu"><button type="button" class="btn w" data-z="login" data-k="criar">Criar conta</button><button type="button" class="btn" data-z="login" data-k="entrar">Entrar</button></div>'}
     <div class="fz-rd">${e ? `${S.flag(e.cc)}<div><b>${esc(e.nome)}</b><small class="${R.aberto ? 'ok' : 'no'}" data-prazo>${prazo()}</small></div>` : '<div><b>Fim da temporada</b></div>'}</div>
   </div></div>
   ${MODO === 'previa' ? `<div class="fz-sim"><div class="wrap"><p><b>Modo prévia.</b> Cristais e jogadores aqui são de teste e ficam só neste navegador. Simule uma sessão para ver preços, pontos e apostas mudarem.</p><button type="button" class="btn sm" data-z="simular">Simular próxima sessão</button><button type="button" class="fz-lk" data-z="zerar">Zerar teste</button></div></div>` : ''}
@@ -125,30 +144,36 @@ function topo(titulo, sub) {
 }
 function carteira() {
   if (!U) return '';
-  const vt = F.valorTime(U, M), ej = F.emJogo(U), p = U.saldo + vt + ej;
-  return `<div class="fz-cart"><div><small>Saldo</small><b>${cr(U.saldo)}</b></div><div><small>Valor do time</small><b>${cr(vt)}</b></div><div><small>Em apostas</small><b>${cr(ej)}</b></div><div><small>Patrimônio</small><b>${cr(p)}</b></div><div class="nk"><small>Jogador</small><b>${esc(U.nick)}</b><button type="button" class="fz-lk" data-z="sair">Sair</button></div></div>`;
+  const vt = F.valorTime(U, M) + F.valorCol(U, M), ej = F.emJogo(U), p = U.saldo + vt + ej;
+  return `<div class="fz-cart"><div><small>Saldo</small><b>${cr(U.saldo)}</b></div><div><small>Suas cartas</small><b>${cr(vt)}</b></div><div><small>Em apostas</small><b>${cr(ej)}</b></div><div><small>Patrimônio</small><b>${cr(p)}</b></div><div class="nk"><small>Jogador</small><b>${esc(U.nick)}</b><span><button type="button" class="fz-lk" data-z="conta" aria-expanded="${V.conta}">Conta</button><button type="button" class="fz-lk" data-z="sair">Sair</button></span></div></div>${V.conta ? contaHtml() : ''}`;
+}
+function contaHtml() {
+  return `<form class="fz-in" id="fzSe"><div><h2>Trocar a senha</h2><p>Trocar a senha tira a sua conta de todos os outros aparelhos.</p></div><input type="text" autocomplete="username" value="${esc(U.nick)}" hidden>
+    <label>Senha atual<input id="fzS0" type="password" maxlength="72" autocomplete="current-password" required></label><label>Senha nova<input id="fzS1" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><label>Repita a senha nova<input id="fzS2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+    <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>`;
 }
 function entrar() {
   if (U || MODO === 'vitrine') return '';
-  const c = V.form === 'criar', api = MODO === 'api';
-  return `<form class="fz-in" id="fzIn"><div><h2>${c ? 'Crie seu time' : 'Entre na sua conta'}</h2><p>${c ? `Escolha o nick que aparece no ranking global e comece com ${nf(F.CFG.inicial)} cristais.` : 'Use o nick e a senha que você criou.'}</p></div>
+  const c = V.form === 'criar';
+  return `<form class="fz-in" id="fzIn"><div><h2>${c ? 'Crie sua conta' : 'Entre na sua conta'}</h2><p>${c ? `O nick aparece no ranking global e só entra com a sua senha. Você começa com ${nf(F.CFG.inicial)} cristais.` : 'Use o nick e a senha que você criou.'}</p></div>
     <label>Nick<input id="fzNick" maxlength="16" autocomplete="username" required placeholder="3 a 16 letras ou números"></label>
-    ${api ? `<label>Senha<input id="fzSenha" type="password" minlength="8" maxlength="72" autocomplete="${c ? 'new-password' : 'current-password'}" required placeholder="Pelo menos 8 caracteres"></label>` : ''}
-    <button class="btn w">${c ? 'Começar' : 'Entrar'}</button>
-    ${api ? `<button type="button" class="fz-lk" data-z="form">${c ? 'Já tenho conta' : 'Criar conta nova'}</button>${c ? '<small>Não use a senha do Roblox nem a de outro site. Não dá para recuperar a senha por e-mail.</small>' : ''}` : ''}</form>`;
+    <label>Senha<input id="fzSenha" type="password" ${c ? 'minlength="8"' : ''} maxlength="72" autocomplete="${c ? 'new-password' : 'current-password'}" required placeholder="${c ? 'Pelo menos 8 caracteres' : ''}"></label>
+    ${c ? '<label>Repita a senha<input id="fzSen2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>' : ''}
+    <button class="btn w">${c ? 'Criar conta' : 'Entrar'}</button>
+    <button type="button" class="fz-lk" data-z="form">${c ? 'Já tenho conta' : 'Criar conta nova'}</button>${c ? '<small>Não use a senha do Roblox nem a de outro site. Não dá para recuperar a senha por e-mail, então guarde bem.</small>' : ''}</form>`;
 }
 
 /* ---------- meu time ---------- */
 function slot(t, i, larga) {
   const c = U && U.time[t][i];
-  if (!c) return `<button type="button" class="fz-c vazio${larga ? ' larga' : ''}" data-z="ir" data-t="${t}"><i>+</i><b>${F.NOME_TIPO[t]}</b><small>Escolher no mercado</small></button>`;
+  if (!c) return `<button type="button" class="fz-c vazio${larga ? ' larga' : ''}" data-z="ir" data-t="${t}"><i>+</i><b>${F.NOME_TIPO[t]}</b><small>${U && U.col.some(c => c.t === t) ? 'Escolher na coleção' : 'Escolher no mercado'}</small></button>`;
   const x = info(t, c.id), a = x.a, on = U.x2 === t + c.id, d = a.preco - c.pago, pes = t === 'p' || t === 'c';
   return `<div class="fz-c${larga ? ' larga' : ''}${on ? ' dobro' : ''} k-${t}" style="--c:${x.cor}">
     <div class="im">${pes ? marca(x) + rosto(x) : (marca(x) || `<span class="ini">${ini(x.nome)}</span>`)}</div>
     ${R.aberto || on ? `<button type="button" class="x2${on ? ' on' : ''}" data-z="x2" data-t="${t}" data-id="${esc(c.id)}" aria-pressed="${on}" aria-label="Pontuação em dobro para ${esc(x.nome)}" ${R.aberto ? '' : 'disabled'}>2X</button>` : ''}
-    ${R.aberto ? `<button type="button" class="rm" data-z="vender" data-t="${t}" data-id="${esc(c.id)}" aria-label="Vender ${esc(x.nome)} por ${nf(a.preco)} cristais">✕</button>` : ''}
+    ${R.aberto ? `<button type="button" class="rm" data-z="guardar" data-t="${t}" data-id="${esc(c.id)}" title="Tirar do time e guardar na coleção" aria-label="Tirar ${esc(x.nome)} do time e guardar na coleção">✕</button>` : ''}
     <div class="nm"><small>${F.NOME_TIPO[t]}</small><b>${esc(x.nome)}</b>${nivel(a.rat)}</div>
-    <div class="pr">${cr(a.preco)}<span title="Diferença para o preço que você pagou">${vr(d)}</span></div></div>`;
+    <div class="pr">${cr(a.preco)}<span title="Diferença para o preço que você pagou">${vr(d)}</span>${R.aberto ? `<button type="button" class="fz-lk" data-z="vender" data-time="1" data-t="${t}" data-id="${esc(c.id)}" aria-label="Vender ${esc(x.nome)} por ${nf(a.preco)} cristais">Vender</button>` : ''}</div></div>`;
 }
 function rodadaHtml() {
   const ks = U ? D.eventos.map(e => e.k).filter(k => U.rod[k] && U.rod[k].c.length).reverse() : [];
@@ -191,12 +216,11 @@ function linhas() {
   const l = Object.values(M[t]).map(a => ({ a, x: info(t, a.id) })).filter(y => !q || norm(y.x.nome + ' ' + y.x.sub).includes(q)).sort((p, r) => V.dir * ((p.a[V.ord] ?? -1e9) - (r.a[V.ord] ?? -1e9)) || r.a.preco - p.a.preco);
   if (!l.length) return '<div class="empty">Nenhuma carta com esse nome.</div>';
   return l.map(({ a, x }) => {
-    const meu = tem(t, a.id), cheio = U && !meu && U.time[t].length >= F.VAGAS[t], sem = U && !meu && !cheio && U.saldo < a.preco, ab = V.abre === t + a.id;
-    const bt = meu ? `<button type="button" class="bt v" data-z="vender" data-t="${t}" data-id="${esc(a.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button>`
-      : `<button type="button" class="bt" data-z="comprar" data-t="${t}" data-id="${esc(a.id)}" ${!U || !R.aberto || cheio || sem ? 'disabled' : ''} title="${!U ? 'Crie seu time para comprar' : !R.aberto ? 'Mercado fechado' : cheio ? 'Venda uma carta antes' : sem ? 'Saldo insuficiente' : ''}">${cheio ? 'Vaga cheia' : sem ? 'Sem saldo' : 'Comprar'}</button>`;
+    const n = copias(t, a.id), meu = n > 0, sem = U && U.saldo < a.preco, ab = V.abre === t + a.id;
+    const bt = `<span class="bts">${meu ? `<button type="button" class="bt v" data-z="vender" data-t="${t}" data-id="${esc(a.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button>` : ''}<button type="button" class="bt" data-z="comprar" data-t="${t}" data-id="${esc(a.id)}" ${!U || !R.aberto || sem ? 'disabled' : ''} title="${!U ? 'Crie sua conta para comprar' : !R.aberto ? 'Mercado fechado' : sem ? 'Saldo insuficiente' : ''}">${sem && !meu ? 'Sem saldo' : meu ? 'Mais uma' : 'Comprar'}</button></span>`;
     return `<div class="mk${meu ? ' meu' : ''}${ab ? ' ab' : ''}" style="--c:${x.cor}"><div class="rw">
       <span class="es">${marca(x)}</span><span class="ft">${t === 'p' || t === 'c' ? rosto(x) : marca(x)}</span>
-      <span class="nm"><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small><small>${a.jogos} ${a.jogos === 1 ? 'sessão' : 'sessões'}</small></span>
+      <span class="nm"><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small><small>${meu ? `Você tem ${n}` : `${a.jogos} ${a.jogos === 1 ? 'sessão' : 'sessões'}`}</small></span>
       <span class="c-rat">${nivel(a.rat)}</span><span class="c-n">${n1(a.ult)}</span><span class="c-n">${n1(a.med)}</span>
       <span class="c-p">${cr(a.preco)}</span><span class="c-v">${vr(a.var)}</span>${bt}
       <button type="button" class="ch" data-z="abre" data-k="${esc(t + a.id)}" aria-expanded="${ab}" aria-label="Detalhes de ${esc(x.nome)}">⌄</button></div>${ab ? detalhe(t, a) : ''}</div>`;
@@ -208,7 +232,40 @@ function telaMercado() {
     <div class="mk-h"><span></span><span></span><span>Carta</span>${COL.map(([k, n]) => `<button type="button" data-z="ord" data-k="${k}" class="${V.ord === k ? 'on' : ''}">${n}${V.ord === k ? (V.dir < 0 ? ' ↓' : ' ↑') : ''}</button>`).join('')}</div>
     <label class="mk-s">Ordenar por<select id="fzOrd">${COL.map(([k, n]) => `<option value="${k}" ${V.ord === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div id="fzLista">${linhas()}</div>
-    <p class="fz-nt">O preço sai só do rating de mercado: a nota da carta mais a forma nas últimas sessões, que muda até ${F.CFG.momentoMax} pontos. Você vende pelo preço do momento, com lucro ou prejuízo.</p>`;
+    <p class="fz-nt">O preço sai só do rating de mercado: a nota da carta mais a forma nas últimas sessões, que muda até ${F.CFG.momentoMax} pontos. Você vende pelo preço do momento, com lucro ou prejuízo. Se a vaga do time estiver ocupada, a carta comprada vai para a coleção.</p>`;
+}
+
+/* ---------- pacotinhos ---------- */
+const CORES = { bronze: ['#f6d2ae', '#9b5c2f'], prata: ['#f7f9fc', '#9aa5b3'], ouro: ['#fbedb6', '#c9a24a'], elite: ['#dcc2ff', '#7a35d8'], paddock: ['#b9f5d1', '#12834a'] };
+const pct = p => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const hojeN = () => { const d = Math.floor((now() - 3 * 36e5) / 864e5); return U && U.pc.d === d ? U.pc.n : 0; };
+function telaPacotes() {
+  const cheia = U && U.col.length >= F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia;
+  return `${carteira()}${entrar()}<div class="pcs">${Object.keys(F.PACOTES).map(k => {
+    const P = F.pacote(M, k), sem = U && U.saldo < P.preco;
+    return `<section class="pc" style="--pa:${CORES[k][0]};--pb:${CORES[k][1]}"><div class="pcv"><img src="assets/logo-frb27.png" alt="" loading="lazy"><b>${esc(P.nome)}</b></div><div class="pci"><h3>Pacote ${esc(P.nome)}</h3><p>${esc(P.txt)}</p>
+      <ul>${P.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>
+      <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta para abrir' : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
+      <details><summary>Ver o que pode sair</summary>${P.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')}</details></div></section>`; }).join('')}</div>
+    <p class="fz-nt">Cada pacote tem 1 carta, que vai para a sua coleção e pode repetir. O preço acompanha o mercado: em média, a carta vale 90% do que o pacote custa, então dá para lucrar com sorte, mas não é garantido. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
+}
+
+/* ---------- coleção ---------- */
+function telaColecao() {
+  if (!U) return `${entrar()}<div class="empty"><b>Sua coleção aparece aqui</b>Crie sua conta para comprar cartas e abrir pacotinhos.</div>`;
+  const g = {}; [...F.cartas(U).map(c => ({ ...c, tm: 1 })), ...U.col].forEach(c => { const x = g[c.t + c.id] = g[c.t + c.id] || { t: c.t, id: c.id, n: 0, pago: 0 }; x.n++; x.pago += c.pago; if (c.tm) x.tm = 1; });
+  const todas = Object.values(g), l = todas.filter(c => !V.cf || c.t === V.cf).sort((a, b) => M[b.t][b.id].preco - M[a.t][a.id].preco), rep = todas.reduce((s, c) => s + (c.n - 1) * M[c.t][c.id].preco, 0), nr = todas.reduce((s, c) => s + c.n - 1, 0);
+  const carta = c => {
+    const x = info(c.t, c.id), a = x.a, k = c.t + c.id, pes = c.t === 'p' || c.t === 'c', tr = V.troca === k && c.t === 'p' && U.time.p.length > 1;
+    return `<div class="fz-c cl r-${F.raridade(a.rat)} k-${c.t}" style="--c:${x.cor}"><div class="im">${pes ? marca(x) + rosto(x) : (marca(x) || `<span class="ini">${ini(x.nome)}</span>`)}</div>${c.n > 1 ? `<span class="qt">${c.n}x</span>` : ''}${selo(a.rat)}
+      <div class="nm"><small>${F.NOME_TIPO[c.t]}</small><b>${esc(x.nome)}</b>${nivel(a.rat)}</div><div class="pr">${cr(a.preco)}<span title="Diferença para o preço médio que você pagou">${vr(a.preco - Math.round(c.pago / c.n))}</span></div>
+      ${tr ? `<div class="ac tr"><small>Quem sai do time?</small>${U.time.p.map(y => `<button type="button" class="bt" data-z="escalar" data-t="p" data-id="${esc(c.id)}" data-sai="${esc(y.id)}">${esc(info('p', y.id).nome)}</button>`).join('')}</div>`
+        : `<div class="ac">${c.tm ? '<em class="tg g">No time</em>' : `<button type="button" class="bt" data-z="escalar" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Escalar</button>`}<button type="button" class="bt v" data-z="vender" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button></div>`}</div>`; };
+  return `${carteira()}<div class="fz-f"><div class="tabs">${[['', 'Todas'], ['p', 'Pilotos'], ['e', 'Equipes'], ['m', 'Motores'], ['c', 'Chefes']].map(([k, n]) => `<button type="button" data-z="cf" data-k="${k}" class="${V.cf === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${nr ? `<button type="button" class="btn sm" data-z="repetidas" ${R.aberto ? '' : 'disabled'}>Vender ${nr} ${nr > 1 ? 'repetidas' : 'repetida'} por ${cr(rep)}</button>` : ''}</div>
+    ${R.aberto ? '' : '<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar quando a rodada terminar. Os pacotinhos continuam abertos.</p>'}
+    ${l.length ? `<div class="cls">${l.map(carta).join('')}</div>` : `<div class="empty"><b>Nenhuma carta aqui ainda</b>Compre no mercado ou abra um pacotinho.</div>`}
+    <p class="fz-nt">${U.col.length} de ${F.CFG.colecaoMax} cartas guardadas, fora as do time. Você vende cada cópia pelo preço de mercado do momento.</p>`;
 }
 
 /* ---------- ranking ---------- */
@@ -217,9 +274,9 @@ function telaRanking() {
   const val = { pat: x => x.pat, ovr: x => x.ovr, rod: x => (x.rod[ev] || {}).pt }[V.rk], L2 = l.filter(x => val(x) != null).sort((a, b) => val(b) - val(a) || (a.n < b.n ? -1 : 1)), top = L2.slice(0, 100), eu = L2.findIndex(x => x.eu);
   const mini = x => V.rk === 'rod' ? `<span class="fz-mi">${x.rod[ev].c.map(([t, id]) => { const i = info(t, id); return `<span class="${x.rod[ev].x === t + id ? 'on' : ''}" style="--c:${i.cor}" title="${esc(i.nome)}">${t === 'p' || t === 'c' ? rosto(i) : marca(i)}</span>`; }).join('')}</span>` : '';
   const linha = (x, i) => `<li class="${x.eu ? 'eu' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><b class="ps">${i + 1}</b><span class="nk">${esc(x.n)}${x.ex ? '<small>jogador de exemplo</small>' : x.eu ? '<small>você</small>' : ''}</span>${mini(x)}<b class="vl">${V.rk === 'pat' ? cr(x.pat) : V.rk === 'ovr' ? nivel(x.ovr) + n1(x.ovr) : sinal(val(x)) + ' pts'}</b></li>`;
-  const tx = { pat: 'Saldo, valor do time e apostas em aberto, somados.', ovr: 'Média do rating das cinco cartas. Só entra time completo.', rod: 'Pontos do time no fim de semana, com o 2X contado. As escalações aparecem depois que a rodada começa.' }[V.rk];
+  const tx = { pat: 'Saldo, valor de todas as cartas e apostas em aberto, somados.', ovr: 'Média do rating das cinco cartas. Só entra time completo.', rod: 'Pontos do time no fim de semana, com o 2X contado. As escalações aparecem depois que a rodada começa.' }[V.rk];
   return `${carteira()}${entrar()}<div class="fz-f"><div class="tabs">${[['pat', 'Mais ricos'], ['ovr', 'Melhor rating'], ['rod', 'Fim de semana']].map(([k, n]) => `<button type="button" data-z="rk" data-k="${k}" class="${V.rk === k ? 'on' : ''}">${n}</button>`).join('')}</div>${V.rk === 'rod' && evs.length ? `<select id="fzRkEv" aria-label="Rodada">${evs.map(e => `<option value="${esc(e.k)}" ${e.k === ev ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>` : ''}</div>
-    <p class="fz-nt" style="margin:0 0 16px">${tx}</p>${top.length ? `<ol class="fz-rk">${top.map(linha).join('')}${eu >= 100 ? linha(L2[eu], eu) : ''}</ol>` : `<div class="empty"><b>${V.rk === 'rod' ? 'Nenhuma rodada pontuada ainda' : 'Ninguém no ranking ainda'}</b>${V.rk === 'rod' ? 'O ranking do fim de semana começa na primeira sessão com times escalados.' : 'Crie seu time e seja o primeiro.'}</div>`}`;
+    <p class="fz-nt" style="margin:0 0 16px">${tx}</p>${top.length ? `<ol class="fz-rk">${top.map(linha).join('')}${eu >= 100 ? linha(L2[eu], eu) : ''}</ol>` : `<div class="empty"><b>${V.rk === 'rod' ? 'Nenhuma rodada pontuada ainda' : 'Ninguém no ranking ainda'}</b>${V.rk === 'rod' ? 'O ranking do fim de semana começa na primeira sessão com times escalados.' : 'Crie sua conta e seja o primeiro.'}</div>`}`;
 }
 
 /* ---------- como funciona ---------- */
@@ -229,8 +286,9 @@ function telaRegras() {
     ['Escolha o 2X', 'Uma carta do time vale em dobro. Se ela for bem, os pontos dobram. Se for mal, a perda também dobra.'],
     ['Pontue em toda sessão', `Treinos, classificação, sprint e corrida contam. Vale a posição no top 10 e o quanto o piloto superou o próprio rating. Cada ponto rende ${c.porPonto} cristais, até ${nf(c.ganhoMax)} por fim de semana. Um time ruim pode perder até ${nf(-c.ganhoMin)}.`],
     ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
+    ['Abra pacotinhos', `Cada pacote solta uma carta, com a chance de cada raridade escrita nele. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
     ['Aposte', `De ${c.apostaMin} a ${nf(c.apostaMax)} cristais por aposta, até ${nf(c.abertasMax)} por sessão, e cada uma paga no máximo ${nf(c.retornoMax)}. Se o piloto não correr, o valor volta.`],
-    ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa. Acima de ${nf(c.luxo)}, cada rodada cobra ${Math.round(c.luxoTaxa * 100)}% do que passar. O máximo é ${nf(c.teto)}.`]];
+    ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa, uma vez por rodada. Acima de ${nf(c.luxo)}, cada rodada cobra ${Math.round(c.luxoTaxa * 100)}% do que passar, e se faltar saldo a liga vende cartas guardadas. O máximo é ${nf(c.teto)}.`]];
   const T = [['Treinos e testes', '5, 4, 3, 3, 2, 2, 1, 1, 1, 1'], ['Classificação', '12, 10, 8, 7, 6, 5, 4, 3, 2, 1'], ['Sprint', '8, 7, 6, 5, 4, 3, 2, 1'], ['Corrida', '25, 18, 15, 12, 10, 8, 6, 4, 2, 1']];
   return `<div class="fz-rg">${b.map(x => `<section><h3>${x[0]}</h3><p>${x[1]}</p></section>`).join('')}</div>
     <div class="fz-g ig"><div class="fz-box"><h3>Pontos por posição (1º ao 10º)</h3><ul>${T.map(x => `<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></div>
@@ -261,7 +319,7 @@ function bilhete() {
     <label>Quanto apostar<span class="vl"><input id="fzVal" type="number" inputmode="numeric" min="${F.CFG.apostaMin}" max="${F.CFG.apostaMax}" step="10" value="${V.val}">${GEM}</span></label>
     <div class="qk">${[50, 100, 250, 500, 1000].map(v => `<button type="button" data-z="val" data-v="${v}">${nf(v)}</button>`).join('')}</div>
     <div class="rt2"><span>Se acertar, você recebe</span><b id="fzRet">${cr(ret)}</b></div>
-    <button type="button" class="btn w" data-z="apostar" ${U && ok ? '' : 'disabled'}>${!U ? 'Crie seu time para apostar' : ok ? 'Confirmar aposta' : 'Apostas fechadas'}</button></div>`;
+    <button type="button" class="btn w" data-z="apostar" ${U && ok ? '' : 'disabled'}>${!U ? 'Crie sua conta para apostar' : ok ? 'Confirmar aposta' : 'Apostas fechadas'}</button></div>`;
 }
 function minhas() {
   if (!U) return '';
@@ -287,7 +345,7 @@ function telaApostas() {
 }
 
 /* ---------- desenho ---------- */
-const ABAS = [['time', 'Meu time'], ['mercado', 'Mercado'], ['ranking', 'Ranking'], ['ratings', 'Ratings'], ['regras', 'Como funciona']];
+const ABAS = [['ratings', 'Ratings'], ['time', 'Meu time'], ['mercado', 'Mercado'], ['pacotes', 'Pacotinhos'], ['colecao', 'Coleção'], ['ranking', 'Ranking'], ['regras', 'Como funciona']];
 let ERRO = '';
 const espera = () => `<div class="sec"><div class="wrap"><div class="empty">${ERRO ? `<b>O jogo não carregou</b>${esc(ERRO)} <button type="button" class="fz-lk" data-z="tenta">Tentar de novo</button>` : 'Carregando o FRB Fantasy…'}</div></div></div>`;
 function desenha() {
@@ -298,21 +356,30 @@ function desenha() {
   const abas = `<div class="fz-nav"><div class="wrap" role="tablist">${ABAS.map(([k, n]) => `<button type="button" role="tab" aria-selected="${V.aba === k}" data-z="aba" data-k="${k}" class="${V.aba === k ? 'on' : ''}">${n}</button>`).join('')}<a href="#apostas">Apostas →</a></div></div>`;
   if (!M) { $('fzJogo').innerHTML = abas + (V.aba === 'ratings' ? '' : espera()); $('fzApostas').innerHTML = espera(); return; }
   // só a tela aberta é montada: as duas têm os mesmos campos
-  $('fzJogo').innerHTML = ap ? '' : topo('FRB Fantasy', 'Compre as cartas, monte o time do fim de semana e acumule cristais.') + abas + (V.aba === 'ratings' ? '' : `<div class="sec fz"><div class="wrap">${({ time: telaTime, mercado: telaMercado, ranking: telaRanking, regras: telaRegras })[V.aba]()}</div></div>`);
+  $('fzJogo').innerHTML = ap ? '' : topo('FRB Fantasy', 'Compre as cartas, monte o time do fim de semana e acumule cristais.') + abas + (V.aba === 'ratings' ? '' : `<div class="sec fz"><div class="wrap">${({ time: telaTime, mercado: telaMercado, pacotes: telaPacotes, colecao: telaColecao, ranking: telaRanking, regras: telaRegras })[V.aba]()}</div></div>`);
   $('fzApostas').innerHTML = !ap ? '' : topo('Apostas', 'Aposte cristais no top 10 da próxima sessão. Quanto maior o risco, maior o prêmio.') + `<div class="fz-nav"><div class="wrap"><button type="button" class="on">Apostas</button><a href="#fantasy">← FRB Fantasy</a></div></div><div class="sec fz"><div class="wrap">${telaApostas()}</div></div>`;
   document.querySelectorAll('#fzJogo form input,#fzApostas form input').forEach(e => { const v = dig[(ap ? 'a' : 'f') + e.id]; if (v) e.value = v; });
+  document.querySelectorAll('.fz-nav .on').forEach(b => { const n = b.parentElement; n.scrollLeft = b.offsetLeft - n.offsetLeft - 70; }); // no celular, a aba aberta fica à vista
   if (id && $(id)) { $(id).focus({ preventScroll: true }); }
 }
 let ocup = false;
+// compra ou pacotinho: faz a ação e abre a carta que veio, com a animação
+async function abre(fn) {
+  let s; await faz(async () => { s = await fn(); }); if (!s) return;
+  const x = info(s.t, s.id), a = x.a, P = s.pacote && F.PACOTES[s.pacote], d = s.pacote ? a.preco - s.preco : 0, at = `data-t="${s.t}" data-id="${esc(s.id)}"`, est = noTime(s.t, s.id), P2 = P && F.pacote(M, s.pacote), n = copias(s.t, s.id);
+  S.abrirCarta({ t: s.t, id: s.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[s.t], pacote: P && P.nome, cores: P && CORES[s.pacote],
+    info: `<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${P ? (d ? ` · <b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : '') : ''}${n > 1 ? ` · você tem ${n}` : ''}</p>`,
+    acts: `<button type="button" class="btn sm w" data-z="ok">${s.time ? 'Está no time' : 'Guardar'}</button>${!s.time && !est && R.aberto ? `<button type="button" class="btn sm" data-z="escalar" ${at}>Escalar</button>` : ''}${R.aberto && P ? `<button type="button" class="btn sm" data-z="vender" ${at}>Vender por ${nf(a.preco)}</button>` : ''}${P && U.saldo >= P2.preco ? `<button type="button" class="btn sm" data-z="pacote" data-k="${s.pacote}" data-v="${P2.preco}">Abrir outro · ${nf(P2.preco)}</button>` : ''}` });
+}
 async function faz(fn, ok) { if (ocup) return; ocup = true; try { const m = await fn(); CH = {}; desenha(); if (ok || m) toast(ok || m); } catch (e) { desenha(); toast(e.message, true); } finally { ocup = false; } }
 // a prévia só começa com o copia.json carregado: com os dados antigos do data.js, cartas do time pareceriam fora do mercado
 async function carrega() { if (MODO === 'previa' && !S.versao()) { desenha(); return; } ERRO = ''; try { await B.sync(); CH = {}; CARGA = true; } catch (e) { ERRO = e.message; } desenha(); }
 
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-z]'); if (!b || !b.closest('#v-fantasy,#v-apostas')) return;
-  const d = b.dataset, z = d.z;
+  const b = ev.target.closest('[data-z]'); if (!b || !b.closest('#v-fantasy,#v-apostas,#pk')) return;
+  const d = b.dataset, z = d.z; if (b.closest('#pk')) S.fecharCarta();
   if (z === 'aba') { V.aba = d.k; guarda(); desenha(); if (d.k === 'ranking' && MODO === 'api') faz(() => Nuvem.chama('ranking').then(() => '')); }
-  else if (z === 'ir') { V.aba = 'mercado'; V.tipo = d.t; V.busca = ''; guarda(); desenha(); }
+  else if (z === 'ir') { const c = U && U.col.some(y => y.t === d.t); V.aba = c ? 'colecao' : 'mercado'; V.cf = V.tipo = d.t; V.busca = ''; guarda(); desenha(); }
   else if (z === 'tipo') { V.tipo = d.t; V.abre = V.busca = ''; guarda(); desenha(); }
   else if (z === 'ord') { V.dir = V.ord === d.k ? -V.dir : -1; V.ord = d.k; desenha(); }
   else if (z === 'abre') { V.abre = V.abre === d.k ? '' : d.k; $('fzLista').innerHTML = linhas(); }
@@ -326,21 +393,32 @@ document.addEventListener('click', ev => {
   else if (z === 'limpa') { V.sel = ''; desenha(); }
   else if (z === 'val') { V.val = +d.v; desenha(); }
   else if (z === 'tenta') carrega();
-  else if (z === 'comprar') faz(() => B.acao('comprar', { t: d.t, id: d.id }), `${info(d.t, d.id).nome} entrou no seu time.`);
-  else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id }), `${a.nome} vendido por ${nf(a.preco)} cristais.`); }
+  else if (z === 'comprar') abre(() => B.acao('comprar', { t: d.t, id: d.id }));
+  else if (z === 'pacote') abre(() => B.acao('pacote', { p: d.k, preco: +d.v }));
+  else if (z === 'cf') { V.cf = d.k; V.troca = ''; desenha(); }
+  else if (z === 'login') { V.form = d.k; if (V.aba === 'ratings') V.aba = 'time'; guarda(); desenha(); const i = $('fzNick'); if (i) { i.focus({ preventScroll: true }); i.closest('form').scrollIntoView({ block: 'center' }); } }
+  else if (z === 'conta') { V.conta = !V.conta; desenha(); }
+  else if (z === 'guardar') faz(() => B.acao('guardar', { t: d.t, id: d.id }), `${info(d.t, d.id).nome} foi para a coleção.`);
+  else if (z === 'escalar') { const k = d.t + d.id; if (d.t === 'p' && !d.sai && U.time.p.length > 1) { V.aba = 'colecao'; V.cf = V.cf && 'p'; V.troca = k; desenha(); const q = document.querySelector('.ac.tr'); if (q) q.scrollIntoView({ block: 'center' }); return; } faz(async () => { await B.acao('escalar', { t: d.t, id: d.id, sai: d.sai }); V.troca = ''; }, `${info(d.t, d.id).nome} está no time.`); }
+  else if (z === 'repetidas') faz(() => B.acao('repetidas', {}), 'Repetidas vendidas.');
+  else if (z === 'ok') return;
+  else if (z === 'sairtodos') faz(() => B.acao('sairtodos', {}), 'Sua conta saiu de todos os aparelhos.');
+  else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0 }), `${a.nome} vendido por ${nf(a.preco)} cristais.`); }
   else if (z === 'x2') faz(() => B.acao('x2', { t: d.t, id: d.id }));
   else if (z === 'cancelar') faz(() => B.acao('cancelar', { id: d.id }), 'Aposta cancelada.');
   else if (z === 'apostar') faz(async () => { await B.acao('apostar', { ev: R.ev.k, ss: V.ss, d: V.sel, t: V.ap, pos: V.pos, v: V.val, odd: F.cota(chS(V.ss, V.sel), V.ap, V.pos) }); V.sel = ''; }, 'Aposta feita. Boa sorte!');
-  else if (z === 'sair') faz(() => B.acao('sair', {}));
+  else if (z === 'sair') { V.conta = false; faz(() => B.acao('sair', {})); }
   else if (z === 'simular') faz(async () => Previa.simular() || 'A temporada acabou. Zere o teste para começar de novo.');
   else if (z === 'zerar') faz(async () => { Previa.zerar(); }, 'Teste zerado.');
 });
 document.addEventListener('submit', ev => {
-  const f = ev.target; if (!/^fz(In|Ch|Mod)$/.test(f.id)) return; ev.preventDefault();
+  const f = ev.target; if (!/^fz(In|Ch|Mod|Se)$/.test(f.id)) return; ev.preventDefault();
+  if (f.id === 'fzSe') { const a = $('fzS0').value, n = $('fzS1').value; if (n !== $('fzS2').value) { toast('As duas senhas novas não são iguais.', true); return; } faz(async () => { await B.acao('senha', { senha: a, nova: n }); V.conta = false; }, 'Senha trocada.'); return; }
   if (f.id === 'fzCh') { const k = $('fzKey').value; faz(async () => { await Nuvem.chama('org', { chave: k }); CHAVE = k; $('fzKey').value = ''; }); return; }
   if (f.id === 'fzMod') { const n = $('fzMn').value.trim(), v = $('fzMv').value.trim(); faz(async () => { await Nuvem.chama('org', { chave: CHAVE, nick: n, novo: v }); $('fzMn').value = $('fzMv').value = ''; }, v ? 'Nick trocado.' : 'Conta apagada.'); return; }
   const nick = $('fzNick').value.trim(); if (!F.nickOk(nick)) { toast('O nick precisa ter de 3 a 16 letras, números, espaço, ponto, hífen ou _.', true); return; }
-  faz(async () => { const s = $('fzSenha'); await B.acao(V.form === 'entrar' && MODO === 'api' ? 'entrar' : 'criar', { nick, senha: s ? s.value : undefined }); if (s && $('fzSenha')) $('fzSenha').value = ''; }, `Boas-vindas, ${nick}!`);
+  const senha = $('fzSenha').value, novo = V.form === 'criar', ruim = novo && (F.senhaRuim(senha, nick) || (senha !== $('fzSen2').value ? 'As duas senhas não são iguais.' : '')); if (ruim) { toast(ruim, true); return; }
+  faz(() => B.acao(novo ? 'criar' : 'entrar', { nick, senha }), `Boas-vindas, ${nick}!`);
 });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'fzBusca') { V.busca = ev.target.value; $('fzLista').innerHTML = linhas(); }
