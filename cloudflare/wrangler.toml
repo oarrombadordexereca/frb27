@@ -1,0 +1,20 @@
+# Servidor do FRB Fantasy e das Apostas (plano grátis do Cloudflare).
+name = "frb-fantasy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# de onde vêm resultados, ratings e calendário
+DADOS = "https://frb27-gilt.vercel.app/mercado.json"
+# sites que podem usar o servidor, separados por vírgula
+ORIGENS = "https://frb27-gilt.vercel.app"
+
+[[durable_objects.bindings]]
+name = "LIGA"
+class_name = "Liga"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Liga"]
+
+# A chave da organização é um segredo, não fica aqui: npx wrangler secret put CHAVE_ORG

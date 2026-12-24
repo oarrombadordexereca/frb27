@@ -1,0 +1,318 @@
+/* Regras do FRB Fantasy e das Apostas.
+   Este arquivo roda igual em dois lugares: no navegador (para mostrar preços e prêmios) e no Cloudflare
+   (cloudflare/worker.js, que é quem decide de verdade). Mudou uma regra aqui, publique os dois.
+
+   D = dados do campeonato, montados por mercadoDados() no index.html e gravados em mercado.json
+   M = mercado calculado a partir de D (preços, histórico e pontos de cada sessão)
+   U = um jogador (saldo, time, rodadas e apostas) */
+(function (G) {
+'use strict';
+
+const CFG = {
+  inicial: 7000,        // cristais de quem entra
+  piso: 3000,           // patrimônio mínimo: abaixo disso a liga completa
+  luxo: 12000,          // acima disso, cada rodada cobra a taxa de luxo...
+  luxoTaxa: 0.10,       // ...de 10% do que passar
+  teto: 20000,          // patrimônio máximo
+  porPonto: 9,          // cristais por ponto do time
+  ganhoMax: 4500,       // o máximo que um time rende por fim de semana (preço da carta mais cara)
+  ganhoMin: -1100,      // o máximo que um time perde por fim de semana
+  apostaMin: 50, apostaMax: 1000,
+  abertasMax: 2000,     // soma das apostas em aberto por sessão
+  retornoMax: 4500,     // o máximo que uma aposta paga
+  margem: 0.90,         // 1 = cotação justa; 0.90 deixa 10% com a casa
+  momentoMax: 3,        // quanto a forma recente mexe no rating de mercado
+  semMomento: ['t1:test', 't2:test'] // sessões anteriores ao lançamento: não mexem nos preços iniciais
+};
+const VAGAS = { p: 2, e: 1, m: 1, c: 1 };
+const TIPOS = ['p', 'e', 'm', 'c'];
+const NOME_TIPO = { p: 'Piloto', e: 'Equipe', m: 'Motor', c: 'Chefe' };
+/* preço = min + (max - min) * ((rating - lo) / (hi - lo)) ^ 1.6
+   hi é o rating de quem era o mais caro no lançamento: Neto 1.200, Porsche 4.500, Honda 3.000 e Iuri 1.100 */
+const FAIXA = {
+  p: { lo: 60, hi: 92,   min: 150,  max: 1200 },
+  e: { lo: 70, hi: 91.5, min: 900,  max: 4500 },
+  m: { lo: 72, hi: 92,   min: 1000, max: 3000 },
+  c: { lo: 70, hi: 91,   min: 200,  max: 1100 }
+};
+const TAB = {
+  test:   [5, 4, 3, 3, 2, 2, 1, 1, 1, 1],
+  fp:     [5, 4, 3, 3, 2, 2, 1, 1, 1, 1],
+  quali:  [12, 10, 8, 7, 6, 5, 4, 3, 2, 1],
+  sprint: [8, 7, 6, 5, 4, 3, 2, 1, 0, 0],
+  race:   [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+};
+const PESO = { test: .6, fp: .6, quali: 1, sprint: 1, race: 1.4 }; // quanto a sessão mexe na forma
+const SIGMA = { test: 13, fp: 13, quali: 10, sprint: 10.5, race: 11 };  // imprevisibilidade, para as cotações
+const tipoS = s => /^fp/.test(s) ? 'fp' : s;
+const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+const r1 = v => Math.round(v * 10) / 10;
+const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+
+function preco(t, rat) {
+  const f = FAIXA[t], x = Math.max(0, (rat - f.lo) / (f.hi - f.lo));
+  return Math.round((f.min + (f.max - f.min) * Math.pow(x, 1.6)) / 5) * 5;
+}
+
+/* ---------- pontos de uma sessão ----------
+   Piloto: tabela do top 10 + desempenho contra o próprio rating (chegar à frente do esperado soma, atrás tira)
+           + posições ganhas e volta mais rápida na corrida. Abandono: -10 na corrida, -5 na sprint.
+   Equipe: média dos dois melhores carros, +2 com dois no top 10. Motor: média dos três melhores carros.
+   Chefe: metade dos pontos da equipe + o desempenho dos pilotos dele contra o esperado, em dobro. */
+function pontosSessao(D, ev, ss, ovr) {
+  const E = D.res[ev] || {}, rows = (E[ss] || []).filter(x => x.d), ts = tipoS(ss), out = { p: {}, e: {}, m: {}, c: {}, g: {} };
+  if (!rows.length) return null;
+  const esp = rows.map(x => x.d).sort((a, b) => (ovr[b] ?? 60) - (ovr[a] ?? 60) || (a < b ? -1 : 1)), pe = {};
+  esp.forEach((d, i) => pe[d] = i);
+  const q = ts === 'race' ? (E.quali || []).filter(x => x.d).map(x => x.d) : [], n = rows.length;
+  const eq = {}, mo = {}, des = {};
+  rows.forEach((x, i) => {
+    let v;
+    const cap = ts === 'fp' || ts === 'test' ? 3 : 5;
+    const dv = x.x ? -cap : lim(Math.round((pe[x.d] - i) / 2), -cap, cap);
+    if (x.x) v = ts === 'race' ? -10 : ts === 'sprint' ? -5 : -3;
+    else {
+      v = (TAB[ts][i] || 0) + dv;
+      if (ts === 'race') {
+        const s = q.indexOf(x.d); if (s >= 0) v += lim(s - i, -5, 5);
+        if (E.fl === x.d) v += 5;
+      }
+    }
+    out.p[x.d] = v;
+    out.g[x.d] = x.x ? -1 : lim((pe[x.d] - i) / Math.max(4, n / 3), -1, 1);
+    if (x.t) { (eq[x.t] = eq[x.t] || []).push([v, i, x.x]); (des[x.t] = des[x.t] || []).push([dv, out.g[x.d]]); }
+    if (x.m) (mo[x.m] = mo[x.m] || []).push([v, out.g[x.d]]);
+  });
+  const top = (l, k) => l.map(y => y[0]).sort((a, b) => b - a).slice(0, k);
+  Object.keys(eq).forEach(t => out.e[t] = r1(media(top(eq[t], 2)) + (eq[t].filter(y => !y[2] && y[1] < 10).length > 1 ? 2 : 0)));
+  Object.keys(mo).forEach(m => out.m[m] = r1(media(top(mo[m], 3))));
+  out.ge = {}; out.gm = {};
+  Object.keys(des).forEach(t => out.ge[t] = media(des[t].map(y => y[1])));
+  Object.keys(mo).forEach(m => out.gm[m] = media(mo[m].map(y => y[1])));
+  (D.ativos.c || []).forEach(c => { if (out.e[c.t] != null) out.c[c.id] = r1(out.e[c.t] * .5 + media(des[c.t].map(y => y[0])) * 2); });
+  return out;
+}
+
+/* ---------- mercado ----------
+   Rating de mercado = overall da carta + forma recente (até 3 pontos para cima ou para baixo).
+   A forma muda a cada sessão, conforme o resultado contra o esperado, e o preço sai só do rating de mercado. */
+function mercado(D) {
+  const M = { p: {}, e: {}, m: {}, c: {}, pts: {}, sess: [] };
+  const ks = Object.keys(D.ratings).sort((a, b) => a - b); let k = ks[0] || '0';
+  const mom = { p: {}, e: {}, m: {}, c: {} }, A = {};
+  TIPOS.forEach(t => (D.ativos[t] || []).forEach(a => {
+    const x = A[t + a.id] = { ...a, tipo: t, hist: [], jogos: 0 }; M[t][a.id] = x;
+  }));
+  // piloto que já correu mas ainda não tem carta: nota provisória de 60 a 85, pela posição média nas sessões
+  const lug = {}, nota = (t, id) => { const o = ((D.ratings[k] || {})[t] || {})[id]; return o != null || t !== 'p' || !lug[id] ? o : Math.round(60 + 25 * media(lug[id])); };
+  const foto = s => TIPOS.forEach(t => Object.values(M[t]).forEach(a => {
+    const o = nota(t, a.id); if (o == null) { a.fora = true; return; }
+    a.fora = false; a.ovr = o; a.prov = ((D.ratings[k] || {})[t] || {})[a.id] == null; a.rat = r1(o + (mom[t][a.id] || 0));
+    const novo = preco(t, a.rat); a.var = a.preco == null ? 0 : novo - a.preco; a.preco = novo;
+    a.hist.push({ s, preco: novo, pts: s ? (M.pts[s] || {})[t]?.[a.id] ?? null : null });
+  }));
+  foto('');
+  D.eventos.forEach(e => e.ss.forEach(ss => {
+    const id = e.k + ':' + ss, notas = {};
+    (D.ativos.p || []).forEach(a => { const o = nota('p', a.id); if (o != null) notas[a.id] = o; });
+    const P = pontosSessao(D, e.k, ss, notas); if (!P) return;
+    const L = D.res[e.k][ss].filter(x => x.d); L.forEach((x, i) => (lug[x.d] = lug[x.d] || []).push(L.length > 1 && !x.x ? 1 - i / (L.length - 1) : 0));
+    M.pts[id] = P; M.sess.push(id);
+    if (!CFG.semMomento.includes(id)) {
+      const w = PESO[tipoS(ss)], anda = (t, a, g) => { const m = mom[t][a.id] || 0; mom[t][a.id] = lim(g == null ? m * .8 : m * .6 + g * w * 1.5, -CFG.momentoMax, CFG.momentoMax); };
+      Object.values(M.p).forEach(a => anda('p', a, P.g[a.id]));
+      Object.values(M.e).forEach(a => anda('e', a, P.ge[a.id]));
+      Object.values(M.m).forEach(a => anda('m', a, P.gm[a.id]));
+      Object.values(M.c).forEach(a => anda('c', a, P.ge[a.t]));
+    }
+    if (ss === 'race' && D.ratings[String(e.r)]) k = String(e.r);
+    foto(id);
+  }));
+  // notas de uma etapa digitadas antes de existir corrida: valem assim que aparecem
+  const ult = ks[ks.length - 1]; if (ult && ult !== k) { k = ult; foto('notas'); }
+  TIPOS.forEach(t => Object.keys(M[t]).forEach(id => {
+    const a = M[t][id]; if (a.preco == null || a.fora) { delete M[t][id]; return; }
+    const j = a.hist.filter(h => h.pts != null).map(h => h.pts); a.jogos = j.length; a.ult = j.length ? j[j.length - 1] : null; a.med = j.length ? r1(media(j)) : null;
+  }));
+  // time completo mais barato: o piso garante que ele sempre cabe no bolso
+  M.barato = TIPOS.reduce((s, t) => s + Object.values(M[t]).map(a => a.preco).sort((a, b) => a - b).slice(0, VAGAS[t]).reduce((x, y) => x + y, 0), 0);
+  M.piso = Math.max(CFG.piso, Math.ceil(M.barato * 1.05 / 100) * 100);
+  return M;
+}
+
+/* ---------- calendário ----------
+   Horários em Brasília. Sem horário, o dia inteiro conta como já começado.
+   ov = ajustes da organização: { 'r1': 'fechado' | 'aberto', 'r1:quali': 'fechado' | 'aberto' } */
+function inicio(e) {
+  const d = String(e.data || '').split('-').map(Number); if (!d[2]) return 0;
+  const h = /^\d{1,2}:\d{2}$/.test(e.hora || '') ? e.hora.split(':').map(Number) : [0, 0];
+  return Date.UTC(d[0], d[1] - 1, d[2], h[0] + 3, h[1]);
+}
+const temRes = (D, ev, ss) => ((D.res[ev] || {})[ss] || []).length > 0;
+function fase(D, e, agora, ov) {
+  if (temRes(D, e.k, e.ss[e.ss.length - 1])) return 'fim';
+  if (ov && ov[e.k] === 'aberto') return 'aberto';
+  if (ov && ov[e.k] === 'fechado') return 'andamento';
+  const i = inicio(e), fim = i + (e.tipo === 'test' ? 24 : 72) * 36e5;
+  if (i && agora >= fim) return 'passou';
+  if (i && agora >= i) return 'andamento';
+  return e.ss.some(s => temRes(D, e.k, s)) ? 'andamento' : 'aberto';
+}
+// a rodada em jogo e se o mercado está aberto
+function rodada(D, agora, ov) {
+  const f = D.eventos.map(e => ({ e, f: fase(D, e, agora, ov) }));
+  const and = f.find(x => x.f === 'andamento'); if (and) return { ev: and.e, aberto: false };
+  const ab = f.find(x => x.f === 'aberto'); return ab ? { ev: ab.e, aberto: true, fecha: inicio(ab.e) } : { ev: null, aberto: false };
+}
+// marca a hora em que cada rodada fechou (closes é guardado pelo servidor); devolve true se mudou
+function fecharRodadas(D, closes, agora, ov) {
+  let n = false;
+  D.eventos.forEach(e => { const f = fase(D, e, agora, ov); if (f === 'aberto' || closes[e.k]) return; const i = inicio(e); closes[e.k] = i && i < agora && !(ov && ov[e.k]) ? i : agora; n = true; });
+  return n;
+}
+function podeApostar(D, ev, ss, agora, ov) {
+  const e = D.eventos.find(x => x.k === ev); if (!e || !e.ss.includes(ss) || temRes(D, ev, ss)) return false;
+  const o = ov && ov[ev + ':' + ss]; if (o) return o === 'aberto';
+  const R = rodada(D, agora, ov); return !!(R.ev && R.ev.k === ev && R.aberto);
+}
+
+/* ---------- cotações ----------
+   Cada piloto anda como o rating de mercado, com uma dose de sorte. A chance de cada posição é calculada
+   contra os titulares do grid, sem sorteio, então o servidor e o site chegam sempre ao mesmo número. */
+const erf = x => { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + .3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x)); };
+const phi = z => .5 * (1 + erf(z / Math.SQRT2));
+function chances(M, ss, id) {
+  const eu = M.p[id]; if (!eu) return null;
+  const sg = SIGMA[tipoS(ss)], out = Array(10).fill(0); let tw = 0;
+  const riv = Object.values(M.p).filter(a => a.id !== id && a.papel !== 'R').map(a => a.rat);
+  for (let z = -3; z <= 3.001; z += .25) {
+    const w = Math.exp(-z * z / 2), x = eu.rat + z * sg; tw += w;
+    let dp = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    riv.forEach(r => { const p = phi((r - x) / sg); for (let i = 9; i >= 0; i--) dp[i] = dp[i] * (1 - p) + (i ? dp[i - 1] * p : 0); });
+    dp.forEach((v, i) => out[i] += w * v);
+  }
+  const ok = tipoS(ss) === 'race' ? .93 : 1;
+  return out.map(v => v / tw * ok);
+}
+const TIPO_AP = { v: 'Vence a sessão', t3: 'Termina no top 3', t5: 'Termina no top 5', t10: 'Termina no top 10', pos: 'Posição exata' };
+function cota(ch, tipo, pos) {
+  if (!ch) return null;
+  const n = { v: 1, t3: 3, t5: 5, t10: 10 }[tipo];
+  const p = tipo === 'pos' ? ch[pos - 1] : ch.slice(0, n).reduce((a, b) => a + b, 0);
+  if (!(p >= 0)) return null;
+  return Math.round(lim(CFG.margem / Math.max(p, 1e-6), 1.05, 60) * 100) / 100;
+}
+const risco = o => o < 1.6 ? ['Baixo', 1] : o < 3 ? ['Médio', 2] : o < 8 ? ['Alto', 3] : ['Altíssimo', 4];
+function resultadoAposta(D, a) {
+  const rows = ((D.res[a.ev] || {})[a.ss] || []).filter(x => x.d); if (!rows.length) return null;
+  const i = rows.findIndex(x => x.d === a.d); if (i < 0) return 'd'; // não correu: devolve
+  if (rows[i].x) return 'p';
+  const n = { v: 1, t3: 3, t5: 5, t10: 10 }[a.t];
+  return (a.t === 'pos' ? i + 1 === a.pos : i < n) ? 'g' : 'p';
+}
+
+/* ---------- jogador ---------- */
+const novo = (id, nick, agora) => ({ id, nick, criado: agora, saldo: CFG.inicial, time: { p: [], e: [], m: [], c: [] }, x2: null, rod: {}, ap: [], ext: [{ em: agora, v: CFG.inicial, m: 'Cristais de boas-vindas' }] });
+const cartas = U => TIPOS.flatMap(t => U.time[t].map(c => ({ ...c, t })));
+const valorTime = (U, M) => cartas(U).reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
+const emJogo = U => U.ap.filter(a => a.r == null).reduce((s, a) => s + a.v, 0);
+const patrimonio = (U, M) => U.saldo + valorTime(U, M) + emJogo(U);
+const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
+const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); if (U.ext.length > 60) U.ext.length = 60; };
+const pontosRodada = (R, evk, M) => {
+  const out = { total: 0, ss: {}, c: {} };
+  Object.keys(M.pts).filter(s => s.split(':')[0] === evk).forEach(s => {
+    let v = 0; R.c.forEach(([t, id]) => { const p = M.pts[s][t][id]; if (p == null) return; const x = R.x === t + id ? p * 2 : p; v += x; out.c[t + id] = r1((out.c[t + id] || 0) + x); });
+    out.ss[s.split(':')[1]] = r1(v); out.total += v;
+  });
+  out.total = r1(out.total); return out;
+};
+/* Põe o jogador em dia: guarda o time das rodadas que fecharam, paga pontos e apostas, cobra a taxa de luxo e aplica
+   o piso e o teto. Pode rodar quantas vezes quiser; se um resultado for corrigido, a diferença entra ou sai do saldo. */
+function atualiza(U, D, M, closes, agora) {
+  const antes = JSON.stringify(U);
+  // carta que saiu do jogo (piloto sem vaga, por exemplo): devolve o que foi pago
+  TIPOS.forEach(t => U.time[t] = U.time[t].filter(c => { if (M[t][c.id]) return true; U.saldo += c.pago; extrato(U, agora, c.pago, 'Carta fora do mercado: valor devolvido'); if (U.x2 === t + c.id) U.x2 = null; return false; }));
+  D.eventos.forEach(e => {
+    if (!closes[e.k]) return;
+    if (!U.rod[e.k] && U.criado <= closes[e.k]) U.rod[e.k] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2, g: 0, pt: 0 };
+    const R = U.rod[e.k]; if (!R || !R.c.length) return;
+    const P = pontosRodada(R, e.k, M), g = lim(Math.round(P.total * CFG.porPonto), CFG.ganhoMin, CFG.ganhoMax), d = g - R.g;
+    R.pt = P.total; if (d) { U.saldo += d; R.g = g; extrato(U, agora, d, `Pontos do time · ${e.nome}`); }
+    if (temRes(D, e.k, e.ss[e.ss.length - 1]) && R.lx == null) {
+      const x = patrimonio(U, M) - CFG.luxo; R.lx = x > 0 ? Math.min(Math.max(0, U.saldo), Math.round(x * CFG.luxoTaxa)) : 0;
+      U.saldo -= R.lx; extrato(U, agora, -R.lx, 'Taxa de luxo');
+    }
+  });
+  U.ap.forEach(a => {
+    let r = resultadoAposta(D, a);
+    if (r == null) { const e = D.eventos.find(x => x.k === a.ev), i = e && inicio(e); if (!e || (i && agora > i + 14 * 864e5)) r = 'd'; }
+    const pg = r === 'g' ? a.ret : r === 'd' ? a.v : 0, d = pg - (a.pg || 0);
+    if (r !== a.r || d) { a.r = r; a.pg = pg; U.saldo += d; extrato(U, agora, d, (r === 'd' ? 'Aposta devolvida' : 'Aposta ganha') + (M.p[a.d] ? `: ${M.p[a.d].nome}` : '')); }
+  });
+  if (U.ap.length > 120) { const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null); U.ap = [...ab, ...fe].slice(0, 120); }
+  if (U.saldo < 0) U.saldo = 0;
+  const p = patrimonio(U, M);
+  if (p < M.piso) { U.saldo += M.piso - p; extrato(U, agora, M.piso - p, 'Ajuda da liga (patrimônio mínimo)'); }
+  else if (p > CFG.teto) { const c = Math.min(U.saldo, p - CFG.teto); U.saldo -= c; extrato(U, agora, -c, 'Passou do patrimônio máximo'); }
+  return JSON.stringify(U) !== antes;
+}
+
+/* ---------- ações: devolvem uma mensagem de erro, ou nada se deu certo ---------- */
+const FECHADO = 'O mercado está fechado durante o fim de semana de corrida.';
+const ACOES = {
+  comprar(U, X, { t, id }) {
+    if (!TIPOS.includes(t)) return 'Carta inválida.';
+    if (!X.R.aberto) return FECHADO;
+    const a = Object.prototype.hasOwnProperty.call(X.M[t], id) && X.M[t][id]; if (!a) return 'Essa carta não está no mercado.';
+    if (U.time[t].some(c => c.id === id)) return 'Essa carta já está no seu time.';
+    if (U.time[t].length >= VAGAS[t]) return t === 'p' ? 'Você já tem 2 pilotos. Venda um antes.' : `Você já tem ${NOME_TIPO[t].toLowerCase()}. Venda antes de trocar.`;
+    if (U.saldo < a.preco) return `Faltam ${a.preco - U.saldo} cristais.`;
+    U.saldo -= a.preco; U.time[t].push({ id, pago: a.preco }); extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
+  },
+  vender(U, X, { t, id }) {
+    if (!TIPOS.includes(t)) return 'Carta inválida.';
+    if (!X.R.aberto) return FECHADO;
+    const c = U.time[t].find(y => y.id === id); if (!c) return 'Essa carta não está no seu time.';
+    const a = X.M[t][id], v = a.preco; U.time[t] = U.time[t].filter(y => y !== c); U.saldo += v; if (U.x2 === t + id) U.x2 = null;
+    extrato(U, X.agora, v, `Vendeu ${a.nome}${v !== c.pago ? ` (${v > c.pago ? 'lucro' : 'prejuízo'} de ${Math.abs(v - c.pago)})` : ''}`);
+  },
+  x2(U, X, { t, id }) {
+    if (!X.R.aberto) return FECHADO;
+    if (!TIPOS.includes(t) || !U.time[t].some(c => c.id === id)) return 'Escolha uma carta do seu time.';
+    U.x2 = U.x2 === t + id ? null : t + id;
+  },
+  apostar(U, X, { ev, ss, d, t, pos, v, odd }) {
+    if (typeof ev !== 'string' || typeof ss !== 'string' || !Object.prototype.hasOwnProperty.call(TIPO_AP, t)) return 'Aposta inválida.';
+    if (!podeApostar(X.D, ev, ss, X.agora, X.ov)) return 'As apostas dessa sessão estão fechadas.';
+    pos = t === 'pos' ? Number(pos) : 0; if (t === 'pos' && !(Number.isInteger(pos) && pos >= 1 && pos <= 10)) return 'Escolha uma posição de 1 a 10.';
+    v = Number(v); if (!Number.isInteger(v) || v < CFG.apostaMin || v > CFG.apostaMax) return `Aposte de ${CFG.apostaMin} a ${CFG.apostaMax} cristais.`;
+    if (U.saldo < v) return 'Saldo insuficiente.';
+    const ab = U.ap.filter(a => a.r == null);
+    if (ab.filter(a => a.ev === ev && a.ss === ss).reduce((s, a) => s + a.v, 0) + v > CFG.abertasMax) return `O limite é ${CFG.abertasMax} cristais por sessão.`;
+    if (ab.length >= 40) return 'Você já tem 40 apostas em aberto.';
+    if (typeof d !== 'string' || !Object.prototype.hasOwnProperty.call(X.M.p, d)) return 'Piloto inválido.';
+    if (ab.some(a => a.ev === ev && a.ss === ss && a.d === d && a.t === t && a.pos === pos)) return 'Você já fez essa aposta.';
+    const o = cota(chances(X.M, ss, d), t, pos); if (!o) return 'Cotação indisponível.';
+    if (odd && Math.abs(odd - o) > .001) return 'A cotação mudou. Confira e aposte de novo.';
+    U.saldo -= v; U.ap.unshift({ id: X.agora.toString(36) + Math.floor(Math.random() * 1e6).toString(36), ev, ss, d, t, pos, v, o, ret: Math.min(CFG.retornoMax, Math.floor(v * o)), em: X.agora, r: null, pg: 0 });
+    extrato(U, X.agora, -v, `Aposta: ${X.M.p[d].nome}`);
+  },
+  cancelar(U, X, { id }) {
+    const a = U.ap.find(y => y.id === id); if (!a || a.r != null) return 'Aposta não encontrada.';
+    if (!podeApostar(X.D, a.ev, a.ss, X.agora, X.ov)) return 'Essa sessão já fechou.';
+    U.ap = U.ap.filter(y => y !== a); U.saldo += a.v; extrato(U, X.agora, a.v, 'Aposta cancelada');
+  }
+};
+const NICK = /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{1,14}[\p{L}\p{N}]$/u;
+const nickOk = n => typeof n === 'string' && NICK.test(n) && !/ {2}/.test(n);
+
+/* linha do ranking. O time de um jogador só aparece depois que a rodada fecha. */
+function linhaRanking(U, D, M) {
+  const cs = cartas(U).map(c => M[c.t][c.id]).filter(Boolean), rod = {};
+  Object.keys(U.rod).forEach(k => { const R = U.rod[k]; if (R.c.length && Object.keys(M.pts).some(s => s.startsWith(k + ':'))) rod[k] = { pt: R.pt, c: R.c, x: R.x, g: R.g }; });
+  return { n: U.nick, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
+}
+
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, emJogo, patrimonio, completo, ACOES, nickOk, linhaRanking };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

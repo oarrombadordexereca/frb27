@@ -5,4 +5,5 @@ O site está em dois lugares: Claude (artefato 655c6afc-9f42-4b03-8dc2-63294a1a7
 - Antes de editar e de novo antes de abrir o PR: `git fetch origin main` e junte a `main` na sua branch.
 - No site do Claude, publique só `index.html`/`data.js` da `main` já com o seu PR dentro, nunca da branch ou de uma cópia em `/mnt/project-files/site-frb`. Use `base_version` da versão que você acabou de ler, modo patch, e não remova arquivos `assets/sb/`.
 - Os dados (fotos, resultados, equipes, notícias...) ficam na coleção `league` do banco do artefato, não em `data.js` nem em `copia.json`. O `copia.json` e `assets/sb/*.webp` são gerados por `tools/copia.py`: não edite à mão. Não troque um bloco inteiro por uma cópia antiga: leia o documento, mude só o campo necessário e grave com `ifVersion`, `src: "claude"` e `at` = agora em ms.
+- FRB Fantasy e Apostas: contas e cristais ficam no Cloudflare (`cloudflare/`), nunca no Supabase. Quando `copia.json` mudar, rode `node tools/mercado.mjs` e publique `mercado.json` junto.
 - No painel, grave sempre por `save()`/`doSave()`, que juntam as mudanças. Não grave no banco direto.

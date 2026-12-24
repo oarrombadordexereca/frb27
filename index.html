@@ -924,7 +924,7 @@ html.lbx-on{overflow:hidden}
 .md-er{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#120e1c}
 .md-er img{width:110px;height:68px;object-fit:cover;border-radius:8px}
 @media(max-width:700px){.sp-it,.md-er{grid-template-columns:1fr}.sp-f{grid-template-columns:1fr}.sp-lg{width:100%}}
-nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
+nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;right:5px}nav a.fz{gap:5px}
 @media(max-width:1320px){nav a{padding:0 6.5px;font-size:13px}nav a::after{left:6px;right:6px}.bar{gap:12px!important}}
 .logoBox.sp-lg span.wm{font-size:30px;zoom:.5;padding:0;white-space:nowrap}.logoBox.sp-lg span.wm-lv{font-size:18px}
 
@@ -1699,6 +1699,7 @@ html.pk-open{overflow:hidden}
 .aw-grid figcaption{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
 .aw-grid figcaption b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="fantasy.css">
 </head>
 <body>
 <div class="util"><div class="wrap">
@@ -1724,6 +1725,7 @@ html.pk-open{overflow:hidden}
       <a href="#regulamento">Regulamento</a>
       <a href="#links">Links</a>
       <a href="#fantasy" class="fz"><i></i>FRB Fantasy</a>
+      <a href="#apostas" class="fz"><i></i>Apostas</a>
     </nav>
   </div>
 </header>
@@ -1941,9 +1943,10 @@ html.pk-open{overflow:hidden}
 <div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Carta do FRB Fantasy"><div class="pk-rays" aria-hidden="true"></div><div class="pk-flash" id="pkFlash" aria-hidden="true"></div><div class="pk-wo" id="pkWo" aria-hidden="true"></div><div class="pk-pack" id="pkPack" hidden aria-hidden="true"><img src="assets/logo-frb27.png" alt=""><b></b></div><button type="button" class="pk-x" id="pkX" aria-label="Fechar">✕</button><button type="button" class="pk-nav p" id="pkP" aria-label="Carta anterior">‹</button><button type="button" class="pk-nav n" id="pkN" aria-label="Próxima carta">›</button><div class="pk-stage" id="pkStage"></div><button type="button" class="pk-skip" id="pkSkip">Pular animação</button></div>
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true" aria-label="Foto"><button type="button" class="lbx-x" id="lbxX" aria-label="Fechar">✕</button><button type="button" class="lbx-p" id="lbxP" aria-label="Foto anterior">‹</button><figure><img id="lbxImg" alt=""><figcaption id="lbxCap"></figcaption></figure><button type="button" class="lbx-n" id="lbxN" aria-label="Próxima foto">›</button></div>
 
-<!-- FANTASY -->
+<!-- FANTASY: o jogo (meu time, mercado, ranking) fica em fantasy.js; os ratings continuam aqui embaixo -->
 <section class="view fan" id="v-fantasy">
-  <div class="fan-top"><div class="wrap"><span>FRB FANTASY RATINGS</span><span>2027</span></div></div>
+  <div id="fzJogo"></div>
+  <div id="fzRatings" hidden>
   <div class="fan-head"><div class="wrap rise">
     <div class="fan-badge"><img src="assets/logo-frb27.png" alt=""></div>
     <div><h1><span>FRB Fantasy</span>Top Ratings</h1><p>Um segundo campeonato, decidido pelos ratings. A nota de cada piloto e de cada equipe é atualizada sozinha depois de cada corrida, com o desempenho na pista.</p></div>
@@ -1960,7 +1963,11 @@ html.pk-open{overflow:hidden}
     <div class="tbl scroll" id="fanTable"></div>
     <div class="legend"><span><b>OVR</b>Rating geral (média)</span><span><b>RIT</b>Ritmo</span><span><b>CLA</b>Classificação</span><span><b>ULT</b>Ultrapassagem</span><span><b>DEF</b>Defesa</span><span><b>CON</b>Consistência</span><span><b>GER</b>Gestão de pneus</span></div>
   </div></div>
+  </div>
 </section>
+
+<!-- APOSTAS (fantasy.js) -->
+<section class="view fan" id="v-apostas"><div id="fzApostas"></div></section>
 
 <!-- REGULAMENTO -->
 <section class="view" id="v-regulamento">
@@ -2004,7 +2011,7 @@ html.pk-open{overflow:hidden}
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
       <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
-      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
+      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#apostas">Apostas</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
     <div class="fbot"><span class="fpn">FORMULA PRO NEWS</span><span style="display:flex;align-items:center;gap:10px">Patrocínio master <img src="assets/globant.png" alt="Globant" style="height:18px"></span></div>
@@ -2013,6 +2020,7 @@ html.pk-open{overflow:hidden}
 
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="fantasy-regras.js"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -2117,7 +2125,8 @@ const BASE = window.FRB || {};
 let ST = clone(BASE);
 let DBD = {}, LOCAL = {};
 const CFG = window.FRB_CONFIG || {};
-const IN_CLAUDE = !!(window.claude && window.claude.use);
+// CFG.previa: prévia do FRB Fantasy, com a cópia dos dados e sem o banco do artefato
+const IN_CLAUDE = !CFG.previa && !!(window.claude && window.claude.use);
 const SUPA = !IN_CLAUDE && !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 // Cópia: fora do Claude o site só mostra o copia.json, gerado pela tarefa automática a partir do banco do site do Claude (tools/copia.py)
 const COPIA = !IN_CLAUDE && !SUPA && /^https?:$/.test(location.protocol);
@@ -3948,7 +3957,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
+function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -5143,7 +5152,7 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
@@ -5154,7 +5163,7 @@ const show = () => {
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
-  document.documentElement.classList.toggle('fan', v==='fantasy');
+  document.documentElement.classList.toggle('fan', v==='fantasy' || v==='apostas');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
   if (v === 'piloto') renderDriverPage();
@@ -5172,8 +5181,40 @@ $('nav').addEventListener('click', ev => { if (ev.target.closest('a')) navSet(fa
 document.addEventListener('click', ev => { if (document.documentElement.classList.contains('nav-open') && !ev.target.closest('header')) navSet(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.documentElement.classList.contains('nav-open')) { navSet(false); $('navBtn').focus(); } });
 
+/* ================= dados para o FRB Fantasy e as Apostas =================
+   Tudo que o jogo precisa do campeonato: calendário, resultados e o overall de cada carta em cada etapa.
+   fantasy.js usa isto direto; tools/mercado.mjs grava o mesmo objeto em mercado.json, que o Cloudflare lê.
+   sim: resultados extras só para a simulação da prévia ({ chave da etapa: { sessions } }); não ficam no site. */
+function mercadoDados(sim){
+  // notas dos motores no lançamento do jogo, pela Team Performance dos dias 1 e 2 da pré-temporada
+  const MOTOR0 = { honda: 92, audi: 89.5, ferrari: 85.6, mercedes: 79.2 };
+  const R0 = ST.results;
+  if (sim) { const m = clone(R0 || {}); Object.entries(sim).forEach(([k, v]) => m[k] = { ...(m[k] || {}), ...v, sessions: { ...((m[k] || {}).sessions || {}), ...v.sessions } }); ST.results = m; derive(); buildChief(); }
+  try {
+    const ks = fanKeys(), ratings = {}, eng = engines(); let pm = null;
+    ks.forEach(k => {
+      const cur = FAN[k] || {}, p = {}, e = {}, c = {}, m = {}, ix = engineIndex(+k), best = Math.min(...Object.values(ix));
+      people.forEach(d => { const o = ovrOf(cur[d.id]); if (o != null) p[d.id] = o; });
+      teams.forEach(t => { const v = (t.drivers||[]).filter(d => d.role !== 'R').map(d => p[d.id]).filter(x => x != null); if (v.length) e[t.id] = +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1); });
+      chiefList().forEach(x => { const o = chOvr((CHF[k] || {})[x.id]); if (o != null) c[x.id] = o; });
+      // motor, depois da primeira corrida: o alvo é 92 para o de menor índice na Team Performance, menos 12 por segundo de diferença, andando no máximo FAN_STEP por etapa
+      eng.forEach(n => { if (!pm) { m[n.id] = MOTOR0[n.id] || 78; return; } const alvo = ix[n.id] == null ? pm[n.id] || 78 : Math.max(60, 92 - 12 * (ix[n.id] - best)), a = pm[n.id]; m[n.id] = +(a ? a + Math.max(-FAN_STEP, Math.min(FAN_STEP, alvo - a)) : alvo).toFixed(1); });
+      pm = m; ratings[k] = { p, e, m, c };
+    });
+    const res = {}, mot = id => (teams.find(t => t.id === id) || {}).engine || '';
+    events.forEach(ev => { const o = {}; Object.entries((R[ev.key] || {}).sessions || {}).forEach(([ss, rows]) => { const l = (rows || []).filter(x => x && x.d).map(x => { const t = (rowD(x) || {}).team || '', y = { d: x.d, t, m: mot(t) }; if (x.st) y.x = 1; return y; }); if (l.length) o[ss] = l; }); if (Object.keys(o).length) { if (o.race) o.fl = flOf(ev.key); res[ev.key] = o; } });
+    return { v: 1, eventos: events.map(ev => ({ k: ev.key, tipo: ev.kind, r: ev.round, nome: ev.kind === 'test' ? `PST ${ev.round}` : `R${ev.round} ${ev.country}`, cc: ev.cc, data: ev.date || '', hora: ev.time || '', ss: sessFor(ev) })), res, ratings,
+      ativos: { p: people.map(d => ({ id: d.id, nome: d.name, t: d.team, papel: d.role })), e: teams.map(t => ({ id: t.id, nome: tname(t), m: t.engine || '' })), m: eng.map(n => ({ id: n.id, nome: n.name })), c: chiefList().map(x => ({ id: x.id, nome: x.name, t: x.team })) } };
+  } finally { if (sim) { ST.results = R0; derive(); buildChief(); } }
+}
+window.FRB_SITE = { mercado: mercadoDados, esc, safeSrc, flag, trackSvg, tierOf, inClaude: IN_CLAUDE,
+  piloto: id => byId[id], equipe: id => team(id), motor: id => engines().find(e => e.id === id) || {}, chefe: id => chiefList().find(c => c.id === id) || {}, evento: k => events.find(e => e.key === k) || {}, sessao: s => SESS[s] || s,
+  // resultado com tempos plausíveis, para a simulação passar pelas mesmas contas da Team Performance
+  tempo: fT, versao: () => COPIA_AT };
+
 applyState(); renderAll(); route(true);
 }
 </script>
+<script src="fantasy.js"></script>
 </body>
 </html>

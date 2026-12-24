@@ -3,5 +3,8 @@
 // (veja "Onde ficam os dados" no README). Preenchidos, ele volta a usar o Supabase.
 window.FRB_CONFIG = {
   supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseAnonKey: '',
+  // Servidor do FRB Fantasy e das Apostas no Cloudflare (pasta cloudflare/), por exemplo https://frb-fantasy.SEU-NOME.workers.dev
+  // Vazio: as abas mostram preços e cotações, mas ninguém joga ainda.
+  fantasyApi: ''
 };

@@ -29,6 +29,23 @@ O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a
 
 Edite pelo painel do site do Claude. O `data.js` guarda só os dados padrão (calendário, pontos, motores e o que ainda não foi salvo no painel).
 
+## FRB Fantasy e Apostas
+
+O jogo dos visitantes: comprar cartas (2 pilotos, 1 equipe, 1 motor, 1 chefe), marcar o 2X, apostar no top 10 da próxima sessão e subir no ranking, tudo com cristais, que não valem dinheiro.
+
+- `fantasy-regras.js`: preços, pontos, cotações, piso, teto e ações. Roda igual no site e no servidor. Os números ajustáveis ficam em `CFG`, no topo.
+- `fantasy.js` e `fantasy.css`: as telas.
+- `cloudflare/`: o servidor, no plano grátis do Cloudflare. Contas, times e apostas ficam num banco SQLite de um Durable Object. Nada disso usa o Supabase.
+- `mercado.json`: calendário, resultados e ratings que o servidor lê da Vercel. Gerado por `node tools/mercado.mjs` depois do `tools/copia.py`; os dois arquivos precisam ir juntos no mesmo PR. Sem isso, um resultado novo não paga pontos nem apostas.
+
+O site do Claude não consegue acessar outros endereços, então lá as abas só mostram preços e cotações. Quem joga, joga pela Vercel.
+
+**Ligar pela primeira vez:** com os arquivos já na Vercel, em `cloudflare/`, `npx wrangler login`, `npx wrangler secret put CHAVE_ORG` (uma chave de 12 letras ou mais, só da organização) e `npx wrangler deploy`. Cole o endereço que aparecer em `fantasyApi`, no `config.js`. Mudou `fantasy-regras.js` ou `worker.js`, rode `npx wrangler deploy` de novo.
+
+**Prazos:** o mercado e as apostas fecham na data e hora do calendário (só a data: à meia-noite). Sem data, ficam abertos até sair o primeiro resultado, então feche à mão em **FRB Fantasy > Como funciona > Organização da liga**.
+
+**Prévia:** com `previa: true` no `config.js`, tudo roda só no navegador, com botão para simular sessões.
+
 ## Rodar localmente
 
 Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático (por exemplo `npx serve .`).
