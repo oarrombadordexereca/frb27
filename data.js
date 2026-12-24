@@ -50,7 +50,7 @@ window.FRB = {
           "id": "s-coronel3348",
           "name": "Martins",
           "nick": "Coronel3348",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144186-eakj8b.png",
+          "photo": "assets/sb/1797747144186-eakj8b.webp",
           "roles": [
             "ceo"
           ],
@@ -61,7 +61,7 @@ window.FRB = {
           "id": "s-jllmath",
           "name": "jllmath",
           "nick": "jllmath",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144625-qgfsdj.png",
+          "photo": "assets/sb/1797747144625-qgfsdj.webp",
           "roles": [
             "chief"
           ],
@@ -76,7 +76,7 @@ window.FRB = {
           "name": "Paixas",
           "nick": "Capyvaradoo",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747143653-ndaf7j.png",
+          "photo": "assets/sb/1797747143653-ndaf7j.webp",
           "photoSig": "jexd-z22zcg9aia3t",
           "photoAuto": "Capyvaradoo"
         },
@@ -85,7 +85,7 @@ window.FRB = {
           "name": "Akeidoverse",
           "nick": "Akeidoverse",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747144081-fkrbiu.png",
+          "photo": "assets/sb/1797747144081-fkrbiu.webp",
           "photoSig": "bs8b-c1n3nionfbtq",
           "photoAuto": "Akeidoverse"
         },
@@ -106,7 +106,7 @@ window.FRB = {
       "cc": "DE",
       "id": "porsche",
       "ceo": "Mabaso",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483941535-7odr1a.png",
+      "logo": "assets/sb/1797483941535-7odr1a.webp",
       "name": "TAG Heuer Porsche FRB Team",
       "chief": "Iuri Amorim",
       "color": "#c8a06a",
@@ -116,7 +116,7 @@ window.FRB = {
           "id": "s-mabas00",
           "name": "Mabaso",
           "nick": "Mabas00",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147057-5xe9tn.png",
+          "photo": "assets/sb/1797747147057-5xe9tn.webp",
           "roles": [
             "ceo"
           ],
@@ -127,7 +127,7 @@ window.FRB = {
           "id": "s-iuriamorim",
           "name": "Iuri Amorim",
           "nick": "iuriamorim",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146775-lmrkyg.png",
+          "photo": "assets/sb/1797747146775-lmrkyg.webp",
           "roles": [
             "chief"
           ],
@@ -142,7 +142,7 @@ window.FRB = {
           "name": "Neto",
           "nick": "NT_NETOOH",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146305-w8my19.png",
+          "photo": "assets/sb/1797747146305-w8my19.webp",
           "photoSig": "c2v3-q9puw2i8f644",
           "photoAuto": "NT_NETOOH"
         },
@@ -151,7 +151,7 @@ window.FRB = {
           "name": "Fold",
           "nick": "FOLDUPJARL16279",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747145458-wswjlc.png",
+          "photo": "assets/sb/1797747145458-wswjlc.webp",
           "photoSig": "9gmx-t5k3ch1fqppak",
           "photoAuto": "FOLDUPJARL16279"
         },
@@ -160,7 +160,7 @@ window.FRB = {
           "name": "Bruno Tulio",
           "nick": "bruninhogamer44322",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747145302-oj3cq4.png",
+          "photo": "assets/sb/1797747145302-oj3cq4.webp",
           "photoSig": "f6wr-gwktly1icc960",
           "photoAuto": "bruninhogamer44322"
         },
@@ -169,7 +169,7 @@ window.FRB = {
           "name": "Luiz Migliorini",
           "nick": "Pudim3114",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747146103-n87qnw.png",
+          "photo": "assets/sb/1797747146103-n87qnw.webp",
           "photoSig": "acef-t0lt1hnigvgx",
           "photoAuto": "Pudim3114"
         }
@@ -185,7 +185,7 @@ window.FRB = {
       "cc": "CN",
       "id": "byd",
       "ceo": "Clock",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484334545-ntmzto.png",
+      "logo": "assets/sb/1797484334545-ntmzto.webp",
       "name": "BYD Allianz FRB Racing Team",
       "chief": "Divinity",
       "color": "#ffffff",
@@ -195,7 +195,7 @@ window.FRB = {
           "id": "s-aspectiorr",
           "name": "Clock",
           "nick": "Aspectiorr",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797745781282-xwqgng.png",
+          "photo": "assets/sb/1797745781282-xwqgng.webp",
           "roles": [
             "ceo"
           ],
@@ -205,7 +205,7 @@ window.FRB = {
           "id": "s-divinity20773813",
           "name": "Divinity",
           "nick": "Benizio324",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147911-zn96fd.png",
+          "photo": "assets/sb/1797747147911-zn96fd.webp",
           "roles": [
             "chief"
           ],
@@ -220,7 +220,7 @@ window.FRB = {
           "name": "Clock",
           "nick": "Aspectiorr",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147122-93ac4d.png",
+          "photo": "assets/sb/1797747147122-93ac4d.webp",
           "photoSig": "fgxb-1b774uanp076e",
           "photoAuto": "Aspectiorr"
         },
@@ -229,7 +229,7 @@ window.FRB = {
           "name": "Xaca",
           "nick": "Xacaalthereal",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147664-m3plys.png",
+          "photo": "assets/sb/1797747147664-m3plys.webp",
           "photoSig": "i01v-1j8c544yexbs8",
           "photoAuto": "Xacaalthereal"
         },
@@ -238,7 +238,7 @@ window.FRB = {
           "name": "Mystery",
           "nick": "Altda_altdoxaca",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747147833-u36x4m.png",
+          "photo": "assets/sb/1797747147833-u36x4m.webp",
           "photoSig": "i6op-11tupgh45oo3q",
           "photoAuto": "Altda_altdoxaca"
         },
@@ -260,7 +260,7 @@ window.FRB = {
       "cc": "GB",
       "id": "apx",
       "ceo": "Matheus Leao",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483501950-yt2d50.png",
+      "logo": "assets/sb/1797483501950-yt2d50.webp",
       "name": "Expensify APX GP Team",
       "chief": "Julio Victor",
       "color": "#d4af37",
@@ -270,7 +270,7 @@ window.FRB = {
           "id": "s-m4th35801",
           "name": "Matheus Leao",
           "nick": "M4TH35801",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149409-icxt2j.png",
+          "photo": "assets/sb/1797747149409-icxt2j.webp",
           "roles": [
             "ceo"
           ],
@@ -281,7 +281,7 @@ window.FRB = {
           "id": "s-juliovictor",
           "name": "Julio Victor",
           "nick": "juliovictor",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149524-onfvi2.png",
+          "photo": "assets/sb/1797747149524-onfvi2.webp",
           "roles": [
             "chief"
           ],
@@ -296,7 +296,7 @@ window.FRB = {
           "name": "Lucas Gabriel",
           "nick": "LucasGabriel3103",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148553-4qu7ji.png",
+          "photo": "assets/sb/1797747148553-4qu7ji.webp",
           "photoSig": "ej1w-139r91n1ptr5r",
           "photoAuto": "LucasGabriel3103"
         },
@@ -305,7 +305,7 @@ window.FRB = {
           "name": "Breno Santos",
           "nick": "breno40805",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148763-uxpjzx.png",
+          "photo": "assets/sb/1797747148763-uxpjzx.webp",
           "photoSig": "aoni-hjsn2q15swvpj",
           "photoAuto": "breno40805"
         },
@@ -314,7 +314,7 @@ window.FRB = {
           "name": "Crispigou",
           "nick": "crispigou",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747148804-wehqh3.png",
+          "photo": "assets/sb/1797747148804-wehqh3.webp",
           "photoSig": "b4cv-1t71mv71xpp1gt",
           "photoAuto": "crispigou"
         },
@@ -323,7 +323,7 @@ window.FRB = {
           "name": "Fabinho Power",
           "nick": "fabinhopower",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149248-g5xqpj.png",
+          "photo": "assets/sb/1797747149248-g5xqpj.webp",
           "photoSig": "bhgk-1tyf6vc11blznm",
           "photoAuto": "fabinhopower"
         }
@@ -347,7 +347,7 @@ window.FRB = {
           "id": "s-david021ma",
           "name": "Luk",
           "nick": "david2021ma",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150764-8fp4r2.png",
+          "photo": "assets/sb/1797747150764-8fp4r2.webp",
           "roles": [
             "ceo",
             "chief"
@@ -363,7 +363,7 @@ window.FRB = {
           "name": "Henry Ribeiro",
           "nick": "henry_ribeiro14",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747149975-wdrduc.png",
+          "photo": "assets/sb/1797747149975-wdrduc.webp",
           "photoSig": "cmum-13ir47wwv8hkh",
           "photoAuto": "henry_ribeiro14"
         },
@@ -372,7 +372,7 @@ window.FRB = {
           "name": "Welb",
           "nick": "welbhr",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150081-q8lme4.png",
+          "photo": "assets/sb/1797747150081-q8lme4.webp",
           "photoSig": "enzy-nhcknfdbxc8g",
           "photoAuto": "welbhr"
         },
@@ -381,7 +381,7 @@ window.FRB = {
           "name": "Ryanpvp",
           "nick": "ryanpvp_gamw",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150193-rcvfuj.png",
+          "photo": "assets/sb/1797747150193-rcvfuj.webp",
           "photoSig": "de4j-1mztcxg13xohsm",
           "photoAuto": "ryanpvp_gamw"
         },
@@ -390,7 +390,7 @@ window.FRB = {
           "name": "Joseee",
           "nick": "ayoubuiki3",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747150638-u5dw1f.png",
+          "photo": "assets/sb/1797747150638-u5dw1f.webp",
           "photoSig": "abwe-11nnl331so5j4y",
           "photoAuto": "ayoubuiki3"
         }
@@ -407,7 +407,7 @@ window.FRB = {
       "cc": "IT",
       "id": "ferrari",
       "ceo": "Bruno Silva",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483876031-f8epcq.png",
+      "logo": "assets/sb/1797483876031-f8epcq.webp",
       "name": "Scuderia Ferrari HP",
       "chief": "Bruno Silva",
       "color": "#e8002d",
@@ -417,7 +417,7 @@ window.FRB = {
           "id": "s-brunogamer112458",
           "name": "Bruno Silva",
           "nick": "BrunoGamer112458",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797750487169-t75i0p.png",
+          "photo": "assets/sb/1797750487169-t75i0p.webp",
           "roles": [
             "ceo",
             "chief"
@@ -432,7 +432,7 @@ window.FRB = {
           "name": "Adeilson Filho",
           "nick": "Sinho2099900",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151096-w8slrw.png",
+          "photo": "assets/sb/1797747151096-w8slrw.webp",
           "photoSig": "ai5t-1pp73eah52xmx",
           "photoAuto": "Sinho2099900"
         },
@@ -441,7 +441,7 @@ window.FRB = {
           "name": "Bruno Silva",
           "nick": "BrunoGamer112458",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151407-sfg7hl.png",
+          "photo": "assets/sb/1797747151407-sfg7hl.webp",
           "photoSig": "a5we-13betufa60inc",
           "photoAuto": "BrunoGamer112458"
         },
@@ -450,7 +450,7 @@ window.FRB = {
           "name": "Muritop",
           "nick": "Muritop04",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747151832-xt848f.png",
+          "photo": "assets/sb/1797747151832-xt848f.webp",
           "photoSig": "fbrh-16lu2at1b3w8jg",
           "photoAuto": "Muritop04"
         }
@@ -465,7 +465,7 @@ window.FRB = {
       "cc": "GB",
       "id": "mercedes",
       "ceo": "Gabriex",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483862164-ty3jql.png",
+      "logo": "assets/sb/1797483862164-ty3jql.webp",
       "name": "Mercedes AMG Brightline Racing Team",
       "chief": "Gabriex",
       "color": "#507771",
@@ -475,7 +475,7 @@ window.FRB = {
           "id": "s-gabriex_f1",
           "name": "Gabriex",
           "nick": "gabriex_f1",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747130195-u5fiv5.png",
+          "photo": "assets/sb/1797747130195-u5fiv5.webp",
           "roles": [
             "ceo",
             "chief"
@@ -490,7 +490,7 @@ window.FRB = {
           "name": "Gabriex",
           "nick": "gabriex_f1",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747152247-3aq3sz.png",
+          "photo": "assets/sb/1797747152247-3aq3sz.webp",
           "photoSig": "hoo5-wohxl21m39krp",
           "photoAuto": "gabriex_f1"
         },
@@ -499,7 +499,7 @@ window.FRB = {
           "name": "Juan",
           "nick": "JCNRLL",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153213-jtl0tm.png",
+          "photo": "assets/sb/1797747153213-jtl0tm.webp",
           "photoSig": "g1mp-11jfd931vwv1zo",
           "photoAuto": "JCNRLL"
         }
@@ -512,7 +512,7 @@ window.FRB = {
       "cc": "DE",
       "id": "velkyn",
       "ceo": "Vinini",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483795690-j3tvso.png",
+      "logo": "assets/sb/1797483795690-j3tvso.webp",
       "name": "Velkyn Racing",
       "chief": "Vinini",
       "color": "#1737d3",
@@ -522,7 +522,7 @@ window.FRB = {
           "id": "s-vini77_spfc",
           "name": "Vinini",
           "nick": "vini77_spfc",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747131465-wnz2w3.png",
+          "photo": "assets/sb/1797747131465-wnz2w3.webp",
           "roles": [
             "ceo",
             "chief"
@@ -537,7 +537,7 @@ window.FRB = {
           "name": "Vinini",
           "nick": "vini77_spfc",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747152653-b3zz30.png",
+          "photo": "assets/sb/1797747152653-b3zz30.webp",
           "photoSig": "c1wf-jc98og1inm9so",
           "photoAuto": "vini77_spfc"
         },
@@ -546,7 +546,7 @@ window.FRB = {
           "name": "Gomes",
           "nick": "barretoy2k",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153463-fu4v1q.png",
+          "photo": "assets/sb/1797747153463-fu4v1q.webp",
           "photoSig": "byt7-1ba55az1ynbhmh",
           "photoAuto": "barretoy2k"
         }
@@ -560,7 +560,7 @@ window.FRB = {
       "cc": "BR",
       "id": "sierra",
       "ceo": "Pavezao",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483519549-be9aqs.png",
+      "logo": "assets/sb/1797483519549-be9aqs.webp",
       "name": "LEMNISCATA Sierra Skorost Racing",
       "chief": "Pavezao",
       "color": "#9300f5",
@@ -570,7 +570,7 @@ window.FRB = {
           "id": "s-creeperbrasil1900",
           "name": "Pavezao",
           "nick": "creeperbrasil1900",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747155271-f7i6n5.png",
+          "photo": "assets/sb/1797747155271-f7i6n5.webp",
           "roles": [
             "ceo",
             "chief"
@@ -586,7 +586,7 @@ window.FRB = {
           "name": "Light",
           "nick": "Art123prozin",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747153803-m30c6f.png",
+          "photo": "assets/sb/1797747153803-m30c6f.webp",
           "photoSig": "fl5e-cpa3zqu3pgh9",
           "photoAuto": "Art123prozin"
         },
@@ -595,7 +595,7 @@ window.FRB = {
           "name": "Refloyx",
           "nick": "Refloyx",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747154197-4uh855.png",
+          "photo": "assets/sb/1797747154197-4uh855.webp",
           "photoSig": "c4he-k26evnrdsun8",
           "photoAuto": "Refloyx"
         },
@@ -604,7 +604,7 @@ window.FRB = {
           "name": "Nicolas Leonardo",
           "nick": "nikolasleonardo99",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747155344-9z6mui.png",
+          "photo": "assets/sb/1797747155344-9z6mui.webp",
           "photoSig": "ac1z-2s357tei3ukb",
           "photoAuto": "nikolasleonardo99"
         },
@@ -613,7 +613,7 @@ window.FRB = {
           "name": "User Ciber",
           "nick": "User_Ciber13",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747154730-2itd14.png",
+          "photo": "assets/sb/1797747154730-2itd14.webp",
           "photoSig": "klhg-k8dusjxk0edx",
           "photoAuto": "UserCiber_13"
         }
@@ -627,7 +627,7 @@ window.FRB = {
       "cc": "GB",
       "id": "williams",
       "ceo": "Dudu Leone",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483531930-u6inwf.png",
+      "logo": "assets/sb/1797483531930-u6inwf.webp",
       "name": "Leone Williams FRB Team",
       "chief": "AZPEAD",
       "color": "#0043e0",
@@ -637,7 +637,7 @@ window.FRB = {
           "id": "s-duduleone_25",
           "name": "Dudu Leone",
           "nick": "DuduLeone_25",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156803-wnnzpv.png",
+          "photo": "assets/sb/1797747156803-wnnzpv.webp",
           "roles": [
             "ceo"
           ],
@@ -648,7 +648,7 @@ window.FRB = {
           "id": "s-azpead",
           "name": "AZPEAD",
           "nick": "AZPEAD",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747158684-wrvue5.png",
+          "photo": "assets/sb/1797747158684-wrvue5.webp",
           "roles": [
             "chief"
           ],
@@ -663,7 +663,7 @@ window.FRB = {
           "name": "Sir Luke",
           "nick": "IlucasG4mer2",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156109-l6hcgz.png",
+          "photo": "assets/sb/1797747156109-l6hcgz.webp",
           "photoSig": "gep3-1x7dkdy1ywijre",
           "photoAuto": "IlucasG4mer2"
         },
@@ -672,7 +672,7 @@ window.FRB = {
           "name": "Marcos Vinicius",
           "nick": "vinicui0102",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747156966-q56sum.png",
+          "photo": "assets/sb/1797747156966-q56sum.webp",
           "photoSig": "gs37-1p874zjak702t",
           "photoAuto": "vinicui0102"
         }
@@ -685,7 +685,7 @@ window.FRB = {
       "cc": "DE",
       "id": "audi",
       "ceo": "Alfreo",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797484467646-9yc9qq.png",
+      "logo": "assets/sb/1797484467646-9yc9qq.webp",
       "name": "Audi Vizor Racing Team",
       "chief": "Alfreo",
       "color": "#ff0000",
@@ -695,7 +695,7 @@ window.FRB = {
           "id": "s-alfreomacarrao1234",
           "name": "Alfreo",
           "nick": "alfreomacarrao1234",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747159261-xrtv59.png",
+          "photo": "assets/sb/1797747159261-xrtv59.webp",
           "roles": [
             "ceo",
             "chief"
@@ -711,7 +711,7 @@ window.FRB = {
           "name": "Leopoldo",
           "nick": "umgamerprox",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747158253-67jz7k.png",
+          "photo": "assets/sb/1797747158253-67jz7k.webp",
           "photoSig": "fd9o-71wz5fzs8ca7",
           "photoAuto": "umgamerprox"
         },
@@ -720,7 +720,7 @@ window.FRB = {
           "name": "Guilherme",
           "nick": "iIIegalterm",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747161364-xxlkc2.png",
+          "photo": "assets/sb/1797747161364-xxlkc2.webp",
           "photoSig": "cgg5-1p6172ududigh",
           "photoAuto": "iIIegalterm"
         },
@@ -749,7 +749,7 @@ window.FRB = {
       "cc": "BR",
       "id": "michael",
       "ceo": "Michael",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797483543636-u3alv8.png",
+      "logo": "assets/sb/1797483543636-u3alv8.webp",
       "name": "Michael Alpinestars Motorsports",
       "chief": "Michael",
       "color": "#38319b",
@@ -759,7 +759,7 @@ window.FRB = {
           "id": "s-vectinxx",
           "name": "Michael",
           "nick": "VECTINxx",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747161512-2jyzxf.png",
+          "photo": "assets/sb/1797747161512-2jyzxf.webp",
           "roles": [
             "ceo",
             "chief"
@@ -775,7 +775,7 @@ window.FRB = {
           "name": "Dollotar",
           "nick": "Vectratur",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747160046-0zzc2f.png",
+          "photo": "assets/sb/1797747160046-0zzc2f.webp",
           "photoSig": "dwnh-17k438314l97w4",
           "photoAuto": "Vectratur"
         },
@@ -784,7 +784,7 @@ window.FRB = {
           "name": "Teixeira",
           "nick": "dteixeiraa7",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747160511-alt3e2.png",
+          "photo": "assets/sb/1797747160511-alt3e2.webp",
           "photoSig": "e2i7-pzj2zt4ervkd",
           "photoAuto": "dteixeiraa7"
         },
@@ -793,7 +793,7 @@ window.FRB = {
           "name": "R1F2R3",
           "nick": "R1F2R3",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747164094-sj677s.png",
+          "photo": "assets/sb/1797747164094-sj677s.webp",
           "photoSig": "g30r-bgb3rd1ae1i0n",
           "photoAuto": "R1F2R3"
         }
@@ -804,7 +804,7 @@ window.FRB = {
       "cc": "CH",
       "id": "stake",
       "ceo": "Slow",
-      "logo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797667281079-85u1k0.png",
+      "logo": "assets/sb/1797667281079-85u1k0.webp",
       "name": "Stake FRB Team",
       "chief": "Slow",
       "color": "#53f42b",
@@ -814,7 +814,7 @@ window.FRB = {
           "id": "s-minecraft123zbk1",
           "name": "Slow",
           "nick": "minecraft123zbk1",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747184182-oo3ki7.png",
+          "photo": "assets/sb/1797747184182-oo3ki7.webp",
           "roles": [
             "ceo",
             "chief"
@@ -830,7 +830,7 @@ window.FRB = {
           "name": "Galao",
           "nick": "belseerion",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747178789-fb7m3t.png",
+          "photo": "assets/sb/1797747178789-fb7m3t.webp",
           "photoSig": "a8hu-1udvmrhkz6sv0",
           "photoAuto": "belseerion"
         },
@@ -839,7 +839,7 @@ window.FRB = {
           "name": "Nicklas Nielsen",
           "nick": "nietata2",
           "role": "T",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747180172-f0zwfo.png",
+          "photo": "assets/sb/1797747180172-f0zwfo.webp",
           "photoSig": "hpko-1aujn3g1sxtvdm",
           "photoAuto": "nietata2"
         },
@@ -848,7 +848,7 @@ window.FRB = {
           "name": "Tiago Macedo",
           "nick": "tiago_macedo",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747183778-plnipz.png",
+          "photo": "assets/sb/1797747183778-plnipz.webp",
           "photoSig": "clcv-frsc2n1neu3d5",
           "photoAuto": "tiago_macedo"
         },
@@ -857,7 +857,7 @@ window.FRB = {
           "name": "Joseph",
           "nick": "Henryrei467",
           "role": "R",
-          "photo": "https://cgkrzigccgsgkonpelaf.supabase.co/storage/v1/object/public/midia/img/1797747183530-wx7ue8.png",
+          "photo": "assets/sb/1797747183530-wx7ue8.webp",
           "photoSig": "85zz-11glnkl1eov9w7",
           "photoAuto": "Henryrei467"
         }

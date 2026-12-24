@@ -924,7 +924,7 @@ html.lbx-on{overflow:hidden}
 .md-er{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#120e1c}
 .md-er img{width:110px;height:68px;object-fit:cover;border-radius:8px}
 @media(max-width:700px){.sp-it,.md-er{grid-template-columns:1fr}.sp-f{grid-template-columns:1fr}.sp-lg{width:100%}}
-nav a{padding:0 8px;font-size:13.5px}nav a::after{left:8px;right:8px}
+nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;right:5px}nav a.fz{gap:5px}
 @media(max-width:1320px){nav a{padding:0 6.5px;font-size:13px}nav a::after{left:6px;right:6px}.bar{gap:12px!important}}
 .logoBox.sp-lg span.wm{font-size:30px;zoom:.5;padding:0;white-space:nowrap}.logoBox.sp-lg span.wm-lv{font-size:18px}
 
@@ -1387,6 +1387,8 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .fc-nm{position:absolute;left:8%;right:8%;top:51.5%;text-align:center;font:800 1.42em/1 var(--f);letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.32em;z-index:2}
 .fc-nm::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:1px;background:currentColor;opacity:.3}
 .fc-at{position:absolute;left:12%;right:12%;top:61%;display:grid;grid-template-columns:1fr 1px 1fr;column-gap:7%;z-index:2}
+.fc-at .sn{grid-column:1/-1!important;justify-content:center}
+.fc-lg{display:grid;place-items:center;width:78%;height:88%;align-self:center}.fc-lg img{object-position:50%}
 .fc-at>i{background:currentColor;opacity:.25;grid-row:1/4;grid-column:2}
 .fc-at div{display:flex;align-items:baseline;gap:.32em;font-size:1.04em;line-height:1.36}
 .fc-at div:nth-of-type(3n+1){grid-row:1}.fc-at div:nth-of-type(3n+2){grid-row:2}.fc-at div:nth-of-type(3n){grid-row:3}
@@ -1699,6 +1701,7 @@ html.pk-open{overflow:hidden}
 .aw-grid figcaption{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
 .aw-grid figcaption b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="fantasy.css">
 </head>
 <body>
 <div class="util"><div class="wrap">
@@ -1724,6 +1727,7 @@ html.pk-open{overflow:hidden}
       <a href="#regulamento">Regulamento</a>
       <a href="#links">Links</a>
       <a href="#fantasy" class="fz"><i></i>FRB Fantasy</a>
+      <a href="#apostas" class="fz"><i></i>Apostas</a>
     </nav>
   </div>
 </header>
@@ -1941,9 +1945,10 @@ html.pk-open{overflow:hidden}
 <div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Carta do FRB Fantasy"><div class="pk-rays" aria-hidden="true"></div><div class="pk-flash" id="pkFlash" aria-hidden="true"></div><div class="pk-wo" id="pkWo" aria-hidden="true"></div><div class="pk-pack" id="pkPack" hidden aria-hidden="true"><img src="assets/logo-frb27.png" alt=""><b></b></div><button type="button" class="pk-x" id="pkX" aria-label="Fechar">✕</button><button type="button" class="pk-nav p" id="pkP" aria-label="Carta anterior">‹</button><button type="button" class="pk-nav n" id="pkN" aria-label="Próxima carta">›</button><div class="pk-stage" id="pkStage"></div><button type="button" class="pk-skip" id="pkSkip">Pular animação</button></div>
 <div class="lbx" id="lbx" hidden role="dialog" aria-modal="true" aria-label="Foto"><button type="button" class="lbx-x" id="lbxX" aria-label="Fechar">✕</button><button type="button" class="lbx-p" id="lbxP" aria-label="Foto anterior">‹</button><figure><img id="lbxImg" alt=""><figcaption id="lbxCap"></figcaption></figure><button type="button" class="lbx-n" id="lbxN" aria-label="Próxima foto">›</button></div>
 
-<!-- FANTASY -->
+<!-- FANTASY: o jogo (meu time, mercado, ranking) fica em fantasy.js; os ratings continuam aqui embaixo -->
 <section class="view fan" id="v-fantasy">
-  <div class="fan-top"><div class="wrap"><span>FRB FANTASY RATINGS</span><span>2027</span></div></div>
+  <div id="fzJogo"></div>
+  <div id="fzRatings" hidden>
   <div class="fan-head"><div class="wrap rise">
     <div class="fan-badge"><img src="assets/logo-frb27.png" alt=""></div>
     <div><h1><span>FRB Fantasy</span>Top Ratings</h1><p>Um segundo campeonato, decidido pelos ratings. A nota de cada piloto e de cada equipe é atualizada sozinha depois de cada corrida, com o desempenho na pista.</p></div>
@@ -1960,7 +1965,11 @@ html.pk-open{overflow:hidden}
     <div class="tbl scroll" id="fanTable"></div>
     <div class="legend"><span><b>OVR</b>Rating geral (média)</span><span><b>RIT</b>Ritmo</span><span><b>CLA</b>Classificação</span><span><b>ULT</b>Ultrapassagem</span><span><b>DEF</b>Defesa</span><span><b>CON</b>Consistência</span><span><b>GER</b>Gestão de pneus</span></div>
   </div></div>
+  </div>
 </section>
+
+<!-- APOSTAS (fantasy.js) -->
+<section class="view fan" id="v-apostas"><div id="fzApostas"></div></section>
 
 <!-- REGULAMENTO -->
 <section class="view" id="v-regulamento">
@@ -2004,7 +2013,7 @@ html.pk-open{overflow:hidden}
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
       <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
-      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
+      <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#apostas">Apostas</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
     <div class="fbot"><span class="fpn">FORMULA PRO NEWS</span><span style="display:flex;align-items:center;gap:10px">Patrocínio master <img src="assets/globant.png" alt="Globant" style="height:18px"></span></div>
@@ -2013,6 +2022,7 @@ html.pk-open{overflow:hidden}
 
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="fantasy-regras.js"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -2031,6 +2041,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- contagem regressiva (horários em Brasília, UTC-3) ----------
 const okTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t||''));
 const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] = okTime(e.time) ? e.time.split(':').map(Number) : [0,0]; return Date.UTC(p.y, p.m-1, p.d, h + 3, m); };
+// começo de cada sessão, digitado no painel de resultados ('2027-01-10T20:30', de Brasília): fecha o mercado do FRB Fantasy
+const sessIni = (e, s, ini = (R[e.key] || {}).ini) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((ini || {})[s] || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : 0; };
 const evEnd = e => { const p = parse(e.date); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
 const p2 = n => String(n).padStart(2,'0');
 const cdAttrs = e => `data-cd="${evStart(e)}" data-end="${evEnd(e)}" data-t="${okTime(e.time) ? 1 : 0}"`;
@@ -2117,9 +2129,12 @@ const BASE = window.FRB || {};
 let ST = clone(BASE);
 let DBD = {}, LOCAL = {};
 const CFG = window.FRB_CONFIG || {};
-const IN_CLAUDE = !!(window.claude && window.claude.use);
+// CFG.previa: prévia do FRB Fantasy, com a cópia dos dados e sem o banco do artefato
+const IN_CLAUDE = !CFG.previa && !!(window.claude && window.claude.use);
 const SUPA = !IN_CLAUDE && !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
-if (!SUPA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; } }
+// Cópia: fora do Claude o site só mostra o copia.json, gerado pela tarefa automática a partir do banco do site do Claude (tools/copia.py)
+const COPIA = !IN_CLAUDE && !SUPA && /^https?:$/.test(location.protocol);
+if (!SUPA && !COPIA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; } }
 const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' + String(e.round).replace(/\D/g,'') : null;
 // Track Info da etapa; sem um próprio, usa o de outra etapa no mesmo circuito (ex.: dias 2 e 3 em Silverstone)
 const tiOf = e => { const T = ST.track || {}; if (!e) return null; if (T[e.key]) return T[e.key]; const o = (typeof events !== 'undefined' ? events : []).find(x => x !== e && x.circuit === e.circuit && T[x.key]); return o ? T[o.key] : null; };
@@ -3256,6 +3271,13 @@ function specials(){
 const spOf = (id, upTo = 99) => SPECS.filter(c => c.id === id && c.e.round <= upTo);
 const spBadges = (id, upTo) => { const l = spOf(id, upTo); return l.length ? `<span class="spb" title="${l.length} carta${l.length > 1 ? 's' : ''} especial${l.length > 1 ? 'is' : ''}">${l.slice(-6).map(c => `<i style="--a:${SPT[c.type].a};--b:${SPT[c.type].b}"></i>`).join('')}</span>` : ''; };
 function fcard(d, r, o = {}){
+  if (o.g) { const g = o.g, tr = tierOf(g.ov); // carta de equipe, motor ou piloto ainda sem notas: logo ou foto, sem precisar dos 6 atributos
+    return `<div class="fc t-${tr} ${o.size || ''}${g.logo ? ' fc-g' : ''}" style="--tc:${esc(g.cor || '#888')}" role="img" aria-label="Carta de ${esc(d.name)}, overall ${g.ov}">
+    <div class="fc-sh"><div class="fc-tc"></div><span class="fc-wm">27</span></div>
+    <svg class="fc-rim" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="${FCM_D}" transform="translate(3.4 4.6) scale(.932)"/></svg>
+    <div class="fc-l"><b class="fc-ovr" data-v="${g.ov}">${g.ov}</b><span class="fc-pos">OVR</span><img class="lg27" src="assets/logo-frb27.png" alt=""></div>
+    <div class="fc-ph">${g.logo ? `<span class="fc-lg"><img src="${esc(safeSrc(g.logo))}" alt=""></span>` : safeSrc(d.photo) ? `<img src="${esc(safeSrc(d.photo))}" alt="">` : `<span class="ini">${esc(initials(d.name))}</span>`}</div>
+    <div class="fc-nm">${esc(d.name)}</div><div class="fc-at">${g.at.map(([v, l]) => `<div><b data-v="${v}">${v}</b><span>${esc(l)}</span></div>`).join('')}${g.at.length ? '<i></i>' : '<div class="sn"><span>Nota provisória</span></div>'}</div><div class="fc-ft">${esc(g.ft)}</div></div>`; }
   const A = o.ch ? CH_ATTRS : ATTRS, OV = o.ch ? chOvr : ovrOf;
   const t = team(d.team), sp = o.sp, ov = OV(r) ?? 0, tier = tierOf(ov), T = sp ? SPT[sp.type] : null;
   const pov = !sp && o.pr ? OV(o.pr) : null, up = pov != null && ov > pov ? ov - pov : 0;
@@ -3341,22 +3363,22 @@ function countUp(root){
 }
 function pkRender(anim){
   pkClear();
-  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = (it.ch ? chOvr : ovrOf)(it.r), tier = tierOf(ov);
+  const it = PK.list[PK.i], box = $('pk'), d = it.d, t = team(d.team), sp = it.sp, T = sp && SPT[sp.type], ov = it.g ? it.g.ov : (it.ch ? chOvr : ovrOf)(it.r), tier = tierOf(ov);
   box.style.setProperty('--glow', T ? `color-mix(in srgb, ${T.b} 45%, transparent)` : TIER_PACK[tier][2]);
   box.classList.remove('rev');
   const info = T ? `<h3>${esc(T.name)} · ${esc(d.name)}</h3><p>${flag(sp.e.cc)} R${esc(sp.e.round)} · ${esc(sp.e.name)}${sp.note ? ' · ' + esc(sp.note) : ''}</p><p>${sp.demo ? 'Exemplo de carta. ' : ''}Overall ${ovrOf(sp.base)} → <b>${ov}</b>. A carta original do piloto continua igual.</p>`
     : `<h3>${esc(d.name)}</h3><p>${it.ch ? 'Chefe de equipe · ' : ''}${esc(t.name)} · Carta ${TIER_NAME[tier]} · ${esc(fanLbl(it.k))}</p>`;
   const others = !sp && !it.ch ? spOf(d.id).length : 0;
-  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { pr: it.pr, sp, size: 'lg', ch: it.ch })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
-    <div class="pk-info">${info}</div>
-    <div class="pk-acts">${it.ch ? `<a class="btn sm" href="#equipe-${esc(d.team)}">Página da equipe</a>${d.driver ? `<a class="btn sm" href="#piloto-${esc(d.driver.id)}">Perfil de piloto</a>` : ''}` : `<a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>`}${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button></div>`;
+  $('pkStage').innerHTML = `<div class="pk-flip${anim && !reduced ? ' back hide' : ''}" id="pkFlip">${fcard(d, it.r, { g: it.g, pr: it.pr, sp, size: 'lg', ch: it.ch })}<div class="pk-cb" aria-hidden="true"><img src="assets/logo-frb27.png" alt=""></div></div>
+    <div class="pk-info">${it.info || info}</div>
+    <div class="pk-acts">${it.acts ? it.acts : it.ch ? `<a class="btn sm" href="#equipe-${esc(d.team)}">Página da equipe</a>${d.driver ? `<a class="btn sm" href="#piloto-${esc(d.driver.id)}">Perfil de piloto</a>` : ''}` : `<a class="btn sm" href="#piloto-${esc(d.id)}">Perfil do piloto</a><a class="btn sm" href="#comparar-${encodeURIComponent(d.id)}">Comparar</a>`}${it.acts ? '' : `${others ? `<button class="btn sm" type="button" id="pkSp">Especiais (${others})</button>` : ''}<button class="btn sm" type="button" id="pkAgain">Abrir de novo</button>`}</div>`;
   $('pkP').hidden = $('pkN').hidden = PK.list.length < 2;
   const wo = $('pkWo'); wo.innerHTML = '';
   const doRev = () => { box.classList.add('rev'); const f = $('pkFlip'); if (f) { f.classList.remove('back', 'hide'); pkAt(anim && !reduced ? 1050 : 0, () => f.classList.add('done')); } const c = box.querySelector('.fc'); if (c) { c.classList.add('shine'); countUp(c); } };
   if (!anim || reduced) { const pp = $('pkPack'); pp.hidden = true; doRev(); return; }
   const pack = $('pkPack'), [pa, pb] = T ? [T.b, T.a] : TIER_PACK[tier];
-  pack.style.setProperty('--pa', pa); pack.style.setProperty('--pb', pb);
-  pack.querySelector('b').textContent = T ? T.name : 'Carta ' + TIER_NAME[tier];
+  pack.style.setProperty('--pa', it.cores ? it.cores[0] : pa); pack.style.setProperty('--pb', it.cores ? it.cores[1] : pb);
+  pack.querySelector('b').textContent = T ? T.name : it.pct || 'Carta ' + TIER_NAME[tier];
   pack.hidden = false; pack.className = 'pk-pack'; void pack.offsetWidth; pack.classList.add('in');
   let tt = 1700;
   pkAt(tt, () => { pack.classList.add('out'); const fl = $('pkFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); });
@@ -3946,7 +3968,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); }
+function renderAll(){ derive(); buildChief(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -4019,10 +4041,10 @@ async function save(key, value, opt = {}){
   return res;
 }
 /* Congela no banco os resultados antigos que ainda não têm o snap (piloto e equipe da sessão).
-   Só no site da Vercel e só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
+   Só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
 let FROZE_AT = null;
 async function autoFreeze(force){
-  if (BACK !== 'supa' || ADMIN !== true || !DBD || DBD.results === undefined) return;
+  if (!BACK || ADMIN !== true || !DBD || DBD.results === undefined) return;
   if (!force && FROZE_AT === DBD.results) return;
   FROZE_AT = DBD.results;
   const all = clone(DBD.results || {}); if (!freezeRows(all)) return;
@@ -4104,20 +4126,29 @@ const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(Stri
 const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"],.fx[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
 { let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); fxWatch(); }); }).observe(document.body, {childList: true, subtree: true}); }
 const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+let COPIA_AT = 0;  // versão (ms) do copia.json carregado
+async function copiaLoad(){ const r = await fetch('copia.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('copia.json ' + r.status); const j = await r.json(); if (!j || !j.league || !j.league.teams) throw new Error('copia.json inválido'); return j; }
+async function copiaPull(){ const j = await copiaLoad(); if (j.at === COPIA_AT) return; COPIA_AT = j.at; DBD = j.league; applyState(); renderAll(); }
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); if (ADMIN === true) autoFreeze().catch(() => {}); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
   try {
     if (IN_CLAUDE) {
       const d = await window.claude.use('db');
-      if (!d) return;
+      // visitante sem login no Claude não lê o banco: vê a última cópia publicada
+      if (!d) { await copiaPull(); return; }
       db = d; BACK = 'claude';
-      setStat(true, 'Você está editando no site do Claude: o que salvar aparece aqui na hora. Para levar as mudanças ao site da Vercel, use a aba Enviar para a Vercel.');
+      setStat(true, 'Você está editando o site principal: o que salvar aparece aqui na hora. A Vercel recebe na próxima cópia automática.');
       db.collection('league').onSnapshot(snap => {
         const n = {}, ce = {}, cb = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) { n[s.id] = v.data; if (v.src === 'claude') { ce[s.id] = v.at || 0; cb[s.id] = v.base; } } });
-        DBD = n; CL_EDIT = ce; CL_BASE = cb; applyState(); renderAll();
-      }, () => {});
+        DBD = n; CL_EDIT = ce; CL_BASE = cb; applyState(); renderAll(); if (ADMIN === true) autoFreeze().catch(() => {});
+      }, () => { copiaPull().catch(() => {}); });
       try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
+      return;
+    }
+    if (COPIA) {
+      await copiaPull();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') copiaPull().catch(() => {}); });
       return;
     }
     if (!SUPA) return;
@@ -4176,7 +4207,7 @@ function pvSnap(){
   o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
   o.sess = {}; events.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, v]) => { if (v && v.length) o.sess[e.key + '|' + k] = { l: evLabel(e) + ' · ' + (SESS[k] || k), j: JSON.stringify(v) + (k === 'race' ? '|' + ((R[e.key] || {}).fl || '') : '') }; }));
   o.done = Object.fromEntries(events.map(e => [e.key, [evLabel(e), !!e._done]]));
-  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.map(e => [e.key, [evLabel(e), e.date || '', e.time || '']]));
+  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
   return o;
 }
 function pvSim(key, val){
@@ -4413,10 +4444,11 @@ function admRes(){
   const stored = (((R[RE.ev]||{}).sessions||{})[RE.ss]) || [];
   const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
   RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
+  const ini0 = ((R[RE.ev]||{}).ini || {})[RE.ss] || ''; RE.ini = rd && rd.ini !== undefined ? rd.ini : ini0;
   const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
   const g = rd ? rd.g : undefined;  // rascunhos do jogo que deram origem a este
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g }; draftSave(); };
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `${BACK === 'supa' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -4426,6 +4458,8 @@ function admRes(){
       <div><div class="order ${isRace ? 'm-race' : isPrac ? 'm-prac' : 'm-q'}" id="reOrder"></div>
         ${RE.ss==='race'?`<label class="fld" style="margin-top:12px">Volta mais rápida (automático pela melhor volta, ou escolha)<select id="reFl"></select></label>`:''}</div>
     </div>
+    <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
+    <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
     ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos e os abandonos, e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
@@ -4443,6 +4477,7 @@ function admRes(){
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
     if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); touch(); drawPool(); drawOrder(); });
+  $('reIni').addEventListener('input', ev => { RE.ini = ev.target.value; touch(); });
   if ($('reFl')) $('reFl').addEventListener('change', ev => { RE.fl = ev.target.value; touch(); });
   $('reEv').addEventListener('change', ev => { RE.ev = ev.target.value; RE.ss = sessFor(events.find(x => x.key===RE.ev))[0]; admRes(); });
   $('reSess').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; RE.ss = b.dataset.s; admRes(); });
@@ -4452,6 +4487,12 @@ function admRes(){
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
     const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); const sn = r.snap || snapNow(r.d); if (sn) o.snap = sn; return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
+    ev.ini = { ...(ev.ini || {}) }; if (RE.ini) ev.ini[RE.ss] = RE.ini; else delete ev.ini[RE.ss];
+    if (rows.length) {
+      const c = RE.ini ? sessIni({ key: RE.ev }, RE.ss, ev.ini) : RE.ss === sessFor(e)[0] ? evStart(e) : 0;
+      if (!c || c > Date.now()) { msg($('reMsg'), false, c ? 'O começo da sessão está no futuro. Confira a data e a hora.' : 'Preencha o começo da sessão. Sem ele, o mercado do FRB Fantasy não reabre.'); $('reIni').focus(); return; }
+    }
+    if (!Object.keys(ev.ini).length) delete ev.ini;
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
@@ -4489,7 +4530,7 @@ function admTeams(){
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
-  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' A foto automática do Roblox funciona no site da Vercel; aqui, toque na foto para enviar uma imagem.'}</p>
+  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' Toque na foto para enviar uma imagem. O site do Claude não consegue buscar a foto do Roblox sozinho.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
@@ -4500,9 +4541,9 @@ function admTeams(){
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="btn sm" data-x="adds">+ CEO / Chefe</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
     <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>
-    <div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.${ROBLOX_OK ? '' : ' Funciona no painel da Vercel (o site do Claude não consegue falar com o Roblox); a cópia diária traz as fotos novas para cá.'}</p>
-      ${ROBLOX_OK ? '<label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label>' : ''}</div>
-      <div class="acts" style="margin:0">${ROBLOX_OK ? '<button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button>' : `<a class="btn w sm" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">⟳ Atualizar skins na Vercel →</a>`}<span class="msg" id="skMsg"></span></div></div>`;
+    ${ROBLOX_OK ? `<div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.</p>
+      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label></div>
+      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button><span class="msg" id="skMsg"></span></div></div>` : ''}`;
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
@@ -4833,7 +4874,7 @@ function admExp(){
   $('xCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('xTx').value); msg($('xMsg'), true, 'Copiado.'); } catch (e) { $('xTx').select(); msg($('xMsg'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
 }
 
-/* --- Claude ⇄ Vercel: o site do Claude edita e manda as mudanças para a Vercel (copiar e colar) --- */
+/* --- Claude → Vercel: o site do Claude é o principal e uma tarefa automática copia para a Vercel --- */
 const SYNC_KEYS = ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media','dates'];
 const SYNC_NAME = { results:'Resultados', fantasy:'Fantasy', track:'Track Info', news:'Notícias', newsAuto:'Notícias automáticas', teams:'Equipes e pilotos', links:'Links', sponsors:'Patrocínios', media:'Mídia', dates:'Datas' };
 async function mapStr(v, f, memo = new Map()){
@@ -4843,34 +4884,17 @@ async function mapStr(v, f, memo = new Map()){
   if (!memo.has(v)) memo.set(v, await f(v));
   return memo.get(v);
 }
-const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
 function admSync(){
   const box = newBox();
   if (IN_CLAUDE) {
-    const keys = SYNC_KEYS.filter(k => CL_EDIT[k] && DBD[k] !== undefined);
-    const when = t => t ? new Date(t).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-    box.innerHTML = `<h3>Enviar para a Vercel</h3><p class="d">O que você salva aqui aparece na hora no site do Claude. Para o site oficial (Vercel) ficar igual, gere o código abaixo, abra o <a class="lnk" style="padding:0;border:0" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">painel da Vercel</a>, vá na aba <b>Importar do Claude</b>, cole e clique em Aplicar. As imagens enviadas aqui vão junto.</p>
-      ${keys.length ? `<p class="d"><b>Mudanças feitas no Claude ainda não copiadas da Vercel:</b></p><ul class="d">${keys.map(k => `<li>${esc(SYNC_NAME[k] || k)} <small class="mute">· salvo em ${esc(when(CL_EDIT[k]))}</small></li>`).join('')}</ul>
-      <p class="d">A cópia diária da Vercel não apaga estas mudanças enquanto elas forem mais novas que as da Vercel.</p>
-      <div class="acts"><button class="btn w sm" id="syGen" type="button">Gerar código para a Vercel</button><span class="msg" id="syMsg"></span></div>
-      <textarea id="syTx" readonly hidden aria-label="Código para colar no painel da Vercel"></textarea>
-      <div class="acts" id="syActs" hidden><button class="btn w sm" id="syCopy" type="button">Copiar código</button><a class="btn sm" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">Abrir o painel na Vercel →</a><span class="msg" id="syMsg2"></span></div>`
-      : '<div class="empty">Nenhuma mudança feita aqui no Claude. Tudo o que está no site veio da Vercel.</div>'}`;
-    if (!keys.length) return;
-    $('syGen').addEventListener('click', async () => {
-      const m = $('syMsg'); msg(m, true, 'Preparando (incluindo imagens)…'); $('syGen').disabled = true;
-      let miss = 0;
-      const conv = async s => { if (!s.startsWith('/_blob/')) return s; try { const r = await fetch(s); if (!r.ok) throw 0; return await blobToData(await r.blob()); } catch (e) { miss++; return s; } };
-      try {
-        const out = { frb: 'claude-import', v: 1, at: Date.now(), keys: {}, base: {}, ats: {} };
-        const memo = new Map();
-        for (const k of keys) { out.keys[k] = await mapStr(DBD[k], conv, memo); if (CL_BASE[k] !== undefined) out.base[k] = CL_BASE[k]; out.ats[k] = CL_EDIT[k]; }
-        $('syTx').value = JSON.stringify(out); $('syTx').hidden = false; $('syActs').hidden = false;
-        msg(m, !miss, miss ? `Pronto, mas ${miss} imagem(ns) não puderam ir junto: envie de novo pela Vercel.` : 'Pronto. Copie e cole no painel da Vercel.');
-      } catch (e) { msg(m, false, 'Não deu para gerar: ' + (e && e.message || 'erro desconhecido') + '.'); }
-      $('syGen').disabled = false;
-    });
-    box.addEventListener('click', async ev => { if (!ev.target.closest('#syCopy')) return; try { await navigator.clipboard.writeText($('syTx').value); msg($('syMsg2'), true, 'Copiado.'); } catch (e) { $('syTx').select(); msg($('syMsg2'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
+    const when = t => new Date(t).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    const link = `<a class="lnk" style="padding:0;border:0" href="${MAIN_SITE}" target="_blank" rel="noopener noreferrer">site da Vercel</a>`;
+    box.innerHTML = `<h3>Cópia para a Vercel</h3><p class="d">O que você salva aqui aparece na hora no site do Claude. O ${link} recebe tudo sozinho, na próxima cópia automática. Você não precisa copiar nada.</p><div id="syBox"><p class="d">Conferindo a última cópia…</p></div>`;
+    copiaLoad().then(j => {
+      if (!$('syBox')) return;
+      const keys = SYNC_KEYS.filter(k => CL_EDIT[k] > j.at && DBD[k] !== undefined);
+      $('syBox').innerHTML = `<p class="d">A última cópia tem as mudanças salvas até <b>${esc(when(j.at))}</b>.</p>${keys.length ? `<p class="d"><b>Esperando a próxima cópia:</b></p><ul class="d">${keys.map(k => `<li>${esc(SYNC_NAME[k] || k)} <small class="mute">· salvo em ${esc(when(CL_EDIT[k]))}</small></li>`).join('')}</ul>` : '<p class="d">Nenhuma mudança esperando.</p>'}`;
+    }).catch(() => { if ($('syBox')) $('syBox').innerHTML = '<p class="d">Não consegui ver quando foi a última cópia.</p>'; });
     return;
   }
   box.innerHTML = `<h3>Importar do Claude</h3><p class="d">Cole aqui o código gerado na aba <b>Enviar para a Vercel</b> do painel do site do Claude. Antes de aplicar você vê quais partes do site serão trocadas.</p>
@@ -4969,6 +4993,7 @@ function setAdmin(ok, force){
   if (changed && location.hash === '#painel') show();
 }
 const MAIN_SITE = 'https://frb27-gilt.vercel.app';
+const CLAUDE_SITE = 'https://claude.ai/artifact/DWxUGSJ89TibEve4kd19DA';
 /* mudanças preparadas fora do painel (ex.: edições antigas do site do Claude): o admin aplica com um clique */
 async function checkImport(){
   if (BACK !== 'supa' || ADMIN !== true) return;
@@ -4991,12 +5016,18 @@ async function checkImport(){
 }
 function openPanel(){
   $('admSyncTab').hidden = !IN_CLAUDE && !SUPA;
-  $('admSyncTab').textContent = IN_CLAUDE ? 'Enviar para a Vercel' : 'Importar do Claude';
+  $('admSyncTab').textContent = IN_CLAUDE ? 'Cópia para a Vercel' : 'Importar do Claude';
   if (admTab === 'sync' && $('admSyncTab').hidden) admTab = 'res';
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
   if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); checkImport(); return; }
   if (SUPA && ADMIN === false) { drawLogin(); return; }
+  if (COPIA) {
+    $('admLock').classList.remove('deny');
+    $('admLockT').textContent = 'O painel agora fica no site do Claude';
+    $('admLockP').innerHTML = `Este site é uma cópia e se atualiza sozinho. Para editar, abra o site do Claude com a sua conta e coloque <b>#painel</b> no fim do endereço.<br><a class="btn w sm" style="margin-top:12px" href="${CLAUDE_SITE}#painel" target="_blank" rel="noopener noreferrer">Abrir o site do Claude →</a>`;
+    return;
+  }
   $('admLock').classList.toggle('deny', ADMIN === false);
   $('admLockT').textContent = ADMIN === null ? 'Verificando acesso…' : 'Área restrita aos administradores da liga';
   $('admLockP').textContent = ADMIN === null ? 'Conferindo se esta conta é administradora da liga.' : 'O painel só abre para as contas autorizadas.';
@@ -5031,8 +5062,8 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= piloto do dia (votação) ================= */
-// Só funciona no site da Vercel (lá existe /api/piloto-do-dia). No site do Claude mostra um link.
-var DOTD_API = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+// Precisa do Supabase (/api/piloto-do-dia). Sem ele, a votação não aparece.
+var DOTD_API = SUPA;
 var DOTD = { latest: null, byRace: {}, busy: false, pick: {}, msg: {}, timer: 0, poll: 0 };
 const dotdDev = (() => { let v = ''; try { v = localStorage.getItem('frb-dev') || ''; if (!/^[a-z0-9]{16,64}$/.test(v)) { v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('frb-dev', v); } } catch (e) {} return v; })();
 const dotdMine = race => { try { return localStorage.getItem('frb-dotd-' + race) || ''; } catch (e) { return ''; } };
@@ -5096,7 +5127,7 @@ function renderDotd(){
 function dotdShowRace(e){
   const box = $('dotdRace'); if (!box) return;
   if (!e || e.kind !== 'race' || !raceDone(e.round)) { box.innerHTML = ''; return; }
-  if (!DOTD_API) { const last = races.filter(r => raceDone(r.round)).slice(-1)[0]; box.innerHTML = last && last.key === e.key ? `<div class="dotd"><div class="dv-ext"><div><div class="loc">${flag(e.cc)}${esc(e.country)}</div><h2>Piloto do Dia</h2></div><a class="btn" href="${MAIN_SITE}/#etapa-${esc(e.key)}" target="_blank" rel="noopener">Votar no site oficial</a></div></div>` : ''; return; }
+  if (!DOTD_API) { box.innerHTML = ''; return; }
   const p = DOTD.byRace[e.key];
   if (p === 'none') { box.innerHTML = ''; return; }
   if (!p) { box.innerHTML = ''; dotdFetch(e.key).then(x => { if (x && selEv === e.key) box.innerHTML = dotdBlock(x, 'race'); }); return; }
@@ -5142,18 +5173,18 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
-  if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
+  if (v === 'painel' && ADMIN !== true && !SUPA && !COPIA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
-  document.documentElement.classList.toggle('fan', v==='fantasy');
+  document.documentElement.classList.toggle('fan', v==='fantasy' || v==='apostas');
   document.documentElement.classList.toggle('lkpage', v==='links');
   if (v === 'performance') drawChart();
   if (v === 'piloto') renderDriverPage();
@@ -5171,8 +5202,50 @@ $('nav').addEventListener('click', ev => { if (ev.target.closest('a')) navSet(fa
 document.addEventListener('click', ev => { if (document.documentElement.classList.contains('nav-open') && !ev.target.closest('header')) navSet(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.documentElement.classList.contains('nav-open')) { navSet(false); $('navBtn').focus(); } });
 
+/* ================= dados para o FRB Fantasy e as Apostas =================
+   Tudo que o jogo precisa do campeonato: calendário, resultados e o overall de cada carta em cada etapa.
+   fantasy.js usa isto direto; tools/mercado.mjs grava o mesmo objeto em mercado.json, que o Cloudflare lê.
+   sim: resultados extras só para a simulação da prévia ({ chave da etapa: { sessions } }); não ficam no site. */
+function mercadoDados(sim){
+  // notas dos motores no lançamento do jogo, pela Team Performance dos dias 1 e 2 da pré-temporada
+  const MOTOR0 = { honda: 92, audi: 89.5, ferrari: 85.6, mercedes: 79.2 };
+  const R0 = ST.results;
+  if (sim) { const m = clone(R0 || {}); Object.entries(sim).forEach(([k, v]) => m[k] = { ...(m[k] || {}), ...v, sessions: { ...((m[k] || {}).sessions || {}), ...v.sessions } }); ST.results = m; derive(); buildChief(); }
+  try {
+    const ks = fanKeys(), ratings = {}, eng = engines(); let pm = null;
+    ks.forEach(k => {
+      const cur = FAN[k] || {}, p = {}, e = {}, c = {}, m = {}, ix = engineIndex(+k), best = Math.min(...Object.values(ix));
+      people.forEach(d => { const o = ovrOf(cur[d.id]); if (o != null) p[d.id] = o; });
+      teams.forEach(t => { const v = (t.drivers||[]).filter(d => d.role !== 'R').map(d => p[d.id]).filter(x => x != null); if (v.length) e[t.id] = +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1); });
+      chiefList().forEach(x => { const o = chOvr((CHF[k] || {})[x.id]); if (o != null) c[x.id] = o; });
+      // motor, depois da primeira corrida: o alvo é 92 para o de menor índice na Team Performance, menos 12 por segundo de diferença, andando no máximo FAN_STEP por etapa
+      eng.forEach(n => { if (!pm) { m[n.id] = MOTOR0[n.id] || 78; return; } const alvo = ix[n.id] == null ? pm[n.id] || 78 : Math.max(60, 92 - 12 * (ix[n.id] - best)), a = pm[n.id]; m[n.id] = +(a ? a + Math.max(-FAN_STEP, Math.min(FAN_STEP, alvo - a)) : alvo).toFixed(1); });
+      pm = m; ratings[k] = { p, e, m, c };
+    });
+    const res = {}, mot = id => (teams.find(t => t.id === id) || {}).engine || '';
+    events.forEach(ev => { const o = {}; Object.entries((R[ev.key] || {}).sessions || {}).forEach(([ss, rows]) => { const l = (rows || []).filter(x => x && x.d).map(x => { const t = (rowD(x) || {}).team || '', y = { d: x.d, t, m: mot(t) }; if (x.st) y.x = 1; return y; }); if (l.length) o[ss] = l; }); if (Object.keys(o).length) { if (o.race) o.fl = flOf(ev.key); res[ev.key] = o; } });
+    return { v: 1, eventos: events.map(ev => ({ k: ev.key, tipo: ev.kind, r: ev.round, nome: ev.kind === 'test' ? `PST ${ev.round}` : `R${ev.round} ${ev.country}`, cc: ev.cc, data: ev.date || '', hora: ev.time || '', ss: sessFor(ev), ini: Object.fromEntries(sessFor(ev).map(s => [s, sessIni(ev, s)]).filter(x => x[1])) })), res, ratings,
+      ativos: { p: people.map(d => ({ id: d.id, nome: d.name, t: d.team, papel: d.role })), e: teams.map(t => ({ id: t.id, nome: tname(t), m: t.engine || '' })), m: eng.map(n => ({ id: n.id, nome: n.name })), c: chiefList().map(x => ({ id: x.id, nome: x.name, t: x.team })) } };
+  } finally { if (sim) { ST.results = R0; derive(); buildChief(); } }
+}
+// abre a carta comprada ou sorteada com a mesma animação das cartas do FRB Fantasy (x: { t, id, ov, rotulo, cor, info, acts })
+function abrirCarta(x){
+  const ks = fanKeys(), k = ks[ks.length - 1], m = l => { l = l.filter(v => +v > 0); return l.length ? Math.round(l.reduce((a, b) => a + +b, 0) / l.length) : 0; };
+  const attr = l => ATTRS.map(([a, n]) => [m(l.map(d => ((FAN[k] || {})[d.id] || {})[a])), n]).filter(y => y[0]), tit = l => l.flatMap(t => (t.drivers || []).filter(d => d.role !== 'R'));
+  let it;
+  if (x.t === 'p') { const d = byId[x.id]; it = fcItem(d, k); if (!it.r || ovrOf(it.r) !== x.ov) it = { d, k, r: null, g: { ov: x.ov, cor: x.cor, at: it.r ? attr([d]) : [], ft: x.rotulo } }; }
+  else if (x.t === 'c') { const c = chiefList().find(y => y.id === x.id); it = chItem(c, k); }
+  else { const o = x.t === 'e' ? team(x.id) : engines().find(y => y.id === x.id); it = { d: { id: x.id, name: x.t === 'e' ? tname(o) : o.name, team: x.t === 'e' ? x.id : '' }, k, r: null, g: { ov: x.ov, cor: x.cor, logo: o.logo, at: attr(tit(x.t === 'e' ? [o] : teams.filter(t => t.engine === x.id))), ft: x.rotulo } }; }
+  it.info = x.info; it.acts = x.acts; it.pct = x.pacote; it.cores = x.cores; openPack([it], 0, true);
+}
+window.FRB_SITE = { mercado: mercadoDados, abrirCarta, fecharCarta: closePack, esc, safeSrc, flag, trackSvg, tierOf, inClaude: IN_CLAUDE,
+  piloto: id => byId[id], equipe: id => team(id), motor: id => engines().find(e => e.id === id) || {}, chefe: id => chiefList().find(c => c.id === id) || {}, evento: k => events.find(e => e.key === k) || {}, sessao: s => SESS[s] || s,
+  // resultado com tempos plausíveis, para a simulação passar pelas mesmas contas da Team Performance
+  tempo: fT, versao: () => COPIA_AT };
+
 applyState(); renderAll(); route(true);
 }
 </script>
+<script src="fantasy.js"></script>
 </body>
 </html>
