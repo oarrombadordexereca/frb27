@@ -11,10 +11,10 @@
 const CFG = {
   inicial: 4000,        // cristais de quem entra
   piso: 3000,           // patrimônio mínimo: abaixo disso a liga completa
-  luxo: 12000,          // acima disso, cada rodada cobra a taxa de luxo...
-  luxoTaxa: 0.10,       // ...de 10% do que passar
+  luxo: 10000,          // acima disso, cada rodada cobra a taxa de luxo...
+  luxoTaxa: 0.25,       // ...de 25% do que passar
   teto: 20000,          // patrimônio máximo
-  porPonto: 9,          // cristais por ponto do time
+  porPonto: 20,         // cristais por ponto do time
   ganhoMax: 4500,       // o máximo que um time rende por fim de semana (preço da carta mais cara)
   ganhoMin: -1100,      // o máximo que um time perde por fim de semana
   apostaMin: 50, apostaMax: 400,
