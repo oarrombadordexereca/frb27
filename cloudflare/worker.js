@@ -35,6 +35,7 @@ export class Liga extends DurableObject {
       CREATE TABLE IF NOT EXISTS freio (k TEXT PRIMARY KEY, n INTEGER NOT NULL, f INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS aparelho (dv TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (dv, id));
       CREATE INDEX IF NOT EXISTS aparelho_id ON aparelho (id);
+      CREATE TABLE IF NOT EXISTS antes (id TEXT NOT NULL, em INTEGER NOT NULL, u TEXT NOT NULL, PRIMARY KEY (id, em));
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
@@ -74,7 +75,25 @@ export class Liga extends DurableObject {
   conhece(dh, r) { return dh && r && this.sql.exec('SELECT 1 FROM aparelho WHERE dv = ? AND id = ?', dh, r.id).toArray().length ? dh : ''; }
   ler(id) { const r = this.sql.exec('SELECT u FROM jogador WHERE id = ?', id).toArray()[0]; return r ? JSON.parse(r.u) : null; }
   gravar(u) { this.sql.exec('UPDATE jogador SET u = ? WHERE id = ?', JSON.stringify(u), u.id); this.rk = null; }
-  rodadas(agora) { if (F.fecharRodadas(this.D, this.closes, agora, this.ov)) this.meta('closes', this.closes); }
+  rodadas(agora) {
+    const val = () => Object.keys(this.closes).filter(k => k[0] === '=').length, n = val(), r = F.fecharRodadas(this.D, this.closes, agora, this.ov);
+    if (r.volta) this.volta(r.volta, agora);
+    if (val() !== n) this.sql.exec('DELETE FROM antes'); // resultado valendo: o que veio antes dele não volta mais
+    if (r.mudou) { this.meta('closes', this.closes); this.rk = null; }
+  }
+  // guarda como a conta estava antes da ação, uma vez por minuto, para poder desfazer (ver volta)
+  guarda(id, u, agora) {
+    if (this.sql.exec('SELECT 1 FROM antes WHERE id = ? AND em > ?', id, agora - 6e4).toArray().length) return;
+    this.sql.exec('INSERT OR IGNORE INTO antes (id, em, u) VALUES (?, ?, ?)', id, agora, u);
+  }
+  // uma sessão começou em t com o mercado ainda aberto: desfaz o que cada conta fez dali em diante
+  volta(t, agora) {
+    this.sql.exec('SELECT id, min(em) AS em FROM antes WHERE em >= ? GROUP BY id', t).toArray().forEach(({ id, em }) => {
+      const hoje = this.ler(id); if (!hoje) return;
+      const u = JSON.parse(this.sql.exec('SELECT u FROM antes WHERE id = ? AND em = ?', id, em).one().u); u.nick = hoje.nick; u.fav = hoje.fav;
+      u.ext.unshift({ em: agora, v: 0, m: 'A sessão já tinha começado: o que você fez depois disso foi desfeito' }); this.gravar(u);
+    });
+  }
   ranking(agora) {
     if (this.rk && agora - this.rkEm < 30e3) return this.rk;
     const l = this.sql.exec('SELECT u FROM jogador').toArray().map(r => { const u = JSON.parse(r.u); if (F.atualiza(u, this.D, this.M, this.closes, agora)) this.sql.exec('UPDATE jogador SET u = ? WHERE id = ?', JSON.stringify(u), u.id); return F.linhaRanking(u, this.D, this.M); });
@@ -142,13 +161,14 @@ export class Liga extends DurableObject {
       u = this.ler(u.id); if (!u) throw new Erro('Conta não encontrada.', 401);
       let mudou = F.atualiza(u, this.D, this.M, this.closes, agora);
       if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) {
-        const X = { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov), ov: this.ov, agora, sorte: dado }, e = F.ACOES[acao](u, X, b); saiu = X.saiu;
+        const antes = JSON.stringify(u), X = { D: this.D, M: this.M, R: F.rodada(this.D, agora, this.ov, this.closes), ov: this.ov, closes: this.closes, agora, sorte: dado }, e = F.ACOES[acao](u, X, b); saiu = X.saiu;
         if (e) { if (mudou) this.gravar(u); throw new Erro(e); }
+        this.guarda(u.id, antes, agora);
         F.atualiza(u, this.D, this.M, this.closes, agora); mudou = true;
       }
       if (mudou) this.gravar(u);
     } else if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) throw new Erro('Entre na sua conta primeiro.', 401);
-    const out = { ov: this.ov, u, tk, dv, saiu };
+    const out = { ov: this.ov, closes: this.closes, u, tk, dv, saiu };
     if (acao === 'estado' || acao === 'criar' || acao === 'entrar') out.d = this.D;
     if (['estado', 'ranking', 'org', 'criar', 'entrar'].includes(acao)) out.rank = this.rankingDe(u, agora);
     return out;
@@ -158,19 +178,14 @@ export class Liga extends DurableObject {
     const c = this.env.CHAVE_ORG || ''; if (c.length < 12) throw new Erro('A chave da organização ainda não foi configurada no Cloudflare.', 403);
     if (!await igual(String(b.chave || ''), c)) { this.limite('org!' + ip, 8, 9e5); throw new Erro('Chave incorreta.', 403); }
     if (b.k !== undefined) {
-      const [ev, ss] = String(b.k).split(':'), e = this.D.eventos.find(x => x.k === ev); if (!e || (ss && !e.ss.includes(ss)) || !['', 'aberto', 'fechado', ...(ss ? [] : ['cancelada'])].includes(b.v)) throw new Erro('Ajuste inválido.');
+      const [ev, ss] = String(b.k).split(':'), e = this.D.eventos.find(x => x.k === ev); if (!e || (ss && !e.ss.includes(ss)) || !['', 'fechado', ...(ss ? [] : ['cancelada'])].includes(b.v)) throw new Erro('Ajuste inválido.');
       const k = ss ? ev + ':' + ss : ev; if (b.v) this.ov[k] = b.v; else delete this.ov[k];
-      // reabrir uma rodada que ainda não tem resultado desfaz o time guardado no fechamento
-      if (!ss && b.v !== 'fechado' && this.closes[ev] && ['aberto', 'espera', 'cancelada'].includes(F.fase(this.D, e, Date.now(), this.ov))) {
-        delete this.closes[ev]; this.meta('closes', this.closes);
-        this.sql.exec('SELECT u FROM jogador').toArray().forEach(r => { const u = JSON.parse(r.u); if (u.rod[ev]) { delete u.rod[ev]; this.gravar(u); } });
-      }
       this.meta('ov', this.ov);
     }
     if (b.nick !== undefined) {
       const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', F.chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
       const n = String(b.novo || '').trim();
-      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
+      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM antes WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
       else {
         if (!F.nickOk(n)) throw new Erro('Nick novo inválido.');
         if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', F.chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');

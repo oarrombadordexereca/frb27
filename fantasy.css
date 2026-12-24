@@ -134,3 +134,11 @@
 .pch{margin:30px 0 14px}.pc h4{margin:0;font-size:14px;color:#dff3e7}
 .pc.kit{display:grid;grid-template-columns:230px minmax(0,1fr)}.kit .pcv{height:100%;min-height:210px}.kit .pci{padding:20px 24px 10px}.kit .pci>p{min-height:0}.kc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin:14px 0}.pc .kc ul{min-height:0;margin:6px 0 0}.kit .pci>.btn{max-width:300px}
 @media(max-width:700px){.pc.kit{grid-template-columns:116px minmax(0,1fr)}.kc{grid-template-columns:minmax(0,1fr)}.kit .pci{padding:14px}}
+
+/* equipe favorita */
+.fav{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,#0b1610);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 65%,transparent)}.fav img{width:100%;height:100%;object-fit:contain}.fav .ini{font-size:12px}
+.fz-rk .nn,.fz-cart .nk b{display:flex;align-items:center;gap:10px}.fz-rk .fav{width:36px;height:36px}
+.fz-fav>div.fvs{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fvs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:0;border-radius:12px;background:#0b2a1a;color:#fff;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}.fvs button>span:last-child{min-width:0;overflow-wrap:anywhere}.fvs button>i{width:30px;text-align:center;font-style:normal}.fvs button:hover{background:#0f3823}.fvs button.on{box-shadow:inset 0 0 0 2px var(--grn)}
+@media(max-width:700px){.fz-fav>div.fvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.fz-c .pr{flex-wrap:wrap;gap:2px 8px}}

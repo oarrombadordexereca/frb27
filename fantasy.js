@@ -20,12 +20,12 @@ const sinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + n1(Math.abs(v));
 const quando = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /* ================= dados ================= */
-let D = null, M = null, U = null, R = null, OV = {}, RANK = null, CARGA = false;
+let D = null, M = null, U = null, R = null, OV = {}, CL = {}, RANK = null, CARGA = false, LIDO = 0;
 const now = () => Date.now();
-const rec = () => { R = F.rodada(D, now(), OV); };
+const rec = () => { R = F.rodada(D, now(), OV, CL); };
 
 /* ---------- prévia: o mesmo motor de regras, rodando neste navegador ---------- */
-const LK = 'frb-fantasy-previa4';
+const LK = 'frb-fantasy-previa5';
 const NOVO_L = () => ({ u: null, cts: {}, sim: {}, closes: {}, ov: {}, ex: null });
 let L = MODO === 'previa' ? Object.assign(NOVO_L(), mem.get(LK) || {}) : null;
 const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -38,7 +38,7 @@ function timeExemplo(i) {
     // escolhe ao acaso entre o que cabe no bolso, guardando o mínimo para as outras vagas
     ped.forEach((t, i) => { const r = ped.slice(i + 1).reduce((s, x) => s + min(x) * (x === 'p' ? 1.2 : 1), 0), l = Object.values(M[t]).filter(a => a.preco <= u.saldo - r && !u.time[t].some(c => c.id === a.id)); if (l.length) F.ACOES.comprar(u, X, { t, id: rnd(l).id }); });
   }
-  const c = F.cartas(u); if (c.length) { const x = rnd(c); u.x2 = x.t + x.id; } u.ext = [];
+  const c = F.cartas(u); if (c.length) { const x = rnd(c); u.x2 = x.t + x.id; } u.fav = rnd(Object.keys(M.e)); u.ext = [];
   return u;
 }
 // contas da prévia: ficam neste navegador, com a senha embaralhada (PBKDF2), como no servidor
@@ -47,10 +47,8 @@ async function embaralha(s, sal) { const e = new TextEncoder(), k = await crypto
 const dado = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 const Previa = {
   sync() {
-    D = S.mercado(Object.keys(L.sim).length ? L.sim : null); M = F.mercado(D); OV = L.ov;
-    // aqui não há corrida de verdade para esperar, então etapa sem data abre sozinha
-    const r = F.rodada(D, now(), OV); if (r.espera) L.ov[r.ev.k] = 'aberto';
-    F.fecharRodadas(D, L.closes, now(), OV);
+    D = S.mercado(Object.keys(L.sim).length ? L.sim : null); M = F.mercado(D); OV = L.ov; CL = L.closes;
+    F.fecharRodadas(D, L.closes, now(), OV, CL);
     if (!L.ex) L.ex = Array.from({ length: 9 }, (_, i) => timeExemplo(i));
     L.ex.forEach(u => F.atualiza(u, D, M, L.closes, now()));
     if (L.u) F.atualiza(L.u, D, M, L.closes, now());
@@ -72,14 +70,15 @@ const Previa = {
       this.sync(); return;
     }
     if (a === 'sair' || a === 'sairtodos') { L.cts[F.chaveNick(L.u.nick)].u = L.u; L.u = null; this.sync(); return; }
-    const u = JSON.parse(JSON.stringify(L.u)), X = { D, M, R, ov: OV, agora: now(), sorte: dado }, e = F.ACOES[a](u, X, d); if (e) throw new Error(e);
+    const u = JSON.parse(JSON.stringify(L.u)), X = { D, M, R, ov: OV, closes: CL, agora: now(), sorte: dado }, e = F.ACOES[a](u, X, d); if (e) throw new Error(e);
     L.u = u; this.sync(); return X.saiu;
   },
-  proxima() { const f = D.eventos.map(e => [e, F.fase(D, e, now(), OV)]), x = f.find(y => y[1] === 'andamento') || f.find(y => y[1] === 'aberto'); return x && { e: x[0], ss: x[0].ss.find(s => !F.temRes(D, x[0].k, s)) }; },
+  // guarda o time de cada um na hora em que a sessão começa
+  fecha() { [...L.ex, L.u].forEach(u => u && F.atualiza(u, D, M, L.closes, now())); },
   // sorteia um resultado a partir dos ratings e passa pelo mesmo cálculo dos resultados de verdade
   simular() {
-    const x = this.proxima(); if (!x || !x.ss) return null; const { e, ss } = x;
-    if (!L.closes[e.k]) { L.ov[e.k] = 'fechado'; this.sync(); }
+    if (!R.ev) return null; const { ev: e, ss } = R, k = e.k + ':' + ss;
+    if (!L.closes[k]) { L.closes[k] = now(); this.fecha(); }
     const cor = ss === 'race', g = Object.values(M.p).filter(a => a.papel !== 'R').map(a => ({ id: a.id, v: a.rat + gauss() * 8 })).sort((a, b) => b.v - a.v);
     let t = 80 + Math.random() * 6; const fora = cor || ss === 'sprint' ? g.filter(() => Math.random() < .05).slice(0, 3) : [];
     const rows = g.filter(a => !fora.includes(a)).map((a, i) => { if (i) t += .03 + Math.random() * .09; const s = S.tempo(t); return cor || ss === 'sprint' ? { d: a.id, time: i ? '+' + (i * 2.1).toFixed(3) : '45:00.000', best: S.tempo(t + Math.random() * .4) } : { d: a.id, time: s }; });
@@ -94,17 +93,17 @@ const Previa = {
 const TK = 'frb-fantasy-tk', DV = 'frb-fantasy-dv';
 const Nuvem = {
   async chama(acao, d = {}) {
-    let r, j; try { r = await fetch(API + '/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { throw new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'); }
+    LIDO = now(); let r, j; try { r = await fetch(API + '/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { throw new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'); }
     if (r.status === 401) { mem.set(TK, null); U = null; }
     if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
     if (j.tk) mem.set(TK, j.tk); if (j.dv) mem.set(DV, j.dv);
-    if (j.d) { D = j.d; M = F.mercado(D); } if (j.ov) OV = j.ov; if (j.u !== undefined) U = j.u; if (j.rank) RANK = j.rank;
+    if (j.d) { D = j.d; M = F.mercado(D); } if (j.ov) OV = j.ov; if (j.closes) CL = j.closes; if (j.u !== undefined) U = j.u; if (j.rank) RANK = j.rank;
     if (D) rec(); return j;
   },
   async sync() { try { await this.chama('estado'); } catch (e) { if (mem.get(TK)) await this.chama('estado').catch(() => {}); else throw e; } },
   async acao(a, d) { const j = await this.chama(a, d); if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; } return j.saiu; }
 };
-const Vitrine = { sync() { D = S.mercado(); M = F.mercado(D); rec(); RANK = []; }, async acao() { throw new Error('O jogo ainda não está aberto aqui.'); } };
+const Vitrine = { sync() { D = S.mercado(); M = F.mercado(D); CL = {}; F.fecharRodadas(D, CL, now(), OV, CL); rec(); RANK = []; }, async acao() { throw new Error('O jogo ainda não está aberto aqui.'); } };
 const B = MODO === 'previa' ? Previa : MODO === 'api' ? Nuvem : Vitrine;
 
 /* ================= tela ================= */
@@ -121,6 +120,8 @@ function info(t, id) {
 const ini = n => esc(String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
 const rosto = i => i.foto ? `<img src="${esc(i.foto)}" alt="" loading="lazy">` : `<span class="ini">${ini(i.nome)}</span>`;
 const marca = i => i.logo ? `<img class="lg" src="${esc(i.logo)}" alt="" loading="lazy">` : '';
+// logo da equipe favorita, ao lado do nick
+const escudo = id => { if (!id || !M.e[id]) return ''; const i = info('e', id); return `<span class="fav" style="--c:${i.cor}" title="Equipe favorita: ${esc(i.nome)}">${i.logo ? `<img src="${esc(i.logo)}" alt="${esc(i.nome)}">` : `<span class="ini">${ini(i.nome)}</span>`}</span>`; };
 const noTime = (t, id) => !!U && U.time[t].some(c => c.id === id);
 const copias = (t, id) => !U ? 0 : U.col.filter(c => c.t === t && c.id === id).length + (noTime(t, id) ? 1 : 0);
 const RAR = Object.fromEntries(F.RARIDADES.map(([k, n]) => [k, n])), selo = r => { const k = F.raridade(r); return `<span class="rr r-${k}">${RAR[k]}</span>`; };
@@ -131,17 +132,18 @@ function toast(m, ruim) { let t = $('fzToast'); if (!t) { t = document.createEle
 /* ---------- topo: rodada e carteira ---------- */
 function prazo() {
   if (!R.ev) return 'Temporada encerrada';
-  if (R.espera) return 'Mercado fechado: aguardando a data da etapa';
-  if (!R.aberto) return 'Mercado fechado: rodada em andamento';
-  if (!R.fecha) return 'Mercado aberto · data a definir';
+  const n = S.sessao(R.ss);
+  if (R.falta) return `Mercado fechado: conferindo o resultado de ${S.sessao(R.falta.ss)}`;
+  if (!R.aberto) return R.fecha && now() >= R.fecha ? `Mercado fechado: abre com o resultado de ${n}` : `Mercado fechado antes de ${n}`;
+  if (!R.fecha) return `Mercado aberto até ${n} · horário a definir`;
   const s = Math.max(0, R.fecha - now()) / 1000, d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return `Mercado aberto · fecha em ${d ? d + 'd ' : ''}${h}h ${String(m).padStart(2, '0')}min`;
+  return `Mercado aberto até ${n} · fecha em ${d ? d + 'd ' : ''}${h}h ${String(m).padStart(2, '0')}min`;
 }
 function topo(titulo, sub) {
   const e = R.ev, ev = e ? S.evento(e.k) : null;
   return `<div class="fz-top"><div class="wrap">
     <div class="fz-tt"><h1>${titulo}</h1><p>${sub}</p></div>
-    ${U ? `<div class="fz-eu on"><small>${esc(U.nick)}</small><b>${cr(U.saldo)}</b></div>` : MODO === 'vitrine' ? '' : '<div class="fz-eu"><button type="button" class="btn w" data-z="login" data-k="criar">Criar conta</button><button type="button" class="btn" data-z="login" data-k="entrar">Entrar</button></div>'}
+    ${U ? `<div class="fz-eu on">${escudo(U.fav)}<small>${esc(U.nick)}</small><b>${cr(U.saldo)}</b></div>` : MODO === 'vitrine' ? '' : '<div class="fz-eu"><button type="button" class="btn w" data-z="login" data-k="criar">Criar conta</button><button type="button" class="btn" data-z="login" data-k="entrar">Entrar</button></div>'}
     <div class="fz-rd">${e ? `${S.flag(e.cc)}<div><b>${esc(e.nome)}</b><small class="${R.aberto ? 'ok' : 'no'}" data-prazo>${prazo()}</small></div>` : '<div><b>Fim da temporada</b></div>'}</div>
   </div></div>
   ${MODO === 'previa' ? `<div class="fz-sim"><div class="wrap"><p><b>Modo prévia.</b> Cristais e jogadores aqui são de teste e ficam só neste navegador. Simule uma sessão para ver preços, pontos e apostas mudarem.</p><button type="button" class="btn sm" data-z="simular">Simular próxima sessão</button><button type="button" class="fz-lk" data-z="zerar">Zerar teste</button></div></div>` : ''}
@@ -150,10 +152,13 @@ function topo(titulo, sub) {
 function carteira() {
   if (!U) return '';
   const vt = F.valorTime(U, M) + F.valorCol(U, M), ej = F.emJogo(U), p = U.saldo + vt + ej;
-  return `<div class="fz-cart"><div><small>Saldo</small><b>${cr(U.saldo)}</b></div><div><small>Suas cartas</small><b>${cr(vt)}</b></div><div><small>Em apostas</small><b>${cr(ej)}</b></div><div><small>Patrimônio</small><b>${cr(p)}</b></div><div class="nk"><small>Jogador</small><b>${esc(U.nick)}</b><span><button type="button" class="fz-lk" data-z="conta" aria-expanded="${V.conta}">Conta</button><button type="button" class="fz-lk" data-z="sair">Sair</button></span></div></div>${V.conta ? contaHtml() : ''}`;
+  return `<div class="fz-cart"><div><small>Saldo</small><b>${cr(U.saldo)}</b></div><div><small>Suas cartas</small><b>${cr(vt)}</b></div><div><small>Em apostas</small><b>${cr(ej)}</b></div><div><small>Patrimônio</small><b>${cr(p)}</b></div><div class="nk"><small>Jogador</small><b>${escudo(U.fav)}${esc(U.nick)}</b><span><button type="button" class="fz-lk" data-z="conta" aria-expanded="${V.conta}">Conta</button><button type="button" class="fz-lk" data-z="sair">Sair</button></span></div></div>${V.conta ? contaHtml() : ''}`;
 }
 function contaHtml() {
-  return `<form class="fz-in" id="fzSe"><div><h2>Trocar a senha</h2><p>Trocar a senha tira a sua conta de todos os outros aparelhos.</p></div><input type="text" autocomplete="username" value="${esc(U.nick)}" hidden>
+  const op = (id, h, n) => `<button type="button" data-z="favorita" data-id="${esc(id)}" class="${(U.fav || '') === id ? 'on' : ''}" aria-pressed="${(U.fav || '') === id}">${h}<span>${esc(n)}</span></button>`;
+  return `<section class="fz-in fz-fav"><div><h2>Equipe favorita no grid</h2><p>O logo aparece ao lado do seu nick, no ranking e na sua conta. Não muda pontos nem preços.</p></div>
+    <div class="fvs" role="group" aria-label="Equipe favorita">${Object.keys(M.e).map(id => op(id, escudo(id), M.e[id].nome)).join('')}${op('', '<i>–</i>', 'Nenhuma')}</div></section>
+  <form class="fz-in" id="fzSe"><div><h2>Trocar a senha</h2><p>Trocar a senha tira a sua conta de todos os outros aparelhos.</p></div><input type="text" autocomplete="username" value="${esc(U.nick)}" hidden>
     <label>Senha atual<input id="fzS0" type="password" maxlength="72" autocomplete="current-password" required></label><label>Senha nova<input id="fzS1" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><label>Repita a senha nova<input id="fzS2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
     <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>`;
 }
@@ -181,21 +186,25 @@ function slot(t, i, larga) {
     <div class="pr">${cr(a.preco)}<span title="Diferença para o preço que você pagou">${vr(d)}</span>${R.aberto ? `<button type="button" class="fz-lk" data-z="vender" data-time="1" data-t="${t}" data-id="${esc(c.id)}" aria-label="Vender ${esc(x.nome)} por ${nf(a.preco)} cristais">Vender</button>` : ''}</div></div>`;
 }
 function rodadaHtml() {
-  const ks = U ? D.eventos.map(e => e.k).filter(k => U.rod[k] && U.rod[k].c.length).reverse() : [];
+  const ks = U ? D.eventos.map(e => e.k).filter(k => U.rod[k] && Object.values(U.rod[k].s).some(x => x.c.length)).reverse() : [];
   if (!ks.length) return `<div class="fz-box"><h3>Última rodada</h3><p class="mt">Os pontos do seu time aparecem aqui depois da primeira sessão.</p></div>`;
-  const k = ks.includes(V.res) ? V.res : ks[0], Q = U.rod[k], e = D.eventos.find(x => x.k === k), P = F.pontosRodada(Q, k, M);
+  const k = ks.includes(V.res) ? V.res : ks[0], Q = U.rod[k], e = D.eventos.find(x => x.k === k), P = F.pontosRodada(Q, k, M),
+    // quem pontuou na etapa, mesmo que tenha saído do time entre uma sessão e outra, e em quantas sessões valeu 2X
+    cs = {}; Object.values(Q.s).forEach(T => T.c.forEach(([t, id]) => { const c = cs[t + id] = cs[t + id] || { t, id, d: 0 }; if (T.x === t + id) c.d++; }));
   return `<div class="fz-box"><div class="hd"><h3>Pontos da rodada</h3>${ks.length > 1 ? `<select id="fzRes" aria-label="Rodada">${ks.map(x => `<option value="${esc(x)}" ${x === k ? 'selected' : ''}>${esc(D.eventos.find(y => y.k === x).nome)}</option>`).join('')}</select>` : `<span>${esc(e.nome)}</span>`}</div>
     <div class="big"><b class="${P.total < 0 ? 'neg' : ''}">${sinal(P.total)}</b><span>pontos</span><em>${Q.g >= 0 ? '+' : '−'}${cr(Math.abs(Q.g))}</em></div>
     <div class="chips">${e.ss.map(s => `<span>${esc(S.sessao(s))}<b>${P.ss[s] == null ? '–' : sinal(P.ss[s])}</b></span>`).join('')}</div>
-    <ul>${Q.c.map(([t, id]) => `<li><span>${esc(info(t, id).nome)}${Q.x === t + id ? ' <em class="dx">2X</em>' : ''}</span><b class="${(P.c[t + id] || 0) < 0 ? 'neg' : ''}">${P.c[t + id] == null ? '–' : sinal(P.c[t + id])}</b></li>`).join('')}</ul></div>`;
+    <ul>${Object.values(cs).map(({ t, id, d }) => `<li><span>${esc(info(t, id).nome)}${d ? ' <em class="dx">2X</em>' : ''}</span><b class="${(P.c[t + id] || 0) < 0 ? 'neg' : ''}">${P.c[t + id] == null ? '–' : sinal(P.c[t + id])}</b></li>`).join('')}</ul></div>`;
 }
+// sem horário marcado o mercado não sabe quando fechar: avisa que o que vier depois do início não vale
+const aviso = () => R.aberto && !R.fecha && MODO !== 'vitrine' ? `<p class="fz-nt">${esc(S.sessao(R.ss))} ainda não tem horário. Compras, trocas e apostas feitas depois que a sessão começar são desfeitas quando o resultado sair.</p>` : '';
 function telaTime() {
   const n = U ? F.cartas(U).length : 0, falta = 5 - n;
   return `${carteira()}${entrar()}<div class="fz-g">
     <div><div class="fz-pit"><div class="l2">${slot('p', 0)}${slot('p', 1)}</div><div class="l2">${slot('m', 0)}${slot('c', 0)}</div>${slot('e', 0, true)}</div>
-      <p class="fz-st ${falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n && !R.espera ? 'Mercado fechado. Este é o time que está valendo na rodada.' : R.espera ? 'Mercado fechado. Ele abre quando a etapa tiver data.' : 'Mercado fechado. Você monta o time quando a rodada terminar.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para jogar com o time incompleto, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro nesta rodada, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p></div>
+      <p class="fz-st ${falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n ? 'Mercado fechado. Este é o time que está valendo nesta sessão.' : 'Mercado fechado. Você monta o time assim que sair o resultado desta sessão.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para jogar com o time incompleto, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro na próxima sessão, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p>${aviso()}</div>
     <div class="fz-side">${rodadaHtml()}
-      ${U ? `<div class="fz-box"><h3>Extrato</h3><ul class="ext">${U.ext.slice(0, 8).map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span><b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b></li>`).join('')}</ul></div>` : ''}</div></div>`;
+      ${U ? `<div class="fz-box"><h3>Extrato</h3><ul class="ext">${U.ext.slice(0, 8).map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span>${x.v ? `<b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b>` : ''}</li>`).join('')}</ul></div>` : ''}</div></div>`;
 }
 
 /* ---------- mercado ---------- */
@@ -272,7 +281,7 @@ function telaColecao() {
         : `<div class="ac">${c.tm ? '<em class="tg g">No time</em>' : `<button type="button" class="bt" data-z="escalar" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Escalar</button>`}<button type="button" class="bt v" data-z="vender" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button></div>`}</div>`; };
   return `${carteira()}<div class="fz-f"><div class="tabs">${[['', 'Todas'], ['p', 'Pilotos'], ['e', 'Equipes'], ['m', 'Motores'], ['c', 'Chefes']].map(([k, n]) => `<button type="button" data-z="cf" data-k="${k}" class="${V.cf === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${nr ? `<button type="button" class="btn sm" data-z="repetidas" ${R.aberto ? '' : 'disabled'}>Vender ${nr} ${nr > 1 ? 'repetidas' : 'repetida'} por ${cr(rep)}</button>` : ''}</div>
-    ${R.aberto ? '' : `<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar ${R.espera ? 'quando a etapa tiver data' : 'quando a rodada terminar'}. Os pacotinhos continuam abertos.</p>`}
+    ${R.aberto ? '' : `<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar assim que sair o resultado desta sessão. Os pacotinhos continuam abertos.</p>`}
     ${l.length ? `<div class="cls">${l.map(carta).join('')}</div>` : `<div class="empty"><b>Nenhuma carta aqui ainda</b>Compre no mercado ou abra um pacotinho.</div>`}
     <p class="fz-nt">${U.col.length} de ${F.CFG.colecaoMax} cartas guardadas, fora as do time. Você vende cada cópia pelo preço de mercado do momento.</p>`;
 }
@@ -282,8 +291,8 @@ function telaRanking() {
   const l = RANK || [], evs = D.eventos.filter(e => l.some(x => x.rod[e.k])).reverse(), ev = evs.some(e => e.k === V.rkEv) ? V.rkEv : (evs[0] || {}).k;
   const val = { pat: x => x.pat, ovr: x => x.ovr, rod: x => (x.rod[ev] || {}).pt }[V.rk], L2 = l.filter(x => val(x) != null).sort((a, b) => val(b) - val(a) || (a.n < b.n ? -1 : 1)), top = L2.slice(0, 100), eu = L2.findIndex(x => x.eu);
   const mini = x => V.rk === 'rod' ? `<span class="fz-mi">${x.rod[ev].c.map(([t, id]) => { const i = info(t, id); return `<span class="${x.rod[ev].x === t + id ? 'on' : ''}" style="--c:${i.cor}" title="${esc(i.nome)}">${t === 'p' || t === 'c' ? rosto(i) : marca(i)}</span>`; }).join('')}</span>` : '';
-  const linha = (x, i) => `<li class="${x.eu ? 'eu' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><b class="ps">${i + 1}</b><span class="nk">${esc(x.n)}${x.ex ? '<small>jogador de exemplo</small>' : x.eu ? '<small>você</small>' : ''}</span>${mini(x)}<b class="vl">${V.rk === 'pat' ? cr(x.pat) : V.rk === 'ovr' ? nivel(x.ovr) + n1(x.ovr) : sinal(val(x)) + ' pts'}</b></li>`;
-  const tx = { pat: 'Saldo, valor de todas as cartas e apostas em aberto, somados.', ovr: 'Média do rating das cinco cartas. Só entra time completo.', rod: 'Pontos do time no fim de semana, com o 2X contado. As escalações aparecem depois que a rodada começa.' }[V.rk];
+  const linha = (x, i) => `<li class="${x.eu ? 'eu' : ''}${i < 3 ? ' p' + (i + 1) : ''}"><b class="ps">${i + 1}</b><span class="nk"><span class="nn">${escudo(x.fav)}${esc(x.n)}</span>${x.ex ? '<small>jogador de exemplo</small>' : x.eu ? '<small>você</small>' : ''}</span>${mini(x)}<b class="vl">${V.rk === 'pat' ? cr(x.pat) : V.rk === 'ovr' ? nivel(x.ovr) + n1(x.ovr) : sinal(val(x)) + ' pts'}</b></li>`;
+  const tx = { pat: 'Saldo, valor de todas as cartas e apostas em aberto, somados.', ovr: 'Média do rating das cinco cartas. Só entra time completo.', rod: 'Pontos do time no fim de semana, com o 2X contado. O time mostrado é o da última sessão.' }[V.rk];
   return `${carteira()}${entrar()}<div class="fz-f"><div class="tabs">${[['pat', 'Mais ricos'], ['ovr', 'Melhor rating'], ['rod', 'Fim de semana']].map(([k, n]) => `<button type="button" data-z="rk" data-k="${k}" class="${V.rk === k ? 'on' : ''}">${n}</button>`).join('')}</div>${V.rk === 'rod' && evs.length ? `<select id="fzRkEv" aria-label="Rodada">${evs.map(e => `<option value="${esc(e.k)}" ${e.k === ev ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>` : ''}</div>
     <p class="fz-nt" style="margin:0 0 16px">${tx}</p>${top.length ? `<ol class="fz-rk">${top.map(linha).join('')}${eu >= 100 ? linha(L2[eu], eu) : ''}</ol>` : `<div class="empty"><b>${V.rk === 'rod' ? 'Nenhuma rodada pontuada ainda' : 'Ninguém no ranking ainda'}</b>${V.rk === 'rod' ? 'O ranking do fim de semana começa na primeira sessão com times escalados.' : 'Crie sua conta e seja o primeiro.'}</div>`}`;
 }
@@ -291,13 +300,13 @@ function telaRanking() {
 /* ---------- como funciona ---------- */
 function telaRegras() {
   const c = F.CFG;
-  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais, o bastante para um time simples: os melhores vêm com o tempo. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada fim de semana.`],
+  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais, o bastante para um time simples: os melhores vêm com o tempo. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada sessão.`],
     ['Escolha o 2X', 'Uma carta do time vale em dobro. Se ela for bem, os pontos dobram. Se for mal, a perda também dobra.'],
     ['Pontue em toda sessão', `Treinos, classificação, sprint e corrida contam. Vale a posição no top 10 e o quanto o piloto superou o próprio rating. Cada ponto rende ${c.porPonto} cristais, até ${nf(c.ganhoMax)} por fim de semana. Um time ruim pode perder até ${nf(-c.ganhoMin)}.`],
-    ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
+    ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. O mercado e as apostas abrem quando sai o resultado e fecham no horário da próxima sessão. Se ela não tiver horário, o que for feito depois do começo dela é desfeito. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
     ['Abra pacotinhos', `As chances de cada raridade estão escritas no pacote, e carta muito boa é rara. Se houver vaga no time, ela já entra escalada. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
-    ['Aposte', `De ${c.apostaMin} a ${nf(c.apostaMax)} cristais por aposta, até ${nf(c.abertasMax)} por sessão, e cada uma paga no máximo ${nf(c.retornoMax)}. Se o piloto não correr, o valor volta.`],
-    ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa, uma vez por rodada. Acima de ${nf(c.luxo)}, cada rodada cobra ${Math.round(c.luxoTaxa * 100)}% do que passar, e se faltar saldo a liga vende cartas guardadas. O máximo é ${nf(c.teto)}.`]];
+    ['Aposte', `De ${c.apostaMin} a ${nf(c.apostaMax)} cristais por aposta, até ${nf(c.abertasMax)} por sessão, e cada uma paga no máximo ${nf(c.retornoMax)}. Se o piloto não correr ou a sessão for pulada, o valor volta.`],
+    ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa, uma vez por etapa. Acima de ${nf(c.luxo)}, cada etapa cobra ${Math.round(c.luxoTaxa * 100)}% do que passar, e se faltar saldo a liga vende cartas guardadas. O máximo é ${nf(c.teto)}.`]];
   const T = [['Treinos e testes', '5, 4, 3, 3, 2, 2, 1, 1, 1, 1'], ['Classificação', '12, 10, 8, 7, 6, 5, 4, 3, 2, 1'], ['Sprint', '8, 7, 6, 5, 4, 3, 2, 1'], ['Corrida', '25, 18, 15, 12, 10, 8, 6, 4, 2, 1']];
   return `<div class="fz-rg">${b.map(x => `<section><h3>${x[0]}</h3><p>${x[1]}</p></section>`).join('')}</div>
     <div class="fz-g ig"><div class="fz-box"><h3>Pontos por posição (1º ao 10º)</h3><ul>${T.map(x => `<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></div>
@@ -308,8 +317,8 @@ function telaRegras() {
 let CHAVE = '';
 function orga() {
   if (MODO !== 'api') return '';
-  const e = R.ev, bt = (k, n, r) => `<li><span>${esc(n)}</span><select data-ov="${esc(k)}" aria-label="${esc(n)}">${[['', 'Automático'], ['aberto', 'Aberto'], ['fechado', 'Fechado'], ...(r ? [['cancelada', 'Cancelada']] : [])].map(([v, t]) => `<option value="${v}" ${(OV[k] || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`;
-  return `<details class="fz-org" ${CHAVE ? 'open' : ''}><summary>Organização da liga</summary>${CHAVE ? `<div class="fz-g ig"><div class="fz-box"><h3>Mercado e apostas</h3><p class="mt">Automático abre a etapa que tem data e fecha tudo na data e hora do calendário. Etapa sem data fica fechada. Se abrir à mão, feche antes da primeira sessão, senão dá para apostar sabendo o resultado. Cancelada devolve as apostas e passa para a próxima.</p><ul>${e ? bt(e.k, 'Mercado · ' + e.nome, 1) + e.ss.map(s => bt(e.k + ':' + s, 'Apostas · ' + S.sessao(s))).join('') : ''}</ul></div>
+  const e = R.ev, bt = (k, n, r) => `<li><span>${esc(n)}</span><select data-ov="${esc(k)}" aria-label="${esc(n)}">${[['', 'Automático'], ['fechado', 'Fechado'], ...(r ? [['cancelada', 'Cancelada']] : [])].map(([v, t]) => `<option value="${v}" ${(OV[k] || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`;
+  return `<details class="fz-org" ${CHAVE ? 'open' : ''}><summary>Organização da liga</summary>${CHAVE ? `<div class="fz-g ig"><div class="fz-box"><h3>Mercado e apostas</h3><p class="mt">Automático abre depois de cada resultado e fecha no horário da próxima sessão. Os horários ficam no painel do site: em Datas, para a primeira sessão da etapa, e em Resultados, para as outras. Fechado tranca antes da hora. Cancelada devolve as apostas e passa para a próxima etapa.</p><ul>${e ? bt(e.k, 'Mercado · ' + e.nome, 1) + sessAp().map(s => bt(e.k + ':' + s, 'Apostas · ' + S.sessao(s))).join('') : ''}</ul></div>
     <form class="fz-box" id="fzMod"><h3>Moderar jogador</h3><label>Nick atual<input id="fzMn" required></label><label>Novo nick (vazio apaga a conta)<input id="fzMv" maxlength="16"></label><button class="btn sm">Aplicar</button></form></div>` : `<form class="fz-in" id="fzCh"><label>Chave da organização<input id="fzKey" type="password" required autocomplete="off"></label><button class="btn w">Abrir</button></form>`}</details>`;
 }
 
@@ -317,11 +326,11 @@ function orga() {
 const AP = [['v', 'Vence'], ['t3', 'Top 3'], ['t5', 'Top 5'], ['t10', 'Top 10'], ['pos', 'Posição exata']];
 let CH = {}; // chances por sessão, guardadas até os dados mudarem
 const chS = (ss, id) => { const k = ss + '|' + id; return CH[k] || (CH[k] = F.chances(M, ss, id)); };
-const sessAp = () => R.ev ? R.ev.ss.filter(s => !F.temRes(D, R.ev.k, s)) : [];
+const sessAp = () => R.ev ? R.ev.ss.slice(R.ev.ss.indexOf(R.ss)) : [];
 const nomeAp = a => a.t === 'pos' ? `Termina em ${a.pos}º` : F.TIPO_AP[a.t];
 function bilhete() {
   if (!V.sel) return `<div class="fz-box bil"><h3>Bilhete</h3><p class="mt">Toque na cotação de um piloto para montar a aposta.</p></div>`;
-  const x = info('p', V.sel), o = F.cota(chS(V.ss, V.sel), V.ap, V.pos), ret = Math.min(F.CFG.retornoMax, Math.floor(V.val * o)), rk = F.risco(o), ok = F.podeApostar(D, R.ev.k, V.ss, now(), OV);
+  const x = info('p', V.sel), o = F.cota(chS(V.ss, V.sel), V.ap, V.pos), ret = Math.min(F.CFG.retornoMax, Math.floor(V.val * o)), rk = F.risco(o), ok = F.podeApostar(D, R.ev.k, V.ss, now(), OV, CL);
   return `<div class="fz-box bil on"><div class="hd"><h3>Bilhete</h3><button type="button" class="fz-lk" data-z="limpa">Limpar</button></div>
     <div class="bp" style="--c:${x.cor}"><span class="ft">${rosto(x)}</span><div><b>${esc(x.nome)}</b><small>${esc(nomeAp({ t: V.ap, pos: V.pos }))} · ${esc(S.sessao(V.ss))}</small></div><b class="od">${o.toFixed(2).replace('.', ',')}x</b></div>
     <div class="rs r${rk[1]}"><span>Risco ${rk[0].toLowerCase()}</span><i></i><i></i><i></i><i></i></div>
@@ -333,7 +342,7 @@ function bilhete() {
 function minhas() {
   if (!U) return '';
   const st = { g: ['Ganhou', 'g'], p: ['Perdeu', 'p'], d: ['Devolvida', 'd'] };
-  const li = a => { const x = info('p', a.d), e = D.eventos.find(y => y.k === a.ev); return `<li><span class="ft" style="--c:${x.cor}">${rosto(x)}</span><span class="nm"><b>${esc(x.nome)}</b><small>${esc(nomeAp(a))} · ${esc(S.sessao(a.ss))}, ${esc(e ? e.nome : a.ev)}</small></span><span class="v2"><b>${nf(a.v)} × ${a.o.toFixed(2).replace('.', ',')}</b><small>${a.r == null ? 'pode pagar ' + nf(a.ret) : a.r === 'g' ? 'recebeu ' + nf(a.pg) : a.r === 'd' ? 'voltou ' + nf(a.pg) : 'não acertou'}</small></span>${a.r == null ? (F.podeApostar(D, a.ev, a.ss, now(), OV) ? `<button type="button" class="fz-lk" data-z="cancelar" data-id="${esc(a.id)}">Cancelar</button>` : '<em class="tg">Em jogo</em>') : `<em class="tg ${st[a.r][1]}">${st[a.r][0]}</em>`}</li>`; };
+  const li = a => { const x = info('p', a.d), e = D.eventos.find(y => y.k === a.ev); return `<li><span class="ft" style="--c:${x.cor}">${rosto(x)}</span><span class="nm"><b>${esc(x.nome)}</b><small>${esc(nomeAp(a))} · ${esc(S.sessao(a.ss))}, ${esc(e ? e.nome : a.ev)}</small></span><span class="v2"><b>${nf(a.v)} × ${a.o.toFixed(2).replace('.', ',')}</b><small>${a.r == null ? 'pode pagar ' + nf(a.ret) : a.r === 'g' ? 'recebeu ' + nf(a.pg) : a.r === 'd' ? 'voltou ' + nf(a.pg) : 'não acertou'}</small></span>${a.r == null ? (F.podeApostar(D, a.ev, a.ss, now(), OV, CL) ? `<button type="button" class="fz-lk" data-z="cancelar" data-id="${esc(a.id)}">Cancelar</button>` : '<em class="tg">Em jogo</em>') : `<em class="tg ${st[a.r][1]}">${st[a.r][0]}</em>`}</li>`; };
   const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null).slice(0, 20);
   return `<div class="fz-g ig"><div class="fz-box"><h3>Em aberto</h3>${ab.length ? `<ul class="ma">${ab.map(li).join('')}</ul>` : '<p class="mt">Nenhuma aposta em aberto.</p>'}</div><div class="fz-box"><h3>Encerradas</h3>${fe.length ? `<ul class="ma">${fe.map(li).join('')}</ul>` : '<p class="mt">Os resultados das suas apostas aparecem aqui.</p>'}</div></div>`;
 }
@@ -343,14 +352,14 @@ function cotacoes() {
   return `<div class="cots">${gr(false)}</div><h3 class="sb">Reservas</h3><p class="mt">Se o reserva não correr, a aposta é devolvida.</p><div class="cots">${gr(true)}</div>`;
 }
 function telaApostas() {
-  const s = sessAp(); if (!s.length) return `${carteira()}${entrar()}<div class="empty"><b>Nenhuma sessão para apostar agora</b>As apostas voltam quando a próxima rodada abrir.</div>${minhas()}`;
+  const s = sessAp(); if (!s.length) return `${carteira()}${entrar()}<div class="empty"><b>Nenhuma sessão para apostar agora</b>A temporada terminou.</div>${minhas()}`;
   if (!s.includes(V.ss) || V.ssEv !== R.ev.k) { V.ssEv = R.ev.k; V.ss = s[0]; V.sel = ''; }
-  const ab = F.podeApostar(D, R.ev.k, V.ss, now(), OV);
-  return `${carteira()}${entrar()}<div class="fz-ss" role="group" aria-label="Sessão">${s.map(x => `<button type="button" data-z="ss" data-s="${x}" class="${x === V.ss ? 'on' : ''}"><b>${esc(S.sessao(x))}</b><small>${F.podeApostar(D, R.ev.k, x, now(), OV) ? 'Aberta' : 'Fechada'}</small></button>`).join('')}</div>
+  const ab = F.podeApostar(D, R.ev.k, V.ss, now(), OV, CL);
+  return `${carteira()}${entrar()}<div class="fz-ss" role="group" aria-label="Sessão">${s.map(x => `<button type="button" data-z="ss" data-s="${x}" class="${x === V.ss ? 'on' : ''}"><b>${esc(S.sessao(x))}</b><small>${F.podeApostar(D, R.ev.k, x, now(), OV, CL) ? 'Aberta' : 'Fechada'}</small></button>`).join('')}</div>
     <div class="fz-g ap"><div>
       <div class="tabs">${AP.map(([k, n]) => `<button type="button" data-z="ap" data-k="${k}" class="${V.ap === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${V.ap === 'pos' ? `<div class="ps10" role="group" aria-label="Posição">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-z="pos" data-p="${i + 1}" class="${V.pos === i + 1 ? 'on' : ''}">${i + 1}º</button>`).join('')}</div>` : ''}
-      ${ab ? '' : '<p class="fz-st">As apostas desta sessão estão fechadas.</p>'}${cotacoes()}</div><div class="fz-side">${bilhete()}</div></div>${minhas()}`;
+      ${ab ? aviso() : '<p class="fz-st">As apostas desta sessão estão fechadas.</p>'}${cotacoes()}</div><div class="fz-side">${bilhete()}</div></div>${minhas()}`;
 }
 
 /* ---------- desenho ---------- */
@@ -417,6 +426,7 @@ document.addEventListener('click', ev => {
   else if (z === 'prox') { FILA.i++; revela(); }
   else if (z === 'sairtodos') faz(() => B.acao('sairtodos', {}), 'Sua conta saiu de todos os aparelhos.');
   else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0 }), `${a.nome} vendido por ${nf(a.preco)} cristais.`); }
+  else if (z === 'favorita') faz(() => B.acao('favorita', { id: d.id }), d.id ? 'Equipe favorita salva.' : 'Equipe favorita retirada.');
   else if (z === 'x2') faz(() => B.acao('x2', { t: d.t, id: d.id }));
   else if (z === 'cancelar') faz(() => B.acao('cancelar', { id: d.id }), 'Aposta cancelada.');
   else if (z === 'apostar') faz(async () => { await B.acao('apostar', { ev: R.ev.k, ss: V.ss, d: V.sel, t: V.ap, pos: V.pos, v: V.val, odd: F.cota(chS(V.ss, V.sel), V.ap, V.pos) }); V.sel = ''; }, 'Aposta feita. Boa sorte!');
@@ -446,7 +456,7 @@ document.addEventListener('change', ev => {
 });
 const aqui = () => /^#(fantasy|apostas)$/.test(location.hash);
 addEventListener('hashchange', () => { if (!aqui()) return; if (!CARGA && MODO === 'api') carrega(); else desenha(); });
-setInterval(() => { if (!M || document.hidden || !aqui()) return; const a = R.aberto, k = R.ev && R.ev.k; rec(); if (R.aberto !== a || (R.ev && R.ev.k) !== k) { MODO === 'api' ? carrega() : (B.sync(), desenha()); return; } document.querySelectorAll('[data-prazo]').forEach(e => e.textContent = prazo()); }, 20e3);
+setInterval(() => { if (!M || document.hidden || !aqui()) return; const a = R.aberto, k = R.ev && R.ev.k + R.ss; rec(); if (R.aberto !== a || (R.ev && R.ev.k + R.ss) !== k || (MODO === 'api' && now() - LIDO > 12e4)) { MODO === 'api' ? carrega() : (B.sync(), desenha()); return; } document.querySelectorAll('[data-prazo]').forEach(e => e.textContent = prazo()); }, 20e3);
 // o site chama isto quando os dados do campeonato mudam. No modo api, os dados vêm do Cloudflare.
 window.FRBJogo = { dados() { if (MODO !== 'api') carrega(); else if (CARGA) desenha(); } };
 if (MODO !== 'api' || aqui()) carrega(); else desenha();

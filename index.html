@@ -2041,6 +2041,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- contagem regressiva (horários em Brasília, UTC-3) ----------
 const okTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t||''));
 const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] = okTime(e.time) ? e.time.split(':').map(Number) : [0,0]; return Date.UTC(p.y, p.m-1, p.d, h + 3, m); };
+// começo de cada sessão, digitado no painel de resultados ('2027-01-10T20:30', de Brasília): fecha o mercado do FRB Fantasy
+const sessIni = (e, s, ini = (R[e.key] || {}).ini) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((ini || {})[s] || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : 0; };
 const evEnd = e => { const p = parse(e.date); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
 const p2 = n => String(n).padStart(2,'0');
 const cdAttrs = e => `data-cd="${evStart(e)}" data-end="${evEnd(e)}" data-t="${okTime(e.time) ? 1 : 0}"`;
@@ -4205,7 +4207,7 @@ function pvSnap(){
   o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
   o.sess = {}; events.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, v]) => { if (v && v.length) o.sess[e.key + '|' + k] = { l: evLabel(e) + ' · ' + (SESS[k] || k), j: JSON.stringify(v) + (k === 'race' ? '|' + ((R[e.key] || {}).fl || '') : '') }; }));
   o.done = Object.fromEntries(events.map(e => [e.key, [evLabel(e), !!e._done]]));
-  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.map(e => [e.key, [evLabel(e), e.date || '', e.time || '']]));
+  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
   return o;
 }
 function pvSim(key, val){
@@ -4442,10 +4444,11 @@ function admRes(){
   const stored = (((R[RE.ev]||{}).sessions||{})[RE.ss]) || [];
   const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
   RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
+  const ini0 = ((R[RE.ev]||{}).ini || {})[RE.ss] || ''; RE.ini = rd && rd.ini !== undefined ? rd.ini : ini0;
   const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
   const g = rd ? rd.g : undefined;  // rascunhos do jogo que deram origem a este
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, from, g }; draftSave(); };
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, from, g }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `${BACK === 'supa' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -4455,6 +4458,8 @@ function admRes(){
       <div><div class="order ${isRace ? 'm-race' : isPrac ? 'm-prac' : 'm-q'}" id="reOrder"></div>
         ${RE.ss==='race'?`<label class="fld" style="margin-top:12px">Volta mais rápida (automático pela melhor volta, ou escolha)<select id="reFl"></select></label>`:''}</div>
     </div>
+    <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
+    <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
     ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos e os abandonos, e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
@@ -4472,6 +4477,7 @@ function admRes(){
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
     if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); touch(); drawPool(); drawOrder(); });
+  $('reIni').addEventListener('input', ev => { RE.ini = ev.target.value; touch(); });
   if ($('reFl')) $('reFl').addEventListener('change', ev => { RE.fl = ev.target.value; touch(); });
   $('reEv').addEventListener('change', ev => { RE.ev = ev.target.value; RE.ss = sessFor(events.find(x => x.key===RE.ev))[0]; admRes(); });
   $('reSess').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; RE.ss = b.dataset.s; admRes(); });
@@ -4481,6 +4487,12 @@ function admRes(){
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
     const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); const sn = r.snap || snapNow(r.d); if (sn) o.snap = sn; return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
+    ev.ini = { ...(ev.ini || {}) }; if (RE.ini) ev.ini[RE.ss] = RE.ini; else delete ev.ini[RE.ss];
+    if (rows.length) {
+      const c = RE.ini ? sessIni({ key: RE.ev }, RE.ss, ev.ini) : RE.ss === sessFor(e)[0] ? evStart(e) : 0;
+      if (!c || c > Date.now()) { msg($('reMsg'), false, c ? 'O começo da sessão está no futuro. Confira a data e a hora.' : 'Preencha o começo da sessão. Sem ele, o mercado do FRB Fantasy não reabre.'); $('reIni').focus(); return; }
+    }
+    if (!Object.keys(ev.ini).length) delete ev.ini;
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
@@ -5212,7 +5224,7 @@ function mercadoDados(sim){
     });
     const res = {}, mot = id => (teams.find(t => t.id === id) || {}).engine || '';
     events.forEach(ev => { const o = {}; Object.entries((R[ev.key] || {}).sessions || {}).forEach(([ss, rows]) => { const l = (rows || []).filter(x => x && x.d).map(x => { const t = (rowD(x) || {}).team || '', y = { d: x.d, t, m: mot(t) }; if (x.st) y.x = 1; return y; }); if (l.length) o[ss] = l; }); if (Object.keys(o).length) { if (o.race) o.fl = flOf(ev.key); res[ev.key] = o; } });
-    return { v: 1, eventos: events.map(ev => ({ k: ev.key, tipo: ev.kind, r: ev.round, nome: ev.kind === 'test' ? `PST ${ev.round}` : `R${ev.round} ${ev.country}`, cc: ev.cc, data: ev.date || '', hora: ev.time || '', ss: sessFor(ev) })), res, ratings,
+    return { v: 1, eventos: events.map(ev => ({ k: ev.key, tipo: ev.kind, r: ev.round, nome: ev.kind === 'test' ? `PST ${ev.round}` : `R${ev.round} ${ev.country}`, cc: ev.cc, data: ev.date || '', hora: ev.time || '', ss: sessFor(ev), ini: Object.fromEntries(sessFor(ev).map(s => [s, sessIni(ev, s)]).filter(x => x[1])) })), res, ratings,
       ativos: { p: people.map(d => ({ id: d.id, nome: d.name, t: d.team, papel: d.role })), e: teams.map(t => ({ id: t.id, nome: tname(t), m: t.engine || '' })), m: eng.map(n => ({ id: n.id, nome: n.name })), c: chiefList().map(x => ({ id: x.id, nome: x.name, t: x.team })) } };
   } finally { if (sim) { ST.results = R0; derive(); buildChief(); } }
 }

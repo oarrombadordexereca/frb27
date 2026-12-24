@@ -179,42 +179,62 @@ function pacote(M, id) {
 }
 
 /* ---------- calendário ----------
-   Horários em Brasília. Sem horário, o dia inteiro conta como já começado.
-   Etapa sem data fica em 'espera': nada abre até ter data ou a organização abrir, senão daria para comprar e apostar
-   depois da corrida e antes do resultado entrar no site. Pelo mesmo motivo, uma etapa que começou só termina quando
-   sai o resultado da última sessão, ou quando a organização marca como cancelada.
-   ov = ajustes da organização: { 'r1': 'fechado' | 'aberto' | 'cancelada', 'r1:quali': 'fechado' | 'aberto' } */
+   O jogo anda de sessão em sessão. O mercado e as apostas abrem assim que sai o resultado de uma sessão e fecham no
+   começo da próxima: na hora marcada para ela (ini, no painel de resultados) ou, na primeira da etapa, na data e hora
+   do calendário (sem hora, à meia-noite). Horários em Brasília.
+   Sem horário marcado o mercado fica aberto, e a proteção vem depois: o resultado só vale com a hora em que a sessão
+   começou, e tudo o que foi feito depois dela é desfeito (ver fecharRodadas e o servidor).
+   ov = ajustes da organização: { 'r1': 'fechado' | 'cancelada', 'r1:quali': 'fechado' (só as apostas) }
+   closes = guardado pelo servidor: { 'r1:quali': hora em que fechou, '=r1:quali': 1 se o resultado já vale, '!r1': cancelada } */
 function inicio(e) {
   const d = String(e.data || '').split('-').map(Number); if (!d[2]) return 0;
   const h = /^\d{1,2}:\d{2}$/.test(e.hora || '') ? e.hora.split(':').map(Number) : [0, 0];
   return Date.UTC(d[0], d[1] - 1, d[2], h[0] + 3, h[1]);
 }
+const comeco = (e, ss) => (e.ini && e.ini[ss]) || (ss === e.ss[0] ? inicio(e) : 0);
 const temRes = (D, ev, ss) => ((D.res[ev] || {})[ss] || []).length > 0;
-function fase(D, e, agora, ov) {
-  if (temRes(D, e.k, e.ss[e.ss.length - 1])) return 'fim';
-  const o = ov && ov[e.k], i = inicio(e);
-  if (o === 'cancelada') return 'cancelada';
-  if (o === 'fechado' || e.ss.some(s => temRes(D, e.k, s))) return 'andamento';
-  if (o === 'aberto') return 'aberto';
-  return !i ? 'espera' : agora >= i ? 'andamento' : 'aberto';
+// todas as sessões em ordem; passou = já tem resultado, foi pulada (uma mais à frente tem resultado) ou a etapa foi cancelada
+function sessoes(D, ov) {
+  const l = D.eventos.flatMap(e => e.ss.map(ss => ({ e, ss, k: e.k + ':' + ss, res: temRes(D, e.k, ss) })));
+  for (let i = l.length - 1, f = false; i >= 0; i--) { f = f || l[i].res; l[i].passou = f || (ov || {})[l[i].e.k] === 'cancelada'; }
+  return l;
 }
-// a rodada em jogo e se o mercado está aberto
-function rodada(D, agora, ov) {
-  const f = D.eventos.map(e => ({ e, f: fase(D, e, agora, ov) }));
-  const and = f.find(x => x.f === 'andamento'); if (and) return { ev: and.e, aberto: false };
-  const ab = f.find(x => x.f === 'aberto' || x.f === 'espera'); return ab ? { ev: ab.e, aberto: ab.f === 'aberto', espera: ab.f === 'espera', fecha: inicio(ab.e) } : { ev: null, aberto: false };
+/* a próxima sessão e se o mercado está aberto. fecha = quando fecha (0 = sem horário marcado);
+   falta = sessão com resultado mas sem a hora em que começou: o jogo espera a organização preencher */
+function rodada(D, agora, ov, closes) {
+  const l = sessoes(D, ov), c = closes || {}, falta = l.find(x => x.res && !c['=' + x.k]), x = l.find(y => !y.passou);
+  if (!x) return { ev: null, aberto: false };
+  const i = comeco(x.e, x.ss), aberto = !falta && !c['=' + x.k] && (ov || {})[x.e.k] !== 'fechado' && !(i && agora >= i);
+  return { ev: x.e, ss: x.ss, aberto, fecha: i, falta: falta ? { ev: falta.e, ss: falta.ss } : null };
 }
-// marca a hora em que cada rodada fechou e, com '!' na frente, as canceladas (closes é guardado pelo servidor); devolve true se mudou
+/* marca a hora em que cada sessão fechou e quais resultados já valem. Devolve { mudou, volta }:
+   volta = uma sessão começou nessa hora com o mercado ainda aberto, então quem guarda as contas precisa trazê-las de
+   volta ao que eram antes dela. Só acontece na chegada do resultado, uma vez por sessão. */
 function fecharRodadas(D, closes, agora, ov) {
-  let n = false;
-  D.eventos.forEach(e => { const f = fase(D, e, agora, ov), x = '!' + e.k; if ((f === 'cancelada') !== !!closes[x]) { if (closes[x]) delete closes[x]; else closes[x] = agora; n = true; }
-    if (['aberto', 'espera', 'cancelada'].includes(f) || closes[e.k]) return; const i = inicio(e); closes[e.k] = i && i < agora && !(ov && ov[e.k]) ? i : agora; n = true; });
-  return n;
+  const l = sessoes(D, ov), antes = JSON.stringify(closes); let volta = 0, frente = false;
+  D.eventos.forEach(e => { const x = '!' + e.k; if ((ov || {})[e.k] !== 'cancelada') delete closes[x]; else if (!closes[x]) closes[x] = agora; });
+  for (let i = l.length - 1; i >= 0; i--) {
+    const x = l[i], vale = '=' + x.k;
+    if (closes[vale]) { frente = true; continue; }
+    if (!x.res) continue;
+    // chegou depois de uma sessão mais à frente já ter valido: não conta no jogo (1 = antes de qualquer conta existir)
+    if (frente) { closes[x.k] = 1; closes[vale] = 1; continue; }
+    const c = comeco(x.e, x.ss), t = c && c <= agora ? c : closes[x.k]; if (!t) continue;
+    if (t < (closes[x.k] || agora)) volta = volta ? Math.min(volta, t) : t;
+    closes[x.k] = t; closes[vale] = 1;
+  }
+  const R = rodada(D, agora, ov, closes);
+  l.forEach(x => {
+    if (closes['=' + x.k]) return;
+    if (!R.falta && R.ev === x.e && R.ss === x.ss && !R.aberto) { if (!closes[x.k]) closes[x.k] = R.fecha && R.fecha <= agora ? R.fecha : agora; }
+    else if (!x.res) delete closes[x.k]; // adiada: reabre
+  });
+  return { mudou: JSON.stringify(closes) !== antes, volta };
 }
-function podeApostar(D, ev, ss, agora, ov) {
-  const e = D.eventos.find(x => x.k === ev); if (!e || !e.ss.includes(ss) || temRes(D, ev, ss)) return false;
-  const R = rodada(D, agora, ov); if (!R.ev || R.ev.k !== ev) return false;
-  const o = ov && ov[ev + ':' + ss]; return o ? o === 'aberto' : R.aberto;
+function podeApostar(D, ev, ss, agora, ov, closes) {
+  const e = D.eventos.find(x => x.k === ev); if (!e || !e.ss.includes(ss)) return false;
+  const R = rodada(D, agora, ov, closes); if (!R.aberto || R.ev.k !== ev || e.ss.indexOf(ss) < e.ss.indexOf(R.ss)) return false;
+  const i = comeco(e, ss); return !(i && agora >= i) && (ov || {})[ev + ':' + ss] !== 'fechado';
 }
 
 /* ---------- cotações ----------
@@ -276,12 +296,14 @@ function corrige(U, M, v, agora) {
   }
 }
 // já teve time escalado em alguma rodada que fechou
-const jogou = U => Object.values(U.rod).some(R => R.c.length);
+const jogou = U => Object.values(U.rod).some(R => Object.values(R.s).some(x => x.c.length));
+// pontos de uma etapa. Cada sessão conta com o time que estava escalado quando ela começou (R.s)
 const pontosRodada = (R, evk, M) => {
   const out = { total: 0, ss: {}, c: {} };
-  Object.keys(M.pts).filter(s => s.split(':')[0] === evk).forEach(s => {
-    let v = 0; R.c.forEach(([t, id]) => { const p = M.pts[s][t][id]; if (p == null) return; const x = R.x === t + id ? p * 2 : p; v += x; out.c[t + id] = r1((out.c[t + id] || 0) + x); });
-    out.ss[s.split(':')[1]] = r1(v); out.total += v;
+  Object.keys(R.s).forEach(ss => {
+    const P = M.pts[evk + ':' + ss], T = R.s[ss]; if (!P) return; let v = 0;
+    T.c.forEach(([t, id]) => { const p = P[t][id]; if (p == null) return; const x = T.x === t + id ? p * 2 : p; v += x; out.c[t + id] = r1((out.c[t + id] || 0) + x); });
+    out.ss[ss] = r1(v); out.total += v;
   });
   out.total = r1(out.total); return out;
 };
@@ -292,28 +314,38 @@ function atualiza(U, D, M, closes, agora) {
   // carta que saiu do jogo (piloto sem vaga, por exemplo): devolve o que foi pago
   TIPOS.forEach(t => U.time[t] = U.time[t].filter(c => { if (M[t][c.id]) return true; U.saldo += c.pago; extrato(U, agora, c.pago, 'Carta fora do mercado: valor devolvido'); if (U.x2 === t + c.id) U.x2 = null; return false; }));
   U.col = U.col.filter(c => { if (M[c.t][c.id]) return true; U.saldo += c.pago; extrato(U, agora, c.pago, 'Carta fora do mercado: valor devolvido'); return false; });
-  D.eventos.forEach(e => {
-    if (!closes[e.k]) return;
-    if (!U.rod[e.k] && U.criado <= closes[e.k]) U.rod[e.k] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2, g: 0, pt: 0 };
+  const vale = k => !!closes['=' + k], ult = D.eventos.reduce((m, e, i) => e.ss.some(ss => vale(e.k + ':' + ss)) ? i : m, -1);
+  // sessão que não vai mais acontecer: uma mais à frente já valeu
+  const pulada = (e, ss) => { const i = D.eventos.indexOf(e); return !temRes(D, e.k, ss) && !vale(e.k + ':' + ss) && (i < ult || (i === ult && e.ss.slice(e.ss.indexOf(ss) + 1).some(s => vale(e.k + ':' + s)))); };
+  D.eventos.forEach((e, i) => {
+    e.ss.forEach(ss => {
+      const t = closes[e.k + ':' + ss], R = U.rod[e.k];
+      if (!t) { if (R) delete R.s[ss]; return; }
+      if (U.criado <= t && !(R && R.s[ss])) (U.rod[e.k] = R || { s: {}, g: 0, pt: 0 }).s[ss] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2 };
+    });
     const R = U.rod[e.k]; if (!R) return;
-    const P = pontosRodada(R, e.k, M), g = lim(Math.round(P.total * CFG.porPonto), CFG.ganhoMin, CFG.ganhoMax), d = g - R.g;
+    if (!Object.keys(R.s).length && !R.g && R.lx == null) { delete U.rod[e.k]; return; }
+    const V = { s: Object.fromEntries(Object.entries(R.s).filter(([ss]) => vale(e.k + ':' + ss))) };
+    const P = pontosRodada(V, e.k, M), g = lim(Math.round(P.total * CFG.porPonto), CFG.ganhoMin, CFG.ganhoMax), d = g - R.g;
     R.pt = P.total; if (d) { if (d < 0 && R.lx != null) corrige(U, M, -d, agora); else U.saldo += d; R.g = g; extrato(U, agora, d, `Pontos do time · ${e.nome}`); }
-    if (temRes(D, e.k, e.ss[e.ss.length - 1]) && R.lx == null) {
+    if (R.lx == null && (i < ult || vale(e.k + ':' + e.ss[e.ss.length - 1]))) {
       const x = patrimonio(U, M) - CFG.luxo; R.lx = x > 0 ? cobra(U, M, Math.round(x * CFG.luxoTaxa), agora, 'Taxa de luxo') : 0;
     }
   });
   U.ap.forEach(a => {
-    let r = resultadoAposta(D, a);
+    if (a.fim) return; // devolvida de vez: a sessão foi pulada
+    const e = D.eventos.find(x => x.k === a.ev), i = e && inicio(e);
+    let r = vale(a.ev + ':' + a.ss) ? resultadoAposta(D, a) : null;
     if (r == null && closes['!' + a.ev]) r = 'd';
-    if (r == null) { const e = D.eventos.find(x => x.k === a.ev), i = e && inicio(e); if (!e || (i && agora > i + 14 * 864e5)) r = 'd'; }
+    if (r == null && (!e || pulada(e, a.ss) || (i && agora > i + 14 * 864e5 && !temRes(D, a.ev, a.ss)))) { r = 'd'; a.fim = 1; }
     const pg = r === 'g' ? a.ret : r === 'd' ? a.v : 0, d = pg - (a.pg || 0);
     if (r !== a.r || d) { a.r = r; a.pg = pg; if (d < 0) corrige(U, M, -d, agora); else U.saldo += d; extrato(U, agora, d, d < 0 ? 'Aposta corrigida' : (r === 'd' ? 'Aposta devolvida' : 'Aposta ganha') + (M.p[a.d] ? `: ${M.p[a.d].nome}` : '')); }
   });
   if (U.ap.length > 120) { const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null); U.ap = [...ab, ...fe].slice(0, 120); }
   if (U.saldo < 0) U.saldo = 0;
   const p = patrimonio(U, M);
-  // a ajuda vem no máximo uma vez por rodada, para ninguém arriscar tudo sem parar e ser coberto sempre
-  const rd = Object.keys(closes).filter(k => k[0] !== '!').length;
+  // a ajuda vem no máximo uma vez por etapa, para ninguém arriscar tudo sem parar e ser coberto sempre
+  const rd = D.eventos.filter(e => e.ss.some(ss => closes[e.k + ':' + ss])).length;
   if (p < M.piso) { if (U.aj === rd) return JSON.stringify(U) !== antes; U.aj = rd; U.saldo += M.piso - p; extrato(U, agora, M.piso - p, 'Ajuda da liga (patrimônio mínimo)'); }
   else if (p > CFG.teto) cobra(U, M, p - CFG.teto, agora, 'Passou do patrimônio máximo');
   return JSON.stringify(U) !== antes;
@@ -396,6 +428,11 @@ const ACOES = {
     }) };
     extrato(U, X.agora, -P.preco, `Pacote ${P.nome}: ${saiu.map(a => a.nome).join(', ')}`);
   },
+  // equipe favorita no grid: só enfeite, aparece ao lado do nick. Vazio tira
+  favorita(U, X, { id }) {
+    if (id && !Object.prototype.hasOwnProperty.call(X.M.e, id)) return 'Equipe inválida.';
+    if (id) U.fav = String(id); else delete U.fav;
+  },
   x2(U, X, { t, id }) {
     if (!X.R.aberto) return FECHADO;
     if (!TIPOS.includes(t) || !U.time[t].some(c => c.id === id)) return 'Escolha uma carta do seu time.';
@@ -403,7 +440,7 @@ const ACOES = {
   },
   apostar(U, X, { ev, ss, d, t, pos, v, odd }) {
     if (typeof ev !== 'string' || typeof ss !== 'string' || !Object.prototype.hasOwnProperty.call(TIPO_AP, t)) return 'Aposta inválida.';
-    if (!podeApostar(X.D, ev, ss, X.agora, X.ov)) return 'As apostas dessa sessão estão fechadas.';
+    if (!podeApostar(X.D, ev, ss, X.agora, X.ov, X.closes)) return 'As apostas dessa sessão estão fechadas.';
     pos = t === 'pos' ? Number(pos) : 0; if (t === 'pos' && !(Number.isInteger(pos) && pos >= 1 && pos <= 10)) return 'Escolha uma posição de 1 a 10.';
     v = Number(v); if (!Number.isInteger(v) || v < CFG.apostaMin || v > CFG.apostaMax) return `Aposte de ${CFG.apostaMin} a ${CFG.apostaMax} cristais.`;
     if (U.saldo < v) return 'Saldo insuficiente.';
@@ -419,7 +456,7 @@ const ACOES = {
   },
   cancelar(U, X, { id }) {
     const a = U.ap.find(y => y.id === id); if (!a || a.r != null) return 'Aposta não encontrada.';
-    if (!podeApostar(X.D, a.ev, a.ss, X.agora, X.ov)) return 'Essa sessão já fechou.';
+    if (!podeApostar(X.D, a.ev, a.ss, X.agora, X.ov, X.closes)) return 'Essa sessão já fechou.';
     U.ap = U.ap.filter(y => y !== a); U.saldo += a.v; extrato(U, X.agora, a.v, 'Aposta cancelada');
   }
 };
@@ -436,12 +473,12 @@ function senhaRuim(s, nick) {
 }
 const nickOk = n => typeof n === 'string' && NICK.test(n) && !/ {2}/.test(n);
 
-/* linha do ranking. O time de um jogador só aparece depois que a rodada fecha. */
+/* linha do ranking. O time que aparece é o da última sessão com resultado, nunca o que está sendo montado. */
 function linhaRanking(U, D, M) {
   const cs = cartas(U).map(c => M[c.t][c.id]).filter(Boolean), rod = {};
-  Object.keys(U.rod).forEach(k => { const R = U.rod[k]; if (R.c.length && Object.keys(M.pts).some(s => s.startsWith(k + ':'))) rod[k] = { pt: R.pt, c: R.c, x: R.x, g: R.g }; });
-  return { n: U.nick, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
+  D.eventos.forEach(e => { const R = U.rod[e.k], ss = R && e.ss.filter(x => M.pts[e.k + ':' + x] && R.s[x] && R.s[x].c.length).pop(); if (ss) rod[e.k] = { pt: R.pt, ...R.s[ss], g: R.g }; });
+  return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
