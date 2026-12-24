@@ -5,41 +5,35 @@ Site oficial da liga FIA Formula PRO FRB® (temporada 2027): calendário, result
 ## Estrutura
 
 - `index.html`: o site inteiro (HTML, CSS e JavaScript, sem build).
-- `data.js`: os dados da liga (equipes, pilotos, motores, calendário, resultados, ratings, Track Info, notícias, links e regulamento).
+- `copia.json` e `assets/sb/`: a cópia dos dados e fotos do site do Claude (gerada por `tools/copia.py`).
+- `data.js`: os dados padrão da liga (equipes, pilotos, motores, calendário, resultados, ratings, Track Info, notícias, links e regulamento).
 - `assets/`: logos, banners, imagens das notícias, logos dos motores e o regulamento em PDF.
 
-## Painel da liga com login (Vercel)
+## Onde ficam os dados
 
-Fora do Claude, o painel usa o **Supabase** (plano gratuito) como banco de dados e login. Os visitantes leem os dados direto do banco, então o que um admin salva aparece para todo mundo na hora. Só e-mails da lista de administradores conseguem gravar, e essa regra é aplicada pelo próprio banco, não pela página.
+O site do Claude (artefato `655c6afc-9f42-4b03-8dc2-63294a1a7241`) é o **principal**: o painel (`#painel`) só abre nele, para o dono e para quem tem permissão de editor no artefato, e grava na coleção `league` do banco dele. As fotos enviadas pelo painel ficam guardadas no próprio artefato.
 
-1. Crie uma conta em supabase.com e um projeto novo (região São Paulo, se aparecer).
-2. Vá em **SQL Editor > New query**, cole o conteúdo de `supabase/setup.sql`, troque `SEU-EMAIL@exemplo.com` pelo seu e-mail e clique em **Run**.
-3. Vá em **Authentication > Users > Add user > Create new user**. Use o mesmo e-mail, crie uma senha forte e marque **Auto Confirm User**. Repita para cada admin (e adicione o e-mail dele na tabela `admins`, com a mesma linha `insert` do fim do SQL).
-4. Em **Authentication > Sign In / Providers**, desligue **Allow new users to sign up**. Assim ninguém cria conta sozinho.
-5. Em **Project Settings > API**, copie a **Project URL** e a **anon public key** para o arquivo `config.js`. Nunca use a chave `service_role`.
-6. Faça o commit. A Vercel publica sozinha.
+O site da Vercel é uma **cópia visual**. Ele lê o `copia.json` e as imagens de `assets/sb/*.webp`, e não usa banco nenhum. Uma tarefa automática gera esses arquivos com `tools/copia.py`:
 
-O painel fica em `seusite.vercel.app/#painel`. Não existe link para ele no site. Entre com o e-mail e a senha criados no passo 3. O login fica salvo no navegador até você clicar em **Sair**.
+1. Salvar a coleção `league` do artefato em um arquivo (`db_list` com `as_file`).
+2. Rodar `python3 -I tools/copia.py ARQUIVO`. Se ele listar imagens em `faltam`, baixar os originais do artefato para uma pasta e rodar de novo com ela no fim do comando (precisa do Pillow).
+3. Publicar `copia.json` e as imagens novas na `main`, e os mesmos arquivos no artefato. No artefato, eles são o que vê quem abre o site sem entrar no Claude.
 
-Para tirar um admin, apague o e-mail dele da tabela `admins` (Table Editor) e o usuário em Authentication.
+O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros programas, como o jogo: `league.teams` tem as equipes.
 
-## Editar pelo site do Claude
+### O que dependia do Supabase
 
-O painel também abre no site hospedado no Claude (`#painel`), só para o dono do artefato. O que é salvo lá aparece na hora no site do Claude. Para levar ao site da Vercel: no Claude, aba **Enviar para a Vercel** > **Gerar código** > **Copiar código**; na Vercel, aba **Importar do Claude** > colar > **Conferir** > **Aplicar na Vercel**. As imagens enviadas no Claude vão junto e são enviadas ao Supabase. A cópia diária Vercel → Claude não apaga um bloco editado no Claude enquanto essa edição não tiver sido importada na Vercel (bloco `claudeSeen`).
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord, o bot do Discord, os resultados enviados pelo jogo e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 
-Os dados ficam em `data.js`. O Painel da liga (dentro do site hospedado no Claude) gera um `data.js` novo na aba **Exportar**: substitua o arquivo aqui e publique.
+Edite pelo painel do site do Claude. O `data.js` guarda só os dados padrão (calendário, pontos, motores e o que ainda não foi salvo no painel).
 
 ## Rodar localmente
 
 Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático (por exemplo `npx serve .`).
 
-> Sem o `config.js` preenchido, o site funciona só com os dados do `data.js` e o painel não abre.
-
-## Site do Claude (cópia)
-
-O site oficial é o da Vercel, e os dados são editados só no painel dele. O site hospedado no Claude é uma cópia: o painel de lá manda para a Vercel, e uma tarefa agendada copia os dados do Supabase para o banco do Claude uma vez por dia, com `tools/sync-claude.py`.
+> Aberto direto do arquivo, sem servidor, o site mostra só os dados do `data.js`.
 
 ## Piloto do Dia (votação)
 
@@ -52,7 +46,7 @@ Para ligar (uma vez só):
 1. No Supabase, **SQL Editor > New query**, cole `supabase/piloto-do-dia.sql` e clique em **Run**. No fim aparece uma linha com a chave `VOTE_KEY`: copie.
 2. Na Vercel, **Settings > Environment Variables**, crie `VOTE_KEY` com essa chave (Production) e faça **Redeploy**.
 
-No site do Claude a votação não funciona (ele não acessa a Vercel); lá aparece um botão para votar no site oficial.
+No site do Claude a votação não funciona (ele não acessa a Vercel).
 
 ## Notícias no Discord
 

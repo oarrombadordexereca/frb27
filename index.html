@@ -2119,7 +2119,9 @@ let DBD = {}, LOCAL = {};
 const CFG = window.FRB_CONFIG || {};
 const IN_CLAUDE = !!(window.claude && window.claude.use);
 const SUPA = !IN_CLAUDE && !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
-if (!SUPA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; } }
+// Cópia: fora do Claude o site só mostra o copia.json, gerado pela tarefa automática a partir do banco do site do Claude (tools/copia.py)
+const COPIA = !IN_CLAUDE && !SUPA && /^https?:$/.test(location.protocol);
+if (!SUPA && !COPIA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5') || '{}'); } catch (e) { LOCAL = {}; } }
 const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' + String(e.round).replace(/\D/g,'') : null;
 // Track Info da etapa; sem um próprio, usa o de outra etapa no mesmo circuito (ex.: dias 2 e 3 em Silverstone)
 const tiOf = e => { const T = ST.track || {}; if (!e) return null; if (T[e.key]) return T[e.key]; const o = (typeof events !== 'undefined' ? events : []).find(x => x !== e && x.circuit === e.circuit && T[x.key]); return o ? T[o.key] : null; };
@@ -4019,10 +4021,10 @@ async function save(key, value, opt = {}){
   return res;
 }
 /* Congela no banco os resultados antigos que ainda não têm o snap (piloto e equipe da sessão).
-   Só no site da Vercel e só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
+   Só com os dados do banco já carregados, para nunca gravar por cima com o data.js. */
 let FROZE_AT = null;
 async function autoFreeze(force){
-  if (BACK !== 'supa' || ADMIN !== true || !DBD || DBD.results === undefined) return;
+  if (!BACK || ADMIN !== true || !DBD || DBD.results === undefined) return;
   if (!force && FROZE_AT === DBD.results) return;
   FROZE_AT = DBD.results;
   const all = clone(DBD.results || {}); if (!freezeRows(all)) return;
@@ -4104,20 +4106,29 @@ const isLightColor = c => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(Stri
 const markLight = () => document.querySelectorAll('.tcard[style*="--c:"],.portal[style*="--c:"],.ht[style*="--c:"],.tp-hero[style*="--c:"],.winner[style*="--c:"],.pod[style*="--c:"],.tp-d[style*="--c:"],.fx[style*="--c:"]').forEach(el => el.classList.toggle('lt', isLightColor(el.style.getPropertyValue('--c'))));
 { let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; markLight(); fxWatch(); }); }).observe(document.body, {childList: true, subtree: true}); }
 const normCC = v => String(v||'').replace(/[\u{1F1E6}-\u{1F1FF}]/gu, ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+let COPIA_AT = 0;  // versão (ms) do copia.json carregado
+async function copiaLoad(){ const r = await fetch('copia.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('copia.json ' + r.status); const j = await r.json(); if (!j || !j.league || !j.league.teams) throw new Error('copia.json inválido'); return j; }
+async function copiaPull(){ const j = await copiaLoad(); if (j.at === COPIA_AT) return; COPIA_AT = j.at; DBD = j.league; applyState(); renderAll(); }
 async function supaPull(){ const { data, error } = await sb.from('league').select('key,data'); if (error) throw error; const n = {}; (data||[]).forEach(r => n[r.key] = r.data); DBD = n; applyState(); renderAll(); if (ADMIN === true) autoFreeze().catch(() => {}); }
 async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if (!s || !s.session) return false; const { data, error } = await sb.rpc('is_admin'); return !error && data === true; }
 (async () => {
   try {
     if (IN_CLAUDE) {
       const d = await window.claude.use('db');
-      if (!d) return;
+      // visitante sem login no Claude não lê o banco: vê a última cópia publicada
+      if (!d) { await copiaPull(); return; }
       db = d; BACK = 'claude';
-      setStat(true, 'Você está editando no site do Claude: o que salvar aparece aqui na hora. Para levar as mudanças ao site da Vercel, use a aba Enviar para a Vercel.');
+      setStat(true, 'Você está editando o site principal: o que salvar aparece aqui na hora. A Vercel recebe na próxima cópia automática.');
       db.collection('league').onSnapshot(snap => {
         const n = {}, ce = {}, cb = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.data !== undefined) { n[s.id] = v.data; if (v.src === 'claude') { ce[s.id] = v.at || 0; cb[s.id] = v.base; } } });
-        DBD = n; CL_EDIT = ce; CL_BASE = cb; applyState(); renderAll();
-      }, () => {});
+        DBD = n; CL_EDIT = ce; CL_BASE = cb; applyState(); renderAll(); if (ADMIN === true) autoFreeze().catch(() => {});
+      }, () => { copiaPull().catch(() => {}); });
       try { assets = await window.claude.use('assets'); } catch (e) { assets = null; }
+      return;
+    }
+    if (COPIA) {
+      await copiaPull();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') copiaPull().catch(() => {}); });
       return;
     }
     if (!SUPA) return;
@@ -4489,7 +4500,7 @@ function admTeams(){
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
-  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' A foto automática do Roblox funciona no site da Vercel; aqui, toque na foto para enviar uma imagem.'}</p>
+  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' Toque na foto para enviar uma imagem. O site do Claude não consegue buscar a foto do Roblox sozinho.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
@@ -4500,9 +4511,9 @@ function admTeams(){
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="btn sm" data-x="adds">+ CEO / Chefe</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
     <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>
-    <div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.${ROBLOX_OK ? '' : ' Funciona no painel da Vercel (o site do Claude não consegue falar com o Roblox); a cópia diária traz as fotos novas para cá.'}</p>
-      ${ROBLOX_OK ? '<label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label>' : ''}</div>
-      <div class="acts" style="margin:0">${ROBLOX_OK ? '<button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button>' : `<a class="btn w sm" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">⟳ Atualizar skins na Vercel →</a>`}<span class="msg" id="skMsg"></span></div></div>`;
+    ${ROBLOX_OK ? `<div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.</p>
+      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label></div>
+      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button><span class="msg" id="skMsg"></span></div></div>` : ''}`;
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
@@ -4833,7 +4844,7 @@ function admExp(){
   $('xCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('xTx').value); msg($('xMsg'), true, 'Copiado.'); } catch (e) { $('xTx').select(); msg($('xMsg'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
 }
 
-/* --- Claude ⇄ Vercel: o site do Claude edita e manda as mudanças para a Vercel (copiar e colar) --- */
+/* --- Claude → Vercel: o site do Claude é o principal e uma tarefa automática copia para a Vercel --- */
 const SYNC_KEYS = ['results','fantasy','track','news','newsAuto','teams','links','sponsors','media','dates'];
 const SYNC_NAME = { results:'Resultados', fantasy:'Fantasy', track:'Track Info', news:'Notícias', newsAuto:'Notícias automáticas', teams:'Equipes e pilotos', links:'Links', sponsors:'Patrocínios', media:'Mídia', dates:'Datas' };
 async function mapStr(v, f, memo = new Map()){
@@ -4843,34 +4854,17 @@ async function mapStr(v, f, memo = new Map()){
   if (!memo.has(v)) memo.set(v, await f(v));
   return memo.get(v);
 }
-const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
 function admSync(){
   const box = newBox();
   if (IN_CLAUDE) {
-    const keys = SYNC_KEYS.filter(k => CL_EDIT[k] && DBD[k] !== undefined);
-    const when = t => t ? new Date(t).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-    box.innerHTML = `<h3>Enviar para a Vercel</h3><p class="d">O que você salva aqui aparece na hora no site do Claude. Para o site oficial (Vercel) ficar igual, gere o código abaixo, abra o <a class="lnk" style="padding:0;border:0" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">painel da Vercel</a>, vá na aba <b>Importar do Claude</b>, cole e clique em Aplicar. As imagens enviadas aqui vão junto.</p>
-      ${keys.length ? `<p class="d"><b>Mudanças feitas no Claude ainda não copiadas da Vercel:</b></p><ul class="d">${keys.map(k => `<li>${esc(SYNC_NAME[k] || k)} <small class="mute">· salvo em ${esc(when(CL_EDIT[k]))}</small></li>`).join('')}</ul>
-      <p class="d">A cópia diária da Vercel não apaga estas mudanças enquanto elas forem mais novas que as da Vercel.</p>
-      <div class="acts"><button class="btn w sm" id="syGen" type="button">Gerar código para a Vercel</button><span class="msg" id="syMsg"></span></div>
-      <textarea id="syTx" readonly hidden aria-label="Código para colar no painel da Vercel"></textarea>
-      <div class="acts" id="syActs" hidden><button class="btn w sm" id="syCopy" type="button">Copiar código</button><a class="btn sm" href="${MAIN_SITE}/#painel" target="_blank" rel="noopener noreferrer">Abrir o painel na Vercel →</a><span class="msg" id="syMsg2"></span></div>`
-      : '<div class="empty">Nenhuma mudança feita aqui no Claude. Tudo o que está no site veio da Vercel.</div>'}`;
-    if (!keys.length) return;
-    $('syGen').addEventListener('click', async () => {
-      const m = $('syMsg'); msg(m, true, 'Preparando (incluindo imagens)…'); $('syGen').disabled = true;
-      let miss = 0;
-      const conv = async s => { if (!s.startsWith('/_blob/')) return s; try { const r = await fetch(s); if (!r.ok) throw 0; return await blobToData(await r.blob()); } catch (e) { miss++; return s; } };
-      try {
-        const out = { frb: 'claude-import', v: 1, at: Date.now(), keys: {}, base: {}, ats: {} };
-        const memo = new Map();
-        for (const k of keys) { out.keys[k] = await mapStr(DBD[k], conv, memo); if (CL_BASE[k] !== undefined) out.base[k] = CL_BASE[k]; out.ats[k] = CL_EDIT[k]; }
-        $('syTx').value = JSON.stringify(out); $('syTx').hidden = false; $('syActs').hidden = false;
-        msg(m, !miss, miss ? `Pronto, mas ${miss} imagem(ns) não puderam ir junto: envie de novo pela Vercel.` : 'Pronto. Copie e cole no painel da Vercel.');
-      } catch (e) { msg(m, false, 'Não deu para gerar: ' + (e && e.message || 'erro desconhecido') + '.'); }
-      $('syGen').disabled = false;
-    });
-    box.addEventListener('click', async ev => { if (!ev.target.closest('#syCopy')) return; try { await navigator.clipboard.writeText($('syTx').value); msg($('syMsg2'), true, 'Copiado.'); } catch (e) { $('syTx').select(); msg($('syMsg2'), false, 'Não deu para copiar automático. O texto está selecionado: use Ctrl+C.'); } });
+    const when = t => new Date(t).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    const link = `<a class="lnk" style="padding:0;border:0" href="${MAIN_SITE}" target="_blank" rel="noopener noreferrer">site da Vercel</a>`;
+    box.innerHTML = `<h3>Cópia para a Vercel</h3><p class="d">O que você salva aqui aparece na hora no site do Claude. O ${link} recebe tudo sozinho, na próxima cópia automática. Você não precisa copiar nada.</p><div id="syBox"><p class="d">Conferindo a última cópia…</p></div>`;
+    copiaLoad().then(j => {
+      if (!$('syBox')) return;
+      const keys = SYNC_KEYS.filter(k => CL_EDIT[k] > j.at && DBD[k] !== undefined);
+      $('syBox').innerHTML = `<p class="d">A última cópia tem as mudanças salvas até <b>${esc(when(j.at))}</b>.</p>${keys.length ? `<p class="d"><b>Esperando a próxima cópia:</b></p><ul class="d">${keys.map(k => `<li>${esc(SYNC_NAME[k] || k)} <small class="mute">· salvo em ${esc(when(CL_EDIT[k]))}</small></li>`).join('')}</ul>` : '<p class="d">Nenhuma mudança esperando.</p>'}`;
+    }).catch(() => { if ($('syBox')) $('syBox').innerHTML = '<p class="d">Não consegui ver quando foi a última cópia.</p>'; });
     return;
   }
   box.innerHTML = `<h3>Importar do Claude</h3><p class="d">Cole aqui o código gerado na aba <b>Enviar para a Vercel</b> do painel do site do Claude. Antes de aplicar você vê quais partes do site serão trocadas.</p>
@@ -4969,6 +4963,7 @@ function setAdmin(ok, force){
   if (changed && location.hash === '#painel') show();
 }
 const MAIN_SITE = 'https://frb27-gilt.vercel.app';
+const CLAUDE_SITE = 'https://claude.ai/artifact/DWxUGSJ89TibEve4kd19DA';
 /* mudanças preparadas fora do painel (ex.: edições antigas do site do Claude): o admin aplica com um clique */
 async function checkImport(){
   if (BACK !== 'supa' || ADMIN !== true) return;
@@ -4991,12 +4986,18 @@ async function checkImport(){
 }
 function openPanel(){
   $('admSyncTab').hidden = !IN_CLAUDE && !SUPA;
-  $('admSyncTab').textContent = IN_CLAUDE ? 'Enviar para a Vercel' : 'Importar do Claude';
+  $('admSyncTab').textContent = IN_CLAUDE ? 'Cópia para a Vercel' : 'Importar do Claude';
   if (admTab === 'sync' && $('admSyncTab').hidden) admTab = 'res';
   const ok = ADMIN === true;
   $('admMain').hidden = !ok; $('admLock').hidden = ok; $('lgOut').hidden = !(ok && BACK === 'supa');
   if (ok) { $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.a === admTab)); runTab(admTab); checkImport(); return; }
   if (SUPA && ADMIN === false) { drawLogin(); return; }
+  if (COPIA) {
+    $('admLock').classList.remove('deny');
+    $('admLockT').textContent = 'O painel agora fica no site do Claude';
+    $('admLockP').innerHTML = `Este site é uma cópia e se atualiza sozinho. Para editar, abra o site do Claude com a sua conta e coloque <b>#painel</b> no fim do endereço.<br><a class="btn w sm" style="margin-top:12px" href="${CLAUDE_SITE}#painel" target="_blank" rel="noopener noreferrer">Abrir o site do Claude →</a>`;
+    return;
+  }
   $('admLock').classList.toggle('deny', ADMIN === false);
   $('admLockT').textContent = ADMIN === null ? 'Verificando acesso…' : 'Área restrita aos administradores da liga';
   $('admLockP').textContent = ADMIN === null ? 'Conferindo se esta conta é administradora da liga.' : 'O painel só abre para as contas autorizadas.';
@@ -5031,8 +5032,8 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= piloto do dia (votação) ================= */
-// Só funciona no site da Vercel (lá existe /api/piloto-do-dia). No site do Claude mostra um link.
-var DOTD_API = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+// Precisa do Supabase (/api/piloto-do-dia). Sem ele, a votação não aparece.
+var DOTD_API = SUPA;
 var DOTD = { latest: null, byRace: {}, busy: false, pick: {}, msg: {}, timer: 0, poll: 0 };
 const dotdDev = (() => { let v = ''; try { v = localStorage.getItem('frb-dev') || ''; if (!/^[a-z0-9]{16,64}$/.test(v)) { v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('frb-dev', v); } } catch (e) {} return v; })();
 const dotdMine = race => { try { return localStorage.getItem('frb-dotd-' + race) || ''; } catch (e) { return ''; } };
@@ -5096,7 +5097,7 @@ function renderDotd(){
 function dotdShowRace(e){
   const box = $('dotdRace'); if (!box) return;
   if (!e || e.kind !== 'race' || !raceDone(e.round)) { box.innerHTML = ''; return; }
-  if (!DOTD_API) { const last = races.filter(r => raceDone(r.round)).slice(-1)[0]; box.innerHTML = last && last.key === e.key ? `<div class="dotd"><div class="dv-ext"><div><div class="loc">${flag(e.cc)}${esc(e.country)}</div><h2>Piloto do Dia</h2></div><a class="btn" href="${MAIN_SITE}/#etapa-${esc(e.key)}" target="_blank" rel="noopener">Votar no site oficial</a></div></div>` : ''; return; }
+  if (!DOTD_API) { box.innerHTML = ''; return; }
   const p = DOTD.byRace[e.key];
   if (p === 'none') { box.innerHTML = ''; return; }
   if (!p) { box.innerHTML = ''; dotdFetch(e.key).then(x => { if (x && selEv === e.key) box.innerHTML = dotdBlock(x, 'race'); }); return; }
@@ -5149,7 +5150,7 @@ const show = () => {
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
   let v = views.includes(h) ? h : 'inicio';
-  if (v === 'painel' && ADMIN !== true && !SUPA) v = ADMIN === null ? 'painel' : 'inicio';
+  if (v === 'painel' && ADMIN !== true && !SUPA && !COPIA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
