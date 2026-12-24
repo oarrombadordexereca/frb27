@@ -23,7 +23,7 @@ O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros 
 
 ### O que dependia do Supabase
 
-O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord, o bot do Discord, os resultados enviados pelo jogo e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord, os resultados enviados pelo jogo e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 
