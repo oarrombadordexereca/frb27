@@ -19,3 +19,13 @@ tag = "v1"
 new_sqlite_classes = ["Liga"]
 
 # A chave da organização é um segredo, não fica aqui: no painel, Settings > Variables and Secrets
+
+# Prévia de cada PR no Cloudflare: banco próprio e vazio, sem encostar nas contas de verdade.
+# Sem este bloco, a verificação "Workers Builds" falha em todos os PRs.
+[previews.vars]
+DADOS = "https://frb27-gilt.vercel.app/mercado.json"
+ORIGENS = "https://frb27-gilt.vercel.app"
+
+[[previews.durable_objects.bindings]]
+name = "LIGA"
+class_name = "Liga"
