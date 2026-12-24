@@ -23,7 +23,7 @@ O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros 
 
 ### O que dependia do Supabase
 
-O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord, os resultados enviados pelo jogo e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 
@@ -95,15 +95,17 @@ A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com ove
 
 ## Ligação com o jogo no Roblox
 
-**Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) do bloco `teams` do banco, a cada minuto (`ServerScriptService.FRB_SiteTeams`). Mudou no painel, muda no jogo. Engenheiros não têm usuário do Roblox no site, então ficam em `Extras`, no `FRBTeams` do jogo.
+**Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) em `league.teams` do `copia.json`, a cada 10 minutos (`ServerScriptService.FRB_SiteTeams`). O que muda no painel chega ao jogo depois da cópia para a Vercel. Engenheiros não têm usuário do Roblox no site: ficam em `Extras`, no `ReplicatedStorage.FRBTeams`.
 
-**Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para a tabela `game_results` (`ServerScriptService.FRB_SiteResults`). Ele aparece no painel, aba **Resultados > Rascunhos do jogo**, e nada vai para o site até um admin abrir, conferir, salvar e confirmar a prévia. Q1, Q2 e Q3 viram uma classificação só.
+**Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para o servidor do Cloudflare (`ServerScriptService.FRB_SiteResults` → `cloudflare/rascunhos.js`). Ele aparece no painel do site do Claude, aba **Resultados > Rascunhos do jogo**. Nada é publicado sozinho: abra, confira a ordem e o começo da sessão, salve e confirme a prévia. Q1, Q2 e Q3 viram uma classificação só. Os rascunhos ficam separados das contas do Fantasy e não entram no `mercado.json`.
 
-Para ligar (uma vez só):
+A página do Claude não acessa outros endereços, então o painel lê os rascunhos por um **conector** da conta Claude de quem o abre. Para ligar, uma vez por conta que edita resultados:
 
-1. No Supabase, **SQL Editor > New query**, cole `supabase/resultados-do-jogo.sql` e clique em **Run**.
-2. No painel, **Resultados > Rascunhos do jogo > Copiar chave do jogo**. No Studio, cole em **ServerStorage > FRB_SiteKey > Value** e publique o jogo. A chave só deixa criar rascunhos.
-3. O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado.
+1. No Studio, copie o endereço em **ServerStorage > FRB_PainelURL > Value**. Ele contém a chave do jogo: não publique em lugar nenhum.
+2. Em [claude.ai > Configurações > Conectores](https://claude.ai/customize/connectors), adicione um conector personalizado com o nome exato `Jogo FRB` e esse endereço.
+3. No painel, **Resultados > Rascunhos do jogo > Atualizar**, e permita o uso do conector.
+
+O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a chave fica em **ServerStorage > FRB_SiteKey**. O repositório guarda só o resumo dela (`CHAVE_SHA256`, em `cloudflare/rascunhos.js`), que não serve para descobrir a chave. Para trocar, mude os três: a chave no Studio, o resumo no código e o endereço do conector.
 
 ## Uma versão antiga nunca grava por cima da nova
 
