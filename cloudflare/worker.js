@@ -27,6 +27,10 @@ const rede = ip => {
   return (b === undefined ? x : [...x, ...Array(Math.max(0, 8 - x.length - y.length)).fill('0'), ...y]).slice(0, 4).map(h => h.replace(/^0+(?=.)/, '')).join(':');
 };
 
+// limpeza pedida pelo dono da liga em 24/12/2026: contas repetidas da mesma pessoa. Roda uma vez, só apaga conta criada antes
+// de `ate` e guarda uma cópia na tabela apagada. Os nicks ficam livres na hora
+const LIMPEZA = { k: 'limpeza-1', ate: 1798151417000, chaves: ['neto', 'netorossi.27', 'Neto Rossi 2', 'Neto Rossi 3', 'Neto Rossi 4'].map(F.chaveNick) };
+
 export class Liga extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.freio = new Map(); this.lidoEm = 0;
@@ -41,6 +45,7 @@ export class Liga extends DurableObject {
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
+    if (!this.meta(LIMPEZA.k)) ctx.storage.transactionSync(() => this.limpa());
   }
   meta(k, v) {
     if (v === undefined) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
@@ -111,6 +116,17 @@ export class Liga extends DurableObject {
   }
   // código do aparelho: fica no navegador mesmo depois de sair, e só serve para o limite acima
   async marca(id, dv) { if (!/^[0-9a-f]{48}$/.test(dv)) dv = sorte(24); this.sql.exec('INSERT OR IGNORE INTO aparelho (dv, id) VALUES (?, ?)', await sha(dv), id); return dv; }
+  limpa() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS apagada (id TEXT PRIMARY KEY, em INTEGER NOT NULL, chave TEXT NOT NULL, sal TEXT NOT NULL, senha TEXT NOT NULL, u TEXT NOT NULL)');
+    const foi = []; LIMPEZA.chaves.forEach(ch => {
+      const r = this.sql.exec('SELECT * FROM jogador WHERE chave = ?', ch).toArray()[0]; if (!r || !(JSON.parse(r.u).criado < LIMPEZA.ate)) return;
+      this.sql.exec('INSERT INTO apagada (id, em, chave, sal, senha, u) VALUES (?, ?, ?, ?, ?, ?)', r.id, Date.now(), r.chave, r.sal, r.senha, r.u); this.apagar(r.id); foi.push(ch);
+    });
+    this.sql.exec("DELETE FROM freio WHERE k LIKE 'n%'"); // zera o limite de contas por dia, para a pessoa conseguir criar a nova hoje
+    this.meta(LIMPEZA.k, foi);
+  }
+  // apaga tudo o que é da conta
+  apagar(id) { ['sessao', 'aparelho', 'antes', 'feito', 'jogador'].forEach(t => this.sql.exec(`DELETE FROM ${t} WHERE id = ?`, id)); this.rk = null; }
   async abrir(id) { const tk = sorte(24); this.sql.exec('DELETE FROM sessao WHERE em < ?', Date.now() - 60 * 864e5); this.sql.exec('INSERT INTO sessao (tk, id, em) VALUES (?, ?, ?)', await sha(tk), id, Date.now()); return tk; }
 
   async pedido(b, ip) {
@@ -124,6 +140,8 @@ export class Liga extends DurableObject {
       if (acao === 'criar') {
         const ruim = F.senhaRuim(senha, nick); if (ruim) throw new Erro(ruim);
         if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ?', ch).toArray().length) throw new Erro('Esse nick já existe, ou é parecido demais com outro. Escolha outro.', 409);
+        if (this.erros('xn' + ch)) throw new Erro('Esse nick era de uma conta apagada e fica guardado por 7 dias. Escolha outro.', 409);
+        if (dh && this.erros('xd' + dh)) throw new Erro('Uma conta foi apagada neste aparelho. Dá para criar outra 7 dias depois de apagar.', 429);
         if (this.erros('n' + ip) >= 5) throw new Erro('Muitas contas criadas neste aparelho hoje. Tente amanhã.', 429);
         this.errou('n' + ip, 864e5);
         const sal = sorte(16), h = await hashSenha(senha, sal), id = sorte(8);
@@ -143,6 +161,17 @@ export class Liga extends DurableObject {
     }
     if (acao === 'sair') { if (th) this.sql.exec('DELETE FROM sessao WHERE tk = ?', th); return {}; }
 
+    // o próprio jogador apaga a conta: pede a senha e a palavra APAGAR. O nick e os aparelhos dela esperam 7 dias para criar
+    // outra, para apagar não virar jeito de ganhar os cristais iniciais e o kit de novo
+    if (acao === 'apagar') {
+      if (!u) throw new Erro('Entre na sua conta primeiro.', 401);
+      if (String(b.confirma || '').trim().toUpperCase() !== 'APAGAR') throw new Erro('Escreva APAGAR para confirmar.');
+      const r = this.sql.exec('SELECT id, chave, sal, senha FROM jogador WHERE id = ?', u.id).toArray()[0];
+      if (!await this.confere(r, F.chaveNick(u.nick), String(b.senha || ''), ip, this.conhece(dh, r))) throw new Erro('A senha está errada. Nada foi apagado.', 403);
+      const ap = this.sql.exec('SELECT dv FROM aparelho WHERE id = ?', u.id).toArray().map(x => x.dv); if (dh) ap.push(dh);
+      ['xn' + r.chave, ...new Set(ap.map(x => 'xd' + x))].forEach(k => this.errou(k, 7 * 864e5));
+      this.apagar(u.id); return {};
+    }
     if (acao === 'sairtodos' || acao === 'senha') {
       if (!u) throw new Erro('Entre na sua conta primeiro.', 401);
       if (acao === 'senha') {
@@ -180,7 +209,7 @@ export class Liga extends DurableObject {
     } else if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) throw new Erro('Entre na sua conta primeiro.', 401);
     const out = { ...base(), tk, dv, saiu };
     // conferência das contas: quantas são e em quais o saldo não é a soma do extrato
-    if (acao === 'conferir') { this.limite('conferir', 30, 60e3); const l = this.sql.exec('SELECT u FROM jogador').toArray().map(r => JSON.parse(r.u)); return { contas: l.length, erradas: l.filter(x => F.diferenca(x)).map(x => ({ n: x.nick, dif: F.diferenca(x) })) }; }
+    if (acao === 'conferir') { this.limite('conferir', 30, 60e3); const l = this.sql.exec('SELECT u FROM jogador').toArray().map(r => JSON.parse(r.u)); return { contas: l.length, erradas: l.filter(x => F.diferenca(x)).map(x => ({ n: x.nick, dif: F.diferenca(x), linhas: x.ext.length })) }; }
     if (['estado', 'ranking', 'org', 'criar', 'entrar'].includes(acao)) out.rank = this.rankingDe(u, agora);
     return out;
   }
@@ -196,7 +225,7 @@ export class Liga extends DurableObject {
     if (b.nick !== undefined) {
       const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', F.chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
       const n = String(b.novo || '').trim();
-      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM antes WHERE id = ?', r.id); this.sql.exec('DELETE FROM feito WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
+      if (!n) this.apagar(r.id);
       else {
         if (!F.nickOk(n)) throw new Erro('Nick novo inválido.');
         if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', F.chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');

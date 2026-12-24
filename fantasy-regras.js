@@ -33,6 +33,10 @@ const CFG = {
    dentro dela, todas as cartas têm a mesma chance. O preço não é fixo: é o valor médio do que sai dividido por
    CFG.margemPac, então acompanha o mercado e abrir pacote nunca vira lucro garantido.
    unico = uma vez por conta, vendido pelo valor justo e sem carta repetida dentro dele. */
+/* Pacotinho da sorte: de vez em quando, sorteado no servidor na hora de abrir, o pacote inteiro sai com mais chance de carta
+   boa (x = quanto cada raridade pesa a mais ou a menos). O preço já conta com isso. O Kit não tem: senão valeria a pena
+   criar conta atrás de conta até sair um kit bom. */
+const SORTE = { chance: .1, x: { com: .3, inc: 1, rar: 3, epi: 5, len: 6 } };
 const RARIDADES = [['com', 'Comum', 0], ['inc', 'Incomum', 70], ['rar', 'Rara', 78], ['epi', 'Épica', 84], ['len', 'Lendária', 89]];
 const raridade = r => { let k = 'com'; RARIDADES.forEach(x => { if (r >= x[2]) k = x[0]; }); return k; };
 const PACOTES = {
@@ -171,8 +175,9 @@ function pacote(M, id) {
     const todas = t.flatMap(x => Object.values(M[x])), g = RARIDADES.map(([k, nome]) => ({ k, nome, p: ch[k] || 0, l: todas.filter(a => raridade(a.rat) === k) })).filter(x => x.p && x.l.length);
     // se uma raridade ficar sem carta nenhuma, a chance dela vai para as outras; se todas ficarem, vale a carta mais barata
     if (!g.length && todas.length) { const a = todas.reduce((x, y) => y.preco < x.preco ? y : x), k = raridade(a.rat); g.push({ k, nome: RARIDADES.find(x => x[0] === k)[1], p: 1, l: [a] }); }
-    const s = g.reduce((a, x) => a + x.p, 0); g.forEach(x => x.p /= s);
-    vm += n * g.reduce((a, x) => a + x.p * media(x.l.map(c => c.preco)), 0); qt += n;
+    const s = g.reduce((a, x) => a + x.p, 0), sb = g.reduce((a, x) => a + x.p * SORTE.x[x.k], 0), q = P.unico ? 0 : SORTE.chance;
+    g.forEach(x => { x.ps = x.p * SORTE.x[x.k] / sb; x.p /= s; }); // p = chance normal, ps = no pacotinho da sorte
+    vm += n * g.reduce((a, x) => a + ((1 - q) * x.p + q * x.ps) * media(x.l.map(c => c.preco)), 0); qt += n;
     return { n, t, g };
   });
   return { id, ...P, cs, qt, preco: Math.ceil(vm / (P.unico ? 1 : CFG.margemPac) / 10) * 10 };
@@ -433,19 +438,19 @@ const ACOES = {
     const dia = Math.floor((X.agora - 3 * 36e5) / 864e5), n = U.pc.d === dia ? U.pc.n : 0; if (n >= CFG.pacotesDia) return `O limite é ${CFG.pacotesDia} pacotinhos por dia. Volte amanhã.`;
     if (typeof preco !== 'number') return VELHA; if (preco !== P.preco) return mudou(`o pacote ${P.nome}`, preco, P.preco);
     if (U.saldo < P.preco) return `O pacote custa C$ ${P.preco.toLocaleString('pt-BR')} e você tem C$ ${U.saldo.toLocaleString('pt-BR')}. Nada foi cobrado.`;
-    const saiu = [];
+    const saiu = [], sorte = !P.unico && X.sorte() < SORTE.chance;
     P.cs.forEach(c => { for (let i = 0; i < c.n; i++) {
-      let z = X.sorte(), g = c.g[c.g.length - 1]; for (const x of c.g) { if (z < x.p) { g = x; break; } z -= x.p; }
+      let z = X.sorte(), g = c.g[c.g.length - 1]; for (const x of c.g) { const p = sorte ? x.ps : x.p; if (z < p) { g = x; break; } z -= p; }
       const novas = P.unico ? g.l.filter(a => !saiu.includes(a)) : g.l, l = novas.length ? novas : g.l;
       saiu.push(l[Math.min(l.length - 1, Math.floor(X.sorte() * l.length))]);
     } });
     U.saldo -= P.preco; U.pc = { d: dia, n: n + 1 }; if (P.unico) U.un[p] = 1;
-    X.saiu = { pacote: p, preco: P.preco, cartas: saiu.map(a => {
+    X.saiu = { pacote: p, preco: P.preco, sorte: sorte ? 1 : 0, cartas: saiu.map(a => {
       const t = a.tipo, time = X.R.aberto && U.time[t].length < VAGAS[t] && !U.time[t].some(c => c.id === a.id);
       if (time) U.time[t].push({ id: a.id, pago: a.preco }); else U.col.push({ t, id: a.id, pago: a.preco });
       return { t, id: a.id, time };
     }) };
-    extrato(U, X.agora, -P.preco, `Pacote ${P.nome}: ${saiu.map(a => a.nome).join(', ')}`);
+    extrato(U, X.agora, -P.preco, `Pacote ${P.nome}${sorte ? ' da sorte' : ''}: ${saiu.map(a => a.nome).join(', ')}`);
   },
   // equipe favorita no grid: só enfeite, aparece ao lado do nick. Vazio tira
   favorita(U, X, { id }) {
@@ -499,5 +504,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, tm: cartas(U).filter(c => M[c.t][c.id]).map(c => [c.t, c.id]), x: U.x2, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, diferenca, copias, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, diferenca, copias, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, SORTE, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

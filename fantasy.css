@@ -151,3 +151,8 @@ button.fz-mi{padding:4px;border:0;border-radius:10px;background:none;font:inheri
 @media(max-width:700px){button.fz-mi{padding:4px 4px 4px 46px;justify-content:flex-start}.fz-rk .fz-tm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* extrato com o saldo depois de cada linha */
 .ext-s{margin:0 0 6px;font-size:15px}.ext .vl{flex:none;text-align:right}
+.fz-apg{border:1px solid #ff5a5a66}.fz-apg .btn{background:#d4142f;border-color:#d4142f;color:#fff}
+/* pacotinho da sorte */
+.fz-so{margin:22px 0 0;padding:14px 18px;border-radius:14px;background:#2b2407;box-shadow:inset 0 0 0 1px #f5c54266}.fz-so b{color:#f5c542;font-size:17px}.fz-so p{margin:4px 0 0;font-size:15px;color:#efe6c4}
+.pci ul.sr2 li{display:grid;grid-template-columns:minmax(0,1fr) 44px 54px;gap:2px;font-size:14px}.pci ul.sr2 li span{white-space:nowrap}.pci ul.sr2 li span::before{margin-right:6px}.sr2 li>b,.sr2 li>small{text-align:right}.sr2 li>small{font-size:13px;color:#a9c4b5}.sr2 li>b:last-child{color:#f5c542}
+#pk p.fz-sg{margin:0 0 6px;font-weight:800;color:#f5c542}

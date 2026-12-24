@@ -70,6 +70,11 @@ const Previa = {
       this.sync(); return;
     }
     if (a === 'sair' || a === 'sairtodos') { L.cts[F.chaveNick(L.u.nick)].u = L.u; L.u = null; this.sync(); return; }
+    if (a === 'apagar') {
+      const ch = F.chaveNick(L.u.nick), c = L.cts[ch]; if (String(d.confirma).trim().toUpperCase() !== 'APAGAR') throw new Error('Escreva APAGAR para confirmar.');
+      if (await embaralha(d.senha, c.sal) !== c.h) throw new Error('A senha está errada. Nada foi apagado.');
+      delete L.cts[ch]; L.u = null; this.sync(); return;
+    }
     const u = JSON.parse(JSON.stringify(L.u)), X = { D, M, R, ov: OV, closes: CL, agora: now(), sorte: dado }, e = F.ACOES[a](u, X, d); if (e) throw new Error(e);
     L.u = u; this.sync(); return X.saiu;
   },
@@ -96,7 +101,7 @@ const espere = ms => new Promise(ok => setTimeout(ok, ms));
 const novoPid = () => hx(crypto.getRandomValues(new Uint8Array(12)));
 const Nuvem = {
   async chama(acao, d = {}) {
-    LIDO = now(); const n = ++SEQ; let r, j; try { r = await fetch(API + '/api', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, vd: VD || undefined, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { LIDO = 0; throw Object.assign(new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'), { rede: 1 }); }
+    LIDO = now(); const n = ++SEQ; let r, j; try { r = await fetch(API + '/api', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, vd: VD || undefined, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha|apagar)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { LIDO = 0; throw Object.assign(new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'), { rede: 1 }); }
     if (r.status === 401) { mem.set(TK, null); U = null; }
     if (j.tk) mem.set(TK, j.tk); if (j.dv) mem.set(DV, j.dv);
     // resposta atrasada de um pedido mais antigo não troca o saldo mais novo que já está na tela
@@ -115,7 +120,7 @@ const Nuvem = {
       DUV = null;
     }
     mem.set('frb-fantasy-mud', now()); // avisa as outras abas
-    if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; }
+    if (a === 'sair' || a === 'sairtodos' || a === 'apagar') { mem.set(TK, null); U = null; }
     return j.saiu;
   }
 };
@@ -181,7 +186,10 @@ function contaHtml() {
     <div class="fvs" role="group" aria-label="Equipe favorita">${Object.keys(M.e).map(id => op(id, escudo(id), M.e[id].nome)).join('')}${op('', '<i>–</i>', 'Nenhuma')}</div></section>
   <form class="fz-in" id="fzSe"><div><h2>Trocar a senha</h2><p>Trocar a senha tira a sua conta de todos os outros aparelhos.</p></div><input type="text" autocomplete="username" value="${esc(U.nick)}" hidden>
     <label>Senha atual<input id="fzS0" type="password" maxlength="72" autocomplete="current-password" required></label><label>Senha nova<input id="fzS1" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><label>Repita a senha nova<input id="fzS2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
-    <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>`;
+    <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>
+  <form class="fz-in fz-apg" id="fzAp"><div><h2>Apagar a conta</h2><p>Apaga seu nick, seus cristais, suas cartas e suas apostas. Não dá para desfazer. ${MODO === 'api' ? 'Quem apaga só pode criar outra conta neste aparelho depois de 7 dias.' : ''}</p></div>
+    <label>Sua senha<input id="fzA0" type="password" maxlength="72" autocomplete="off" required></label><label>Escreva APAGAR<input id="fzA1" maxlength="10" autocomplete="off" autocapitalize="characters" required></label>
+    <button class="btn">Apagar minha conta</button></form>`;
 }
 function entrar() {
   if (U || MODO === 'vitrine') return '';
@@ -277,15 +285,15 @@ const hojeN = () => { const d = Math.floor((now() - 3 * 36e5) / 864e5); return U
 const NG = { p: ['piloto', 'pilotos'], e: ['equipe', 'equipes'], m: ['motor', 'motores'], c: ['chefe', 'chefes'] };
 function pacoteHtml(k) {
   const P = F.pacote(M, k), ja = P.unico && U && U.un[k], cheia = U && U.col.length + P.qt > F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia, sem = U && U.saldo < P.preco, nv = U && !P.unico && !F.jogou(U);
-  const nm = c => `${c.n} ${NG[c.t[0]][c.n > 1 ? 1 : 0]}`, ch = c => `<ul>${c.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>`;
+  const nm = c => `${c.n} ${NG[c.t[0]][c.n > 1 ? 1 : 0]}`, ch = c => P.unico ? `<ul>${c.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>` : `<ul class="sr2"><li><span></span><small>Normal</small><small>Da sorte</small></li>${c.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b><b>${pct(g.ps)}</b></li>`).join('')}</ul>`;
   return `<section class="pc${P.unico ? ' kit' : ''}" style="--pa:${CORES[k][0]};--pb:${CORES[k][1]}"><div class="pcv"><img src="assets/logo-frb27.png" alt="" loading="lazy"><b>${esc(P.nome)}</b></div><div class="pci"><h3>${P.unico ? esc(P.nome) : 'Pacote ' + esc(P.nome)}</h3><p>${esc(P.txt)}</p>
       ${P.cs.length > 1 ? `<div class="kc">${P.cs.map(c => `<div><h4>${nm(c)}</h4>${ch(c)}</div>`).join('')}</div>` : ch(P.cs[0])}
       <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || ja || nv || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta' : ja ? 'Você já abriu' : nv ? `Bloqueado ${cr(P.preco)}` : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · C$ ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
-      <details><summary>Ver o que pode sair</summary>${P.cs.map(c => (P.cs.length > 1 ? `<h4>${nm(c)}</h4>` : '') + c.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')).join('')}</details></div></section>`;
+      <details><summary>Ver o que pode sair</summary>${P.cs.map(c => (P.cs.length > 1 ? `<h4>${nm(c)}</h4>` : '') + c.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada${P.unico ? '' : ` (${pct(g.ps / g.l.length)} no da sorte)`}: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')).join('')}</details></div></section>`;
 }
 function telaPacotes() {
   const gr = g => Object.keys(F.PACOTES).filter(k => F.PACOTES[k].gr === g).map(pacoteHtml).join(''), usou = U && U.un.kit;
-  return `${carteira()}${entrar()}${usou ? '' : gr('kit')}${U && !F.jogou(U) ? '<p class="fz-st">Os pacotinhos abaixo liberam depois da sua primeira etapa com time escalado.</p>' : ''}<h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
+  return `${carteira()}${entrar()}${usou ? '' : gr('kit')}${U && !F.jogou(U) ? '<p class="fz-st">Os pacotinhos abaixo liberam depois da sua primeira etapa com time escalado.</p>' : ''}<div class="fz-so"><b>Pacotinho da sorte</b><p>A cada abertura, há ${pct(F.SORTE.chance)} de chance de o pacote sair "da sorte", com bem mais chance de carta boa. É sorteado na hora, custa o mesmo e vale para todos, menos o Kit.</p></div><h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
     <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: sai bem mais em conta que comprar um piloto de ponta, mas depende da sorte. No mercado você paga mais e escolhe a carta. Fora o Kit, os pacotinhos liberam depois da sua primeira etapa com time escalado. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
 }
 
@@ -328,7 +336,7 @@ function telaRegras() {
     ['Escolha o 2X', 'Uma carta do time vale em dobro. Se ela for bem, os pontos dobram. Se for mal, a perda também dobra.'],
     ['Pontue em toda sessão', `Treinos, classificação, sprint e corrida contam. Vale a posição no top 10 e o quanto o piloto superou o próprio rating. Cada ponto rende ${c.porPonto} cristais, até ${nf(c.ganhoMax)} por fim de semana. Um time ruim pode perder até ${nf(-c.ganhoMin)}.`],
     ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. O mercado e as apostas abrem quando sai o resultado e fecham no horário da próxima sessão. Se ela não tiver horário, o que for feito depois do começo dela é desfeito. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
-    ['Abra pacotinhos', `As chances de cada raridade estão escritas no pacote, e carta muito boa é rara. Se houver vaga no time, ela já entra escalada. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
+    ['Abra pacotinhos', `As chances de cada raridade estão escritas no pacote, e carta muito boa é rara. De vez em quando (${pct(F.SORTE.chance)}) o pacote sai "da sorte", com chances bem maiores. Se houver vaga no time, ela já entra escalada. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
     ['Aposte', `De ${c.apostaMin} a ${nf(c.apostaMax)} cristais por aposta, até ${nf(c.abertasMax)} por sessão, e cada uma paga no máximo ${nf(c.retornoMax)}. Se o piloto não correr ou a sessão for pulada, o valor volta.`],
     ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa, uma vez por etapa. Acima de ${nf(c.luxo)}, cada etapa cobra ${Math.round(c.luxoTaxa * 100)}% do que passar, e se faltar saldo a liga vende cartas guardadas. O máximo é ${nf(c.teto)}.`]];
   const T = [['Treinos e testes', '5, 4, 3, 3, 2, 2, 1, 1, 1, 1'], ['Classificação', '12, 10, 8, 7, 6, 5, 4, 3, 2, 1'], ['Sprint', '8, 7, 6, 5, 4, 3, 2, 1'], ['Corrida', '25, 18, 15, 12, 10, 8, 6, 4, 2, 1']];
@@ -412,8 +420,8 @@ async function abre(fn) { let s; await faz(async () => { s = await fn(); }); if 
 function revela() {
   const s = FILA, c = s.cartas[s.i], x = info(c.t, c.id), a = x.a, P = s.pacote && F.PACOTES[s.pacote], q = s.cartas.length, fim = s.i === q - 1, tot = s.cartas.reduce((v, y) => v + M[y.t][y.id].preco, 0), d = s.pacote ? tot - s.preco : 0;
   const at = `data-t="${c.t}" data-id="${esc(c.id)}"`, est = noTime(c.t, c.id), P2 = P && !P.unico && fim && F.pacote(M, s.pacote), n = copias(c.t, c.id), bt = (z, t, m = '') => `<button type="button" class="btn sm${m ? ' w' : ''}" data-z="${z}" ${z === 'pacote' ? `data-k="${s.pacote}" data-v="${P2.preco}"` : `${at} data-v="${a.preco}"`}>${t}</button>`;
-  S.abrirCarta({ t: c.t, id: c.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[c.t], pacote: P && P.nome, cores: P && CORES[s.pacote],
-    info: `<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${q > 1 ? `Carta ${s.i + 1} de ${q} · ` : ''}${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${n > 1 ? ` · você tem ${n}` : ''}${c.time ? ' · entrou no time' : ''}</p>${P && fim ? `<p>${q > 1 ? `As ${q} cartas valem ${cr(tot)}` : ''}${d ? `${q > 1 ? ' · ' : ''}<b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : ''}</p>` : ''}`,
+  S.abrirCarta({ t: c.t, id: c.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[c.t], pacote: P && (s.sorte ? P.nome + ' da sorte' : P.nome), cores: P && (s.sorte ? ['#fff3b0', '#f2a900'] : CORES[s.pacote]),
+    info: `${s.sorte ? '<p class="fz-sg">Pacotinho da sorte!</p>' : ''}<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${q > 1 ? `Carta ${s.i + 1} de ${q} · ` : ''}${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${n > 1 ? ` · você tem ${n}` : ''}${c.time ? ' · entrou no time' : ''}</p>${P && fim ? `<p>${q > 1 ? `As ${q} cartas valem ${cr(tot)}` : ''}${d ? `${q > 1 ? ' · ' : ''}<b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : ''}</p>` : ''}`,
     acts: fim ? bt('ok', q > 1 ? 'Concluir' : c.time ? 'Está no time' : 'Guardar', 'w') + (!c.time && !est && R.aberto ? bt('escalar', 'Escalar') : '') + (R.aberto && P ? bt('vender', `Vender por ${nf(a.preco)}`) : '') + (P2 && U.saldo >= P2.preco ? bt('pacote', `Abrir outro · ${nf(P2.preco)}`) : '')
       : bt('prox', 'Próxima carta', 'w') });
 }
@@ -465,8 +473,9 @@ document.addEventListener('click', ev => {
   else if (z === 'zerar') faz(async () => { Previa.zerar(); }, 'Teste zerado.');
 });
 document.addEventListener('submit', ev => {
-  const f = ev.target; if (!/^fz(In|Ch|Mod|Se)$/.test(f.id)) return; ev.preventDefault();
+  const f = ev.target; if (!/^fz(In|Ch|Mod|Se|Ap)$/.test(f.id)) return; ev.preventDefault();
   if (f.id === 'fzSe') { const a = $('fzS0').value, n = $('fzS1').value; if (n !== $('fzS2').value) { toast('As duas senhas novas não são iguais.', true); return; } faz(async () => { await B.acao('senha', { senha: a, nova: n }); V.conta = false; }, 'Senha trocada.'); return; }
+  if (f.id === 'fzAp') { const a = $('fzA0').value, c = $('fzA1').value; faz(async () => { await B.acao('apagar', { senha: a, confirma: c }); V.conta = false; V.aba = 'time'; }, 'Sua conta foi apagada.'); return; }
   if (f.id === 'fzCh') { const k = $('fzKey').value; faz(async () => { await Nuvem.chama('org', { chave: k }); CHAVE = k; $('fzKey').value = ''; }); return; }
   if (f.id === 'fzMod') { const n = $('fzMn').value.trim(), v = $('fzMv').value.trim(); faz(async () => { await Nuvem.chama('org', { chave: CHAVE, nick: n, novo: v }); $('fzMn').value = $('fzMv').value = ''; }, v ? 'Nick trocado.' : 'Conta apagada.'); return; }
   const nick = $('fzNick').value.trim(); if (!F.nickOk(nick)) { toast('O nick precisa ter de 3 a 16 letras, números, espaço, ponto, hífen ou _.', true); return; }
@@ -490,7 +499,7 @@ addEventListener('hashchange', () => { if (!aqui()) return; if (!CARGA && MODO =
 let REN = false;
 async function renova() {
   if (REN || ocup) return; REN = true; const f = () => JSON.stringify([U, VD, CL, OV, R && R.aberto]), a = f(), vd = VD;
-  try { await B.sync(); if (f() !== a || !CARGA) { CARGA = true; ERRO = ''; desenha(); if (vd && VD !== vd) toast('Os preços do mercado foram atualizados.'); } } catch (e) {} finally { REN = false; }
+  try { await B.sync(); if (f() !== a || !CARGA) { CARGA = true; ERRO = ''; desenha(); if (vd && VD !== vd) toast('Os preços do mercado foram atualizados.'); } } catch (e) { if (f() !== a) desenha(); } finally { REN = false; }
 }
 if (MODO === 'api') {
   addEventListener('storage', e => { if ((e.key === 'frb-fantasy-mud' || e.key === TK) && M) { LIDO = 0; if (!document.hidden && aqui()) renova(); } });
