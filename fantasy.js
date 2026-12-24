@@ -13,7 +13,7 @@ const MODO = CF.previa ? 'previa' : API ? 'api' : 'vitrine';
 const SITE = 'https://frb27-gilt.vercel.app';
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const nf = v => Math.round(v).toLocaleString('pt-BR'), n1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('pt-BR');
-const GEM = '<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l5 7-11 12L1 10z" fill="#25c8f5"/><path d="M6 3h12l-2.5 7h-7z" fill="#a5efff"/><path d="M1 10h7.500L12 22z" fill="#0fa3d8"/><path d="M23 10h-7.500L12 22z" fill="#0a86bb"/><path d="M8.500 10h7L12 22z" fill="#4fdcff"/></svg>';
+const GEM = '<i class="gem" aria-hidden="true">C$</i>';
 const cr = v => `<span class="cr">${GEM}${nf(v)}<span class="sr"> cristais</span></span>`;
 const vr = v => v > 0 ? `<span class="vr u">▲ ${nf(v)}</span>` : v < 0 ? `<span class="vr d">▼ ${nf(-v)}</span>` : '<span class="vr">= 0</span>';
 const sinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + n1(Math.abs(v));
@@ -136,7 +136,7 @@ function topo(titulo, sub) {
   const e = R.ev, ev = e ? S.evento(e.k) : null;
   return `<div class="fz-top"><div class="wrap">
     <div class="fz-tt"><h1>${titulo}</h1><p>${sub}</p></div>
-    ${U ? `<div class="fz-eu"><small>${esc(U.nick)}</small><b>${cr(U.saldo)}</b></div>` : MODO === 'vitrine' ? '' : '<div class="fz-eu"><button type="button" class="btn w" data-z="login" data-k="criar">Criar conta</button><button type="button" class="btn" data-z="login" data-k="entrar">Entrar</button></div>'}
+    ${U ? `<div class="fz-eu on"><small>${esc(U.nick)}</small><b>${cr(U.saldo)}</b></div>` : MODO === 'vitrine' ? '' : '<div class="fz-eu"><button type="button" class="btn w" data-z="login" data-k="criar">Criar conta</button><button type="button" class="btn" data-z="login" data-k="entrar">Entrar</button></div>'}
     <div class="fz-rd">${e ? `${S.flag(e.cc)}<div><b>${esc(e.nome)}</b><small class="${R.aberto ? 'ok' : 'no'}" data-prazo>${prazo()}</small></div>` : '<div><b>Fim da temporada</b></div>'}</div>
   </div></div>
   ${MODO === 'previa' ? `<div class="fz-sim"><div class="wrap"><p><b>Modo prévia.</b> Cristais e jogadores aqui são de teste e ficam só neste navegador. Simule uma sessão para ver preços, pontos e apostas mudarem.</p><button type="button" class="btn sm" data-z="simular">Simular próxima sessão</button><button type="button" class="fz-lk" data-z="zerar">Zerar teste</button></div></div>` : ''}
