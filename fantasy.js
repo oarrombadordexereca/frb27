@@ -70,6 +70,11 @@ const Previa = {
       this.sync(); return;
     }
     if (a === 'sair' || a === 'sairtodos') { L.cts[F.chaveNick(L.u.nick)].u = L.u; L.u = null; this.sync(); return; }
+    if (a === 'apagar') {
+      const ch = F.chaveNick(L.u.nick), c = L.cts[ch]; if (String(d.confirma).trim().toUpperCase() !== 'APAGAR') throw new Error('Escreva APAGAR para confirmar.');
+      if (await embaralha(d.senha, c.sal) !== c.h) throw new Error('A senha está errada. Nada foi apagado.');
+      delete L.cts[ch]; L.u = null; this.sync(); return;
+    }
     const u = JSON.parse(JSON.stringify(L.u)), X = { D, M, R, ov: OV, closes: CL, agora: now(), sorte: dado }, e = F.ACOES[a](u, X, d); if (e) throw new Error(e);
     L.u = u; this.sync(); return X.saiu;
   },
@@ -96,7 +101,7 @@ const espere = ms => new Promise(ok => setTimeout(ok, ms));
 const novoPid = () => hx(crypto.getRandomValues(new Uint8Array(12)));
 const Nuvem = {
   async chama(acao, d = {}) {
-    LIDO = now(); const n = ++SEQ; let r, j; try { r = await fetch(API + '/api', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, vd: VD || undefined, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { LIDO = 0; throw Object.assign(new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'), { rede: 1 }); }
+    LIDO = now(); const n = ++SEQ; let r, j; try { r = await fetch(API + '/api', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, vd: VD || undefined, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha|apagar)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { LIDO = 0; throw Object.assign(new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'), { rede: 1 }); }
     if (r.status === 401) { mem.set(TK, null); U = null; }
     if (j.tk) mem.set(TK, j.tk); if (j.dv) mem.set(DV, j.dv);
     // resposta atrasada de um pedido mais antigo não troca o saldo mais novo que já está na tela
@@ -115,7 +120,7 @@ const Nuvem = {
       DUV = null;
     }
     mem.set('frb-fantasy-mud', now()); // avisa as outras abas
-    if (a === 'sair' || a === 'sairtodos') { mem.set(TK, null); U = null; }
+    if (a === 'sair' || a === 'sairtodos' || a === 'apagar') { mem.set(TK, null); U = null; }
     return j.saiu;
   }
 };
@@ -181,7 +186,10 @@ function contaHtml() {
     <div class="fvs" role="group" aria-label="Equipe favorita">${Object.keys(M.e).map(id => op(id, escudo(id), M.e[id].nome)).join('')}${op('', '<i>–</i>', 'Nenhuma')}</div></section>
   <form class="fz-in" id="fzSe"><div><h2>Trocar a senha</h2><p>Trocar a senha tira a sua conta de todos os outros aparelhos.</p></div><input type="text" autocomplete="username" value="${esc(U.nick)}" hidden>
     <label>Senha atual<input id="fzS0" type="password" maxlength="72" autocomplete="current-password" required></label><label>Senha nova<input id="fzS1" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><label>Repita a senha nova<input id="fzS2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
-    <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>`;
+    <button class="btn w">Salvar</button>${MODO === 'api' ? '<button type="button" class="fz-lk" data-z="sairtodos">Sair de todos os aparelhos</button>' : ''}</form>
+  <form class="fz-in fz-apg" id="fzAp"><div><h2>Apagar a conta</h2><p>Apaga seu nick, seus cristais, suas cartas e suas apostas. Não dá para desfazer. ${MODO === 'api' ? 'Quem apaga só pode criar outra conta neste aparelho depois de 7 dias.' : ''}</p></div>
+    <label>Sua senha<input id="fzA0" type="password" maxlength="72" autocomplete="off" required></label><label>Escreva APAGAR<input id="fzA1" maxlength="10" autocomplete="off" autocapitalize="characters" required></label>
+    <button class="btn">Apagar minha conta</button></form>`;
 }
 function entrar() {
   if (U || MODO === 'vitrine') return '';
@@ -465,8 +473,9 @@ document.addEventListener('click', ev => {
   else if (z === 'zerar') faz(async () => { Previa.zerar(); }, 'Teste zerado.');
 });
 document.addEventListener('submit', ev => {
-  const f = ev.target; if (!/^fz(In|Ch|Mod|Se)$/.test(f.id)) return; ev.preventDefault();
+  const f = ev.target; if (!/^fz(In|Ch|Mod|Se|Ap)$/.test(f.id)) return; ev.preventDefault();
   if (f.id === 'fzSe') { const a = $('fzS0').value, n = $('fzS1').value; if (n !== $('fzS2').value) { toast('As duas senhas novas não são iguais.', true); return; } faz(async () => { await B.acao('senha', { senha: a, nova: n }); V.conta = false; }, 'Senha trocada.'); return; }
+  if (f.id === 'fzAp') { const a = $('fzA0').value, c = $('fzA1').value; faz(async () => { await B.acao('apagar', { senha: a, confirma: c }); V.conta = false; V.aba = 'time'; }, 'Sua conta foi apagada.'); return; }
   if (f.id === 'fzCh') { const k = $('fzKey').value; faz(async () => { await Nuvem.chama('org', { chave: k }); CHAVE = k; $('fzKey').value = ''; }); return; }
   if (f.id === 'fzMod') { const n = $('fzMn').value.trim(), v = $('fzMv').value.trim(); faz(async () => { await Nuvem.chama('org', { chave: CHAVE, nick: n, novo: v }); $('fzMn').value = $('fzMv').value = ''; }, v ? 'Nick trocado.' : 'Conta apagada.'); return; }
   const nick = $('fzNick').value.trim(); if (!F.nickOk(nick)) { toast('O nick precisa ter de 3 a 16 letras, números, espaço, ponto, hífen ou _.', true); return; }
@@ -490,7 +499,7 @@ addEventListener('hashchange', () => { if (!aqui()) return; if (!CARGA && MODO =
 let REN = false;
 async function renova() {
   if (REN || ocup) return; REN = true; const f = () => JSON.stringify([U, VD, CL, OV, R && R.aberto]), a = f(), vd = VD;
-  try { await B.sync(); if (f() !== a || !CARGA) { CARGA = true; ERRO = ''; desenha(); if (vd && VD !== vd) toast('Os preços do mercado foram atualizados.'); } } catch (e) {} finally { REN = false; }
+  try { await B.sync(); if (f() !== a || !CARGA) { CARGA = true; ERRO = ''; desenha(); if (vd && VD !== vd) toast('Os preços do mercado foram atualizados.'); } } catch (e) { if (f() !== a) desenha(); } finally { REN = false; }
 }
 if (MODO === 'api') {
   addEventListener('storage', e => { if ((e.key === 'frb-fantasy-mud' || e.key === TK) && M) { LIDO = 0; if (!document.hidden && aqui()) renova(); } });

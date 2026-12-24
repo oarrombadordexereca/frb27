@@ -151,3 +151,4 @@ button.fz-mi{padding:4px;border:0;border-radius:10px;background:none;font:inheri
 @media(max-width:700px){button.fz-mi{padding:4px 4px 4px 46px;justify-content:flex-start}.fz-rk .fz-tm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* extrato com o saldo depois de cada linha */
 .ext-s{margin:0 0 6px;font-size:15px}.ext .vl{flex:none;text-align:right}
+.fz-apg{border:1px solid #ff5a5a66}.fz-apg .btn{background:#d4142f;border-color:#d4142f;color:#fff}
