@@ -25,6 +25,7 @@ const CFG = {
   colecaoMax: 60,       // cartas guardadas fora do time
   pacotesDia: 10,       // pacotinhos por dia
   momentoMax: 3,        // quanto a forma recente mexe no rating de mercado
+  aband: { race: 0.06, sprint: 0.04 }, // chance de abandono usada nas cotações
   semMomento: ['t1:test', 't2:test'] // sessões anteriores ao lançamento: não mexem nos preços iniciais
 };
 /* ---------- pacotinhos ----------
@@ -179,7 +180,10 @@ function pacote(M, id) {
 
 /* ---------- calendário ----------
    Horários em Brasília. Sem horário, o dia inteiro conta como já começado.
-   ov = ajustes da organização: { 'r1': 'fechado' | 'aberto', 'r1:quali': 'fechado' | 'aberto' } */
+   Etapa sem data fica em 'espera': nada abre até ter data ou a organização abrir, senão daria para comprar e apostar
+   depois da corrida e antes do resultado entrar no site. Pelo mesmo motivo, uma etapa que começou só termina quando
+   sai o resultado da última sessão, ou quando a organização marca como cancelada.
+   ov = ajustes da organização: { 'r1': 'fechado' | 'aberto' | 'cancelada', 'r1:quali': 'fechado' | 'aberto' } */
 function inicio(e) {
   const d = String(e.data || '').split('-').map(Number); if (!d[2]) return 0;
   const h = /^\d{1,2}:\d{2}$/.test(e.hora || '') ? e.hora.split(':').map(Number) : [0, 0];
@@ -188,29 +192,29 @@ function inicio(e) {
 const temRes = (D, ev, ss) => ((D.res[ev] || {})[ss] || []).length > 0;
 function fase(D, e, agora, ov) {
   if (temRes(D, e.k, e.ss[e.ss.length - 1])) return 'fim';
-  if (ov && ov[e.k] === 'aberto') return 'aberto';
-  if (ov && ov[e.k] === 'fechado') return 'andamento';
-  const i = inicio(e), fim = i + (e.tipo === 'test' ? 24 : 72) * 36e5;
-  if (i && agora >= fim) return 'passou';
-  if (i && agora >= i) return 'andamento';
-  return e.ss.some(s => temRes(D, e.k, s)) ? 'andamento' : 'aberto';
+  const o = ov && ov[e.k], i = inicio(e);
+  if (o === 'cancelada') return 'cancelada';
+  if (o === 'fechado' || e.ss.some(s => temRes(D, e.k, s))) return 'andamento';
+  if (o === 'aberto') return 'aberto';
+  return !i ? 'espera' : agora >= i ? 'andamento' : 'aberto';
 }
 // a rodada em jogo e se o mercado está aberto
 function rodada(D, agora, ov) {
   const f = D.eventos.map(e => ({ e, f: fase(D, e, agora, ov) }));
   const and = f.find(x => x.f === 'andamento'); if (and) return { ev: and.e, aberto: false };
-  const ab = f.find(x => x.f === 'aberto'); return ab ? { ev: ab.e, aberto: true, fecha: inicio(ab.e) } : { ev: null, aberto: false };
+  const ab = f.find(x => x.f === 'aberto' || x.f === 'espera'); return ab ? { ev: ab.e, aberto: ab.f === 'aberto', espera: ab.f === 'espera', fecha: inicio(ab.e) } : { ev: null, aberto: false };
 }
-// marca a hora em que cada rodada fechou (closes é guardado pelo servidor); devolve true se mudou
+// marca a hora em que cada rodada fechou e, com '!' na frente, as canceladas (closes é guardado pelo servidor); devolve true se mudou
 function fecharRodadas(D, closes, agora, ov) {
   let n = false;
-  D.eventos.forEach(e => { const f = fase(D, e, agora, ov); if (f === 'aberto' || closes[e.k]) return; const i = inicio(e); closes[e.k] = i && i < agora && !(ov && ov[e.k]) ? i : agora; n = true; });
+  D.eventos.forEach(e => { const f = fase(D, e, agora, ov), x = '!' + e.k; if ((f === 'cancelada') !== !!closes[x]) { if (closes[x]) delete closes[x]; else closes[x] = agora; n = true; }
+    if (['aberto', 'espera', 'cancelada'].includes(f) || closes[e.k]) return; const i = inicio(e); closes[e.k] = i && i < agora && !(ov && ov[e.k]) ? i : agora; n = true; });
   return n;
 }
 function podeApostar(D, ev, ss, agora, ov) {
   const e = D.eventos.find(x => x.k === ev); if (!e || !e.ss.includes(ss) || temRes(D, ev, ss)) return false;
-  const o = ov && ov[ev + ':' + ss]; if (o) return o === 'aberto';
-  const R = rodada(D, agora, ov); return !!(R.ev && R.ev.k === ev && R.aberto);
+  const R = rodada(D, agora, ov); if (!R.ev || R.ev.k !== ev) return false;
+  const o = ov && ov[ev + ':' + ss]; return o ? o === 'aberto' : R.aberto;
 }
 
 /* ---------- cotações ----------
@@ -220,15 +224,14 @@ const erf = x => { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 +
 const phi = z => .5 * (1 + erf(z / Math.SQRT2));
 function chances(M, ss, id) {
   const eu = M.p[id]; if (!eu) return null;
-  const sg = SIGMA[tipoS(ss)], out = Array(10).fill(0); let tw = 0;
+  const sg = SIGMA[tipoS(ss)], ok = 1 - (CFG.aband[tipoS(ss)] || 0), out = Array(10).fill(0); let tw = 0;
   const riv = Object.values(M.p).filter(a => a.id !== id && a.papel !== 'R').map(a => a.rat);
   for (let z = -3; z <= 3.001; z += .25) {
     const w = Math.exp(-z * z / 2), x = eu.rat + z * sg; tw += w;
     let dp = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    riv.forEach(r => { const p = phi((r - x) / sg); for (let i = 9; i >= 0; i--) dp[i] = dp[i] * (1 - p) + (i ? dp[i - 1] * p : 0); });
+    riv.forEach(r => { const p = ok * phi((r - x) / sg); for (let i = 9; i >= 0; i--) dp[i] = dp[i] * (1 - p) + (i ? dp[i - 1] * p : 0); });
     dp.forEach((v, i) => out[i] += w * v);
   }
-  const ok = tipoS(ss) === 'race' ? .93 : 1;
   return out.map(v => v / tw * ok);
 }
 const TIPO_AP = { v: 'Vence a sessão', t3: 'Termina no top 3', t5: 'Termina no top 5', t10: 'Termina no top 10', pos: 'Posição exata' };
@@ -262,6 +265,18 @@ function cobra(U, M, v, agora, m) {
   while (U.saldo < v && U.col.length) { const c = U.col.reduce((a, b) => M[b.t][b.id].preco < M[a.t][a.id].preco ? b : a), a = M[c.t][c.id]; U.col.splice(U.col.indexOf(c), 1); U.saldo += a.preco; extrato(U, agora, a.preco, `Vendida pela liga: ${a.nome}`); }
   const x = Math.min(Math.max(0, U.saldo), v); U.saldo -= x; extrato(U, agora, -x, m); return x;
 }
+// tira do saldo algo que já tinha sido pago e foi corrigido: se faltar, vende cartas (guardadas primeiro, depois as do time)
+function corrige(U, M, v, agora) {
+  U.saldo -= v; const barata = l => l.reduce((a, b) => M[b.t][b.id].preco < M[a.t][a.id].preco ? b : a);
+  while (U.saldo < 0) {
+    const tm = cartas(U); if (!U.col.length && !tm.length) break;
+    const c = barata(U.col.length ? U.col : tm), a = M[c.t][c.id];
+    if (U.col.length) U.col.splice(U.col.indexOf(c), 1); else { U.time[c.t] = U.time[c.t].filter(y => y.id !== c.id); if (U.x2 === c.t + c.id) U.x2 = null; }
+    U.saldo += a.preco; extrato(U, agora, a.preco, `Vendida para cobrir uma correção: ${a.nome}`);
+  }
+}
+// já teve time escalado em alguma rodada que fechou
+const jogou = U => Object.values(U.rod).some(R => R.c.length);
 const pontosRodada = (R, evk, M) => {
   const out = { total: 0, ss: {}, c: {} };
   Object.keys(M.pts).filter(s => s.split(':')[0] === evk).forEach(s => {
@@ -280,24 +295,25 @@ function atualiza(U, D, M, closes, agora) {
   D.eventos.forEach(e => {
     if (!closes[e.k]) return;
     if (!U.rod[e.k] && U.criado <= closes[e.k]) U.rod[e.k] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2, g: 0, pt: 0 };
-    const R = U.rod[e.k]; if (!R || !R.c.length) return;
+    const R = U.rod[e.k]; if (!R) return;
     const P = pontosRodada(R, e.k, M), g = lim(Math.round(P.total * CFG.porPonto), CFG.ganhoMin, CFG.ganhoMax), d = g - R.g;
-    R.pt = P.total; if (d) { U.saldo += d; R.g = g; extrato(U, agora, d, `Pontos do time · ${e.nome}`); }
+    R.pt = P.total; if (d) { if (d < 0 && R.lx != null) corrige(U, M, -d, agora); else U.saldo += d; R.g = g; extrato(U, agora, d, `Pontos do time · ${e.nome}`); }
     if (temRes(D, e.k, e.ss[e.ss.length - 1]) && R.lx == null) {
       const x = patrimonio(U, M) - CFG.luxo; R.lx = x > 0 ? cobra(U, M, Math.round(x * CFG.luxoTaxa), agora, 'Taxa de luxo') : 0;
     }
   });
   U.ap.forEach(a => {
     let r = resultadoAposta(D, a);
+    if (r == null && closes['!' + a.ev]) r = 'd';
     if (r == null) { const e = D.eventos.find(x => x.k === a.ev), i = e && inicio(e); if (!e || (i && agora > i + 14 * 864e5)) r = 'd'; }
     const pg = r === 'g' ? a.ret : r === 'd' ? a.v : 0, d = pg - (a.pg || 0);
-    if (r !== a.r || d) { a.r = r; a.pg = pg; U.saldo += d; extrato(U, agora, d, (r === 'd' ? 'Aposta devolvida' : 'Aposta ganha') + (M.p[a.d] ? `: ${M.p[a.d].nome}` : '')); }
+    if (r !== a.r || d) { a.r = r; a.pg = pg; if (d < 0) corrige(U, M, -d, agora); else U.saldo += d; extrato(U, agora, d, d < 0 ? 'Aposta corrigida' : (r === 'd' ? 'Aposta devolvida' : 'Aposta ganha') + (M.p[a.d] ? `: ${M.p[a.d].nome}` : '')); }
   });
   if (U.ap.length > 120) { const ab = U.ap.filter(a => a.r == null), fe = U.ap.filter(a => a.r != null); U.ap = [...ab, ...fe].slice(0, 120); }
   if (U.saldo < 0) U.saldo = 0;
   const p = patrimonio(U, M);
   // a ajuda vem no máximo uma vez por rodada, para ninguém arriscar tudo sem parar e ser coberto sempre
-  const rd = Object.keys(closes).length;
+  const rd = Object.keys(closes).filter(k => k[0] !== '!').length;
   if (p < M.piso) { if (U.aj === rd) return JSON.stringify(U) !== antes; U.aj = rd; U.saldo += M.piso - p; extrato(U, agora, M.piso - p, 'Ajuda da liga (patrimônio mínimo)'); }
   else if (p > CFG.teto) cobra(U, M, p - CFG.teto, agora, 'Passou do patrimônio máximo');
   return JSON.stringify(U) !== antes;
@@ -305,7 +321,9 @@ function atualiza(U, D, M, closes, agora) {
 
 /* ---------- ações: devolvem uma mensagem de erro, ou nada se deu certo ---------- */
 const CHEIA = `Sua coleção está cheia (${CFG.colecaoMax} cartas). Venda alguma antes.`;
-const FECHADO = 'O mercado está fechado durante o fim de semana de corrida.';
+const FECHADO = 'O mercado está fechado agora.';
+// contas novas não abrem pacote atrás de sorte: quem quer uma conta boa precisa jogar
+const PRIMEIRA = 'Este pacotinho libera depois da sua primeira etapa com time escalado.';
 const ACOES = {
   comprar(U, X, { t, id }) {
     if (!TIPOS.includes(t)) return 'Carta inválida.';
@@ -358,6 +376,7 @@ const ACOES = {
   pacote(U, X, { p, preco }) {
     if (typeof p !== 'string' || !Object.prototype.hasOwnProperty.call(PACOTES, p)) return 'Pacote inválido.';
     const P = pacote(X.M, p); if (P.cs.some(c => !c.g.length)) return 'Esse pacote está vazio agora.';
+    if (!P.unico && !jogou(U)) return PRIMEIRA;
     if (P.unico && U.un[p]) return 'Esse pacote só pode ser aberto uma vez.';
     if (U.col.length + P.qt > CFG.colecaoMax) return CHEIA;
     const dia = Math.floor((X.agora - 3 * 36e5) / 864e5), n = U.pc.d === dia ? U.pc.n : 0; if (n >= CFG.pacotesDia) return `O limite é ${CFG.pacotesDia} pacotinhos por dia. Volte amanhã.`;
@@ -424,5 +443,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, fase, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

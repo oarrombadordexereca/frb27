@@ -44,7 +44,7 @@ O site do Claude não consegue acessar outros endereços, então lá as abas só
 
 **Ligar pela primeira vez:** com os arquivos já na Vercel, em `cloudflare/`, `npx wrangler login`, `npx wrangler secret put CHAVE_ORG` (uma chave de 12 letras ou mais, só da organização) e `npx wrangler deploy`. Cole o endereço que aparecer em `fantasyApi`, no `config.js`. Mudou `fantasy-regras.js` ou `worker.js`, rode `npx wrangler deploy` de novo.
 
-**Prazos:** o mercado e as apostas fecham na data e hora do calendário (só a data: à meia-noite). Sem data, ficam abertos até sair o primeiro resultado, então feche à mão em **FRB Fantasy > Como funciona > Organização da liga**.
+**Prazos:** coloque data e hora em cada etapa, no calendário do painel. O mercado e as apostas abrem quando a etapa anterior termina e fecham na data e hora (só a data: à meia-noite). Etapa sem data fica fechada, porque senão daria para comprar e apostar já sabendo o resultado. Depois de começar, a etapa só termina quando sai o resultado da última sessão. Em **FRB Fantasy > Como funciona > Organização da liga** dá para abrir, fechar ou marcar uma etapa como cancelada, que devolve as apostas.
 
 **Prévia:** com `previa: true` no `config.js`, tudo roda só no navegador, com botão para simular sessões.
 

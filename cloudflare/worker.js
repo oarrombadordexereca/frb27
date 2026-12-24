@@ -19,6 +19,13 @@ const igual = async (a, b) => { const [x, y] = await Promise.all([sha(a), sha(b)
 // número de 0 a 1 para os pacotinhos, sorteado aqui e nunca no navegador
 const dado = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
+// uma casa com IPv6 tem bilhões de endereços: vale o prefixo /64 dela, que é o mesmo para todos os aparelhos
+const rede = ip => {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [a, b] = ip.toLowerCase().split('::'), x = a ? a.split(':') : [], y = b ? b.split(':') : [];
+  return (b === undefined ? x : [...x, ...Array(Math.max(0, 8 - x.length - y.length)).fill('0'), ...y]).slice(0, 4).map(h => h.replace(/^0+(?=.)/, '')).join(':');
+};
+
 export class Liga extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.freio = new Map(); this.lidoEm = 0;
@@ -26,6 +33,8 @@ export class Liga extends DurableObject {
       CREATE TABLE IF NOT EXISTS sessao (tk TEXT PRIMARY KEY, id TEXT NOT NULL, em INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS sessao_id ON sessao (id);
       CREATE TABLE IF NOT EXISTS freio (k TEXT PRIMARY KEY, n INTEGER NOT NULL, f INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS aparelho (dv TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (dv, id));
+      CREATE INDEX IF NOT EXISTS aparelho_id ON aparelho (id);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
@@ -53,14 +62,16 @@ export class Liga extends DurableObject {
   // limite que fica no banco, para as tentativas de senha continuarem contadas se o servidor reiniciar
   erros(k) { const r = this.sql.exec('SELECT n, f FROM freio WHERE k = ?', k).toArray()[0]; return r && r.f > Date.now() ? r.n : 0; }
   errou(k, ms) { const t = Date.now(), n = this.erros(k); this.sql.exec('DELETE FROM freio WHERE f < ?', t); this.sql.exec('INSERT INTO freio (k, n, f) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = ?', k, t + ms, n + 1); }
-  // confere a senha com limite por aparelho+conta, por aparelho e por conta (este é alto, para ninguém trancar a conta de outro)
-  async confere(r, ch, senha, ip) {
-    const ks = [['a' + ip + '|' + ch, 6], ['b' + ip, 25], ['c' + ch, 100]];
+  // confere a senha com limite por rede+conta, por rede e por conta. Aparelho que já entrou nessa conta tem o próprio
+  // limite, então ninguém consegue trancar o dono errando a senha dele de outro lugar
+  async confere(r, ch, senha, ip, dv) {
+    const ks = dv ? [['d' + dv + '|' + ch, 10]] : [['a' + ip + '|' + ch, 6], ['b' + ip, 25], ['c' + ch, 100]];
     if (ks.some(([k, n]) => this.erros(k) >= n)) throw new Erro('Muitas senhas erradas. Espere 15 minutos e tente de novo.', 429);
     ks.forEach(([k]) => this.errou(k, 9e5)); // conta antes de conferir: pedidos ao mesmo tempo não passam do limite
     const h = await hashSenha(senha.slice(0, 72), r ? r.sal : 'x'); if (!r || !await igual(h, r.senha)) return false;
     ks.forEach(([k], i) => i ? this.sql.exec('UPDATE freio SET n = max(0, n - 1) WHERE k = ?', k) : this.sql.exec('DELETE FROM freio WHERE k = ?', k)); return true;
   }
+  conhece(dh, r) { return dh && r && this.sql.exec('SELECT 1 FROM aparelho WHERE dv = ? AND id = ?', dh, r.id).toArray().length ? dh : ''; }
   ler(id) { const r = this.sql.exec('SELECT u FROM jogador WHERE id = ?', id).toArray()[0]; return r ? JSON.parse(r.u) : null; }
   gravar(u) { this.sql.exec('UPDATE jogador SET u = ? WHERE id = ?', JSON.stringify(u), u.id); this.rk = null; }
   rodadas(agora) { if (F.fecharRodadas(this.D, this.closes, agora, this.ov)) this.meta('closes', this.closes); }
@@ -77,12 +88,14 @@ export class Liga extends DurableObject {
     if (u && !out.some(x => x.eu)) { const x = l.find(y => y.n === u.nick); if (x) out.push({ ...x, eu: 1 }); }
     return out;
   }
+  // código do aparelho: fica no navegador mesmo depois de sair, e só serve para o limite acima
+  async marca(id, dv) { if (!/^[0-9a-f]{48}$/.test(dv)) dv = sorte(24); this.sql.exec('INSERT OR IGNORE INTO aparelho (dv, id) VALUES (?, ?)', await sha(dv), id); return dv; }
   async abrir(id) { const tk = sorte(24); this.sql.exec('DELETE FROM sessao WHERE em < ?', Date.now() - 60 * 864e5); this.sql.exec('INSERT INTO sessao (tk, id, em) VALUES (?, ?, ?)', await sha(tk), id, Date.now()); return tk; }
 
   async pedido(b, ip) {
     const acao = String(b.acao || ''); this.limite('ip' + ip, 240, 60e3);
     await this.dados();
-    let u = null, tk; const th = typeof b.tk === 'string' ? await sha(b.tk) : '';
+    let u = null, tk, dv; const dh = typeof b.dv === 'string' ? await sha(b.dv) : '', th = typeof b.tk === 'string' ? await sha(b.tk) : '';
     if (acao === 'criar' || acao === 'entrar') {
       const nick = String(b.nick || '').trim(), senha = String(b.senha || '');
       if (!F.nickOk(nick)) throw new Erro('O nick precisa ter de 3 a 16 letras, números, espaço, ponto, hífen ou _.');
@@ -99,9 +112,10 @@ export class Liga extends DurableObject {
         this.rk = null; tk = await this.abrir(id); u = this.ler(id);
       } else {
         const r = this.sql.exec('SELECT id, sal, senha FROM jogador WHERE chave = ?', ch).toArray()[0];
-        if (!await this.confere(r, ch, senha, ip)) throw new Erro('Nick ou senha incorretos.', 403);
+        if (!await this.confere(r, ch, senha, ip, this.conhece(dh, r))) throw new Erro('Nick ou senha incorretos.', 403);
         tk = await this.abrir(r.id); u = this.ler(r.id);
       }
+      dv = await this.marca(u.id, String(b.dv || ''));
     } else if (th) {
       const s = this.sql.exec('SELECT id FROM sessao WHERE tk = ? AND em > ?', th, Date.now() - 60 * 864e5).toArray()[0]; u = s ? this.ler(s.id) : null;
       if (!u) throw new Erro('Sua sessão acabou. Entre de novo.', 401);
@@ -111,13 +125,14 @@ export class Liga extends DurableObject {
     if (acao === 'sairtodos' || acao === 'senha') {
       if (!u) throw new Erro('Entre na sua conta primeiro.', 401);
       if (acao === 'senha') {
-        const nova = String(b.nova || ''), r = this.sql.exec('SELECT sal, senha FROM jogador WHERE id = ?', u.id).toArray()[0], ruim = F.senhaRuim(nova, u.nick);
-        if (!await this.confere(r, F.chaveNick(u.nick), String(b.senha || ''), ip)) throw new Erro('A senha atual está errada.', 403);
+        const nova = String(b.nova || ''), r = this.sql.exec('SELECT id, sal, senha FROM jogador WHERE id = ?', u.id).toArray()[0], ruim = F.senhaRuim(nova, u.nick);
+        if (!await this.confere(r, F.chaveNick(u.nick), String(b.senha || ''), ip, this.conhece(dh, r))) throw new Erro('A senha atual está errada.', 403);
         if (ruim) throw new Erro(ruim);
         const sal = sorte(16), h = await hashSenha(nova, sal); this.sql.exec('UPDATE jogador SET sal = ?, senha = ? WHERE id = ?', sal, h, u.id);
+        this.sql.exec('DELETE FROM aparelho WHERE id = ?', u.id); dv = await this.marca(u.id, String(b.dv || ''));
       }
       this.sql.exec('DELETE FROM sessao WHERE id = ?', u.id); // derruba todos os aparelhos
-      return acao === 'senha' ? { tk: await this.abrir(u.id) } : {};
+      return acao === 'senha' ? { tk: await this.abrir(u.id), dv } : {};
     }
 
     // daqui para baixo não há await fora de 'org': cada pedido lê, decide e grava sem ser interrompido
@@ -133,7 +148,7 @@ export class Liga extends DurableObject {
       }
       if (mudou) this.gravar(u);
     } else if (Object.prototype.hasOwnProperty.call(F.ACOES, acao)) throw new Erro('Entre na sua conta primeiro.', 401);
-    const out = { ov: this.ov, u, tk, saiu };
+    const out = { ov: this.ov, u, tk, dv, saiu };
     if (acao === 'estado' || acao === 'criar' || acao === 'entrar') out.d = this.D;
     if (['estado', 'ranking', 'org', 'criar', 'entrar'].includes(acao)) out.rank = this.rankingDe(u, agora);
     return out;
@@ -143,10 +158,10 @@ export class Liga extends DurableObject {
     const c = this.env.CHAVE_ORG || ''; if (c.length < 12) throw new Erro('A chave da organização ainda não foi configurada no Cloudflare.', 403);
     if (!await igual(String(b.chave || ''), c)) { this.limite('org!' + ip, 8, 9e5); throw new Erro('Chave incorreta.', 403); }
     if (b.k !== undefined) {
-      const [ev, ss] = String(b.k).split(':'), e = this.D.eventos.find(x => x.k === ev); if (!e || (ss && !e.ss.includes(ss)) || !['', 'aberto', 'fechado'].includes(b.v)) throw new Erro('Ajuste inválido.');
+      const [ev, ss] = String(b.k).split(':'), e = this.D.eventos.find(x => x.k === ev); if (!e || (ss && !e.ss.includes(ss)) || !['', 'aberto', 'fechado', ...(ss ? [] : ['cancelada'])].includes(b.v)) throw new Erro('Ajuste inválido.');
       const k = ss ? ev + ':' + ss : ev; if (b.v) this.ov[k] = b.v; else delete this.ov[k];
       // reabrir uma rodada que ainda não tem resultado desfaz o time guardado no fechamento
-      if (!ss && b.v !== 'fechado' && this.closes[ev] && F.fase(this.D, e, Date.now(), this.ov) === 'aberto') {
+      if (!ss && b.v !== 'fechado' && this.closes[ev] && ['aberto', 'espera', 'cancelada'].includes(F.fase(this.D, e, Date.now(), this.ov))) {
         delete this.closes[ev]; this.meta('closes', this.closes);
         this.sql.exec('SELECT u FROM jogador').toArray().forEach(r => { const u = JSON.parse(r.u); if (u.rod[ev]) { delete u.rod[ev]; this.gravar(u); } });
       }
@@ -155,7 +170,7 @@ export class Liga extends DurableObject {
     if (b.nick !== undefined) {
       const r = this.sql.exec('SELECT id FROM jogador WHERE chave = ?', F.chaveNick(String(b.nick).trim())).toArray()[0]; if (!r) throw new Erro('Não achei esse nick.');
       const n = String(b.novo || '').trim();
-      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
+      if (!n) { this.sql.exec('DELETE FROM sessao WHERE id = ?', r.id); this.sql.exec('DELETE FROM aparelho WHERE id = ?', r.id); this.sql.exec('DELETE FROM jogador WHERE id = ?', r.id); }
       else {
         if (!F.nickOk(n)) throw new Erro('Nick novo inválido.');
         if (this.sql.exec('SELECT 1 FROM jogador WHERE chave = ? AND id <> ?', F.chaveNick(n), r.id).toArray().length) throw new Erro('Esse nick já existe.');
@@ -179,7 +194,7 @@ export default {
     if (new URL(req.url).pathname !== '/api' || req.method !== 'POST') return new Response('FRB Fantasy', { status: 404, headers: h });
     if (!ok) return Response.json({ erro: 'Site não autorizado.' }, { status: 403, headers: h });
     if (Number(req.headers.get('content-length') || 0) > 4096) return Response.json({ erro: 'Pedido grande demais.' }, { status: 413, headers: h });
-    const r = await env.LIGA.get(env.LIGA.idFromName('frb27')).fetch('https://liga/', { method: 'POST', body: await req.text(), headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '-' } });
+    const r = await env.LIGA.get(env.LIGA.idFromName('frb27')).fetch('https://liga/', { method: 'POST', body: await req.text(), headers: { 'x-ip': rede(req.headers.get('cf-connecting-ip') || '-') } });
     return new Response(r.body, { status: r.status, headers: { ...h, 'content-type': 'application/json' } });
   }
 };

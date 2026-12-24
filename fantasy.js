@@ -48,6 +48,8 @@ const dado = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 const Previa = {
   sync() {
     D = S.mercado(Object.keys(L.sim).length ? L.sim : null); M = F.mercado(D); OV = L.ov;
+    // aqui não há corrida de verdade para esperar, então etapa sem data abre sozinha
+    const r = F.rodada(D, now(), OV); if (r.espera) L.ov[r.ev.k] = 'aberto';
     F.fecharRodadas(D, L.closes, now(), OV);
     if (!L.ex) L.ex = Array.from({ length: 9 }, (_, i) => timeExemplo(i));
     L.ex.forEach(u => F.atualiza(u, D, M, L.closes, now()));
@@ -89,13 +91,13 @@ const Previa = {
 };
 
 /* ---------- Cloudflare ---------- */
-const TK = 'frb-fantasy-tk';
+const TK = 'frb-fantasy-tk', DV = 'frb-fantasy-dv';
 const Nuvem = {
   async chama(acao, d = {}) {
-    let r, j; try { r = await fetch(API + '/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, tk: mem.get(TK) || undefined, ...d }) }); j = await r.json(); } catch (e) { throw new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'); }
+    let r, j; try { r = await fetch(API + '/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, tk: mem.get(TK) || undefined, ...(/^(criar|entrar|senha)$/.test(acao) ? { dv: mem.get(DV) || undefined } : {}), ...d }) }); j = await r.json(); } catch (e) { throw new Error('Não consegui falar com o servidor. Confira sua internet e tente de novo.'); }
     if (r.status === 401) { mem.set(TK, null); U = null; }
     if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
-    if (j.tk) mem.set(TK, j.tk);
+    if (j.tk) mem.set(TK, j.tk); if (j.dv) mem.set(DV, j.dv);
     if (j.d) { D = j.d; M = F.mercado(D); } if (j.ov) OV = j.ov; if (j.u !== undefined) U = j.u; if (j.rank) RANK = j.rank;
     if (D) rec(); return j;
   },
@@ -129,6 +131,7 @@ function toast(m, ruim) { let t = $('fzToast'); if (!t) { t = document.createEle
 /* ---------- topo: rodada e carteira ---------- */
 function prazo() {
   if (!R.ev) return 'Temporada encerrada';
+  if (R.espera) return 'Mercado fechado: aguardando a data da etapa';
   if (!R.aberto) return 'Mercado fechado: rodada em andamento';
   if (!R.fecha) return 'Mercado aberto · data a definir';
   const s = Math.max(0, R.fecha - now()) / 1000, d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -190,7 +193,7 @@ function telaTime() {
   const n = U ? F.cartas(U).length : 0, falta = 5 - n;
   return `${carteira()}${entrar()}<div class="fz-g">
     <div><div class="fz-pit"><div class="l2">${slot('p', 0)}${slot('p', 1)}</div><div class="l2">${slot('m', 0)}${slot('c', 0)}</div>${slot('e', 0, true)}</div>
-      <p class="fz-st ${falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n ? 'Mercado fechado. Este é o time que está valendo na rodada.' : 'Mercado fechado. Você monta o time quando a rodada terminar.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para jogar com o time incompleto, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro nesta rodada, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p></div>
+      <p class="fz-st ${falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n && !R.espera ? 'Mercado fechado. Este é o time que está valendo na rodada.' : R.espera ? 'Mercado fechado. Ele abre quando a etapa tiver data.' : 'Mercado fechado. Você monta o time quando a rodada terminar.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para jogar com o time incompleto, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro nesta rodada, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p></div>
     <div class="fz-side">${rodadaHtml()}
       ${U ? `<div class="fz-box"><h3>Extrato</h3><ul class="ext">${U.ext.slice(0, 8).map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span><b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b></li>`).join('')}</ul></div>` : ''}</div></div>`;
 }
@@ -243,17 +246,17 @@ const pct = p => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: p < 
 const hojeN = () => { const d = Math.floor((now() - 3 * 36e5) / 864e5); return U && U.pc.d === d ? U.pc.n : 0; };
 const NG = { p: ['piloto', 'pilotos'], e: ['equipe', 'equipes'], m: ['motor', 'motores'], c: ['chefe', 'chefes'] };
 function pacoteHtml(k) {
-  const P = F.pacote(M, k), ja = P.unico && U && U.un[k], cheia = U && U.col.length + P.qt > F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia, sem = U && U.saldo < P.preco;
+  const P = F.pacote(M, k), ja = P.unico && U && U.un[k], cheia = U && U.col.length + P.qt > F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia, sem = U && U.saldo < P.preco, nv = U && !P.unico && !F.jogou(U);
   const nm = c => `${c.n} ${NG[c.t[0]][c.n > 1 ? 1 : 0]}`, ch = c => `<ul>${c.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>`;
   return `<section class="pc${P.unico ? ' kit' : ''}" style="--pa:${CORES[k][0]};--pb:${CORES[k][1]}"><div class="pcv"><img src="assets/logo-frb27.png" alt="" loading="lazy"><b>${esc(P.nome)}</b></div><div class="pci"><h3>${P.unico ? esc(P.nome) : 'Pacote ' + esc(P.nome)}</h3><p>${esc(P.txt)}</p>
       ${P.cs.length > 1 ? `<div class="kc">${P.cs.map(c => `<div><h4>${nm(c)}</h4>${ch(c)}</div>`).join('')}</div>` : ch(P.cs[0])}
-      <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || ja || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta' : ja ? 'Você já abriu' : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · C$ ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
+      <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || ja || nv || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta' : ja ? 'Você já abriu' : nv ? `Bloqueado ${cr(P.preco)}` : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · C$ ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
       <details><summary>Ver o que pode sair</summary>${P.cs.map(c => (P.cs.length > 1 ? `<h4>${nm(c)}</h4>` : '') + c.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')).join('')}</details></div></section>`;
 }
 function telaPacotes() {
   const gr = g => Object.keys(F.PACOTES).filter(k => F.PACOTES[k].gr === g).map(pacoteHtml).join(''), usou = U && U.un.kit;
-  return `${carteira()}${entrar()}${usou ? '' : gr('kit')}<h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
-    <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: sai bem mais em conta que comprar um piloto de ponta, mas depende da sorte. No mercado você paga mais e escolhe a carta. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
+  return `${carteira()}${entrar()}${usou ? '' : gr('kit')}${U && !F.jogou(U) ? '<p class="fz-st">Os pacotinhos abaixo liberam depois da sua primeira etapa com time escalado.</p>' : ''}<h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
+    <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: sai bem mais em conta que comprar um piloto de ponta, mas depende da sorte. No mercado você paga mais e escolhe a carta. Fora o Kit, os pacotinhos liberam depois da sua primeira etapa com time escalado. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
 }
 
 /* ---------- coleção ---------- */
@@ -269,7 +272,7 @@ function telaColecao() {
         : `<div class="ac">${c.tm ? '<em class="tg g">No time</em>' : `<button type="button" class="bt" data-z="escalar" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Escalar</button>`}<button type="button" class="bt v" data-z="vender" data-t="${c.t}" data-id="${esc(c.id)}" ${R.aberto ? '' : 'disabled'}>Vender</button></div>`}</div>`; };
   return `${carteira()}<div class="fz-f"><div class="tabs">${[['', 'Todas'], ['p', 'Pilotos'], ['e', 'Equipes'], ['m', 'Motores'], ['c', 'Chefes']].map(([k, n]) => `<button type="button" data-z="cf" data-k="${k}" class="${V.cf === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${nr ? `<button type="button" class="btn sm" data-z="repetidas" ${R.aberto ? '' : 'disabled'}>Vender ${nr} ${nr > 1 ? 'repetidas' : 'repetida'} por ${cr(rep)}</button>` : ''}</div>
-    ${R.aberto ? '' : '<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar quando a rodada terminar. Os pacotinhos continuam abertos.</p>'}
+    ${R.aberto ? '' : `<p class="fz-st" style="margin:0 0 16px">Mercado fechado. Você volta a vender e escalar ${R.espera ? 'quando a etapa tiver data' : 'quando a rodada terminar'}. Os pacotinhos continuam abertos.</p>`}
     ${l.length ? `<div class="cls">${l.map(carta).join('')}</div>` : `<div class="empty"><b>Nenhuma carta aqui ainda</b>Compre no mercado ou abra um pacotinho.</div>`}
     <p class="fz-nt">${U.col.length} de ${F.CFG.colecaoMax} cartas guardadas, fora as do time. Você vende cada cópia pelo preço de mercado do momento.</p>`;
 }
@@ -305,8 +308,8 @@ function telaRegras() {
 let CHAVE = '';
 function orga() {
   if (MODO !== 'api') return '';
-  const e = R.ev, bt = (k, n) => `<li><span>${esc(n)}</span><select data-ov="${esc(k)}" aria-label="${esc(n)}">${[['', 'Automático'], ['aberto', 'Aberto'], ['fechado', 'Fechado']].map(([v, t]) => `<option value="${v}" ${(OV[k] || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`;
-  return `<details class="fz-org" ${CHAVE ? 'open' : ''}><summary>Organização da liga</summary>${CHAVE ? `<div class="fz-g ig"><div class="fz-box"><h3>Mercado e apostas</h3><p class="mt">Automático fecha tudo na data e hora do calendário. Feche à mão se a etapa ainda não tem data.</p><ul>${e ? bt(e.k, 'Mercado · ' + e.nome) + e.ss.map(s => bt(e.k + ':' + s, 'Apostas · ' + S.sessao(s))).join('') : ''}</ul></div>
+  const e = R.ev, bt = (k, n, r) => `<li><span>${esc(n)}</span><select data-ov="${esc(k)}" aria-label="${esc(n)}">${[['', 'Automático'], ['aberto', 'Aberto'], ['fechado', 'Fechado'], ...(r ? [['cancelada', 'Cancelada']] : [])].map(([v, t]) => `<option value="${v}" ${(OV[k] || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`;
+  return `<details class="fz-org" ${CHAVE ? 'open' : ''}><summary>Organização da liga</summary>${CHAVE ? `<div class="fz-g ig"><div class="fz-box"><h3>Mercado e apostas</h3><p class="mt">Automático abre a etapa que tem data e fecha tudo na data e hora do calendário. Etapa sem data fica fechada. Se abrir à mão, feche antes da primeira sessão, senão dá para apostar sabendo o resultado. Cancelada devolve as apostas e passa para a próxima.</p><ul>${e ? bt(e.k, 'Mercado · ' + e.nome, 1) + e.ss.map(s => bt(e.k + ':' + s, 'Apostas · ' + S.sessao(s))).join('') : ''}</ul></div>
     <form class="fz-box" id="fzMod"><h3>Moderar jogador</h3><label>Nick atual<input id="fzMn" required></label><label>Novo nick (vazio apaga a conta)<input id="fzMv" maxlength="16"></label><button class="btn sm">Aplicar</button></form></div>` : `<form class="fz-in" id="fzCh"><label>Chave da organização<input id="fzKey" type="password" required autocomplete="off"></label><button class="btn w">Abrir</button></form>`}</details>`;
 }
 
