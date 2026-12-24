@@ -278,6 +278,9 @@ const valorTime = (U, M) => cartas(U).reduce((s, c) => s + (M[c.t][c.id] ? M[c.t
 const valorCol = (U, M) => U.col.reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
 const emJogo = U => U.ap.filter(a => a.r == null).reduce((s, a) => s + a.v, 0);
 const patrimonio = (U, M) => U.saldo + valorTime(U, M) + valorCol(U, M) + emJogo(U);
+// o time só corre com motor e equipe; piloto e chefe podem faltar
+const podeCorrer = U => U.time.m.length > 0 && U.time.e.length > 0;
+const faltaCorrer = U => [!U.time.m.length && 'motor', !U.time.e.length && 'equipe'].filter(Boolean).join(' e ');
 const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
 const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); if (U.ext.length > 60) U.ext.length = 60; };
 // cobra um valor; se o saldo não der, vende as cartas guardadas mais baratas até cobrir (o time escalado fica)
@@ -321,7 +324,10 @@ function atualiza(U, D, M, closes, agora) {
     e.ss.forEach(ss => {
       const t = closes[e.k + ':' + ss], R = U.rod[e.k];
       if (!t) { if (R) delete R.s[ss]; return; }
-      if (U.criado <= t && !(R && R.s[ss])) (U.rod[e.k] = R || { s: {}, g: 0, pt: 0 }).s[ss] = { c: cartas(U).map(c => [c.t, c.id]), x: U.x2 };
+      if (U.criado > t || (R && R.s[ss])) return;
+      // sem motor ou sem equipe o carro não anda: a sessão fica sem time e não pontua
+      const corre = podeCorrer(U), cs = cartas(U); (U.rod[e.k] = R || { s: {}, g: 0, pt: 0 }).s[ss] = corre ? { c: cs.map(c => [c.t, c.id]), x: U.x2 } : { c: [], x: null };
+      if (!corre && cs.length) U.ext.unshift({ em: agora, v: 0, m: `Seu time não correu em ${e.nome}: faltou ${faltaCorrer(U)}` });
     });
     const R = U.rod[e.k]; if (!R) return;
     if (!Object.keys(R.s).length && !R.g && R.lx == null) { delete U.rod[e.k]; return; }
@@ -480,5 +486,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

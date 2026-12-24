@@ -202,7 +202,7 @@ function telaTime() {
   const n = U ? F.cartas(U).length : 0, falta = 5 - n;
   return `${carteira()}${entrar()}<div class="fz-g">
     <div><div class="fz-pit"><div class="l2">${slot('p', 0)}${slot('p', 1)}</div><div class="l2">${slot('m', 0)}${slot('c', 0)}</div>${slot('e', 0, true)}</div>
-      <p class="fz-st ${falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n ? 'Mercado fechado. Este é o time que está valendo nesta sessão.' : 'Mercado fechado. Você monta o time assim que sair o resultado desta sessão.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para jogar com o time incompleto, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro na próxima sessão, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p>${aviso()}</div>
+      <p class="fz-st ${U && !F.podeCorrer(U) ? 'no' : falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n && !F.podeCorrer(U) ? `Mercado fechado. Seu time não corre nesta sessão: falta ${F.faltaCorrer(U)}.` : n ? 'Mercado fechado. Este é o time que está valendo nesta sessão.' : 'Mercado fechado. Você monta o time assim que sair o resultado desta sessão.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : !F.podeCorrer(U) ? `Seu time não corre sem ${F.faltaCorrer(U)}. Escale para pontuar na próxima sessão.`: falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para correr assim, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro na próxima sessão, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p>${aviso()}</div>
     <div class="fz-side">${rodadaHtml()}
       ${U ? `<div class="fz-box"><h3>Extrato</h3><ul class="ext">${U.ext.slice(0, 8).map(x => `<li><span>${esc(x.m)}<small>${quando(x.em)}</small></span>${x.v ? `<b class="${x.v < 0 ? 'neg' : 'pos'}">${x.v < 0 ? '−' : '+'}${nf(Math.abs(x.v))}</b>` : ''}</li>`).join('')}</ul></div>` : ''}</div></div>`;
 }
@@ -300,7 +300,7 @@ function telaRanking() {
 /* ---------- como funciona ---------- */
 function telaRegras() {
   const c = F.CFG;
-  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais, o bastante para um time simples: os melhores vêm com o tempo. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada sessão.`],
+  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais, o bastante para um time simples: os melhores vêm com o tempo. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada sessão. Sem motor ou sem equipe o time não corre e não pontua. Piloto e chefe podem faltar.`],
     ['Escolha o 2X', 'Uma carta do time vale em dobro. Se ela for bem, os pontos dobram. Se for mal, a perda também dobra.'],
     ['Pontue em toda sessão', `Treinos, classificação, sprint e corrida contam. Vale a posição no top 10 e o quanto o piloto superou o próprio rating. Cada ponto rende ${c.porPonto} cristais, até ${nf(c.ganhoMax)} por fim de semana. Um time ruim pode perder até ${nf(-c.ganhoMin)}.`],
     ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. O mercado e as apostas abrem quando sai o resultado e fecham no horário da próxima sessão. Se ela não tiver horário, o que for feito depois do começo dela é desfeito. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
