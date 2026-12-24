@@ -25,7 +25,7 @@ const now = () => Date.now();
 const rec = () => { R = F.rodada(D, now(), OV); };
 
 /* ---------- prévia: o mesmo motor de regras, rodando neste navegador ---------- */
-const LK = 'frb-fantasy-previa3';
+const LK = 'frb-fantasy-previa4';
 const NOVO_L = () => ({ u: null, cts: {}, sim: {}, closes: {}, ov: {}, ex: null });
 let L = MODO === 'previa' ? Object.assign(NOVO_L(), mem.get(LK) || {}) : null;
 const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -253,7 +253,7 @@ function pacoteHtml(k) {
 function telaPacotes() {
   const gr = g => Object.keys(F.PACOTES).filter(k => F.PACOTES[k].gr === g).map(pacoteHtml).join(''), usou = U && U.un.kit;
   return `${carteira()}${entrar()}${usou ? '' : gr('kit')}<h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
-    <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: dá para ter sorte, mas comprar no mercado sai mais barato. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
+    <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: sai bem mais em conta que comprar um piloto de ponta, mas depende da sorte. No mercado você paga mais e escolhe a carta. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
 }
 
 /* ---------- coleção ---------- */

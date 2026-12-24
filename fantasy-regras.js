@@ -11,17 +11,17 @@
 const CFG = {
   inicial: 4000,        // cristais de quem entra
   piso: 3000,           // patrimônio mínimo: abaixo disso a liga completa
-  luxo: 10000,          // acima disso, cada rodada cobra a taxa de luxo...
+  luxo: 12000,          // acima disso, cada rodada cobra a taxa de luxo...
   luxoTaxa: 0.25,       // ...de 25% do que passar
   teto: 20000,          // patrimônio máximo
-  porPonto: 20,         // cristais por ponto do time
+  porPonto: 22,         // cristais por ponto do time
   ganhoMax: 4500,       // o máximo que um time rende por fim de semana (preço da carta mais cara)
   ganhoMin: -1100,      // o máximo que um time perde por fim de semana
   apostaMin: 50, apostaMax: 400,
   abertasMax: 800,     // soma das apostas em aberto por sessão
   retornoMax: 2000,     // o máximo que uma aposta paga
   margem: 0.90,         // 1 = cotação justa; 0.90 deixa 10% com a casa
-  margemPac: 0.68,      // a carta do pacotinho vale, em média, 68% do que ele custa
+  margemPac: 0.85,      // a carta do pacotinho vale, em média, 85% do que ele custa
   colecaoMax: 60,       // cartas guardadas fora do time
   pacotesDia: 10,       // pacotinhos por dia
   momentoMax: 3,        // quanto a forma recente mexe no rating de mercado
@@ -49,10 +49,11 @@ const PACOTES = {
 const VAGAS = { p: 2, e: 1, m: 1, c: 1 };
 const TIPOS = ['p', 'e', 'm', 'c'];
 const NOME_TIPO = { p: 'Piloto', e: 'Equipe', m: 'Motor', c: 'Chefe' };
-/* preço = min + (max - min) * ((rating - lo) / (hi - lo)) ^ 1.6
-   hi é o rating de quem era o mais caro no lançamento: Neto 1.200, Porsche 4.500, Honda 3.000 e Iuri 1.100 */
+/* preço = min + (max - min) * ((rating - lo) / (hi - lo)) ^ exp (1.6 se não tiver)
+   Nos pilotos a curva é mais íngreme: os melhores custam bem mais que um pacotinho, os comuns quase não mudam.
+   hi é o rating de quem era o mais caro no lançamento: Neto 3.000, Porsche 4.500, Honda 3.000 e Iuri 1.100 */
 const FAIXA = {
-  p: { lo: 60, hi: 92,   min: 150,  max: 1200 },
+  p: { lo: 60, hi: 92,   min: 150,  max: 3000, exp: 2.6 },
   e: { lo: 70, hi: 91.5, min: 900,  max: 4500 },
   m: { lo: 72, hi: 92,   min: 1000, max: 3000 },
   c: { lo: 70, hi: 91,   min: 200,  max: 1100 }
@@ -73,7 +74,7 @@ const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
 function preco(t, rat) {
   const f = FAIXA[t], x = Math.max(0, (rat - f.lo) / (f.hi - f.lo));
-  return Math.round((f.min + (f.max - f.min) * Math.pow(x, 1.6)) / 5) * 5;
+  return Math.round((f.min + (f.max - f.min) * Math.pow(x, f.exp || 1.6)) / 5) * 5;
 }
 
 /* ---------- pontos de uma sessão ----------
