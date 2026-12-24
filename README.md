@@ -17,7 +17,8 @@ O site da Vercel é uma **cópia visual**. Ele lê o `copia.json` e as imagens d
 
 1. Salvar a coleção `league` do artefato em um arquivo (`db_list` com `as_file`).
 2. Rodar `python3 -I tools/copia.py ARQUIVO`. Se ele listar imagens em `faltam`, baixar os originais do artefato para uma pasta e rodar de novo com ela no fim do comando (precisa do Pillow).
-3. Publicar `copia.json` e as imagens novas na `main`, e os mesmos arquivos no artefato. No artefato, eles são o que vê quem abre o site sem entrar no Claude.
+3. Publicar `copia.json` e as imagens novas na `main`.
+4. Publicar no artefato o `copia.json` próprio dele, que o script grava no caminho dado como terceiro argumento. É o que vê quem abre o site sem entrar no Claude. Ele usa as imagens originais que já estão lá, porque o artefato aceita no máximo 512 arquivos: não publique lá o `copia.json` nem todos os `.webp` do repositório.
 
 O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros programas, como o jogo: `league.teams` tem as equipes.
 
