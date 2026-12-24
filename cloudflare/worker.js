@@ -27,6 +27,10 @@ const rede = ip => {
   return (b === undefined ? x : [...x, ...Array(Math.max(0, 8 - x.length - y.length)).fill('0'), ...y]).slice(0, 4).map(h => h.replace(/^0+(?=.)/, '')).join(':');
 };
 
+// limpeza pedida pelo dono da liga em 24/12/2026: contas repetidas da mesma pessoa. Roda uma vez, só apaga conta criada antes
+// de `ate` e guarda uma cópia na tabela apagada. Os nicks ficam livres na hora
+const LIMPEZA = { k: 'limpeza-1', ate: 1798151417000, chaves: ['neto', 'netorossi.27', 'Neto Rossi 2', 'Neto Rossi 3', 'Neto Rossi 4'].map(F.chaveNick) };
+
 export class Liga extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.freio = new Map(); this.lidoEm = 0;
@@ -41,6 +45,7 @@ export class Liga extends DurableObject {
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
     this.closes = this.meta('closes') || {}; this.ov = this.meta('ov') || {};
     const d = this.meta('dados'); if (d) this.usa(d);
+    if (!this.meta(LIMPEZA.k)) ctx.storage.transactionSync(() => this.limpa());
   }
   meta(k, v) {
     if (v === undefined) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
@@ -111,6 +116,15 @@ export class Liga extends DurableObject {
   }
   // código do aparelho: fica no navegador mesmo depois de sair, e só serve para o limite acima
   async marca(id, dv) { if (!/^[0-9a-f]{48}$/.test(dv)) dv = sorte(24); this.sql.exec('INSERT OR IGNORE INTO aparelho (dv, id) VALUES (?, ?)', await sha(dv), id); return dv; }
+  limpa() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS apagada (id TEXT PRIMARY KEY, em INTEGER NOT NULL, chave TEXT NOT NULL, sal TEXT NOT NULL, senha TEXT NOT NULL, u TEXT NOT NULL)');
+    const foi = []; LIMPEZA.chaves.forEach(ch => {
+      const r = this.sql.exec('SELECT * FROM jogador WHERE chave = ?', ch).toArray()[0]; if (!r || !(JSON.parse(r.u).criado < LIMPEZA.ate)) return;
+      this.sql.exec('INSERT INTO apagada (id, em, chave, sal, senha, u) VALUES (?, ?, ?, ?, ?, ?)', r.id, Date.now(), r.chave, r.sal, r.senha, r.u); this.apagar(r.id); foi.push(ch);
+    });
+    this.sql.exec("DELETE FROM freio WHERE k LIKE 'n%'"); // zera o limite de contas por dia, para a pessoa conseguir criar a nova hoje
+    this.meta(LIMPEZA.k, foi);
+  }
   // apaga tudo o que é da conta
   apagar(id) { ['sessao', 'aparelho', 'antes', 'feito', 'jogador'].forEach(t => this.sql.exec(`DELETE FROM ${t} WHERE id = ?`, id)); this.rk = null; }
   async abrir(id) { const tk = sorte(24); this.sql.exec('DELETE FROM sessao WHERE em < ?', Date.now() - 60 * 864e5); this.sql.exec('INSERT INTO sessao (tk, id, em) VALUES (?, ?, ?)', await sha(tk), id, Date.now()); return tk; }
