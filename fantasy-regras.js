@@ -9,7 +9,7 @@
 'use strict';
 
 const CFG = {
-  inicial: 7000,        // cristais de quem entra
+  inicial: 4000,        // cristais de quem entra
   piso: 3000,           // patrimônio mínimo: abaixo disso a liga completa
   luxo: 12000,          // acima disso, cada rodada cobra a taxa de luxo...
   luxoTaxa: 0.10,       // ...de 10% do que passar
@@ -17,27 +17,34 @@ const CFG = {
   porPonto: 9,          // cristais por ponto do time
   ganhoMax: 4500,       // o máximo que um time rende por fim de semana (preço da carta mais cara)
   ganhoMin: -1100,      // o máximo que um time perde por fim de semana
-  apostaMin: 50, apostaMax: 1000,
-  abertasMax: 2000,     // soma das apostas em aberto por sessão
-  retornoMax: 4500,     // o máximo que uma aposta paga
+  apostaMin: 50, apostaMax: 400,
+  abertasMax: 800,     // soma das apostas em aberto por sessão
+  retornoMax: 2000,     // o máximo que uma aposta paga
   margem: 0.90,         // 1 = cotação justa; 0.90 deixa 10% com a casa
+  margemPac: 0.68,      // a carta do pacotinho vale, em média, 68% do que ele custa
   colecaoMax: 60,       // cartas guardadas fora do time
-  pacotesDia: 20,       // pacotinhos por dia
+  pacotesDia: 10,       // pacotinhos por dia
   momentoMax: 3,        // quanto a forma recente mexe no rating de mercado
   semMomento: ['t1:test', 't2:test'] // sessões anteriores ao lançamento: não mexem nos preços iniciais
 };
 /* ---------- pacotinhos ----------
-   Cada um solta 1 carta. A raridade vem do rating de mercado; dentro dela, todas as cartas têm a mesma chance.
-   O preço não é fixo: é o valor médio do que sai, dividido por CFG.margem, então acompanha o mercado e abrir
-   pacote nunca vira lucro garantido. Repetidas são normais, e cada cópia vale o preço da carta. */
+   cs = o que vem dentro: [quantidade, tipos possíveis, chance de cada raridade]. A raridade vem do rating de mercado;
+   dentro dela, todas as cartas têm a mesma chance. O preço não é fixo: é o valor médio do que sai dividido por
+   CFG.margemPac, então acompanha o mercado e abrir pacote nunca vira lucro garantido.
+   unico = uma vez por conta, vendido pelo valor justo e sem carta repetida dentro dele. */
 const RARIDADES = [['com', 'Comum', 0], ['inc', 'Incomum', 70], ['rar', 'Rara', 78], ['epi', 'Épica', 84], ['len', 'Lendária', 89]];
 const raridade = r => { let k = 'com'; RARIDADES.forEach(x => { if (r >= x[2]) k = x[0]; }); return k; };
 const PACOTES = {
-  bronze: { nome: 'Bronze', t: ['p'], txt: 'Pilotos para começar a coleção.', ch: { com: 55, inc: 34, rar: 9, epi: 1.8, len: .2 } },
-  prata: { nome: 'Prata', t: ['p'], txt: 'Mais raras, com chance de épica.', ch: { com: 20, inc: 44, rar: 26, epi: 8.5, len: 1.5 } },
-  ouro: { nome: 'Ouro', t: ['p'], txt: 'Nunca sai carta comum.', ch: { inc: 25, rar: 42, epi: 26, len: 7 } },
-  elite: { nome: 'Elite', t: ['p'], txt: 'Só raras, épicas e lendárias.', ch: { rar: 25, epi: 50, len: 25 } },
-  paddock: { nome: 'Paddock', t: ['c', 'm', 'e'], txt: 'Chefes, motores e equipes.', ch: { inc: 48, rar: 30, epi: 18, len: 4 } }
+  kit: { nome: 'Kit inicial', gr: 'kit', unico: true, txt: 'Um time inteiro para começar: 2 pilotos, 1 equipe, 1 motor e 1 chefe. Só dá para abrir uma vez.', cs: [[2, ['p'], { com: 75, inc: 25 }], [1, ['e'], { inc: 94, rar: 6 }], [1, ['m'], { rar: 98, epi: 2 }], [1, ['c'], { inc: 92, rar: 8 }]] },
+  bronze: { nome: 'Bronze', gr: 'p', txt: 'O mais barato, para começar a coleção.', cs: [[1, ['p'], { com: 72, inc: 24, rar: 3.6, epi: .37, len: .03 }]] },
+  prata: { nome: 'Prata', gr: 'p', txt: 'Menos comuns e mais incomuns.', cs: [[1, ['p'], { com: 38, inc: 45, rar: 14.5, epi: 2.2, len: .3 }]] },
+  trio: { nome: 'Trio', gr: 'p', txt: '3 pilotos de uma vez.', cs: [[3, ['p'], { com: 60, inc: 32, rar: 7, epi: .9, len: .1 }]] },
+  ouro: { nome: 'Ouro', gr: 'p', txt: 'Nunca sai carta comum.', cs: [[1, ['p'], { inc: 64, rar: 29, epi: 6.2, len: .8 }]] },
+  elite: { nome: 'Elite', gr: 'p', txt: 'Rara ou melhor, sempre.', cs: [[1, ['p'], { rar: 71, epi: 24, len: 5 }]] },
+  chefe: { nome: 'Chefe', gr: 'b', txt: '1 chefe de equipe.', cs: [[1, ['c'], { inc: 62, rar: 30, epi: 7, len: 1 }]] },
+  paddock: { nome: 'Paddock', gr: 'b', txt: 'Chefe, motor ou equipe, na sorte.', cs: [[1, ['c', 'm', 'e'], { inc: 60, rar: 32, epi: 7, len: 1 }]] },
+  motor: { nome: 'Motor', gr: 'b', txt: '1 motor.', cs: [[1, ['m'], { rar: 84, epi: 13, len: 3 }]] },
+  equipe: { nome: 'Equipe', gr: 'b', txt: '1 equipe.', cs: [[1, ['e'], { inc: 66, rar: 28, epi: 5.2, len: .8 }]] }
 };
 const VAGAS = { p: 2, e: 1, m: 1, c: 1 };
 const TIPOS = ['p', 'e', 'm', 'c'];
@@ -155,13 +162,18 @@ function mercado(D) {
   return M;
 }
 
-// o que pode sair de um pacote: [{ k, nome, p (chance de 0 a 1), l (cartas) }] e o preço dele agora
+// o que pode sair de um pacote e o preço agora. cs: [{ n, t, g: [{ k, nome, p (chance de 0 a 1), l (cartas) }] }]
 function pacote(M, id) {
-  const P = PACOTES[id], todas = P.t.flatMap(t => Object.values(M[t]));
-  let g = RARIDADES.map(([k, nome]) => ({ k, nome, p: P.ch[k] || 0, l: todas.filter(a => raridade(a.rat) === k) })).filter(x => x.p && x.l.length);
-  const s = g.reduce((a, x) => a + x.p, 0); g.forEach(x => x.p /= s);
-  const vm = g.reduce((a, x) => a + x.p * media(x.l.map(c => c.preco)), 0);
-  return { id, ...P, g, preco: Math.ceil(vm / CFG.margem / 10) * 10 };
+  const P = PACOTES[id]; let vm = 0, qt = 0;
+  const cs = P.cs.map(([n, t, ch]) => {
+    const todas = t.flatMap(x => Object.values(M[x])), g = RARIDADES.map(([k, nome]) => ({ k, nome, p: ch[k] || 0, l: todas.filter(a => raridade(a.rat) === k) })).filter(x => x.p && x.l.length);
+    // se uma raridade ficar sem carta nenhuma, a chance dela vai para as outras; se todas ficarem, vale a carta mais barata
+    if (!g.length && todas.length) { const a = todas.reduce((x, y) => y.preco < x.preco ? y : x), k = raridade(a.rat); g.push({ k, nome: RARIDADES.find(x => x[0] === k)[1], p: 1, l: [a] }); }
+    const s = g.reduce((a, x) => a + x.p, 0); g.forEach(x => x.p /= s);
+    vm += n * g.reduce((a, x) => a + x.p * media(x.l.map(c => c.preco)), 0); qt += n;
+    return { n, t, g };
+  });
+  return { id, ...P, cs, qt, preco: Math.ceil(vm / (P.unico ? 1 : CFG.margemPac) / 10) * 10 };
 }
 
 /* ---------- calendário ----------
@@ -236,7 +248,7 @@ function resultadoAposta(D, a) {
 }
 
 /* ---------- jogador ---------- */
-const novo = (id, nick, agora) => ({ id, nick, criado: agora, saldo: CFG.inicial, time: { p: [], e: [], m: [], c: [] }, col: [], pc: { d: 0, n: 0 }, x2: null, rod: {}, ap: [], ext: [{ em: agora, v: CFG.inicial, m: 'Cristais de boas-vindas' }] });
+const novo = (id, nick, agora) => ({ id, nick, criado: agora, saldo: CFG.inicial, time: { p: [], e: [], m: [], c: [] }, col: [], pc: { d: 0, n: 0 }, un: {}, x2: null, rod: {}, ap: [], ext: [{ em: agora, v: CFG.inicial, m: 'Cristais de boas-vindas' }] });
 const cartas = U => TIPOS.flatMap(t => U.time[t].map(c => ({ ...c, t })));
 const valorTime = (U, M) => cartas(U).reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
 const valorCol = (U, M) => U.col.reduce((s, c) => s + (M[c.t][c.id] ? M[c.t][c.id].preco : c.pago), 0);
@@ -301,7 +313,7 @@ const ACOES = {
     const cabe = U.time[t].length < VAGAS[t] && !U.time[t].some(c => c.id === id);
     if (!cabe && U.col.length >= CFG.colecaoMax) return CHEIA;
     if (U.saldo < a.preco) return `Faltam ${a.preco - U.saldo} cristais.`;
-    U.saldo -= a.preco; if (cabe) U.time[t].push({ id, pago: a.preco }); else U.col.push({ t, id, pago: a.preco }); X.saiu = { t, id, time: cabe }; extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
+    U.saldo -= a.preco; if (cabe) U.time[t].push({ id, pago: a.preco }); else U.col.push({ t, id, pago: a.preco }); X.saiu = { cartas: [{ t, id, time: cabe }] }; extrato(U, X.agora, -a.preco, `Comprou ${a.nome}`);
   },
   // vende uma cópia: primeiro a que está guardada, depois a do time (time = vender a que está escalada)
   vender(U, X, { t, id, time }) {
@@ -340,18 +352,29 @@ const ACOES = {
     }
     U.col.splice(U.col.indexOf(c), 1); U.time[t].push({ id, pago: c.pago });
   },
-  // abre um pacotinho. Funciona também com o mercado fechado: a carta vai para a coleção
+  // abre um pacotinho. Carta com vaga livre no time já entra nele; as outras vão para a coleção.
+  // Funciona também com o mercado fechado, mas aí tudo vai para a coleção
   pacote(U, X, { p, preco }) {
     if (typeof p !== 'string' || !Object.prototype.hasOwnProperty.call(PACOTES, p)) return 'Pacote inválido.';
-    if (U.col.length >= CFG.colecaoMax) return CHEIA;
+    const P = pacote(X.M, p); if (P.cs.some(c => !c.g.length)) return 'Esse pacote está vazio agora.';
+    if (P.unico && U.un[p]) return 'Esse pacote só pode ser aberto uma vez.';
+    if (U.col.length + P.qt > CFG.colecaoMax) return CHEIA;
     const dia = Math.floor((X.agora - 3 * 36e5) / 864e5), n = U.pc.d === dia ? U.pc.n : 0; if (n >= CFG.pacotesDia) return `O limite é ${CFG.pacotesDia} pacotinhos por dia. Volte amanhã.`;
-    const P = pacote(X.M, p); if (!P.g.length) return 'Esse pacote está vazio agora.';
     if (preco && preco !== P.preco) return 'O preço do pacote mudou. Confira e abra de novo.';
     if (U.saldo < P.preco) return `Faltam ${P.preco - U.saldo} cristais.`;
-    let z = X.sorte(), g = P.g[P.g.length - 1]; for (const x of P.g) { if (z < x.p) { g = x; break; } z -= x.p; }
-    const a = g.l[Math.min(g.l.length - 1, Math.floor(X.sorte() * g.l.length))];
-    U.saldo -= P.preco; U.pc = { d: dia, n: n + 1 }; U.col.push({ t: a.tipo, id: a.id, pago: a.preco }); X.saiu = { t: a.tipo, id: a.id, pacote: p, preco: P.preco };
-    extrato(U, X.agora, -P.preco, `Pacote ${P.nome}: ${a.nome}`);
+    const saiu = [];
+    P.cs.forEach(c => { for (let i = 0; i < c.n; i++) {
+      let z = X.sorte(), g = c.g[c.g.length - 1]; for (const x of c.g) { if (z < x.p) { g = x; break; } z -= x.p; }
+      const novas = P.unico ? g.l.filter(a => !saiu.includes(a)) : g.l, l = novas.length ? novas : g.l;
+      saiu.push(l[Math.min(l.length - 1, Math.floor(X.sorte() * l.length))]);
+    } });
+    U.saldo -= P.preco; U.pc = { d: dia, n: n + 1 }; if (P.unico) U.un[p] = 1;
+    X.saiu = { pacote: p, preco: P.preco, cartas: saiu.map(a => {
+      const t = a.tipo, time = X.R.aberto && U.time[t].length < VAGAS[t] && !U.time[t].some(c => c.id === a.id);
+      if (time) U.time[t].push({ id: a.id, pago: a.preco }); else U.col.push({ t, id: a.id, pago: a.preco });
+      return { t, id: a.id, time };
+    }) };
+    extrato(U, X.agora, -P.preco, `Pacote ${P.nome}: ${saiu.map(a => a.nome).join(', ')}`);
   },
   x2(U, X, { t, id }) {
     if (!X.R.aberto) return FECHADO;

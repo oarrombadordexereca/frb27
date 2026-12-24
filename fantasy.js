@@ -25,16 +25,18 @@ const now = () => Date.now();
 const rec = () => { R = F.rodada(D, now(), OV); };
 
 /* ---------- prévia: o mesmo motor de regras, rodando neste navegador ---------- */
-const LK = 'frb-fantasy-previa2';
+const LK = 'frb-fantasy-previa3';
 const NOVO_L = () => ({ u: null, cts: {}, sim: {}, closes: {}, ov: {}, ex: null });
 let L = MODO === 'previa' ? Object.assign(NOVO_L(), mem.get(LK) || {}) : null;
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 function timeExemplo(i) {
   const u = F.novo('ex' + i, 'Exemplo ' + (i + 1), 1), X = { D, M, R: { aberto: true }, ov: {}, agora: 1 };
+  const min = t => Math.min(...Object.values(M[t]).map(a => a.preco)), ped = ['e', 'm', 'c', 'p', 'p'];
   for (let g = 0; g < 60 && !F.completo(u); g++) {
     F.TIPOS.forEach(t => u.time[t] = []); u.col = []; u.saldo = F.CFG.inicial;
-    ['e', 'm', 'c', 'p', 'p'].forEach(t => F.ACOES.comprar(u, X, { t, id: rnd(Object.keys(M[t])) }));
+    // escolhe ao acaso entre o que cabe no bolso, guardando o mínimo para as outras vagas
+    ped.forEach((t, i) => { const r = ped.slice(i + 1).reduce((s, x) => s + min(x) * (x === 'p' ? 1.2 : 1), 0), l = Object.values(M[t]).filter(a => a.preco <= u.saldo - r && !u.time[t].some(c => c.id === a.id)); if (l.length) F.ACOES.comprar(u, X, { t, id: rnd(l).id }); });
   }
   const c = F.cartas(u); if (c.length) { const x = rnd(c); u.x2 = x.t + x.id; } u.ext = [];
   return u;
@@ -236,18 +238,22 @@ function telaMercado() {
 }
 
 /* ---------- pacotinhos ---------- */
-const CORES = { bronze: ['#f6d2ae', '#9b5c2f'], prata: ['#f7f9fc', '#9aa5b3'], ouro: ['#fbedb6', '#c9a24a'], elite: ['#dcc2ff', '#7a35d8'], paddock: ['#b9f5d1', '#12834a'] };
-const pct = p => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const CORES = { bronze: ['#f6d2ae', '#9b5c2f'], prata: ['#f7f9fc', '#9aa5b3'], ouro: ['#fbedb6', '#c9a24a'], elite: ['#dcc2ff', '#7a35d8'], paddock: ['#b9f5d1', '#12834a'], kit: ['#c4f0ff', '#1577c9'], trio: ['#ffc9b8', '#c93a22'], chefe: ['#ffd7f0', '#b52f86'], motor: ['#dfe4e8', '#46525e'], equipe: ['#d9f26b', '#6d8f0d'] };
+const pct = p => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: p < .001 ? 2 : 1 }) + '%';
 const hojeN = () => { const d = Math.floor((now() - 3 * 36e5) / 864e5); return U && U.pc.d === d ? U.pc.n : 0; };
+const NG = { p: ['piloto', 'pilotos'], e: ['equipe', 'equipes'], m: ['motor', 'motores'], c: ['chefe', 'chefes'] };
+function pacoteHtml(k) {
+  const P = F.pacote(M, k), ja = P.unico && U && U.un[k], cheia = U && U.col.length + P.qt > F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia, sem = U && U.saldo < P.preco;
+  const nm = c => `${c.n} ${NG[c.t[0]][c.n > 1 ? 1 : 0]}`, ch = c => `<ul>${c.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>`;
+  return `<section class="pc${P.unico ? ' kit' : ''}" style="--pa:${CORES[k][0]};--pb:${CORES[k][1]}"><div class="pcv"><img src="assets/logo-frb27.png" alt="" loading="lazy"><b>${esc(P.nome)}</b></div><div class="pci"><h3>${P.unico ? esc(P.nome) : 'Pacote ' + esc(P.nome)}</h3><p>${esc(P.txt)}</p>
+      ${P.cs.length > 1 ? `<div class="kc">${P.cs.map(c => `<div><h4>${nm(c)}</h4>${ch(c)}</div>`).join('')}</div>` : ch(P.cs[0])}
+      <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || ja || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta' : ja ? 'Você já abriu' : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · C$ ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
+      <details><summary>Ver o que pode sair</summary>${P.cs.map(c => (P.cs.length > 1 ? `<h4>${nm(c)}</h4>` : '') + c.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')).join('')}</details></div></section>`;
+}
 function telaPacotes() {
-  const cheia = U && U.col.length >= F.CFG.colecaoMax, lim = hojeN() >= F.CFG.pacotesDia;
-  return `${carteira()}${entrar()}<div class="pcs">${Object.keys(F.PACOTES).map(k => {
-    const P = F.pacote(M, k), sem = U && U.saldo < P.preco;
-    return `<section class="pc" style="--pa:${CORES[k][0]};--pb:${CORES[k][1]}"><div class="pcv"><img src="assets/logo-frb27.png" alt="" loading="lazy"><b>${esc(P.nome)}</b></div><div class="pci"><h3>Pacote ${esc(P.nome)}</h3><p>${esc(P.txt)}</p>
-      <ul>${P.g.map(g => `<li class="r-${g.k}"><span>${g.nome}</span><b>${pct(g.p)}</b></li>`).join('')}</ul>
-      <button type="button" class="btn w" data-z="pacote" data-k="${k}" data-v="${P.preco}" ${!U || sem || cheia || lim ? 'disabled' : ''}>${!U ? 'Crie sua conta para abrir' : cheia ? 'Coleção cheia' : lim ? 'Limite de hoje atingido' : sem ? 'Sem saldo · ' + nf(P.preco) : `Abrir por ${cr(P.preco)}`}</button>
-      <details><summary>Ver o que pode sair</summary>${P.g.map(g => `<p><b class="r-${g.k}">${g.nome}</b> ${pct(g.p / g.l.length)} cada: ${g.l.slice().sort((a, b) => b.rat - a.rat).map(a => esc(info(a.tipo, a.id).nome)).join(', ')}</p>`).join('')}</details></div></section>`; }).join('')}</div>
-    <p class="fz-nt">Cada pacote tem 1 carta, que vai para a sua coleção e pode repetir. O preço acompanha o mercado: em média, a carta vale 90% do que o pacote custa, então dá para lucrar com sorte, mas não é garantido. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
+  const gr = g => Object.keys(F.PACOTES).filter(k => F.PACOTES[k].gr === g).map(pacoteHtml).join(''), usou = U && U.un.kit;
+  return `${carteira()}${entrar()}${usou ? '' : gr('kit')}<h2 class="pch">Pilotos</h2><div class="pcs">${gr('p')}</div><h2 class="pch">Chefes, motores e equipes</h2><div class="pcs">${gr('b')}</div>
+    <p class="fz-nt">Se houver vaga no time e o mercado estiver aberto, a carta já entra escalada. As outras vão para a coleção e podem repetir. Em média, as cartas valem ${Math.round(F.CFG.margemPac * 100)}% do que o pacote custa: dá para ter sorte, mas comprar no mercado sai mais barato. O limite é de ${F.CFG.pacotesDia} por dia${U ? `, e você abriu ${hojeN()} hoje` : ''}.</p>`;
 }
 
 /* ---------- coleção ---------- */
@@ -282,11 +288,11 @@ function telaRanking() {
 /* ---------- como funciona ---------- */
 function telaRegras() {
   const c = F.CFG;
-  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada fim de semana.`],
+  const b = [['Monte o time', `Você começa com ${nf(c.inicial)} cristais, o bastante para um time simples: os melhores vêm com o tempo. Escale até 2 pilotos (titulares ou reservas), 1 equipe, 1 motor e 1 chefe. Dá para trocar tudo antes de cada fim de semana.`],
     ['Escolha o 2X', 'Uma carta do time vale em dobro. Se ela for bem, os pontos dobram. Se for mal, a perda também dobra.'],
     ['Pontue em toda sessão', `Treinos, classificação, sprint e corrida contam. Vale a posição no top 10 e o quanto o piloto superou o próprio rating. Cada ponto rende ${c.porPonto} cristais, até ${nf(c.ganhoMax)} por fim de semana. Um time ruim pode perder até ${nf(-c.ganhoMin)}.`],
     ['Compre e venda', `O preço segue o rating de mercado e muda depois de cada sessão. Quem anda acima do esperado valoriza, quem anda abaixo desvaloriza.`],
-    ['Abra pacotinhos', `Cada pacote solta uma carta, com a chance de cada raridade escrita nele. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
+    ['Abra pacotinhos', `As chances de cada raridade estão escritas no pacote, e carta muito boa é rara. Se houver vaga no time, ela já entra escalada. Repetidas são normais: guarde até ${c.colecaoMax} cartas e venda cada cópia pelo preço de mercado.`],
     ['Aposte', `De ${c.apostaMin} a ${nf(c.apostaMax)} cristais por aposta, até ${nf(c.abertasMax)} por sessão, e cada uma paga no máximo ${nf(c.retornoMax)}. Se o piloto não correr, o valor volta.`],
     ['Ninguém quebra, ninguém dispara', `Se o seu patrimônio cair abaixo de ${nf(M.piso)}, a liga completa, uma vez por rodada. Acima de ${nf(c.luxo)}, cada rodada cobra ${Math.round(c.luxoTaxa * 100)}% do que passar, e se faltar saldo a liga vende cartas guardadas. O máximo é ${nf(c.teto)}.`]];
   const T = [['Treinos e testes', '5, 4, 3, 3, 2, 2, 1, 1, 1, 1'], ['Classificação', '12, 10, 8, 7, 6, 5, 4, 3, 2, 1'], ['Sprint', '8, 7, 6, 5, 4, 3, 2, 1'], ['Corrida', '25, 18, 15, 12, 10, 8, 6, 4, 2, 1']];
@@ -317,7 +323,7 @@ function bilhete() {
     <div class="bp" style="--c:${x.cor}"><span class="ft">${rosto(x)}</span><div><b>${esc(x.nome)}</b><small>${esc(nomeAp({ t: V.ap, pos: V.pos }))} · ${esc(S.sessao(V.ss))}</small></div><b class="od">${o.toFixed(2).replace('.', ',')}x</b></div>
     <div class="rs r${rk[1]}"><span>Risco ${rk[0].toLowerCase()}</span><i></i><i></i><i></i><i></i></div>
     <label>Quanto apostar<span class="vl"><input id="fzVal" type="number" inputmode="numeric" min="${F.CFG.apostaMin}" max="${F.CFG.apostaMax}" step="10" value="${V.val}">${GEM}</span></label>
-    <div class="qk">${[50, 100, 250, 500, 1000].map(v => `<button type="button" data-z="val" data-v="${v}">${nf(v)}</button>`).join('')}</div>
+    <div class="qk">${[50, 100, 200, 300, F.CFG.apostaMax].map(v => `<button type="button" data-z="val" data-v="${v}">${nf(v)}</button>`).join('')}</div>
     <div class="rt2"><span>Se acertar, você recebe</span><b id="fzRet">${cr(ret)}</b></div>
     <button type="button" class="btn w" data-z="apostar" ${U && ok ? '' : 'disabled'}>${!U ? 'Crie sua conta para apostar' : ok ? 'Confirmar aposta' : 'Apostas fechadas'}</button></div>`;
 }
@@ -363,15 +369,18 @@ function desenha() {
   if (id && $(id)) { $(id).focus({ preventScroll: true }); }
 }
 let ocup = false;
-// compra ou pacotinho: faz a ação e abre a carta que veio, com a animação
-async function abre(fn) {
-  let s; await faz(async () => { s = await fn(); }); if (!s) return;
-  const x = info(s.t, s.id), a = x.a, P = s.pacote && F.PACOTES[s.pacote], d = s.pacote ? a.preco - s.preco : 0, at = `data-t="${s.t}" data-id="${esc(s.id)}"`, est = noTime(s.t, s.id), P2 = P && F.pacote(M, s.pacote), n = copias(s.t, s.id);
-  S.abrirCarta({ t: s.t, id: s.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[s.t], pacote: P && P.nome, cores: P && CORES[s.pacote],
-    info: `<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${P ? (d ? ` · <b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : '') : ''}${n > 1 ? ` · você tem ${n}` : ''}</p>`,
-    acts: `<button type="button" class="btn sm w" data-z="ok">${s.time ? 'Está no time' : 'Guardar'}</button>${!s.time && !est && R.aberto ? `<button type="button" class="btn sm" data-z="escalar" ${at}>Escalar</button>` : ''}${R.aberto && P ? `<button type="button" class="btn sm" data-z="vender" ${at}>Vender por ${nf(a.preco)}</button>` : ''}${P && U.saldo >= P2.preco ? `<button type="button" class="btn sm" data-z="pacote" data-k="${s.pacote}" data-v="${P2.preco}">Abrir outro · ${nf(P2.preco)}</button>` : ''}` });
-}
 async function faz(fn, ok) { if (ocup) return; ocup = true; try { const m = await fn(); CH = {}; desenha(); if (ok || m) toast(ok || m); } catch (e) { desenha(); toast(e.message, true); } finally { ocup = false; } }
+// compra ou pacotinho: faz a ação e abre a carta que veio, com a animação. Pacote com várias cartas abre uma por vez
+let FILA = null;
+async function abre(fn) { let s; await faz(async () => { s = await fn(); }); if (s) { FILA = { ...s, i: 0 }; revela(); } }
+function revela() {
+  const s = FILA, c = s.cartas[s.i], x = info(c.t, c.id), a = x.a, P = s.pacote && F.PACOTES[s.pacote], q = s.cartas.length, fim = s.i === q - 1, tot = s.cartas.reduce((v, y) => v + M[y.t][y.id].preco, 0), d = s.pacote ? tot - s.preco : 0;
+  const at = `data-t="${c.t}" data-id="${esc(c.id)}"`, est = noTime(c.t, c.id), P2 = P && !P.unico && fim && F.pacote(M, s.pacote), n = copias(c.t, c.id), bt = (z, t, m = '') => `<button type="button" class="btn sm${m ? ' w' : ''}" data-z="${z}" ${z === 'pacote' ? `data-k="${s.pacote}" data-v="${P2.preco}"` : at}>${t}</button>`;
+  S.abrirCarta({ t: c.t, id: c.id, ov: Math.round(a.ovr), cor: x.cor, rotulo: F.NOME_TIPO[c.t], pacote: P && P.nome, cores: P && CORES[s.pacote],
+    info: `<h3>${esc(x.nome)} ${selo(a.rat)}</h3><p>${q > 1 ? `Carta ${s.i + 1} de ${q} · ` : ''}${esc(x.sub)}</p><p>Vale ${cr(a.preco)}${n > 1 ? ` · você tem ${n}` : ''}${c.time ? ' · entrou no time' : ''}</p>${P && fim ? `<p>${q > 1 ? `As ${q} cartas valem ${cr(tot)}` : ''}${d ? `${q > 1 ? ' · ' : ''}<b class="${d > 0 ? 'ga' : 'pe'}">${nf(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que o pacote</b>` : ''}</p>` : ''}`,
+    acts: fim ? bt('ok', q > 1 ? 'Concluir' : c.time ? 'Está no time' : 'Guardar', 'w') + (!c.time && !est && R.aberto ? bt('escalar', 'Escalar') : '') + (R.aberto && P ? bt('vender', `Vender por ${nf(a.preco)}`) : '') + (P2 && U.saldo >= P2.preco ? bt('pacote', `Abrir outro · ${nf(P2.preco)}`) : '')
+      : bt('prox', 'Próxima carta', 'w') });
+}
 // a prévia só começa com o copia.json carregado: com os dados antigos do data.js, cartas do time pareceriam fora do mercado
 async function carrega() { if (MODO === 'previa' && !S.versao()) { desenha(); return; } ERRO = ''; try { await B.sync(); CH = {}; CARGA = true; } catch (e) { ERRO = e.message; } desenha(); }
 
@@ -402,6 +411,7 @@ document.addEventListener('click', ev => {
   else if (z === 'escalar') { const k = d.t + d.id; if (d.t === 'p' && !d.sai && U.time.p.length > 1) { V.aba = 'colecao'; V.cf = V.cf && 'p'; V.troca = k; desenha(); const q = document.querySelector('.ac.tr'); if (q) q.scrollIntoView({ block: 'center' }); return; } faz(async () => { await B.acao('escalar', { t: d.t, id: d.id, sai: d.sai }); V.troca = ''; }, `${info(d.t, d.id).nome} está no time.`); }
   else if (z === 'repetidas') faz(() => B.acao('repetidas', {}), 'Repetidas vendidas.');
   else if (z === 'ok') return;
+  else if (z === 'prox') { FILA.i++; revela(); }
   else if (z === 'sairtodos') faz(() => B.acao('sairtodos', {}), 'Sua conta saiu de todos os aparelhos.');
   else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0 }), `${a.nome} vendido por ${nf(a.preco)} cristais.`); }
   else if (z === 'x2') faz(() => B.acao('x2', { t: d.t, id: d.id }));
