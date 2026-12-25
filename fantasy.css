@@ -22,12 +22,6 @@
 .fz .btn.w{background:var(--grn);border-color:var(--grn);color:#062615}
 .fz .tabs{margin:0;flex-wrap:nowrap}.fz .tabs small{font-size:12px;font-weight:700;opacity:.75;margin-left:4px}
 
-/* presente para resgatar */
-.fz-pres{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:20px 24px;border-radius:16px;background:#b3202c;color:#fff;margin-bottom:22px}
-.fz-pres svg{flex:none;width:64px;height:64px}.fz-pres>div{flex:1 1 220px}.fz-pres p{margin:6px 0 0;font-size:16px;line-height:1.5}.fz-pres .gem{color:#bfe6ff}
-.fz .fz-pres .btn{background:#fff;border-color:#fff;color:#8c1420}
-@media(max-width:560px){.fz-pres>div{flex-basis:calc(100% - 90px)}.fz-pres .btn{flex:1 1 100%;justify-content:center}}
-
 /* carteira e entrada */
 .fz-cart{display:grid;grid-template-columns:repeat(4,auto) minmax(0,1fr);gap:8px 36px;align-items:center;padding:14px 20px;border-radius:14px;background:#101f17;margin-bottom:22px}
 .fz-cart small{display:block;font-size:13px;color:#a9c4b5;font-weight:600}.fz-cart b{font-size:20px;line-height:1.3}
