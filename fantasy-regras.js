@@ -30,7 +30,9 @@ const CFG = {
 };
 /* Presente que o jogador resgata em Meu time, uma vez por conta. Só para contas criadas até "ate" (quando ele foi anunciado),
    para ninguém criar conta só por ele. Para dar outro, troque tudo, com um k novo. */
-const PRESENTE = { k: 'natal2026', nome: 'Presente de Natal', v: 1000, ate: Date.parse('2026-12-25T04:26:55Z') };
+const PRESENTE = { k: 'natal2026', nome: 'Presente de Natal', v: 1000, ate: Date.parse('2026-12-25T04:26:55Z'),
+  // contas criadas depois que a organização liberou, uma a uma: nick (como em chaveNick) e hora do pedido, para uma conta nova com o mesmo nick não ganhar
+  mais: { robinho: Date.parse('2026-12-25T05:05:25Z') } };
 /* ---------- pacotinhos ----------
    cs = o que vem dentro: [quantidade, tipos possíveis, chance de cada raridade]. A raridade vem do rating de mercado;
    dentro dela, todas as cartas têm a mesma chance. O preço não é fixo: é o valor médio do que sai dividido por
@@ -289,7 +291,8 @@ const patrimonio = (U, M) => U.saldo + valorTime(U, M) + valorCol(U, M) + emJogo
 // o time só corre com motor e equipe; piloto e chefe podem faltar
 const podeCorrer = U => U.time.m.length > 0 && U.time.e.length > 0;
 const faltaCorrer = U => [!U.time.m.length && 'motor', !U.time.e.length && 'equipe'].filter(Boolean).join(' e ');
-const temPresente = U => U.criado <= PRESENTE.ate && !(U.pres && U.pres[PRESENTE.k]);
+const podePresente = U => U.criado <= PRESENTE.ate || U.criado <= (new Map(Object.entries(PRESENTE.mais)).get(chaveNick(U.nick)) || 0);
+const temPresente = U => podePresente(U) && !(U.pres && U.pres[PRESENTE.k]);
 const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
 const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); while (U.ext.length > 100) U.extv = (U.extv || 0) + U.ext.pop().v; };
 // todo cristal que entra ou sai passa pelo extrato, então o saldo é sempre a soma dele (extv = linhas antigas que saíram da lista).
@@ -459,7 +462,7 @@ const ACOES = {
   // vale com o mercado aberto ou fechado. A marca fica na conta: se a ação for desfeita, o presente volta junto
   presente(U, X, { k }) {
     if (k !== PRESENTE.k) return VELHA;
-    if (U.criado > PRESENTE.ate) return `${PRESENTE.nome}: só para contas criadas antes do anúncio.`;
+    if (!podePresente(U)) return `${PRESENTE.nome}: só para contas criadas antes do anúncio.`;
     if (!temPresente(U)) return 'Você já resgatou este presente.';
     U.pres = { ...U.pres, [k]: X.agora }; U.saldo += PRESENTE.v; extrato(U, X.agora, PRESENTE.v, PRESENTE.nome);
   },
