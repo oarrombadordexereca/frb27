@@ -45,6 +45,7 @@ O jogo dos visitantes: comprar cartas (2 pilotos, 1 equipe, 1 motor, 1 chefe), m
 - `fantasy-regras.js`: preços, pontos, cotações, piso, teto e ações. Roda igual no site e no servidor. Os números ajustáveis ficam em `CFG`, no topo.
 - **Pacotinhos e coleção:** `PACOTES` e `RARIDADES`, em `fantasy-regras.js`, definem o que vem em cada pacote e as chances de cada raridade. O preço é calculado (valor médio do que sai ÷ `CFG.margemPac`), então nunca edite à mão. O sorteio é feito no Cloudflare. Cartas repetidas ficam em `U.col`.
 - **Contas:** nick e senha. O servidor guarda só o resumo da senha (PBKDF2 com sal) e do código de sessão, limita as tentativas, trata nicks parecidos como iguais e derruba os outros aparelhos quando a senha muda. Não há recuperação por e-mail: se alguém perder a senha, a organização só pode trocar o nick ou apagar a conta.
+- **Presente:** `PRESENTE`, em `fantasy-regras.js`, é um valor que cada conta resgata uma vez em **Meu time**. Só para contas criadas até a data `ate`.
 - `fantasy.js` e `fantasy.css`: as telas.
 - `cloudflare/`: o servidor, no plano grátis do Cloudflare. Contas, times e apostas ficam num banco SQLite de um Durable Object. Nada disso usa o Supabase.
 - `mercado.json`: calendário, resultados e ratings que o servidor lê da Vercel. O painel manda um novo a cada mudança. O arquivo do repositório é a reserva, gerado por `node tools/mercado.mjs` depois do `tools/copia.py`; os dois arquivos precisam ir juntos no mesmo PR. Sem isso, um resultado novo não paga pontos nem apostas.
