@@ -13,7 +13,15 @@ Site oficial da liga FIA Formula PRO FRB® (temporada 2027): calendário, result
 
 O site do Claude (artefato `655c6afc-9f42-4b03-8dc2-63294a1a7241`) é o **principal**: o painel (`#painel`) só abre nele, para o dono e para quem tem permissão de editor no artefato, e grava na coleção `league` do banco dele. As fotos enviadas pelo painel ficam guardadas no próprio artefato.
 
-O site da Vercel é uma **cópia visual**. Ele lê o `copia.json` e as imagens de `assets/sb/*.webp`, e não usa banco nenhum. Uma tarefa automática gera esses arquivos com `tools/copia.py`:
+O site da Vercel é uma **cópia visual**, que se atualiza sozinha quando algo muda no Claude:
+
+1. O admin salva no painel. A página do Claude (`envManda`, em `index.html`) manda os dados, o `mercado.json` calculado na hora e as fotos novas pelo conector `Jogo FRB`, em segundos. Sem mudança, nada é enviado.
+2. O servidor do Cloudflare (`cloudflare/site.js`) compara com o que a Vercel mostra. Se sumir equipe, resultado ou nota, se uma parte encolher muito ou se uma nota voltar a um valor antigo, ele recusa e o painel pergunta (aba **Cópia para a Vercel**). Ele guarda as últimas 40 versões.
+3. `/copia.json` e `/mercado.json` da Vercel passam por `api/site.js` (regras em `vercel.json`), que mostra a versão do servidor. Se ele não responder, ou se os arquivos do repositório forem mais novos, mostra os arquivos.
+
+Só quem tem o conector ligado envia (veja "Ligação com o jogo no Roblox"). O que for gravado no banco sem o painel, ou por um admin sem o conector, vai quando um admin com o conector abrir o site do Claude.
+
+O `copia.json`, o `mercado.json` e `assets/sb/*.webp` do repositório são a **reserva**, e também a base com que o servidor compara. Uma tarefa diária os atualiza com `tools/copia.py`:
 
 1. Salvar a coleção `league` do artefato em um arquivo (`db_list` com `as_file`).
 2. Rodar `python3 -I tools/copia.py ARQUIVO`. Se ele listar imagens em `faltam`, baixar os originais do artefato para uma pasta e rodar de novo com ela no fim do comando (precisa do Pillow).
@@ -39,7 +47,7 @@ O jogo dos visitantes: comprar cartas (2 pilotos, 1 equipe, 1 motor, 1 chefe), m
 - **Contas:** nick e senha. O servidor guarda só o resumo da senha (PBKDF2 com sal) e do código de sessão, limita as tentativas, trata nicks parecidos como iguais e derruba os outros aparelhos quando a senha muda. Não há recuperação por e-mail: se alguém perder a senha, a organização só pode trocar o nick ou apagar a conta.
 - `fantasy.js` e `fantasy.css`: as telas.
 - `cloudflare/`: o servidor, no plano grátis do Cloudflare. Contas, times e apostas ficam num banco SQLite de um Durable Object. Nada disso usa o Supabase.
-- `mercado.json`: calendário, resultados e ratings que o servidor lê da Vercel. Gerado por `node tools/mercado.mjs` depois do `tools/copia.py`; os dois arquivos precisam ir juntos no mesmo PR. Sem isso, um resultado novo não paga pontos nem apostas.
+- `mercado.json`: calendário, resultados e ratings que o servidor lê da Vercel. O painel manda um novo a cada mudança. O arquivo do repositório é a reserva, gerado por `node tools/mercado.mjs` depois do `tools/copia.py`; os dois arquivos precisam ir juntos no mesmo PR. Sem isso, um resultado novo não paga pontos nem apostas.
 
 O site do Claude não consegue acessar outros endereços, então lá as abas só mostram preços e cotações. Quem joga, joga pela Vercel.
 
@@ -96,7 +104,7 @@ A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com ove
 
 ## Ligação com o jogo no Roblox
 
-**Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) em `league.teams` do `copia.json`, a cada 10 minutos (`ServerScriptService.FRB_SiteTeams`). O que muda no painel chega ao jogo depois da cópia para a Vercel. Engenheiros não têm usuário do Roblox no site: ficam em `Extras`, no `ReplicatedStorage.FRBTeams`.
+**Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) em `league.teams` do `copia.json`, a cada 10 minutos (`ServerScriptService.FRB_SiteTeams`). O que muda no painel chega ao jogo em até 10 minutos, junto com a Vercel. Engenheiros não têm usuário do Roblox no site: ficam em `Extras`, no `ReplicatedStorage.FRBTeams`.
 
 **Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para o servidor do Cloudflare (`ServerScriptService.FRB_SiteResults` → `cloudflare/rascunhos.js`). Ele aparece no painel do site do Claude, aba **Resultados > Rascunhos do jogo**. Nada é publicado sozinho: abra, confira a ordem e o começo da sessão, salve e confirme a prévia. Q1, Q2 e Q3 viram uma classificação só. Os rascunhos ficam separados das contas do Fantasy e não entram no `mercado.json`.
 

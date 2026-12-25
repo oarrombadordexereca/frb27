@@ -4,6 +4,8 @@
    - POST /mcp/<chave>    conector do Claude (protocolo MCP), com que o painel lista e marca os rascunhos
    A página do Claude não acessa outros sites, então ela chega aqui pelo conector da conta de quem abre o painel. */
 
+import { TOOLS_SITE, ferramentaSite } from './site.js';
+
 // Resumo SHA-256 da chave do jogo (64 letras e números sorteados). A chave fica em ServerStorage > FRB_SiteKey, no Studio.
 // Para trocar: sorteie outra, ponha no Studio, no endereço do conector, e o resumo dela aqui.
 const CHAVE_SHA256 = 'a1c2277d0b57e0e3b0b2298943418c9a4c198d2b260763dd88c9064f76727874';
@@ -57,34 +59,37 @@ const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
 ];
 const VERSOES = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-async function mensagem(m, banco) {
+async function mensagem(m, banco, site) {
   if (!m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Pedido inválido.' } };
   if (m.id === undefined || m.id === null) return null; // aviso: não tem resposta
   const ok = result => ({ jsonrpc: '2.0', id: m.id, result }), erro = (code, message) => ({ jsonrpc: '2.0', id: m.id, error: { code, message } }), p = m.params || {};
-  if (m.method === 'initialize') return ok({ protocolVersion: VERSOES.includes(p.protocolVersion) ? p.protocolVersion : VERSOES[0], capabilities: { tools: {} }, serverInfo: { name: 'jogo-frb', title: 'Jogo FRB', version: '1.0.0' } });
+  if (m.method === 'initialize') return ok({ protocolVersion: VERSOES.includes(p.protocolVersion) ? p.protocolVersion : VERSOES[0], capabilities: { tools: {} }, serverInfo: { name: 'jogo-frb', title: 'Jogo FRB', version: '1.1.0' } });
   if (m.method === 'ping') return ok({});
-  if (m.method === 'tools/list') return ok({ tools: TOOLS });
+  if (m.method === 'tools/list') return ok({ tools: [...TOOLS, ...TOOLS_SITE] });
   if (m.method !== 'tools/call') return erro(-32601, 'Método desconhecido.');
   const a = p.arguments || {}; let r;
   if (p.name === 'rascunhos_listar') r = await banco('listar');
   else if (p.name === 'rascunhos_marcar') {
     if (!Array.isArray(a.ids) || !a.ids.length || a.ids.length > 20 || !a.ids.every(idOk) || !SITUACOES.includes(a.situacao)) return ok({ content: [{ type: 'text', text: 'Pedido inválido.' }], isError: true });
     r = await banco('marcar', { ids: a.ids, situacao: a.situacao });
-  } else return erro(-32602, 'Ferramenta desconhecida.');
+  } else {
+    r = await site(p.name, a); if (!r) return erro(-32602, 'Ferramenta desconhecida.');
+    if (r.erro) return ok({ content: [{ type: 'text', text: r.erro }], isError: true });
+  }
   return ok({ content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r });
 }
-async function doConector(req, chave, banco) {
+async function doConector(req, chave, banco, site) {
   if (!await chaveOk(chave)) return new Response('Não encontrado', { status: 404 });
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido.' } }, 400); }
-  if (Array.isArray(b)) { const L = (await Promise.all(b.slice(0, 20).map(m => mensagem(m, banco)))).filter(Boolean); return L.length ? json(L) : new Response(null, { status: 202 }); }
-  const r = await mensagem(b, banco); return r ? json(r) : new Response(null, { status: 202 });
+  if (Array.isArray(b)) { const L = (await Promise.all(b.slice(0, 20).map(m => mensagem(m, banco, site)))).filter(Boolean); return L.length ? json(L) : new Response(null, { status: 202 }); }
+  const r = await mensagem(b, banco, site); return r ? json(r) : new Response(null, { status: 202 });
 }
 
 // devolve a resposta, ou null se o endereço não é dos rascunhos
 export async function rotaRascunhos(req, env) {
-  const p = new URL(req.url).pathname, banco = (op, arg) => env.LIGA.get(env.LIGA.idFromName('rascunhos')).rascunho(op, arg);
+  const u = new URL(req.url), p = u.pathname, banco = (op, arg) => env.LIGA.get(env.LIGA.idFromName('rascunhos')).rascunho(op, arg);
   if (p === '/jogo' && req.method === 'POST') return doJogo(req, banco);
-  if (p.startsWith('/mcp/')) return doConector(req, p.slice(5), banco);
+  if (p.startsWith('/mcp/')) return doConector(req, p.slice(5), banco, (nome, a) => ferramentaSite(nome, a, env, u.origin));
   return null;
 }
