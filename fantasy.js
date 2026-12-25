@@ -203,6 +203,8 @@ function entrar() {
 }
 
 /* ---------- meu time ---------- */
+const LACO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 21h36v22H6z" fill="#fff"/><path d="M3 13h42v10H3z" fill="#ffe3e3"/><path d="M20 13h8v30h-8z" fill="#f5c542"/><path d="M24 13C14 14 10 10 12 6s10-1 12 7c2-8 10-11 12-7s-2 8-12 7z" fill="none" stroke="#f5c542" stroke-width="4"/></svg>';
+const presente = () => U && F.temPresente(U) ? `<section class="fz-pres" aria-labelledby="fzPr">${LACO}<div><h2 id="fzPr">${esc(F.PRESENTE.nome)}</h2><p>Feliz Natal, ${esc(U.nick)}! A FRB deixou ${cr(F.PRESENTE.v)} para você. Vale um resgate por conta.</p></div><button type="button" class="btn" data-z="presente">Resgatar C$ ${nf(F.PRESENTE.v)}</button></section>` : '';
 function slot(t, i, larga) {
   const c = U && U.time[t][i];
   if (!c) return `<button type="button" class="fz-c vazio${larga ? ' larga' : ''}" data-z="ir" data-t="${t}"><i>+</i><b>${F.NOME_TIPO[t]}</b><small>${U && U.col.some(c => c.t === t) ? 'Escolher na coleção' : 'Escolher no mercado'}</small></button>`;
@@ -229,7 +231,7 @@ function rodadaHtml() {
 const aviso = () => R.aberto && !R.fecha && MODO !== 'vitrine' ? `<p class="fz-nt">${esc(S.sessao(R.ss))} ainda não tem horário. Compras, trocas e apostas feitas depois que a sessão começar são desfeitas quando o resultado sair.</p>` : '';
 function telaTime() {
   const n = U ? F.cartas(U).length : 0, falta = 5 - n;
-  return `${carteira()}${entrar()}<div class="fz-g">
+  return `${presente()}${carteira()}${entrar()}<div class="fz-g">
     <div><div class="fz-pit"><div class="l2">${slot('p', 0)}${slot('p', 1)}</div><div class="l2">${slot('m', 0)}${slot('c', 0)}</div>${slot('e', 0, true)}</div>
       <p class="fz-st ${U && !F.podeCorrer(U) ? 'no' : falta || !U || !U.x2 ? '' : 'ok'}">${U && !R.aberto ? (n && !F.podeCorrer(U) ? `Mercado fechado. Seu time não corre nesta sessão: falta ${F.faltaCorrer(U)}.` : n ? 'Mercado fechado. Este é o time que está valendo nesta sessão.' : 'Mercado fechado. Você monta o time assim que sair o resultado desta sessão.') : !U ? 'Monte com 2 pilotos (titulares ou reservas), 1 motor, 1 chefe e 1 equipe.' : !F.podeCorrer(U) ? `Seu time não corre sem ${F.faltaCorrer(U)}. Escale para pontuar na próxima sessão.`: falta ? `Faltam ${falta} ${falta > 1 ? 'cartas' : 'carta'}. Dá para correr assim, mas ele pontua menos.` : !U.x2 ? 'Toque em 2X na carta que vale em dobro na próxima sessão, para o bem e para o mal.' : 'Time pronto. Dá para trocar até o mercado fechar.'}</p>${aviso()}</div>
     <div class="fz-side">${rodadaHtml()}
@@ -464,6 +466,7 @@ document.addEventListener('click', ev => {
   else if (z === 'prox') { FILA.i++; revela(); }
   else if (z === 'sairtodos') faz(() => B.acao('sairtodos', {}), 'Sua conta saiu de todos os aparelhos.');
   else if (z === 'vender') { const a = M[d.t][d.id]; faz(() => B.acao('vender', { t: d.t, id: d.id, time: d.time ? 1 : 0, preco: +d.v }), `${a.nome} vendido por ${nf(+d.v)} cristais.`); }
+  else if (z === 'presente') faz(() => B.acao('presente', { k: F.PRESENTE.k }), `Feliz Natal! C$ ${nf(F.PRESENTE.v)} entraram no seu saldo.`);
   else if (z === 'favorita') faz(() => B.acao('favorita', { id: d.id }), d.id ? 'Equipe favorita salva.' : 'Equipe favorita retirada.');
   else if (z === 'x2') faz(() => B.acao('x2', { t: d.t, id: d.id }));
   else if (z === 'cancelar') faz(() => B.acao('cancelar', { id: d.id }), 'Aposta cancelada.');

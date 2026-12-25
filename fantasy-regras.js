@@ -28,6 +28,9 @@ const CFG = {
   aband: { race: 0.06, sprint: 0.04 }, // chance de abandono usada nas cotações
   semMomento: ['t1:test', 't2:test'] // sessões anteriores ao lançamento: não mexem nos preços iniciais
 };
+/* Presente que o jogador resgata em Meu time, uma vez por conta. Só para contas criadas até "ate" (quando ele foi anunciado),
+   para ninguém criar conta só por ele. Para dar outro, troque tudo, com um k novo. */
+const PRESENTE = { k: 'natal2026', nome: 'Presente de Natal', v: 1000, ate: Date.parse('2026-12-25T04:26:55Z') };
 /* ---------- pacotinhos ----------
    cs = o que vem dentro: [quantidade, tipos possíveis, chance de cada raridade]. A raridade vem do rating de mercado;
    dentro dela, todas as cartas têm a mesma chance. O preço não é fixo: é o valor médio do que sai dividido por
@@ -286,6 +289,7 @@ const patrimonio = (U, M) => U.saldo + valorTime(U, M) + valorCol(U, M) + emJogo
 // o time só corre com motor e equipe; piloto e chefe podem faltar
 const podeCorrer = U => U.time.m.length > 0 && U.time.e.length > 0;
 const faltaCorrer = U => [!U.time.m.length && 'motor', !U.time.e.length && 'equipe'].filter(Boolean).join(' e ');
+const temPresente = U => U.criado <= PRESENTE.ate && !(U.pres && U.pres[PRESENTE.k]);
 const completo = U => TIPOS.every(t => U.time[t].length === VAGAS[t]);
 const extrato = (U, em, v, m) => { if (!v) return; const j = /^Pontos/.test(m) && U.ext.find(x => x.m === m); if (j) { j.v += v; j.em = em; return; } U.ext.unshift({ em, v, m }); while (U.ext.length > 100) U.extv = (U.extv || 0) + U.ext.pop().v; };
 // todo cristal que entra ou sai passa pelo extrato, então o saldo é sempre a soma dele (extv = linhas antigas que saíram da lista).
@@ -452,6 +456,13 @@ const ACOES = {
     }) };
     extrato(U, X.agora, -P.preco, `Pacote ${P.nome}${sorte ? ' da sorte' : ''}: ${saiu.map(a => a.nome).join(', ')}`);
   },
+  // vale com o mercado aberto ou fechado. A marca fica na conta: se a ação for desfeita, o presente volta junto
+  presente(U, X, { k }) {
+    if (k !== PRESENTE.k) return VELHA;
+    if (U.criado > PRESENTE.ate) return `${PRESENTE.nome}: só para contas criadas antes do anúncio.`;
+    if (!temPresente(U)) return 'Você já resgatou este presente.';
+    U.pres = { ...U.pres, [k]: X.agora }; U.saldo += PRESENTE.v; extrato(U, X.agora, PRESENTE.v, PRESENTE.nome);
+  },
   // equipe favorita no grid: só enfeite, aparece ao lado do nick. Vazio tira
   favorita(U, X, { id }) {
     if (id && !Object.prototype.hasOwnProperty.call(X.M.e, id)) return 'Equipe inválida.';
@@ -504,5 +515,5 @@ function linhaRanking(U, D, M) {
   return { n: U.nick, fav: M.e[U.fav] ? U.fav : undefined, pat: patrimonio(U, M), ovr: completo(U) ? r1(media(cs.map(a => a.rat))) : null, tm: cartas(U).filter(c => M[c.t][c.id]).map(c => [c.t, c.id]), x: U.x2, rod };
 }
 
-G.FRBRegras = { CFG, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, diferenca, copias, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, SORTE, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
+G.FRBRegras = { CFG, PRESENTE, temPresente, VAGAS, TIPOS, NOME_TIPO, FAIXA, TIPO_AP, preco, mercado, pontosSessao, pontosRodada, inicio, comeco, sessoes, rodada, fecharRodadas, podeApostar, temRes, chances, cota, risco, novo, diferenca, copias, atualiza, cartas, valorTime, valorCol, emJogo, jogou, RARIDADES, SORTE, raridade, PACOTES, pacote, chaveNick, senhaRuim, patrimonio, completo, podeCorrer, faltaCorrer, ACOES, nickOk, linhaRanking };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
