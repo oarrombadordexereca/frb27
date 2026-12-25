@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "src": "/copia\\.json", "dest": "/api/site?f=copia" },
+    { "src": "/mercado\\.json", "dest": "/api/site?f=mercado" },
+    { "handle": "filesystem" }
+  ]
+}
