@@ -1,7 +1,8 @@
-Fontes livres (SIL Open Font License 1.1), reduzidas aos caracteres usados:
-titulo = Unbounded, texto = Saira, mono = Martian Mono, numero = Tektur, assinatura = Mrs Saint Delafield
+Fontes livres (SIL Open Font License 1.1):
+jakarta = Plus Jakarta Sans, assinatura = Mrs Saint Delafield (reduzida aos caracteres usados)
 
-Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+Copyright (c) 2011 Alejandro Paul (sudtipos@sudtipos.com), 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

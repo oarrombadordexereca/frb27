@@ -5,16 +5,18 @@
    Coordenadas: 1080 × 1350 (4:5). O PNG sai com o dobro: 2160 × 2700.
    ============================================================ */
 (() => {
-const FONTES = { D: ['FRB Titulo', 'titulo', '900'], S: ['FRB Texto', 'texto', '400 900'], M: ['FRB Mono', 'mono', '500 800'], N: ['FRB Numero', 'numero', '900'], H: ['FRB Assinatura', 'assinatura', '400'] };
-const ESP = { D: -.045, S: 0, M: 0, N: 0, H: 0 };  // espaço padrão entre letras
+// T = Plus Jakarta Sans, a fonte do site. H = assinatura, só no primeiro nome
+const FONTES = { T: ['FRB Texto', 'jakarta', '200 800'], H: ['FRB Assinatura', 'assinatura', '400'] };
+// D = título, N = número, S = texto, M = texto espaçado: mudam o peso e o espaço entre letras
+const ESP = { D: -.035, S: -.01, M: 0, N: -.03, H: 0 }, FAM = f => f === 'H' ? 'H' : 'T';
 let fontes = null;
 const CAP = {};  // altura da maiúscula de cada fonte (fração do tamanho)
 function carregaFontes(){
   return fontes = fontes || Promise.all(Object.values(FONTES).map(async ([fam, arq, w]) => { const f = new FontFace(fam, `url(assets/fonts/${arq}.woff2)`, { weight: w }); await f.load(); document.fonts.add(f); }))
-    .then(() => { const x = document.createElement('canvas').getContext('2d'); for (const k in FONTES) { x.font = fonte(k, 800, 200); CAP[k] = x.measureText('H').actualBoundingBoxAscent / 200; } })
+    .then(() => { const x = document.createElement('canvas').getContext('2d'); for (const k in ESP) { x.font = fonte(k, 800, 200); CAP[k] = x.measureText('H').actualBoundingBoxAscent / 200; } })
     .catch(e => { fontes = null; throw new Error('Não deu para carregar as fontes dos designs. Recarregue a página e tente de novo.'); });
 }
-const fonte = (k, w, s) => `${k === 'D' || k === 'N' ? 900 : k === 'H' ? 400 : w || 700} ${s}px "${FONTES[k][0]}"`;
+const fonte = (k, w, s) => `${k === 'H' ? 400 : k === 'D' || k === 'N' ? 800 : Math.min(800, w || 700)} ${s}px "${FONTES[FAM(k)][0]}"`;
 
 /* ---------- cores ---------- */
 const rgb = h => { h = String(h || '').trim().replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); const n = /^[0-9a-f]{6}$/i.test(h) ? parseInt(h, 16) : 0x777777; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -22,7 +24,7 @@ const hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toSt
 const mix = (a, b, t) => { a = rgb(a); b = rgb(b); return hex(a.map((v, i) => v + (b[i] - v) * t)); };
 const al = (c, a) => { const [r, g, b] = rgb(c); return `rgba(${r},${g},${b},${a})`; };
 const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, [r, g, b] = rgb(c); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-const NEG = '#0d0d12', VER = '#e10600', LIMA = '#d8ff2b', AZUL = '#15151e';
+const NEG = '#0d0d12', ROXO = '#6a00f4', LIMA = '#d8ff2b', AZUL = '#15151e';
 const on = c => lum(c) > .44 ? NEG : '#ffffff';                    // texto sobre a cor
 const fundo = c => lum(c) > .6 ? mix(c, '#000000', .42) : c;       // cor da equipe como fundo de texto branco
 const viva = c => lum(c) < .09 ? mix(c, '#ffffff', .38) : c;       // cor da equipe como texto sobre fundo escuro
@@ -59,6 +61,14 @@ function tinge(img, r, w, h, cor){
   x.globalCompositeOperation = 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); return c;
 }
 
+// brasão de várias cores em uma cor só: a cor principal fica cheia e as outras viram desenho vazado
+const principal = m => [...m.cores].sort((a, b) => b.n - a.n)[0], varias = m => { const p = principal(m); return !!p && m.cores.reduce((s, q) => s + (dist(q.c, p.c) > 105 ? q.n : 0), 0) > .08; };
+function brasao(img, m, w, h, cor){
+  const p0 = principal(m); if (!varias(m)) return tinge(img, m, w, h, cor);
+  const c = tela(w, h), x = c.getContext('2d', { willReadFrequently: true }), k = rgb(p0.c), t = rgb(cor); x.imageSmoothingQuality = 'high'; x.drawImage(img, m.x, m.y, m.w, m.h, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const q = Math.hypot(p[i] - k[0], p[i + 1] - k[1], p[i + 2] - k[2]); p[i + 3] *= 1 - .9 * Math.max(0, Math.min(1, (q - 50) / 90)); p[i] = t[0]; p[i + 1] = t[1]; p[i + 2] = t[2]; } x.putImageData(d, 0, 0); return c;
+}
+
 /* ---------- pincel ---------- */
 function pincel(cv, k, W, H, S, adj, falta){
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.setTransform(k, 0, 0, k, 0, 0);
@@ -78,13 +88,14 @@ function pincel(cv, k, W, H, S, adj, falta){
     caixa(x, y, w, h, f){ g.dentro(() => { c.beginPath(); c.rect(x, y, w, h); }, f); },
     som(cor, b, x = 0, y = 0){ c.shadowColor = cor; c.shadowBlur = b * k; c.shadowOffsetX = x * k; c.shadowOffsetY = y * k; },
     semSom(){ c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = c.shadowOffsetY = 0; },
-    /* texto: y é a linha de base; cap = altura da maiúscula; mx = largura máxima (estreita e depois diminui); fw = largura exata, como nos títulos dos modelos */
+    /* texto: y é a linha de base; cap = altura da maiúscula; mx = largura máxima (estreita e depois diminui); fw = largura do título, que cresce ou diminui para chegar nela */
     larg(t, o){ const f = o.f || 'D', s = o.s || o.cap / CAP[f], ls = (o.ls ?? ESP[f]) * s; c.font = fonte(f, o.w, s); const ch = [...t]; return c.measureText(t).width + ls * Math.max(0, ch.length - 1); },
     txt(t, x, y, o = {}){
       t = String(t ?? ''); if (!t) return 0;
       const f = o.f || 'D'; let s = o.s || o.cap / CAP[f], L = g.larg(t, { ...o, s }), sx = 1;
-      if (o.fw) { sx = o.fw / L; const mi = o.min || .78, ma = o.max || 1.25; if (sx > ma) sx = ma; if (sx < mi) { const q = sx / mi; s *= q; L *= q; sx = mi; } }
-      else if (o.mx && L > o.mx) { sx = o.mx / L; if (sx < .8) { const q = sx / .8; s *= q; L *= q; sx = .8; } }
+      // a letra quase não é esticada: falta de espaço diminui o texto, sobra de espaço aumenta até "sobe" vezes
+      const cabe = (q, mi) => { sx = Math.max(mi, Math.min(1.04, q)); s *= q / sx; L *= q / sx; };
+      if (o.fw) cabe(Math.min(o.fw / L, o.sobe || 1.14), .94); else if (o.mx && L > o.mx) cabe(o.mx / L, .92);
       const ls = (o.ls ?? ESP[f]) * s; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.transform(sx, 0, o.it ? -.2 : 0, 1, 0, 0);
       c.font = fonte(f, o.w, s); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       let px = o.a === 'c' ? -L / 2 : o.a === 'r' ? -L : 0; const cor = o.cor || '#fff', ch = [...t], cheio = typeof cor === 'function' ? cor(px, L, s) : cor;
@@ -114,11 +125,12 @@ function pincel(cv, k, W, H, S, adj, falta){
       g.caixa(x, y, w, h, () => { const x0 = x + w / 2 - l / 2, y0 = y - topo * l + Math.max(0, h - q * l); if (i) { const f = o.pb ? cinza(i, src) : i; if (o.some) { const t = tela(w * k, h * k), q = t.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(f, (x0 - x) * k, (y0 - y) * k, l * k, l * k); c.drawImage(some(t, w * k, o.some), x, y, w, h); } else c.drawImage(f, x0, y0, l, l); } else g.vulto(x + w / 2, y0, l, o.vulto || '#00000066'); });
     },
     vulto(cx, y, l, cor){ c.fillStyle = cor; c.beginPath(); c.ellipse(cx, y + l * .29, l * .15, l * .19, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(cx - l * .36, y + l); c.bezierCurveTo(cx - l * .36, y + l * .62, cx - l * .22, y + l * .55, cx, y + l * .55); c.bezierCurveTo(cx + l * .22, y + l * .55, cx + l * .36, y + l * .62, cx + l * .36, y + l); c.closePath(); c.fill(); },
-    // logo da equipe ou do motor dentro de uma caixa centrada; muda de cor se sumir no fundo
+    // logo da equipe ou do motor dentro de uma caixa centrada; muda de cor se sumir no fundo. cor { so } = só troca a cor dos logos de uma cor
     logo(o, cx, cy, w, h, bg, cor){
       const src = o && S.safeSrc(o.logo), i = src && pega(src); if (!i) return false; const m = medeLogo(i, src), r = Math.min(w / m.w, h / m.h), lw = m.w * r, lh = m.h * r;
+      if (cor && cor.so) cor = varias(m) ? null : cor.so;
       if (!cor && bg) { const some = m.cores.filter(x => dist(x.c, bg) < 105).reduce((s, x) => s + x.n, 0); if (some > .55) cor = on(bg); }
-      if (cor) c.drawImage(tinge(i, m, lw * k, lh * k, cor), cx - lw / 2, cy - lh / 2, lw, lh); else c.drawImage(i, m.x, m.y, m.w, m.h, cx - lw / 2, cy - lh / 2, lw, lh); return true;
+      if (cor) c.drawImage((/^#/.test(cor) ? brasao : tinge)(i, m, lw * k, lh * k, cor), cx - lw / 2, cy - lh / 2, lw, lh); else c.drawImage(i, m.x, m.y, m.w, m.h, cx - lw / 2, cy - lh / 2, lw, lh); return true;
     },
     // logo da FRB no lugar do logo do campeonato
     frb(x, y, h, cor = '#fff', a = 'l'){ const src = 'assets/logo-frb27.png', i = pega(src); if (!i) return; const m = medeLogo(i, src), w = m.w / m.h * h; c.drawImage(tinge(i, m, w * k, h * k, cor), a === 'c' ? x - w / 2 : a === 'r' ? x - w : x, y, w, h); return w; },
@@ -161,5 +173,5 @@ async function zip(arqs){
   const td = dir.reduce((s, x) => s + x.length, 0), f = new DataView(new ArrayBuffer(22)); f.setUint32(0, 0x06054b50, true); f.setUint16(8, arqs.length, true); f.setUint16(10, arqs.length, true); f.setUint32(12, td, true); f.setUint32(16, pos, true);
   return new Blob([...partes, ...dir, new Uint8Array(f.buffer)], { type: 'application/zip' });
 }
-window.FRB_DESIGNS = { desenha, png, zip, tela, cor: { rgb, hex, mix, al, lum, on, fundo, viva, NEG, VER, LIMA, AZUL }, modelos: [], categorias: [] };
+window.FRB_DESIGNS = { desenha, png, zip, tela, cor: { rgb, hex, mix, al, lum, on, fundo, viva, NEG, ROXO, LIMA, AZUL }, modelos: [], categorias: [] };
 })();

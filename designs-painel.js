@@ -24,7 +24,7 @@ X.painel = box => {
     S = X.prepara(SITE().designs); evs = S.events;
     if (!evs.some(e => e.key === ev)) { const c = evs.filter(temRes); ev = evs.some(e => e.key === D._ev) ? D._ev : (c[c.length - 1] || evs[0] || {}).key; }
     const uso = {}, e = e0(), soma = c => { if (c.ids.length === 1) uso[c.ids[0]] = (uso[c.ids[0]] || 0) + 1; };  // pódios e tabelas não contam
-    L = X.modelos.map(m => { let cs = []; try { cs = m.cands(S, e); } catch (x) { console.error('Design', m.id, x); } return { m, cs, s: est(m.id) }; });
+    L = X.modelos.map(m => { let cs = []; try { cs = m.cands(S, e); } catch (x) { console.error('Design', m.id, x); } const s = est(m.id); if (!m.vars.some(v => v[0] === s.r)) s.r = ''; cs.forEach(c => { c.var = s.r; }); return { m, cs, s }; });  // s.r = versão escolhida
     L.forEach(o => { o.c = o.s.k ? o.cs.find(c => c.k === o.s.k) || null : null; if (o.s.ok && !o.c) { o.s.ok = 0; o.mudou = 1; } if (o.c && !o.s.nao) soma(o.c); });
     [...L].sort((a, b) => Math.min(a.cs.length, 2) - Math.min(b.cs.length, 2)).forEach(o => { if (o.c || !o.cs.length) return; const t = o.cs.slice(0, 6), n = c => c.ids.length === 1 ? uso[c.ids[0]] || 0 : 0; o.c = t.reduce((a, b) => n(b) < n(a) ? b : a); if (!o.s.nao) soma(o.c); });
   }
@@ -32,12 +32,13 @@ X.painel = box => {
   const campos = o => o.m.campos(o.c, S);
   const chFoto = (o, k) => [ev, o.m.id, o.c.k, k].join('|');
   const val = o => { const v = {}, g = (o.s.v || {})[o.c.k] || {}; campos(o).forEach(f => { v[f.k] = f.t === 'img' ? FOTO[chFoto(o, f.k)] || '' : g[f.k] ?? f.v; }); return v; };
-  const adj = o => (o.s.a || {})[o.c.k] || {};
+  const chAdj = o => o.c.k + (o.s.r ? '~' + o.s.r : '');  // cada versão tem o seu enquadramento
+  const adj = o => (o.s.a || {})[chAdj(o)] || {};
   const falta = o => { const v = val(o); return campos(o).filter(f => f.req && !String(v[f.k] ?? '').trim()); };
   // páginas que já dá para gerar (sem as porcentagens, a votação só tem a capa)
   const pags = o => { const t = [...Array(o.m.pags(o.c)).keys()]; return falta(o).length ? t.filter(p => (o.m.semReq || []).includes(p)) : t; };
   const nomePag = (o, p) => (o.m.nomes || [])[p] || (o.m.pags(o.c) > 1 ? String(p + 1) : '');
-  const arquivo = (o, p) => ['frb', ev, slug(o.m.n), o.c.ids.length === 1 ? slug(o.c.rot) : slug(o.c.k), slug(nomePag(o, p))].filter(Boolean).join('-') + '.png';
+  const arquivo = (o, p) => ['frb', ev, slug(o.m.n), o.c.ids.length === 1 ? slug(o.c.rot) : slug(o.c.k), slug(o.s.r), slug(nomePag(o, p))].filter(Boolean).join('-') + '.png';
   const pinta = (o, p, esc2) => X.desenha(o.m, S, o.c, val(o), adj(o), p, esc2);
 
   function tudo(){
@@ -66,7 +67,7 @@ X.painel = box => {
     const op = x => { const q = outros(o, x); return `<option value="${esc(x.k)}"${x === c ? ' selected' : ''}>${esc(x.rot)}${q.length ? ' (já em ' + esc(q.join(', ')) + ')' : ''}</option>`; };
     return `<article class="dg ${st}" data-id="${m.id}"><div class="dg-h"><div><h4>${esc(m.n)}</h4><p>${esc(m.d)}</p></div>${st ? `<span class="dg-st">${s.ok ? 'Aprovado' : 'Não fazer'}</span>` : ''}</div>
       ${o.mudou ? '<p class="dg-av">O resultado mudou e a escolha anterior não vale mais. Confira de novo.</p>' : ''}
-      ${s.nao ? '' : `<label class="fld">${c.ids.length === 1 ? 'Sobre quem' : 'Conteúdo'}<select data-cat="1" data-x="k"${o.cs.length < 2 ? ' disabled' : ''}>${o.cs.map(op).join('')}</select></label><p class="dg-q">${esc(c.q || '')}</p>${u.length ? `<p class="dg-av">${esc(c.rot.split(' · ')[0])} já está em ${esc(u.join(', '))}.</p>` : ''}`}
+      ${s.nao ? '' : `<label class="fld">${c.ids.length === 1 ? 'Sobre quem' : 'Conteúdo'}<select data-cat="1" data-x="k"${o.cs.length < 2 ? ' disabled' : ''}>${o.cs.map(op).join('')}</select></label><p class="dg-q">${esc(c.q || '')}</p>${u.length ? `<p class="dg-av">${esc(c.rot.split(' · ')[0])} já está em ${esc(u.join(', '))}.</p>` : ''}<label class="fld">Versão<select data-cat="1" data-x="r">${m.vars.map(([k, l]) => `<option value="${k}"${k === s.r ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
       ${s.ok ? `<div class="dg-pv" data-pv></div>${aviso(o)}` : ''}
       <div class="dg-b">${s.ok ? `<button type="button" class="btn w sm" data-x="png"${pags(o).length ? '' : ' disabled'}>Baixar PNG</button><button type="button" class="btn sm" data-x="aj" aria-expanded="${aberto}">${aberto ? 'Fechar ajustes' : f.length ? 'Preencher' : 'Ajustar'}</button><button type="button" class="dg-l" data-x="volta">Desfazer aprovação</button>` : s.nao ? '<button type="button" class="btn sm" data-x="volta">Voltar para a lista</button>' : '<button type="button" class="btn w sm" data-x="ok">Aprovar</button><button type="button" class="dg-l" data-x="nao">Não fazer</button>'}<span class="msg" role="status"></span></div>
       ${aberto ? ajustes(o) : ''}</article>`;
@@ -94,13 +95,13 @@ X.painel = box => {
     if (e.target.id === 'dgZip') { const b = e.target, m = box.querySelector('#dgMsg'), l = L.filter(o => o.s.ok), as = [], fora = []; b.disabled = true; b.dataset.vai = 1;
       try { for (let i = 0; i < l.length; i++) { diz(m, `Gerando ${i + 1} de ${l.length}: ${l[i].m.n}`); if (falta(l[i]).length) fora.push(l[i].m.n); as.push(...await arquivos(l[i])); } if (as.length) { await entrega(as, `frb-${ev}-designs.zip`, m); if (fora.length) m.textContent += ` Falta preencher dados em: ${fora.join(', ')}.`; } else diz(m, 'Preencha os dados que faltam nos designs aprovados.', 1); } catch (x) { diz(m, x.message, 1); }
       delete b.dataset.vai; topo(); return; }
-    const b = e.target.closest('[data-x]'), w = e.target.closest('.dg'); if (!b || !w || b.dataset.x === 'k') return; const o = L.find(x => x.m.id === w.dataset.id), s = o.s;
+    const b = e.target.closest('[data-x]'), w = e.target.closest('.dg'); if (!b || !w || b.tagName === 'SELECT') return; const o = L.find(x => x.m.id === w.dataset.id), s = o.s;
     switch (b.dataset.x) {
       case 'ok': s.ok = 1; s.nao = 0; s.k = o.c.k; abre = falta(o).length ? o.m.id : abre; break;
       case 'nao': s.ok = 0; s.nao = 1; break;
       case 'volta': s.ok = 0; s.nao = 0; break;
       case 'aj': abre = abre === o.m.id ? null : o.m.id; lista(); return;
-      case 'zera': if (s.v) delete s.v[o.c.k]; if (s.a) delete s.a[o.c.k]; campos(o).forEach(f => delete FOTO[chFoto(o, f.k)]); grava(); redesenha(o); return;
+      case 'zera': if (s.v) delete s.v[o.c.k]; if (s.a) delete s.a[chAdj(o)]; campos(o).forEach(f => delete FOTO[chFoto(o, f.k)]); grava(); redesenha(o); return;
       case 'png': { const m = w.querySelector('.msg'); b.disabled = true; diz(m, 'Gerando…'); try { await entrega(await arquivos(o), arquivo(o, 0).replace(/(-completo|-capa|-piloto|-\d)*(-capa)?\.png$/, '') + '.zip', m); } catch (x) { diz(m, x.message, 1); } b.disabled = false; return; }
     }
     grava(); const alvo = o.m.id; monta(); lista(); const nw = box.querySelector(`.dg[data-id="${alvo}"] .dg-b button`); if (nw) nw.focus({ preventScroll: true });
@@ -109,11 +110,12 @@ X.painel = box => {
     const t = e.target; if (t.id === 'dgEv') { ev = D._ev = t.value; abre = null; grava(); tudo(); return; }
     const w = t.closest('.dg'); if (!w) return; const o = L.find(x => x.m.id === w.dataset.id);
     if (t.dataset.x === 'k') { o.s.k = t.value; o.s.ok = 0; grava(); monta(); lista(); return; }  // trocou de quem é: precisa aprovar de novo
+    if (t.dataset.x === 'r') { o.s.r = t.value; o.cs.forEach(c => { c.var = o.s.r; }); grava(); redesenha(o); const n = el(o).querySelector('[data-x=r]'); if (n) n.focus({ preventScroll: true }); return; }  // só muda o visual: a aprovação continua
     if (t.type === 'file' && t.files[0]) { const r = new FileReader(); r.onload = () => { FOTO[chFoto(o, t.dataset.f)] = r.result; previa(o); }; r.readAsDataURL(t.files[0]); return; }
   });
   box.addEventListener('input', e => {
     const t = e.target, w = t.closest('.dg'); if (!w || t.type === 'file' || t.dataset.x) return; const o = L.find(x => x.m.id === w.dataset.id), k = o.c.k;
-    if (t.dataset.f) { const v = o.s.v = o.s.v || {}; (v[k] = v[k] || {})[t.dataset.f] = t.value; confere(o); } else if (t.dataset.e) { const a = o.s.a = o.s.a || {}, q = a[k] = a[k] || {}; (q[t.dataset.s] = q[t.dataset.s] || {})[t.dataset.e] = +t.value; } else return;
+    if (t.dataset.f) { const v = o.s.v = o.s.v || {}; (v[k] = v[k] || {})[t.dataset.f] = t.value; confere(o); } else if (t.dataset.e) { const a = o.s.a = o.s.a || {}, q = a[chAdj(o)] = a[chAdj(o)] || {}; (q[t.dataset.s] = q[t.dataset.s] || {})[t.dataset.e] = +t.value; } else return;
     clearTimeout(o.t); o.t = setTimeout(() => { grava(); previa(o); }, 180);
   });
   tudo();

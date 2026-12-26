@@ -119,12 +119,13 @@ O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a
 
 ## Designs no painel
 
-A aba **Designs** do painel monta as artes da FRB com os dados do site (34 modelos em 4 categorias) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos.
+A aba **Designs** do painel monta as artes da FRB com os dados do site (34 modelos em 4 categorias, 110 versões) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos.
 
 - `designs.js`: motor de desenho em canvas, PNG e ZIP. `designs-modelos.js`: um `mod(...)` por modelo, com os candidatos (`cands`), os textos editáveis (`campos`) e o desenho (`draw`). `designs-painel.js` e `designs.css`: a tela.
 - O admin aprova de quem é cada design antes de ele ser feito. A sugestão evita repetir piloto na mesma etapa, e trocar o piloto pede nova aprovação. As aprovações e os ajustes ficam no navegador do admin, não no banco.
+- Cada modelo tem versões (`vars`): a original, a de fundo roxo e texto branco, e as que ele tiver a mais em `vars` (Formula 2, Las Vegas, 2021...). A escolhida chega em `c.var`. As cores que mudam ficam em `TEMAS`, e um layout diferente vai em `outras`. Trocar a versão não pede nova aprovação.
 - O que o site não guarda nunca é inventado, vira campo para preencher: porcentagens do Piloto do Dia, pontos da temporada anterior, temperaturas, vento e velocidade máxima.
-- Os dados chegam por `FRB_SITE.designs` (`index.html`). As fontes de `assets/fonts/` são livres (licença OFL).
+- Os dados chegam por `FRB_SITE.designs` (`index.html`). Os textos usam a Plus Jakarta Sans, a mesma do site; a outra fonte de `assets/fonts/` é a assinatura do primeiro nome. As duas são livres (licença OFL).
 - Ao publicar no site do Claude, envie junto os quatro arquivos e `assets/fonts/`.
 
 ## Uma versão antiga nunca grava por cima da nova
