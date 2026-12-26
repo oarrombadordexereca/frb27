@@ -1990,7 +1990,7 @@ html.pk-open{overflow:hidden}
     <div class="lock" id="admLock"><div class="lk-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="13" rx="3" fill="currentColor"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></div><div><h3 id="admLockT">Verificando acesso…</h3><p id="admLockP">Conferindo se esta conta é administradora da liga.</p></div></div>
   </div><div class="wrap adm" id="admMain" hidden>
     <div class="stat" id="admStat"><i></i><span id="admStatTx"></span><button class="btn sm" type="button" id="lgOut" hidden>Sair</button></div>
-    <div class="tabs" id="admTabs" style="margin:0">
+    <div class="tabs" id="admTabs" style="margin:0;border-radius:26px">
       <button type="button" data-a="res" class="on">Resultados</button>
       <button type="button" data-a="teams">Equipes e pilotos</button>
       <button type="button" data-a="track">Track Info</button>
@@ -2000,6 +2000,7 @@ html.pk-open{overflow:hidden}
       <button type="button" data-a="links">Links</button>
       <button type="button" data-a="spons">Patrocínios</button>
       <button type="button" data-a="media">Mídia</button>
+      <button type="button" data-a="designs">Designs</button>
       <button type="button" data-a="exp">Exportar</button>
       <button type="button" data-a="sync" id="admSyncTab" hidden>Claude ⇄ Vercel</button>
     </div>
@@ -5070,7 +5071,18 @@ window.addEventListener('pagehide', () => draftSave(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftSave(true); });
 const runTab = t => { ADM[t](); showNote($('admBox')); draftRestoreForm(t, $('admBox')); draftSave(); };
 
-const ADM = { sync: admSync, res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, exp: admExp };
+// Designs: gerador de artes da FRB. Os arquivos só são baixados quando um admin abre a aba
+let dgLoad = null;
+const dgFiles = () => dgLoad = dgLoad || new Promise((ok, bad) => {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'designs.css'; document.head.append(l);
+  const fs = ['designs.js', 'designs-modelos.js', 'designs-painel.js'], um = () => { const f = fs.shift(); if (!f) return ok(); const s = document.createElement('script'); s.src = f; s.onload = um; s.onerror = () => { dgLoad = null; bad(); }; document.body.append(s); }; um();
+});
+async function admDesigns(){
+  const box = newBox(); box.innerHTML = '<h3>Designs</h3><p class="d">Carregando…</p>';
+  try { await dgFiles(); } catch (e) { if (box.isConnected) box.innerHTML = '<h3>Designs</h3><p class="d">Não deu para carregar os designs. Recarregue a página e tente de novo.</p>'; return; }
+  if (box.isConnected) window.FRB_DESIGNS.painel(box);
+}
+const ADM = { sync: admSync, res: admRes, teams: admTeams, track: admTrack, news: admNews, fan: admFan, dates: admDates, links: admLinks, spons: admSpons, media: admMedia, designs: admDesigns, exp: admExp };
 $('admTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('admTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); admTab = b.dataset.a; runTab(admTab); });
 
 /* ================= access ================= */
@@ -5332,7 +5344,15 @@ function abrirCarta(x){
 window.FRB_SITE = { mercado: mercadoDados, abrirCarta, fecharCarta: closePack, esc, safeSrc, flag, trackSvg, tierOf, inClaude: IN_CLAUDE,
   piloto: id => byId[id], equipe: id => team(id), motor: id => engines().find(e => e.id === id) || {}, chefe: id => chiefList().find(c => c.id === id) || {}, evento: k => events.find(e => e.key === k) || {}, sessao: s => SESS[s] || s,
   // resultado com tempos plausíveis, para a simulação passar pelas mesmas contas da Team Performance
-  tempo: fT, versao: () => COPIA_AT };
+  tempo: fT, versao: () => COPIA_AT,
+  // salva um arquivo gerado no aparelho; false = a pessoa cancelou
+  async baixar(nome, data){
+    if (dls) { try { await dls.save({ filename: nome, data }); return true; } catch (e) { if (e && e.code === 'declined') return false; if (e && e.code === 'host_unavailable') throw new Error('Este aplicativo não salva arquivos. Abra o site no navegador ou no computador.'); throw new Error('Não deu para baixar agora. Tente de novo.'); } }
+    if (IN_CLAUDE) throw new Error('Os downloads não estão liberados nesta janela. Recarregue a página e tente de novo.');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+  },
+  // aba Designs do painel: dados que já são públicos no site, na versão de agora
+  get designs(){ return { ST, R, FAN, events, races, teams, people, byId, SESS, FL, WX, engines: engines(), team, tname, rowD, rowT, standings, timing, flOf, tiOf, fanKeys, ovrOf, staffOf, safeSrc, traco: e => TRK_REAL[TRK_KEY(e.circuit)] }; } };
 
 applyState(); renderAll(); route(true);
 }
