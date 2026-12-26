@@ -977,6 +977,7 @@ window.FRB = {
       "name": "FRB 2027® Moet & Chandon Belgian Grand Prix",
       "circuit": "Circuit de Spa-Francorchamps",
       "host": "Moet & Chandon",
+      "sprint": true,
       "date": ""
     },
     {
@@ -1372,7 +1373,7 @@ window.FRB = {
       "date": "2026-12",
       "tag": "Calendário",
       "title": "Calendário oficial da Globant FRB 2027 é revelado",
-      "text": "13 etapas, três dias de testes de pré-temporada, três sprints e dois circuitos exclusivos da liga, incluindo o Grande Prêmio do Rio de Janeiro.",
+      "text": "13 etapas, três dias de testes de pré-temporada, quatro sprints e dois circuitos exclusivos da liga, incluindo o Grande Prêmio do Rio de Janeiro.",
       "img": "assets/news-calendar.jpg"
     },
     {
