@@ -63,6 +63,8 @@ const barras = (g, y, h, x1, x2, cor = R.bar, y2 = 0) => { g.frente(); // barras
 };
 // logo da equipe por cima da foto, com sombra para não sumir; bg = cor que fica atrás dele
 // logo nas linhas das tabelas: as marcas largas ou cheias ficam menores, para não pesarem mais que as outras
+// equipe branca: o degradê por cima dos pilotos usa a cor do logo, senão vira neblina
+const SOBRE = { byd: '#e5181f' };
 const MENOR = { audi: .74, byd: .7, mercedes: .74, velkyn: .76, williams: .7 };
 const logoLinha = (g, t, x, y, w, h, bg, cor) => { const q = MENOR[t.id] || 1; return g.logo(t, x, y, w * q, h * q, bg, cor); };
 const selo = (g, t, x, y, w, h, bg, a = 'c') => { g.som('rgba(0,0,0,.45)', 14, 0, 2); if (a !== 'c') { const i = g.medida(t, w, h); x += a === 'r' ? -i / 2 : i / 2; } g.logo(t, x, y, w, h, bg, R.on && bg && lum(bg) < .5 ? { so: '#fff' } : null); g.semSom(); };
@@ -816,6 +818,8 @@ mod('camp', 'duelo', 'Team showdown', 'Duas equipes brigando pela mesma posiçã
   campos: (c, S) => [T('t', 'Título', `${up(S.tname(c.a))} VS ${up(S.tname(c.b))}`), T('s', 'Linha pequena', `CONSTRUCTORS' P${c.i + 1} SHOWDOWN`)], fotos: (c, S) => [c.a, c.b].flatMap(t => S.tits(t).slice(0, 2)).map(d => d.name),
   draw(g, c, v){ const S = g.S, n = nt('#0b0a11'); g.ret(0, 0, 1080, 1350, n); const L = [c.a, c.b]; let s = 0; L.forEach((t, i) => { const k = t.color, x = i * 540; g.caixa(x, 0, 540, 960, () => { g.ret(x, 0, 540, 960, g.lin(0, 0, 0, 960, [0, R.on ? '#5a00e0' : k], [.6, mix(R.on ? '#5a00e0' : k, '#000000', .15)], [1, mix(R.on ? '#5a00e0' : k, '#000000', .5)])); g.c.save(); g.c.globalAlpha = .9; g.logo(t, x + 270, 215, 640, 400, k, on(k) === '#ffffff' ? '#ffffff' : null); g.c.restore(); g.ret(x, 0, 540, 960, al(k, .25)); }); });
     const D = L.map(t => S.tits(t).slice(0, 2)), PX = [[[150, 130, 600], [390, 70, 700]], [[930, 130, 600], [690, 70, 700]]]; let sl = 0; const it = []; D.forEach((ds, i) => ds.forEach((d, j) => it.push([d, ...PX[i][ds.length > 1 ? 1 - j : 1], sl++]))); it.sort((a, b) => a[3] - b[3]).forEach(([d, x, y, l, q]) => g.busto(d, x, y, l, { slot: q, some: [.1, .1], som: ['rgba(0,0,0,.5)', 30] }));
+    // cor de cada equipe por cima dos pilotos, mais forte no canto de baixo e sumindo para o meio
+    L.forEach((t, i) => { const k = SOBRE[t.id] || t.color, x = i * 1080, d = i ? -1 : 1; g.ret(i * 540, 0, 540, 960, g.lin(x, 0, x + d * 400, 0, [0, al(k, .5)], [.4, al(k, .2)], [1, al(k, 0)])); g.ret(i * 540, 0, 540, 960, g.rad(x, 690, 520, [0, al(k, .85)], [.45, al(k, .4)], [1, al(k, 0)])); });
     g.ret(0, 420, 1080, 930, g.lin(0, 420, 0, 768, [0, al(n, 0)], [.6, al(n, .7)], [1, n])); [[-560, 60], [-300, 16], [560, 120]].forEach(([x, w]) => g.faixa(x, w, 'rgba(255,255,255,.03)', 860)); g.frb(540, 832, 56, R.tx, 'c'); g.txt(v.t, 540, 1004, { cap: 84, a: 'c', mx: 990 }); g.txt(v.s, 540, 1052, { f: 'S', w: 600, cap: 19, ls: .34, a: 'c', mx: 980 }); L.forEach((t, i) => linhaTab(g, S, { x0: 60, xc: 188, xp: 820, xv: 1020, x1: 1020, y: 1086 + i * 98, h: 93, t, pos: c.i + 1 + i, pts: t.pts })); } });
 
 mod('news', 'volta', 'Returning home', 'Piloto que corre no país dele nesta etapa', { falta: 'um piloto titular do país desta etapa (a nacionalidade fica no cadastro das equipes)', avisa: 'Piloto sem nacionalidade no cadastro conta como brasileiro.',
