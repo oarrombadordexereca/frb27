@@ -4388,6 +4388,7 @@ function gmExtra(x){
   const o = gmFaixas(x, GM_X); if (!x || typeof x !== 'object') return undefined;
   if (Array.isArray(x.s) && x.s.length === 3 && x.s.every(v => gmNum(v, [1, 600]))) o.s = x.s.map(v => Math.round(v * 1000) / 1000);
   if (Array.isArray(x.st) && x.st.length && x.st.length <= 30 && x.st.every(q => Array.isArray(q) && ['S','M','H','I','W'].includes(q[0]) && gmNum(q[1], [1, 200]))) o.st = x.st.map(q => [q[0], Math.round(q[1])]);
+  if (Array.isArray(x.pts) && x.pts.length && x.pts.length <= 50 && x.pts.every(q => Array.isArray(q) && gmNum(q[0], [1, 200]) && gmNum(q[1], [.1, 600]))) o.pts = x.pts.map(q => [Math.round(q[0]), Math.round(q[1] * 1000) / 1000]);
   if (Array.isArray(x.pos) && x.pos.length && x.pos.length <= 200 && x.pos.every(v => gmNum(v, [1, 60]))) o.pos = x.pos.map(Math.round);
   return Object.keys(o).length ? o : undefined;
 }
