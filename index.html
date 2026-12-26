@@ -2266,7 +2266,7 @@ function freezeView(){
     const s = x.snap || (byId[x.d] && !byId[x.d].gone ? null : snapNow(x.d));
     if (!s) return;
     if (s.t && s.tn && !teams.some(t => t.id === s.t)) TSNAP[s.t] = { id: s.t, name: s.tn, short: s.ts || s.tn, color: s.tc || '#666', logo: s.tl || '', drivers: [], gone: true };
-    if (!byId[x.d] || byId[x.d].gone) GONE[x.d] = { id: x.d, name: s.n || x.d, nick: s.k || '', photo: s.f || '', team: s.t || '', role: 'X', gone: true };
+    if (!byId[x.d] || byId[x.d].gone) GONE[x.d] = { id: x.d, name: s.n || x.d, nick: s.k || '', photo: s.f || '', team: s.t || '', cc: CC_PADRAO, role: 'X', gone: true };
   })));
   Object.assign(byId, GONE);
 }
@@ -2281,9 +2281,10 @@ function freezeRows(all){
     if (!x || !x.d || x.snap) return; const s = snapNow(x.d); if (s) { x.snap = s; n++; } })));
   return n;
 }
+const CC_PADRAO = 'BR';  // piloto sem nacionalidade no cadastro
 function derive(){
   teams = ST.teams || [];
-  people = teams.flatMap(t => (t.drivers||[]).map(d => ({...d, team: t.id})));
+  people = teams.flatMap(t => (t.drivers||[]).map(d => ({...d, cc: d.cc || CC_PADRAO, team: t.id})));
   drivers = people.filter(d => d.role !== 'R');
   byId = Object.fromEntries(people.map(d => [d.id, d]));
   cal = ST.calendar || [];
@@ -4561,7 +4562,7 @@ function admTeams(){
   TE = openDraft('teams', TE, () => { const L = clone(teams); L.forEach(t => { t.staff = staffRaw(t).map(x => ({...x, id: x.id || uid('s'), nick: x.nick || '', photo: x.photo || ''})); }); return L; }, teOut);
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
-  const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox"><input class="ccI" data-f="cc" maxlength="8" placeholder="País" value="${esc(d.cc||'')}" title="Nacionalidade: sigla de 2 letras ou o emoji da bandeira. Ex.: BR" aria-label="Nacionalidade do piloto (sigla)">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
+  const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox"><input class="ccI" data-f="cc" maxlength="8" placeholder="${CC_PADRAO}" value="${esc(d.cc||'')}" title="Nacionalidade: sigla de 2 letras ou o emoji da bandeira. Vazio vale Brasil" aria-label="Nacionalidade do piloto (sigla)">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
   box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' Toque na foto para enviar uma imagem. O site do Claude não consegue buscar a foto do Roblox sozinho.'}</p>
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
