@@ -8,6 +8,7 @@
 // T = Plus Jakarta Sans, a fonte do site. H = assinatura, só no primeiro nome
 const FONTES = { T: ['FRB Texto', 'jakarta', '200 800'], H: ['FRB Assinatura', 'assinatura', '400'] };
 // D = título, N = número, S = texto, M = texto espaçado: mudam o peso e o espaço entre letras
+const LARGO = 1.2, PESO = .035;  // títulos: quanto a letra pode alargar e o reforço do traço
 const ESP = { D: -.035, S: -.01, M: 0, N: -.03, H: 0 }, FAM = f => f === 'H' ? 'H' : 'T';
 let fontes = null;
 const CAP = {};  // altura da maiúscula de cada fonte (fração do tamanho)
@@ -92,16 +93,18 @@ function pincel(cv, k, W, H, S, adj, falta){
     larg(t, o){ const f = o.f || 'D', s = o.s || o.cap / CAP[f], ls = (o.ls ?? ESP[f]) * s; c.font = fonte(f, o.w, s); const ch = [...t]; return c.measureText(t).width + ls * Math.max(0, ch.length - 1); },
     txt(t, x, y, o = {}){
       t = String(t ?? ''); if (!t) return 0;
-      const f = o.f || 'D'; let s = o.s || o.cap / CAP[f], L = g.larg(t, { ...o, s }), sx = 1;
-      // a letra quase não é esticada: falta de espaço diminui o texto, sobra de espaço aumenta até "sobe" vezes
+      const f = o.f || 'D'; if (o.fw && f === 'D' && o.ls == null) o = { ...o, ls: -.016 }; let s = o.s || o.cap / CAP[f], L = g.larg(t, { ...o, s }), sx = 1;
+      // título (fw): primeiro alarga a letra, como os títulos da F1, e depois cresce até "sobe" vezes. Texto comum quase não é esticado: falta de espaço diminui a letra
       const cabe = (q, mi) => { sx = Math.max(mi, Math.min(1.04, q)); s *= q / sx; L *= q / sx; };
-      if (o.fw) cabe(Math.min(o.fw / L, o.sobe || 1.14), .94); else if (o.mx && L > o.mx) cabe(o.mx / L, .92);
+      if (o.fw) { const q = o.fw / L; if (q < 1) cabe(q, .94); else { sx = Math.min(o.largo || LARGO, q); const z = Math.min(q / sx, o.sobe || 1.14); s *= z; L *= z; } } else if (o.mx && L > o.mx) cabe(o.mx / L, .92);
       const ls = (o.ls ?? ESP[f]) * s; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.transform(sx, 0, o.it ? -.2 : 0, 1, 0, 0);
       c.font = fonte(f, o.w, s); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
       let px = o.a === 'c' ? -L / 2 : o.a === 'r' ? -L : 0; const cor = o.cor || '#fff', ch = [...t], cheio = typeof cor === 'function' ? cor(px, L, s) : cor;
       if (o.som) g.som(...o.som);
-      const pinta = (q, a) => { if (o.borda) { c.lineJoin = 'round'; c.lineWidth = o.borda[1]; c.strokeStyle = o.borda[0]; c.strokeText(q, a, 0); } if (!o.oco) { c.fillStyle = cheio; c.fillText(q, a, 0); } };
-      if (!ls) pinta(t, px); else { let pre = ''; ch.forEach((q, i) => { const a = px + c.measureText(pre + q).width - c.measureText(q).width + ls * i; pinta(q, a); pre += q; }); }
+      const peso = o.fw && f === 'D' && !o.borda && !o.oco ? s * PESO : 0;  // contorno da mesma cor: título mais pesado
+      const pinta = (q, a) => { if (peso) { c.lineJoin = 'miter'; c.miterLimit = 3; c.lineWidth = peso; c.strokeStyle = cheio; c.strokeText(q, a, 0); } if (o.borda) { c.lineJoin = 'round'; c.lineWidth = o.borda[1]; c.strokeStyle = o.borda[0]; c.strokeText(q, a, 0); } if (!o.oco) { c.fillStyle = cheio; c.fillText(q, a, 0); } };
+      const letras = () => { if (!ls) pinta(t, px); else { let pre = ''; ch.forEach((q, i) => { const a = px + c.measureText(pre + q).width - c.measureText(q).width + ls * i; pinta(q, a); pre += q; }); } };
+      letras(); if (peso && o.som) { g.semSom(); letras(); }  // a segunda passada tira a sombra de cima do contorno
       c.restore(); return L * sx;
     },
     // duas partes na mesma linha, com estilos diferentes
@@ -132,6 +135,8 @@ function pincel(cv, k, W, H, S, adj, falta){
       if (!cor && bg) { const some = m.cores.filter(x => dist(x.c, bg) < 105).reduce((s, x) => s + x.n, 0); if (some > .55) cor = on(bg); }
       if (cor) c.drawImage((/^#/.test(cor) ? brasao : tinge)(i, m, lw * k, lh * k, cor), cx - lw / 2, cy - lh / 2, lw, lh); else c.drawImage(i, m.x, m.y, m.w, m.h, cx - lw / 2, cy - lh / 2, lw, lh); return true;
     },
+    // largura que o logo vai ocupar nessa caixa
+    medida(o, w, h){ const src = o && S.safeSrc(o.logo), i = src && pega(src); if (!i) return 0; const m = medeLogo(i, src); return m.w * Math.min(w / m.w, h / m.h); },
     // logo da FRB no lugar do logo do campeonato
     frb(x, y, h, cor = '#fff', a = 'l'){ const src = 'assets/logo-frb27.png', i = pega(src); if (!i) return; const m = medeLogo(i, src), w = m.w / m.h * h; c.drawImage(tinge(i, m, w * k, h * k, cor), a === 'c' ? x - w / 2 : a === 'r' ? x - w : x, y, w, h); return w; },
     parceiro(cx, cy, w, h, cor){ const src = 'assets/globant.png', i = pega(src); if (!i) return; const m = medeLogo(i, src), r = Math.min(w / m.w, h / m.h), t = tinge(i, m, m.w * r * k, m.h * r * k, cor || '#fff'); c.drawImage(t, cx - m.w * r / 2, cy - m.h * r / 2, m.w * r, m.h * r); },
