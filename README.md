@@ -119,7 +119,7 @@ O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a
 
 ## Designs no painel
 
-A aba **Designs** do painel monta as artes da FRB com os dados do site (55 modelos em 4 categorias, 175 versões) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos.
+A aba **Designs** do painel monta as artes da FRB com os dados do site (55 modelos em 4 categorias, 174 versões) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos.
 
 - `designs.js`: motor de desenho em canvas, PNG e ZIP. `designs-modelos.js`: um `mod(...)` por modelo, com os candidatos (`cands`), os textos editáveis (`campos`) e o desenho (`draw`). `designs-painel.js` e `designs.css`: a tela.
 - O admin aprova de quem é cada design antes de ele ser feito. A sugestão evita repetir piloto na mesma etapa, e trocar o piloto pede nova aprovação. As aprovações e os ajustes ficam no navegador do admin, não no banco.
