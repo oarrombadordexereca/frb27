@@ -56,7 +56,7 @@ const cd = (S, d, o) => ({ k: d.id, d, t: S.eq(d), rot: d.name, ids: [d.id], ...
 const ult = (S, e) => { const r = S.ate(e); return r ? S.races.find(x => x.round === r) : null; };
 
 /* ---------- peças que se repetem ---------- */
-const barras = (g, y, h, x1, x2, cor = R.bar, y2 = 0) => { // barras duplas dos dois lados do logo
+const barras = (g, y, h, x1, x2, cor = R.bar, y2 = 0) => { g.frente(); // barras duplas dos dois lados do logo
   const v = h * .1, a = (h - v) / 2, t = h * .84;
   g.pol([[0, y], [x1, y], [x1 - t * .47, y + a], [0, y + a]], cor); g.pol([[0, y + a + v], [x1 - t * .53, y + a + v], [x1 - t, y + h], [0, y + h]], cor);
   g.pol([[x2 + t, y], [g.W, y], [g.W, y + a], [x2 + t * .53, y + a]], cor); g.pol([[x2 + t * .47, y + a + v], [g.W, y + a + v], [g.W, y + h], [x2, y + h]], cor);
@@ -64,7 +64,7 @@ const barras = (g, y, h, x1, x2, cor = R.bar, y2 = 0) => { // barras duplas dos 
 // logo da equipe por cima da foto, com sombra para não sumir; bg = cor que fica atrás dele
 // logo nas linhas das tabelas: as marcas largas ou cheias ficam menores, para não pesarem mais que as outras
 const MENOR = { audi: .74, byd: .7, mercedes: .74, velkyn: .76, williams: .7 };
-const logoLinha = (g, t, x, y, w, h, bg, cor) => { const q = MENOR[t.id] || 1; if (q < 1) { const m = g.medida(t, w, h); if (m) { const a = m * q; return g.logo(t, x, y, a, h, bg, cor); } } return g.logo(t, x, y, w, h, bg, cor); };
+const logoLinha = (g, t, x, y, w, h, bg, cor) => { const q = MENOR[t.id] || 1; return g.logo(t, x, y, w * q, h * q, bg, cor); };
 const selo = (g, t, x, y, w, h, bg, a = 'c') => { g.som('rgba(0,0,0,.45)', 14, 0, 2); if (a !== 'c') { const i = g.medida(t, w, h); x += a === 'r' ? -i / 2 : i / 2; } g.logo(t, x, y, w, h, bg, R.on && bg && lum(bg) < .5 ? { so: '#fff' } : null); g.semSom(); };
 // logo da FRB e da equipe lado a lado, com um fio no meio
 const dupla = (g, t, x, y, h, bg, cor = '#fff') => { const a = g.frb(0, -999, h, cor) || 0, b = g.medida(t, h * 2.4, h * 1.4), v = h * .55, x0 = x - (a + b + v * 2) / 2; g.frb(x0, y, h, cor); if (!b) return; g.ret(x0 + a + v - 1, y - h * .12, 2, h * 1.24, 'rgba(255,255,255,.55)'); g.som('rgba(0,0,0,.45)', 14, 0, 2); g.logo(t, x0 + a + v * 2 + b / 2, y + h / 2, h * 2.4, h * 1.4, bg, { so: cor }); g.semSom(); };
@@ -304,7 +304,7 @@ mod('sess', 'points', 'Points graphic', 'Piloto que marcou pontos', { falta: 'po
   cands: (S, e) => { if (e.kind !== 'race') return []; const q = S.rows(e, 'quali'), an = S.tab(S.antes(e.round)).dl; return S.rows(e, 'race').map((x, i) => ({ x, i })).filter(o => !o.x.st && S.P(o.i)).map(o => { const d = S.rowD(o.x), s = q.findIndex(y => y.d === d.id), pri = S.antes(e.round) > 0 && !(an.find(y => y.id === d.id) || {}).pts, gan = s >= 0 ? s - o.i : 0; return cd(S, d, { e, ss: 'race', p: S.P(o.i), nota: (pri ? 30 : 0) + (o.i > 2 ? 12 : 0) + gan, q: `P${o.i + 1}, ${S.P(o.i)} pts${pri ? ', primeiros pontos' : gan > 0 ? `, ganhou ${gan}` : ''}` }); }).sort((a, b) => b.nota - a.nota); },
   campos: (c, S) => [T('w', 'Palavra do fundo', 'POINTS'), T('r', 'Topo', `${S.rodada(c.e)}  //  ${S.pais(c.e)}`), T('n', 'Nome', S.nm(c.d)), T('e', 'Equipe', up(S.tname(c.t)))], fotos: () => ['Piloto'],
   draw(g, c, v){ const b = tom(c.t.color), esc = lum(b) < .05 ? '#000' : mix(b, '#04142a', .84), cl = mix(b, '#ffffff', .1); g.ret(0, 0, 1080, 1350, cl); g.c.save(); g.c.translate(540, 675); g.c.rotate(-.33); const w = up(v.w || 'POINTS').repeat(9), cap = 58, ph = 82;
-    for (let i = -14; i < 15; i++) { const o = i % 2 === 0, x = -1500 + ((i * 137) % 260); o ? g.txt(w, x, i * ph, { cap, ls: -.04, cor: esc }) : g.txt(w, x, i * ph, { cap, ls: -.02, oco: 1, borda: [al(esc, .75), 3] }); } g.c.restore();
+    for (let i = -14; i < 15; i++) { const o = i % 2 === 0, x = -1500 + ((i * 137) % 260); o ? g.txt(w, x, i * ph, { cap, ls: -.04, cor: esc, fundo: 1 }) : g.txt(w, x, i * ph, { cap, ls: -.02, oco: 1, fundo: 1, borda: [al(esc, .75), 3] }); } g.c.restore();
     g.ret(0, 0, 1080, 1350, g.lin(300, 500, 1080, 1350, [0, al(esc, 0)], [1, al(esc, .75)])); g.busto(c.d, 470, 60, 1290, { slot: 0, som: ['rgba(0,0,0,.4)', 40, 6, 0] }); g.ret(0, 0, 1080, 90, g.lin(0, 0, 0, 90, [0, al(esc, .7)], [1, al(esc, 0)]));
     g.txt(v.r, 29, 48, { cap: 15, ls: .16, mx: 700 }); const s = ['rgba(0,0,0,.7)', 14]; selo(g, c.t, 1050, 436, 170, 84, cl, 'r'); g.txt(v.n, 1050, 507, { cap: 19, ls: .06, a: 'r', mx: 430, som: s }); g.txt(v.e, 1050, 539, { cap: 19, ls: .06, a: 'r', mx: 430, som: s }); g.frb(1048, 1263, 52, '#fff', 'r'); } });
 
@@ -481,7 +481,7 @@ mod('camp', 'every', 'Every race winner', 'Todos os vencedores da temporada', { 
     const same = {}, tons = {}; c.w.forEach(x => { const t = S.cor(x.d), n = same[t] = (same[t] || 0) + 1; tons[x.d.id] = n > 1 ? mix(t, lum(t) > .5 ? '#000000' : '#ffffff', .22 * (n - 1)) : t; }); const l = S.races, cols = 4, ph = 172, q = 140; l.forEach((r, i) => { const x = 68 + (i % cols) * ph, y = 356 + Math.floor(i / cols) * (ph + 8), o = c.v.find(z => z.e === r), k = o ? tons[o.d.id] : null; if (k) { g.ret(x, y, q, q, k); g.rosto(o.d, x, y + 16, q, q - 16); g.ret(x, y + q - 34, q, 34, 'rgba(0,0,0,.55)'); } else { g.c.strokeStyle = 'rgba(255,255,255,.28)'; g.c.lineWidth = 1.5; g.c.setLineDash([6, 5]); g.c.strokeRect(x, y, q, q); g.c.setLineDash([]); } g.band(r.cc, x + 8, y + q - 28, 33, 22); g.txt('R' + r.round, x + q - 9, y + q - 9, { f: 'M', w: 700, cap: 15, a: 'r' }); });
     c.w.slice(0, 13).forEach((x, i, a) => { const cx = 68 + (i % 4) * 240, y = 1120 + Math.floor(i / 4) * (a.length > 8 ? 50 : 62); g.ret(cx, y - 5, 56, 42, tons[x.d.id]); g.logo(S.eq(x.d), cx + 28, y + 16, 44, 30, tons[x.d.id]); g.txt(S.nm(x.d), cx + 66, y + 24, { cap: 15, mx: 128 }); g.txt('×' + x.n, cx + 66 + Math.min(128, g.larg(S.nm(x.d), { cap: 15 })) + 8, y + 24, { f: 'M', w: 700, cap: 13, cor: '#b9b9c4' }); }); } });
 
-mod('camp', 'scor', 'Points scorers', 'Todos que já marcaram pontos', { vars: [['preto', 'Faixa preta']], falta: semDados,
+mod('camp', 'scor', 'Points scorers', 'Todos que já marcaram pontos', { semFundo: 1, vars: [['preto', 'Faixa preta']], falta: semDados,
   cands: (S, e) => { const r = S.ate(e); if (!r) return []; const l = S.tab(r).dl.filter(d => d.pts).slice(0, 32); return l.length ? [{ k: 'sc', e, r, l, ids: [], rot: 'Todos que pontuaram', q: `${l.length} pilotos` }] : []; },
   campos: (c, S) => { const px = S.races.find(x => x.round > c.r); return [T('t', 'Título', 'POINT SCORERS'), T('s', 'Subtítulo', px ? 'AHEAD OF ROUND ' + px.round : `${S.ano} SEASON`)]; },
   draw(g, c, v){ const S = g.S, n = c.l.length, cols = n > 24 ? 6 : n > 20 ? 5 : n > 6 ? 4 : n > 4 ? 3 : 2, lin = Math.ceil(n / cols), bh = 270, ph = (1350 - bh) / lin, cima = Math.ceil(lin / 2), yb = cima * ph; g.ret(0, 0, 1080, 1350, '#f4f4f4');

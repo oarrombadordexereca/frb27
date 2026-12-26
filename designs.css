@@ -25,6 +25,9 @@
 .dg-cp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
 .dg-cp .req input{border-color:#f5c542}
 .dg-aj fieldset{display:grid;gap:8px;margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.dg-cor{display:flex;flex-wrap:wrap;align-items:end;gap:4px 14px}
+.dg-cor .fld{flex:1 1 150px;min-width:0}
+.dg-l:disabled{opacity:.45;cursor:default;text-decoration:none}
 .dg-aj legend{padding:0 6px;font-size:13.5px;font-weight:700}
 .dg-aj input[type=range]{min-height:28px;padding:0;accent-color:#fff}
 .dg-sem{grid-column:1/-1;padding:16px;border:1px dashed var(--line);border-radius:14px;font-size:14px;color:var(--mute)}
