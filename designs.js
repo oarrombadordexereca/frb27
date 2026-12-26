@@ -1,7 +1,7 @@
 /* ============================================================
    DESIGNS DA FRB: motor de desenho
    Desenha em canvas e exporta em PNG. Os modelos ficam em designs-modelos.js e a tela em designs-painel.js.
-   Só o painel do admin carrega estes arquivos (aba Designs).
+   O painel do admin (aba Designs) e o site público (início, awards e resultados) usam estes dois arquivos.
    Coordenadas: 1080 × 1350 (4:5). O PNG sai com o dobro: 2160 × 2700.
    ============================================================ */
 (() => {
