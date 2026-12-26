@@ -69,6 +69,9 @@ function brasao(img, m, w, h, cor){
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const q = Math.hypot(p[i] - k[0], p[i + 1] - k[1], p[i + 2] - k[2]); p[i + 3] *= 1 - .9 * Math.max(0, Math.min(1, (q - 50) / 90)); p[i] = t[0]; p[i + 1] = t[1]; p[i + 2] = t[2]; } x.putImageData(d, 0, 0); return c;
 }
 
+// equipes com logo branco que ganham cor própria nos designs: [no fundo escuro, no fundo claro]. Sem contraste, o logo segue a regra normal
+const INDIGO = { sierra: ['#9a8cff', '#5b45e6'] }, contraste = (a, b) => { a = lum(a) + .05; b = lum(b) + .05; return a > b ? a / b : b / a; };
+
 /* ---------- pincel ---------- */
 function pincel(cv, k, W, H, S, adj, falta){
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.setTransform(k, 0, 0, k, 0, 0);
@@ -129,6 +132,7 @@ function pincel(cv, k, W, H, S, adj, falta){
     logo(o, cx, cy, w, h, bg, cor){
       const src = o && S.safeSrc(o.logo), i = src && pega(src); if (!i) return false; const m = medeLogo(i, src), r = Math.min(w / m.w, h / m.h), lw = m.w * r, lh = m.h * r;
       if (cor && cor.so) cor = varias(m) ? null : cor.so;
+      if (!cor && bg && INDIGO[o.id]) cor = INDIGO[o.id].find(x => contraste(x, bg) > 2.6);
       if (!cor && bg) { const some = m.cores.filter(x => dist(x.c, bg) < 105).reduce((s, x) => s + x.n, 0); if (some > .55) cor = on(bg); }
       if (cor) c.drawImage((/^#/.test(cor) ? brasao : tinge)(i, m, lw * k, lh * k, cor), cx - lw / 2, cy - lh / 2, lw, lh); else c.drawImage(i, m.x, m.y, m.w, m.h, cx - lw / 2, cy - lh / 2, lw, lh); return true;
     },
