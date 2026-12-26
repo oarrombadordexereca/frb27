@@ -119,7 +119,7 @@ O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a
 
 ## Designs no painel
 
-A aba **Designs** do painel monta as artes da FRB com os dados do site (55 modelos em 4 categorias, 174 versões) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos. A bandeira ao lado do piloto é a nacionalidade dele (`drivers[].cc` no bloco `teams`, campo País em Equipes e pilotos); sem esse campo, vale Brasil (`CC_PADRAO`).
+A aba **Designs** do painel monta as artes da FRB com os dados do site (64 modelos em 4 categorias, 197 versões) e exporta em PNG de 2160 × 2700. Só o painel baixa estes arquivos. A bandeira ao lado do piloto é a nacionalidade dele (`drivers[].cc` no bloco `teams`, campo País em Equipes e pilotos); sem esse campo, vale Brasil (`CC_PADRAO`).
 
 - `designs.js`: motor de desenho em canvas, PNG e ZIP. `designs-modelos.js`: um `mod(...)` por modelo, com os candidatos (`cands`), os textos editáveis (`campos`) e o desenho (`draw`). `designs-painel.js` e `designs.css`: a tela.
 - Em Ajustar, o admin troca a cor do fundo e a cor e o tamanho dos logos das equipes. Vale por design e versão, em todas as etapas, e fica no navegador dele (`frb-designs`, chave `_p`). O fundo é tudo que o modelo desenha antes do primeiro texto, foto ou logo (`g.frente()` no motor): texto que faz parte do fundo leva `fundo: 1`.
