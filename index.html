@@ -1630,6 +1630,27 @@ html.pk-open{overflow:hidden}
 .dgc .er{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
 @media(prefers-reduced-motion:no-preference){.dgc:not(.ok):not(.nao){animation:dgcP 1.6s ease-in-out infinite}.dgc canvas{transition:transform .3s}.dgc:hover canvas{transform:scale(1.02)}}
 @keyframes dgcP{50%{opacity:.6}}
+/* capa da última sessão: bandeira do país, traçado da pista e números da sessão */
+.sx{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:20px 40px;min-height:340px;margin-bottom:22px;padding:clamp(22px,3.4vw,44px);border:1px solid #ffffff26;border-radius:18px;background:#0d0624}
+.sx-fl{position:absolute;z-index:-2;top:-14%;bottom:-14%;right:-7%;width:74%;transform:skewX(-9deg)}
+.sx-fl .flag{display:block;width:100%;height:100%;border-radius:0;box-shadow:none;filter:saturate(1.15)}
+.sx-fl::after{content:"";position:absolute;inset:0 -40% 0 0;background:repeating-linear-gradient(96deg,#0000 0,#00000059 7%,#ffffff2b 13%,#0000 20%)}
+.sx::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 90% at 76% 50%,#0d062459,transparent),linear-gradient(90deg,#0d0624 24%,#0d0624eb 40%,#0d062463 66%,#0d062440)}
+.sx::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(#8f4dff,#5a00e0)}
+.sx-ey{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:14px;font-weight:700;color:#e6defb}
+.sx-ey .flag{width:42px;height:28px}
+.sx h2{font-size:clamp(38px,5.6vw,74px);line-height:1;margin:16px 0 10px;overflow-wrap:break-word}
+.sx p{font-size:clamp(15px,1.4vw,18px);color:#ddd5f5;margin:0}
+.sx-nu{display:flex;flex-wrap:wrap;gap:14px 34px;margin:24px 0 26px}
+.sx-nu div{font-size:13px;color:#c4b9e3}
+.sx-nu b{display:block;margin-top:3px;font-size:clamp(17px,1.7vw,22px);color:#fff}
+.sx-tr{display:grid;place-items:center;min-width:0}
+.sx-tr .trk{width:min(100%,440px);height:auto;max-height:270px;overflow:visible;filter:drop-shadow(0 6px 16px #000b)}
+.sx-tr .trk .tb{stroke:#0d0624b3;stroke-width:11}.sx-tr .trk .tl{stroke-width:3.6}
+.sx-tr>.flag{width:min(80%,330px);height:auto;aspect-ratio:3/2;border-radius:10px;transform:rotate(-4deg);box-shadow:0 18px 44px #000a}
+@media(prefers-reduced-motion:no-preference){.sx-fl::after{animation:sxV 9s linear infinite alternate}}
+@keyframes sxV{to{transform:translateX(-24%)}}
+@media(max-width:760px){.sx{grid-template-columns:minmax(0,1fr);min-height:0}.sx-tr{grid-row:1}.sx-tr .trk{max-height:170px}.sx-tr>.flag{width:170px}.sx-fl{top:-6%;bottom:auto;height:62%;width:130%;right:-15%}.sx::before{background:linear-gradient(#0d062447,#0d0624a6 30%,#0d0624 56%)}}
 .dg-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:14px;scrollbar-width:thin}
 .dg-rail figure{flex:0 0 clamp(250px,28vw,350px);margin:0;scroll-snap-align:start}
 .dg-rail figcaption{margin-top:10px;font-size:14px;color:var(--mute);font-weight:600}
@@ -1711,7 +1732,7 @@ html.pk-open{overflow:hidden}
   <div class="wrap" id="dotdHome" aria-live="polite"></div>
   <div class="sec" id="dgHome" hidden>
     <div class="wrap">
-      <div class="shead"><div><h2 id="dgHomeT"></h2><p id="dgHomeP"></p></div><a class="lnk" id="dgHomeL" href="#resultados">Resultado completo →</a></div>
+      <div id="dgHomeB"></div>
       <div class="dg-rail" id="dgHomeR" tabindex="0" role="region" aria-labelledby="dgHomeT"></div>
     </div>
   </div>
@@ -2484,9 +2505,17 @@ const dgWatch = box => box && box.querySelectorAll('.dgc:not(.ok)').forEach(el =
 // dados novos: os desenhos antigos não valem mais
 function dgNovo(){ const s = JSON.stringify([R, teams, ST.points, ST.sprintPoints, ST.fastestLapPoint, ST.season]); dgS = null; if (s !== dgSig) { dgSig = s; dgFeitos.clear(); } }
 const dgUltima = () => { for (const e of [...events].reverse()) { const s = (R[e.key] || {}).sessions || {}, ss = [...sessFor(e)].reverse().find(k => (s[k] || []).some(x => x.d && rowD(x))); if (ss) return { e, ss }; } return null; };
+let dgCapaAt = '';
+function dgCapa(e, ss){
+  const rows = (((R[e.key] || {}).sessions || {})[ss] || []).filter(x => x.d), a = rows[0], d = a && !a.st && rowD(a), tm = timing(rows)[0] || {}, cor = ss === 'race' || ss === 'sprint', tr = trackSvg(e);
+  const nu = [d && [ss === 'quali' ? 'Pole position' : cor ? 'Vencedor' : 'Mais rápido', d.name], d && tm.t && [cor ? 'Tempo' : 'Melhor volta', tm.t], ['Pilotos', rows.length]].filter(Boolean);
+  return `<div class="sx"><div class="sx-fl" aria-hidden="true">${flag(e.cc)}</div><div><div class="sx-ey">${flag(e.cc)}<span>${e.kind === 'test' ? 'Pré-temporada · ' + esc(e.round) : 'Rodada ' + esc(e.round)} · ${esc(e.country)}</span></div>
+    <h2 id="dgHomeT">${esc(SESS[ss])}</h2><p>${esc(e.circuit)}</p><div class="sx-nu">${nu.map(([k, v]) => `<div>${esc(k)}<b>${esc(v)}</b></div>`).join('')}</div><a class="btn w" href="#etapa-${esc(e.key)}">Ver resultado completo</a></div>
+    <div class="sx-tr" aria-hidden="true">${tr || flag(e.cc)}</div></div>`;
+}
 function renderHomeDesigns(){
   const u = dgUltima(); $('dgHome').hidden = !u; if (!u) { $('dgHomeR').innerHTML = ''; return; }
-  $('dgHomeT').textContent = SESS[u.ss]; $('dgHomeP').textContent = `${evNome(u.e)} · ${u.e.circuit}`; $('dgHomeL').href = '#etapa-' + u.e.key;
+  const capa = dgCapa(u.e, u.ss); if (dgCapaAt !== capa) $('dgHomeB').innerHTML = dgCapaAt = capa; // igual fica como está, para o traçado não recomeçar
   $('dgHomeR').innerHTML = dgLista(u.e, u.ss).map(([m, a, b]) => `<figure>${dgCard(u.e, u.ss, m, `${a} · ${b} · ${evNome(u.e)}`)}<figcaption><b>${esc(a)}</b> · ${esc(b)}</figcaption></figure>`).join(''); dgWatch($('dgHomeR'));
 }
 document.addEventListener('click', async ev => {
