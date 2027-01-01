@@ -389,6 +389,7 @@ a.race{color:inherit}
 .rs-tbl td.pp{text-align:right;font-weight:700;width:56px}
 .rs-tbl .st{font-size:12px;font-weight:800;color:var(--down)}
 .rs-tbl .drv b{font-weight:800}
+.rs-tbl .tlogo.sm{width:38px;height:30px}
 .winner{position:relative;overflow:hidden;border-radius:6px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;isolation:isolate;background:linear-gradient(180deg,#14121b 0%,color-mix(in srgb,var(--c) 45%,#14121b) 100%);border:1px solid #2b2733}
 .winner .ttl{position:absolute;top:18px;left:22px;right:22px;font-size:clamp(28px,3vw,40px);font-weight:800;text-align:right;letter-spacing:-.02em}
 .winner .ghost{position:absolute;right:-10px;top:40px;font-size:260px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--c) 60%,transparent);z-index:-1}
@@ -536,6 +537,27 @@ a.race{color:inherit}
 .tyre{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .tyre i{width:22px;height:22px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 4px var(--t),inset 0 0 0 7px #111,inset 0 0 0 8px #444}
 .ti .src{padding:12px 20px;font-size:13px;color:var(--mute);border-top:1px solid #2b2733}
+/* resumo da corrida, no início */
+.rsm{--c:#6a00f4;position:relative;overflow:hidden;margin-top:clamp(20px,3vw,34px);border-radius:16px;border:1px solid #ffffff1f;color:#fff;padding:clamp(18px,3vw,32px);background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--c) 55%,transparent) 0%,transparent 60%),linear-gradient(160deg,#241046,#0f0a1c 75%)}
+.rsm-t{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.rsm .mt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d3cbe6}
+.rsm h2{font-size:clamp(26px,3.2vw,42px);margin:12px 0 0;text-wrap:balance}
+.rsm .tx{margin:12px 0 0;color:#e4deef;line-height:1.6;white-space:pre-line;max-width:68ch;overflow-wrap:anywhere}
+.rsm .btn{margin-top:18px}
+.rsm ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rsm li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:#0000003d;border-left:4px solid var(--c)}
+.rsm li>b{font-size:22px;font-weight:800;width:1.6em;flex:none;font-variant-numeric:tabular-nums}
+.rsm li .ph{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;background:var(--c)}
+.rsm li .ph img,.rsm li .ph svg{width:100%;height:100%;object-fit:cover;object-position:top}
+.rsm li div{min-width:0}.rsm li strong,.rsm li small{display:block;overflow-wrap:anywhere}.rsm li small{color:#d3cbe6;font-size:14px}
+.rsm dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:clamp(18px,2.4vw,26px) 0 0}
+.rsm dl>div{padding:14px 16px;border-radius:12px;background:#0000003d}
+.rsm dt{font-size:14px;color:#d3cbe6}.rsm dd{margin:0}.rsm dd b{display:block;font-size:21px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}.rsm dd>span{display:block;font-size:14px;color:#d3cbe6;margin-top:2px;overflow-wrap:anywhere}
+.rsm .sts{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.rsm .sts .tyre{color:#fff}
+@media(max-width:760px){.rsm-t{grid-template-columns:minmax(0,1fr)}}
+.rsm-ed{margin-top:18px;padding:16px;border-radius:12px;border:1px solid #ffffff1f;background:#0000002e}
+.rsm-ed h4{margin:0;font-size:17px}.rsm-ed .fld{margin-top:12px}.rsm-ed textarea{min-height:300px;font:inherit;line-height:1.5}
 /* news */
 .news{display:grid;gap:18px;grid-template-columns:2fr 1fr 1fr}
 @media(max-width:980px){.news{grid-template-columns:1fr 1fr}.news .nc:first-child{grid-column:1/-1}}
@@ -959,7 +981,7 @@ nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;rig
   .pf-row{padding:0 10px;justify-content:center}.pf-row b,.pf-row .chg{display:none}
   .pf-lane .nm{display:none}
 }
-@media(max-width:640px){.rs-tbl th,.rs-tbl td{padding-inline:5px}.rs-tbl td{font-size:13px}.rs-tbl .who b{font-size:13.5px}.rs-tbl td.pos span{min-width:28px}.rs-tbl .who{gap:8px}.rs-tbl .tlogo.sm{width:18px;height:18px;flex:none}}
+@media(max-width:640px){.rs-tbl th,.rs-tbl td{padding-inline:5px}.rs-tbl td{font-size:13px}.rs-tbl .who b{font-size:13.5px}.rs-tbl td.pos span{min-width:28px}.rs-tbl .who{gap:8px}.rs-tbl .tlogo.sm{width:26px;height:24px;flex:none}}
 @media(max-width:640px){.rs-tbl td.drv{max-width:46vw}.rs-tbl td.drv .who>div{min-width:0}.rs-tbl td.drv .who b,.rs-tbl td.drv .who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:640px){.rs-tbl table{table-layout:fixed}.rs-tbl th:first-child{width:42px}.rs-tbl th.r{width:84px}.rs-tbl th.pth{width:42px}}
 @media(max-width:640px){.rs-tbl .hd>span{display:none}}
@@ -999,6 +1021,9 @@ nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;rig
 .gm{margin-top:12px;padding:14px;border-radius:12px;border:1px solid #ffffff1f;background:#0000002e}
 .gm-h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.gm-h span,.gm li span{color:var(--mute);font-size:14px}
 .gm p{margin:6px 0 0;font-size:14px;color:#ffe9a3}.gm details{margin:10px 0}.gm summary{cursor:pointer;font-size:14px;min-height:28px}
+.gm-who{margin:12px 0;padding:12px;border-radius:10px;border:1px solid #ffe9a355}.gm-who h4{margin:0;font-size:15px}.gm .gm-who p{margin:4px 0 0;color:var(--mute)}
+.gm-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #ffffff1a}.gm-p:first-of-type{margin-top:10px}.gm-p small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}.gm-p .fld{min-width:0}.gm-p select,.gm-p input{width:100%;min-width:0}
+@media(max-width:600px){.gm-p{grid-template-columns:minmax(0,1fr)}}
 .gm ol{margin:8px 0 0;padding-left:28px}.gm li{padding:3px 0}
 .draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
 .drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
@@ -1360,6 +1385,21 @@ a.fxd-a:hover .nm{text-decoration:underline}
 .ti-map .trk .tl{stroke-width:3}
 .ti-map p{font-size:12.5px!important;color:var(--mute)!important}
 @media(max-width:700px){.ti-map{grid-template-columns:1fr}}
+.ti-map .trk.full{width:min(100%,560px);overflow:visible}
+.trk.full .tl{stroke-width:2.2;filter:none}.trk .tz{fill:none;stroke:#3ddc7a;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.trk .td{fill:#14121b;stroke:#ffc83d;stroke-width:1.5}.trk .ta{fill:#ffc83d;stroke:#14121b;stroke-width:.8}
+.trk .tn{fill:#cfc8e2;font-size:5.2px;font-weight:700;text-anchor:middle}
+.ti-leg{display:grid;gap:10px;font-size:14px;color:#cfc8e2}.ti-leg span{display:flex;align-items:center;gap:10px}
+.ti-leg i{flex:none;width:18px;height:5px;border-radius:3px;background:#3ddc7a}.ti-leg i.td,.ti-leg i.ta{width:12px;height:12px;margin:0 3px;border-radius:50%;background:#ffc83d}.ti-leg i.td{background:none;border:3px solid #ffc83d}
+.ti-prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 24px}
+.ti-prev>div{display:flex;align-items:center;gap:14px}.ti-prev svg{width:44px;height:44px;flex:none}.ti-prev>div>div{display:grid;gap:2px}
+.ti-prev span,.ti-prev small{font-size:13px;color:var(--mute)}.ti-prev b{font-size:20px}
+.nextc .meta .prog{grid-column:1/-1}.prog{display:flex;flex-wrap:wrap;gap:6px 20px}.evsub .prog{margin-top:6px}.nextc .meta .prog b{display:inline;font-size:13px}.prog b{white-space:nowrap}
+.tiChk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}.tiChk input{width:auto}
+.tiZ{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:center}.tiZ .ti-map{display:block;padding:12px;border-radius:10px}
+.tiZr{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}.tiP{margin-top:10px}
+.ti-grid{background:#14121b}.ti-grid>div{box-shadow:0 0 0 1px #2b2733}
+.dDia{display:block;font-size:13px;color:var(--mute);margin-top:4px}td>.dDia{margin:0;padding-left:44px}
 
 /* ===== Carta FIFA do Fantasy ===== */
 .fc{--w:236px;--ink:#3b2a0a;--ink2:#5c4413;--bgA:#fbedb6;--bgB:#e2be62;--bgC:#b98d35;--rim:#fff4c4;--glow:#f5c54266;
@@ -1683,6 +1723,25 @@ html.pk-open{overflow:hidden}
 .aw-grid figcaption{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
 .aw-grid figcaption b{color:var(--ink)}
 </style>
+<style>
+/* recordes por pista */
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:20px}
+.rc{background:#140f22;border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:90px;display:flex;flex-direction:column}
+.rc.alvo{border-color:#a35cff}
+.rc-h{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center;min-height:118px;padding:16px 18px;background:radial-gradient(circle at 85% 50%,#6a00f440,transparent 65%)}
+.rc-h h2{font-size:19px;line-height:1.2;margin:8px 0 4px;text-wrap:balance}
+.rc-h p{margin:0;font-size:13px;color:var(--mute)}
+.rc-h .trk{width:112px;height:86px;object-fit:contain;overflow:visible}
+.rc ul{list-style:none;margin:0;padding:0;flex:1}
+.rc li{border-top:1px solid var(--line);padding:14px 18px;min-height:96px}
+.rc h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.rc-l{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.rc-l .who{min-width:0}.rc-l .who>div{min-width:0}.rc-l .who a{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.rc-l>b{flex:none;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.rc-l>b small{font-size:13px;font-weight:600;color:var(--mute)}
+.rc-d{display:block;margin-top:8px;font-size:12.5px;color:var(--mute)}.rc-d a:hover{color:#fff;text-decoration:underline}
+.rc-no{margin:0;color:var(--mute);font-size:14px}
+.rc-n{margin:0;padding:14px 18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
 <link rel="stylesheet" href="fantasy.css">
 </head>
 <body>
@@ -1730,6 +1789,7 @@ html.pk-open{overflow:hidden}
   <div class="figs"><div class="wrap" id="figs"></div></div>
   <div class="wrap" id="ytLiveHome" aria-live="polite"></div>
   <div class="wrap" id="dotdHome" aria-live="polite"></div>
+  <div class="wrap" id="homeResumo" hidden></div>
   <div class="sec" id="dgHome" hidden>
     <div class="wrap">
       <div id="dgHomeB"></div>
@@ -1810,7 +1870,7 @@ html.pk-open{overflow:hidden}
 
 <!-- RESULTADOS -->
 <section class="view" id="v-resultados">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treinos livres, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treino livre, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p><p style="margin-top:18px"><a class="cmp-link" href="#recordes">Ver os recordes por pista</a></p></div></div>
   <div class="sec"><div class="wrap">
     <div class="evbar" id="evBar"></div>
     <div class="evhead" id="evHead"></div>
@@ -1824,7 +1884,7 @@ html.pk-open{overflow:hidden}
 
 <!-- AWARDS -->
 <section class="view" id="v-awards">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Awards</h1><p>Os pilotos que lideraram cada sessão: mais rápido da pré-temporada e dos treinos livres, pole, vencedor da sprint, vencedor da corrida e líder do campeonato. Os cards se acumulam a cada fim de semana, na ordem do calendário.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Awards</h1><p>Os pilotos que lideraram cada sessão: mais rápido da pré-temporada e do treino livre, pole, vencedor da sprint, vencedor da corrida e líder do campeonato. Os cards se acumulam a cada fim de semana, na ordem do calendário.</p></div></div>
   <div class="sec"><div class="wrap">
     <div class="tabs aw-tabs" id="awTabs"></div>
     <div class="aw-lead" id="awLead"></div>
@@ -1904,13 +1964,22 @@ html.pk-open{overflow:hidden}
 
 <!-- ESTATÍSTICAS -->
 <section class="view" id="v-estatisticas">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Estatísticas da temporada</h1><p>Vitórias, poles, pódios e voltas mais rápidas, calculados sozinhos a partir dos resultados lançados no painel.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Estatísticas da temporada</h1><p>Vitórias, poles, pódios e voltas mais rápidas, calculados sozinhos a partir dos resultados lançados no painel.</p><p style="margin-top:18px"><a class="cmp-link" href="#recordes">Ver os recordes por pista</a></p></div></div>
   <div class="sec"><div class="wrap">
     <div class="sx-figs" id="sxFigs"></div>
     <div class="tabs" id="sxTabs"><button type="button" data-v="d" class="on">Pilotos</button><button type="button" data-v="t">Equipes</button></div>
     <div class="sx-grid" id="sxGrid"></div>
     <h2 class="sx-h2">Etapa a etapa</h2>
     <div class="tbl scroll" id="sxRounds"></div>
+  </div></div>
+</section>
+
+<!-- RECORDES -->
+<section class="view" id="v-recordes">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Recordes por pista</h1><p>A melhor volta, o maior speed trap e a parada mais rápida de cada circuito. A página se atualiza sozinha a cada resultado publicado.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="rc-grid" id="rcGrid"></div>
+    <p class="hint" id="rcHint"></p>
   </div></div>
 </section>
 
@@ -2002,7 +2071,7 @@ html.pk-open{overflow:hidden}
   <div class="wrap">
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
-      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
+      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#recordes">Recordes por pista</a></li><li><a href="#performance">Performance</a></li></ul></div>
       <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#apostas">Apostas</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
@@ -2033,27 +2102,40 @@ const okTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t||''));
 const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] = okTime(e.time) ? e.time.split(':').map(Number) : [0,0]; return Date.UTC(p.y, p.m-1, p.d, h + 3, m); };
 // começo de cada sessão, digitado no painel de resultados ('2027-01-10T20:30', de Brasília): fecha o mercado do FRB Fantasy
 const sessIni = (e, s, ini = (R[e.key] || {}).ini) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((ini || {})[s] || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : 0; };
-const evEnd = e => { const p = parse(e.date); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
+const dayEnd = s => { const p = parse(s); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
+// dias da etapa: e.date/e.time é o primeiro dia (treino livre ou testes, e é o que fecha o mercado do Fantasy); e.dd guarda classificação, sprint e corrida
+const DIAS = [['fp','Treino livre',''], ['quali','Classificação','_q'], ['sprint','Sprint','_s'], ['race','Corrida','_r']];
+const diasDe = e => e.kind !== 'race' ? [] : DIAS.filter(x => x[0] !== 'sprint' || e.sprint).map(([k, l]) => k === 'fp' ? { k, l, date: e.date, time: e.time } : { k, l, ...((e.dd || {})[k] || {}) });
+// data de uma sessão; sem data própria, vale a da etapa
+const dayOf = (e, ss) => ((e.dd || {})[ss] || {}).date || e.date;
+const evDays = e => { const l = diasDe(e).filter(x => dnum(x.date)); return l.length ? l : dnum(e.date) ? [{ k: '', l: '', date: e.date, time: e.time }] : []; };
+const lastDay = e => evDays(e).reduce((a, x) => dnum(x.date) > dnum(a) ? x.date : a, '');
+const evDates = e => { const l = evDays(e).map(x => x.date).sort(); if (!l.length) return shortDate(''); const a = l[0], b = l[l.length-1], A = parse(a), B = parse(b); return a === b ? shortDate(a) : `${p2(A.d)}${A.m !== B.m || A.y !== B.y ? ' ' + MES[A.m-1] : ''}${A.y !== B.y ? ' ' + A.y : ''} a ${shortDate(b)}`; };
+const evProg = e => { const l = evDays(e); return new Set(l.map(x => x.date)).size > 1 ? l.map(x => { const p = parse(x.date); return `<span>${x.l} <b>${p2(p.d)} ${MES[p.m-1]}${okTime(x.time) ? ' · ' + esc(x.time) : ''}</b></span>`; }).join('') : ''; };
 const p2 = n => String(n).padStart(2,'0');
-const cdAttrs = e => `data-cd="${evStart(e)}" data-end="${evEnd(e)}" data-t="${okTime(e.time) ? 1 : 0}"`;
+// contagem: um item por dia da etapa; cdTick usa o primeiro que ainda não acabou
+const cdAttrs = e => { const m = {}; evDays(e).forEach(x => { if (!m[x.date]) m[x.date] = { st: evStart(x), en: dayEnd(x.date), l: x.l, t: okTime(x.time) ? localWhen(x) : 'Horário a definir · a contagem vai até o início do dia (Brasília)' }; });
+  return `data-cd="${esc(JSON.stringify(Object.values(m).sort((a, b) => a.st - b.st)))}"`; };
 const localWhen = e => { if (!okTime(e.time)) return ''; const d = new Date(evStart(e)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const brt = `${e.time} (Brasília)`; const off = -d.getTimezoneOffset() / 60;
   return off === -3 ? brt : `${brt} · ${d.toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })} no seu horário`; };
 function cdTick(){
   const now = Date.now();
   document.querySelectorAll('[data-cd]').forEach(el => {
-    const st = +el.dataset.cd, en = +el.dataset.end, hasT = el.dataset.t === '1', big = el.classList.contains('cd');
-    if (!st || now >= en) { if (el.dataset.s !== 'x') { el.dataset.s = 'x'; el.hidden = true; } return; }
+    const L = el._cd || (el._cd = JSON.parse(el.dataset.cd || '[]')), i = L.findIndex(x => now < x.en), big = el.classList.contains('cd');
+    if (i < 0) { if (el.dataset.s !== 'x') { el.dataset.s = 'x'; el.hidden = true; } return; }
+    const { st, l, t } = L[i];
     if (now >= st) {
-      if (el.dataset.s === 'live') return; el.dataset.s = 'live'; el.hidden = false;
-      const txt = 'Sessão hoje';
+      if (el.dataset.s === 'live' + i) return; el.dataset.s = 'live' + i; el.hidden = false;
+      const txt = l ? l + ' hoje' : 'Sessão hoje';
       if (big) el.innerHTML = `<span class="cd-live"><i></i>${txt}</span>`; else { el.className = 'cdm live'; el.innerHTML = `<i></i>${txt}`; }
       return;
     }
+    if (el.dataset.s !== 'cd' + i) { if (big) el.innerHTML = `<div class="cdt">${esc(t)}</div>`; else el.className = 'cdm'; }
     let r = Math.floor((st - now) / 1000); const d = Math.floor(r / 86400); r %= 86400; const h = Math.floor(r / 3600); r %= 3600; const m = Math.floor(r / 60), sc = r % 60;
-    el.dataset.s = 'cd'; el.hidden = false;
+    el.dataset.s = 'cd' + i; el.hidden = false;
     if (big) {
-      if (!el.querySelector('.cdn')) el.insertAdjacentHTML('afterbegin', `<span class="cdl">Começa em</span><div class="cdn"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>seg</span></div></div>`);
+      if (!el.querySelector('.cdn')) el.insertAdjacentHTML('afterbegin', `<span class="cdl">${l ? l + (l.endsWith('s') ? ' começam' : ' começa') : 'Começa'} em</span><div class="cdn"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>seg</span></div></div>`);
       const b = el.querySelectorAll('.cdn b'); [d, p2(h), p2(m), p2(sc)].forEach((v,i) => { if (b[i].textContent !== String(v)) b[i].textContent = v; });
     } else el.textContent = (d ? `Faltam ${d}d ` : 'Faltam ') + `${p2(h)}:${p2(m)}:${p2(sc)}`;
   });
@@ -2137,6 +2219,8 @@ if (!SUPA && !COPIA) { try { LOCAL = JSON.parse(localStorage.getItem('frb-local5
 const evKey = e => e.kind === 'race' ? 'r' + e.round : e.kind === 'test' ? 't' + String(e.round).replace(/\D/g,'') : null;
 // Track Info da etapa; sem um próprio, usa o de outra etapa no mesmo circuito (ex.: dias 2 e 3 em Silverstone)
 const tiOf = e => { const T = ST.track || {}; if (!e) return null; if (T[e.key]) return T[e.key]; const o = (typeof events !== 'undefined' ? events : []).find(x => x !== e && x.circuit === e.circuit && T[x.key]); return o ? T[o.key] : null; };
+// previsão do tempo por dia da etapa, digitada no Track Info
+const tiPrev = (e, ti) => diasDe(e).map(x => ({ ...x, ...(((ti || {}).prev || {})[x.k] || {}) })).filter(x => x.w || x.max || x.ch);
 function applyState(){
   ST = clone(BASE);
   const src = k => DBD[k] !== undefined ? DBD[k] : LOCAL[k];
@@ -2145,13 +2229,14 @@ function applyState(){
   // (também quando a lista salva só tem nomes, sem usuário do Roblox nem foto: foi convertida dos campos antigos de CEO/chefe)
   (ST.teams || []).forEach(t => { if (Array.isArray(t.staff) && (!t.staff.length || t.staff.some(x => String(x.nick||'').trim() || String(x.photo||'').trim()))) return; const b = (BASE.teams || []).find(x => x.id === t.id); if (b && Array.isArray(b.staff) && b.staff.length) { t.staff = clone(b.staff); t.ceo = b.ceo; t.chief = b.chief; } });
   const dates = src('dates');
-  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h']; });
+  if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h'];
+    if (k && e.kind === 'race') { e.dd = {}; DIAS.slice(1).forEach(([ss,, x]) => { if (dates[k + x]) e.dd[ss] = { date: dates[k + x], time: dates[k + x + '_h'] || '' }; }); } });
 }
 let teams, people, drivers, byId, cal, events, races, R, next;
 const team = id => teams.find(t => t.id === id) || TSNAP[id] || {name:'—', short:'—', color:'#666', logo:''};
 const tlogo = (t, cls='') => safeSrc(t.logo) ? `<img class="tlogo ${cls}" src="${esc(safeSrc(t.logo))}" alt="${esc(t.short||t.name)}">` : '';
 const tname = t => t.short || t.name;
-const SESS = { test:'Sessão de testes', fp1:'Treino Livre 1', fp2:'Treino Livre 2', fp3:'Treino Livre 3', quali:'Classificação', sprint:'Sprint', race:'Corrida' };
+const SESS = { test:'Sessão de testes', fp1:'Treino Livre', fp2:'Treino Livre 2', fp3:'Treino Livre 3', quali:'Classificação', sprint:'Sprint', race:'Corrida' };
 const pT = s => { s = String(s||'').trim().replace(',', '.'); if (!s) return null; const rel = s[0] === '+'; if (rel) s = s.slice(1); if (!/^\d+(:\d+)*(\.\d+)?$/.test(s)) return null; return { v: s.split(':').map(Number).reduce((a,c) => a*60 + c, 0), rel }; };
 const fT = v => { const h = Math.floor(v/3600), m = Math.floor(v%3600/60), s = v%60; return h ? `${h}:${String(m).padStart(2,'0')}:${s.toFixed(3).padStart(6,'0')}` : m ? `${m}:${s.toFixed(3).padStart(6,'0')}` : s.toFixed(3); };
 function timing(rows){
@@ -2229,7 +2314,8 @@ function buildFan(){
   });
   FAN = out; FAN_PRE = pre; FAN_AUTO = auto;
 }
-const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1','fp2','fp3','quali', ...(e.sprint ? ['sprint'] : []), 'race'];
+// um treino livre por fim de semana; fp2 e fp3 só aparecem se já houver resultado deles gravado
+const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1', ...['fp2','fp3'].filter(s => ((((R || {})[e.key] || {}).sessions || {})[s] || []).length), 'quali', ...(e.sprint ? ['sprint'] : []), 'race'];
 const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
 /* ================= resultados congelados =================
    Cada linha de resultado guarda em "snap" o piloto como ele estava naquela sessão: nome, apelido, foto e a equipe
@@ -2238,10 +2324,10 @@ const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
    Quem saiu do grid continua com página de piloto e na classificação de pilotos, com os pontos que já tinha. */
 let GONE = {}, TSNAP = {};
 const baseDrv = id => { for (const t of BASE.teams || []) { const d = (t.drivers || []).find(x => x.id === id); if (d) return { ...d, team: t.id, _t: t }; } return null; };
-// o piloto como está agora: no grid atual ou, se já saiu e a sessão não tinha foto do momento, como está no data.js
+// o piloto como está agora: no grid atual ou, se já saiu e a sessão não tinha foto do momento, como está no data.js ou na última sessão que ele correu
 function snapNow(id){
-  const cur = byId[id] && !byId[id].gone ? byId[id] : null, d = cur || baseDrv(id); if (!d) return null;
-  const t = (cur ? teams.find(x => x.id === d.team) : d._t) || {};
+  const cur = byId[id] && !byId[id].gone ? byId[id] : null, d = cur || baseDrv(id) || byId[id]; if (!d) return null;
+  const t = (cur ? null : d._t) || teams.find(x => x.id === d.team) || TSNAP[d.team] || {};
   const o = { n: d.name || d.nick || id, k: d.nick || '', f: d.photo || '', t: d.team || '' };
   if (t.id) Object.assign(o, { tn: t.name || '', ts: t.short || '', tc: t.color || '', tl: t.logo || '' });
   return o;
@@ -2283,7 +2369,7 @@ function derive(){
   const hasAny = e => Object.values((R[e.key]||{}).sessions||{}).some(a => a && a.length);
   const isDone = e => e.kind === 'race' ? raceDone(e.round) : (hasAny(e) || (dnum(e.date) && dnum(e.date) < today));
   events.forEach(e => { e._done = isDone(e); e._has = hasAny(e); });
-  next = events.find(e => !e._done && (!dnum(e.date) || dnum(e.date) >= today));
+  next = events.find(e => !e._done && (!dnum(lastDay(e)) || dnum(lastDay(e)) >= today));
   buildFan();
 }
 
@@ -2344,9 +2430,9 @@ const raceCard = (e,i=0) => {
   const win = rr[0] && rowD(rr[0]);
   const tags = [isT?'<span class="tag ts">Pré-temporada</span>':'', e.sprint?'<span class="tag sp">Sprint</span>':'', e.custom?'<span class="tag cu">Circuito FRB</span>':'', e.laps?`<span class="tag">${esc(e.laps)} voltas</span>`:'', e.info?`<span class="tag">${esc(e.info)}</span>`:''].join('');
   return `<a class="race rise ${cls}" style="--i:${i}" href="#etapa-${esc(e.key)}"><span class="bgnum">${isT ? 'T'+esc(String(e.round).replace(/\D/g,'')) : esc(e.round)}</span>
-    <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(shortDate(e.date))}</span></div>
+    <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(evDates(e))}</span></div>
     <div class="cty">${flag(e.cc,'lg')}<h3>${esc(e.country)}</h3></div>
-    <div class="ev">${esc(e.name)}</div>${!e._done && evStart(e) ? `<span class="cdm" ${cdAttrs(e)} hidden></span>` : ''}
+    <div class="ev">${esc(e.name)}</div>${!e._done && evDays(e).length ? `<span class="cdm" ${cdAttrs(e)} hidden></span>` : ''}
     <div class="ft">${win ? `<span class="win">${tlogo(team(win.team),'sm')}${isT?'Mais rápido':'Vencedor'}: <b>${esc(win.name)}</b></span>` : ''}<span class="cir">${esc(e.circuit)} · Hosted by ${esc(e.host)}®</span>${tags}<span class="go" style="flex-basis:100%">${e._has ? 'Ver resultados e Track Info →' : 'Ver Track Info →'}</span></div></a>`;
 };
 let calFilter = 'all';
@@ -2362,8 +2448,8 @@ function renderCalendar(){
     $('nextCard').innerHTML = nxBg(next) + `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
     <div class="cty">${flag(next.cc,'lg')}<h3>${esc(next.country)}</h3></div>
     <div class="ev">${esc(next.name)}</div>
-    ${evStart(next) ? `<div class="cd big" ${cdAttrs(next)}><div class="cdt">${okTime(next.time) ? esc(localWhen(next)) : 'Horário a definir · a contagem vai até o início do dia (Brasília)'}</div></div>` : ''}
-    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(shortDate(next.date))}${okTime(next.time) ? ' · ' + esc(next.time) : ''}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div></div>
+    ${evDays(next).length ? `<div class="cd big" ${cdAttrs(next)}></div>` : ''}
+    <div class="meta"><div>Circuito<b>${esc(next.circuit)}</b></div><div>Data<b>${esc(evDates(next))}${!evProg(next) && okTime(next.time) ? ' · ' + esc(next.time) : ''}</b></div><div>${next.laps?'Distância':'Formato'}<b>${next.laps ? esc(next.laps)+' voltas' : esc(next.info||'')}</b></div><div>Hosted by<b>${esc(next.host)}®</b></div>${evProg(next) ? `<div class="prog">${evProg(next)}</div>` : ''}</div>
     <a class="lnk" href="#etapa-${esc(next.key)}">Track Info →</a>`;
     $('nextCard').hidden = false;
     $('calNext').innerHTML = `<div class="nextc">${$('nextCard').innerHTML}</div>`; $('calNext').hidden = false;
@@ -2405,7 +2491,7 @@ function renderResults(){
   dotdShowRace(e);
   $('evBar').innerHTML = events.map(x => `<a href="#etapa-${esc(x.key)}" class="${x.key===selEv?'on':''} ${x._has?'has':''}">${flag(x.cc)}${x.kind==='test' ? esc(x.round) : 'R' + esc(x.round)}</a>`).join('');
   $('evHead').innerHTML = `${flag(e.cc,'lg')}<h2>${esc(e.name)}</h2>`;
-  $('evSub').textContent = `${e.kind==='test' ? 'Pré-temporada · ' + e.round : 'Rodada ' + e.round} · ${e.circuit} · ${shortDate(e.date)}`;
+  $('evSub').innerHTML = `${esc(`${e.kind==='test' ? 'Pré-temporada · ' + e.round : 'Rodada ' + e.round} · ${e.circuit} · ${evDates(e)}`)}${evProg(e) ? `<span class="prog">${evProg(e)}</span>` : ''}`;
   const ses = (R[e.key]||{}).sessions || {};
   const avail = sessFor(e).filter(s => ses[s] && ses[s].length);
   if (!avail.includes(selSess)) selSess = avail.includes('race') ? 'race' : avail.slice(-1)[0] || null;
@@ -2416,7 +2502,7 @@ function renderResults(){
     const rows = ses[selSess];
     const isRace = selSess === 'race' || selSess === 'sprint', isPrac = selSess.startsWith('fp') || selSess === 'test';
     const P = selSess === 'race' ? (ST.points||[]) : selSess === 'sprint' ? (ST.sprintPoints||[]) : [];
-    const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : 'Practice ' + selSess.slice(2)) + ' · Classification';
+    const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : selSess === 'fp1' ? 'Practice' : 'Practice ' + selSess.slice(2)) + ' · Classification';
     const tm = timing(rows), flD = isRace ? flOf(e.key, selSess) : '';
     const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r hide-s">Melhor volta</th><th class="r pth">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = rowD(x) || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}${isFl ? '<i class="flm" title="Volta mais rápida" aria-label="Volta mais rápida"></i>' : ''}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl hide-s ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
     let side = '';
@@ -2432,18 +2518,19 @@ function renderResults(){
     $('sessBody').innerHTML = `${fxTop}${isRace ? `<div class="rs-grid">${tbl}<div>${side}</div></div>` : `${side}<div class="rs-solo">${tbl}</div>`}${aw ? `<div class="aw-sess">${awardCard(aw)}<div><span class="eyebrow">Award · ${esc(AWK[aw.cat].n)}</span><h3>${esc(aw.d.name)}</h3><p>${esc(awWhat(aw))} · ${esc(tname(team(aw.d.team)))}</p><a class="btn o" href="#awards">Ver todos os awards</a></div></div>` : ''}`;
     dgWatch($('sessBody'));
   }
-  const ti = tiOf(e);
-  const tiSvg = trackSvg(e, false), tiMap = tiSvg ? `<div class="ti-wide ti-map">${tiSvg}<p>Traçado · ${esc(e.circuit)}</p></div>` : '';
-  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
+  const ti = tiOf(e), rcA = `<div class="src"><a href="#recordes-${esc(e.key)}">Ver os recordes desta pista</a></div>`;
+  const tiSvg = trackSvg(e, false, true), tiMap = tiSvg ? `<div class="ti-wide ti-map">${tiSvg}<div class="ti-leg"><p>Traçado · ${esc(e.circuit)}</p>${trkLeg(e)}</div></div>` : '';
+  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div>${rcA}</div>`; return; }
   const b = Math.max(0, Math.min(5, +ti.battery || 0));
   $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3><span>${esc(ti.appearance||'')}</span></div>
     <div class="ti-grid">${tiMap}
       <div><h4>Straight Mode Zones (auto)</h4><span class="big">${esc(ti.straight ?? '—')}</span></div>
       <div><h4>Overtake Activation Zone</h4><span class="big">${esc(ti.overtake ?? '—')}</span></div>
-      <div><h4>Uso de bateria (1 a 5)</h4><div class="batt l${b}">${[1,2,3,4,5].map(n => `<i class="${n<=b?'f':''}"></i>`).join('')}</div><p><b>${b}${ti.batteryLabel ? ' · ' + esc(ti.batteryLabel) : ''}</b></p>${ti.batteryNote?`<p>${esc(ti.batteryNote)}</p>`:''}</div>
-      <div><h4>Clima recente</h4><div class="wx">${(ti.weather||[]).map(wxIcon).join('<span class="sep">—</span>')}</div><p>Chance de chuva: <b>${esc(ti.rain||'—')}</b></p><p>Umidade: <b>${esc(ti.humidity||'—')}</b></p></div>
-      <div class="ti-wide"><h4>Pneus disponíveis</h4><div class="tyres">${(ti.tyres||[]).filter(k => TY[k]).map(k => `<span class="tyre" style="--t:${TY[k][1]}"><i></i>${TY[k][0]}</span>`).join('')}</div></div>
-    </div>${ti.source?`<div class="src">Informações compartilhadas por ${esc(ti.source)}®</div>`:''}</div>`;
+      ${!b ? '' : `<div><h4>Uso de bateria (1 a 5)</h4><div class="batt l${b}">${[1,2,3,4,5].map(n => `<i class="${n<=b?'f':''}"></i>`).join('')}</div><p><b>${b}${ti.batteryLabel ? ' · ' + esc(ti.batteryLabel) : ''}</b></p>${ti.batteryNote?`<p>${esc(ti.batteryNote)}</p>`:''}</div>`}
+      ${!(ti.weather||[]).length && !ti.rain && !ti.humidity ? '' : `<div><h4>Clima recente</h4><div class="wx">${(ti.weather||[]).map(wxIcon).join('<span class="sep">—</span>')}</div><p>Chance de chuva: <b>${esc(ti.rain||'—')}</b></p><p>Umidade: <b>${esc(ti.humidity||'—')}</b></p></div>`}
+      ${tiPrev(e, ti).length ? `<div class="ti-wide"><h4>Previsão do tempo para a etapa</h4><div class="ti-prev">${tiPrev(e, ti).map(x => `<div>${wxIcon(x.w)}<div><span>${esc(x.l)}${x.date ? ' · ' + esc(shortDate(x.date).slice(0, 6)) : ''}</span><b>${[x.min, x.max].filter(Boolean).map(v => esc(v) + '°').join(' a ') || esc((WX[x.w] || [''])[0])}</b><small>${[x.ch && `Chuva ${esc(x.ch)}%`, x.ve && `Vento ${esc(x.ve)} km/h`].filter(Boolean).join(' · ')}</small></div></div>`).join('')}</div>${ti.prevSrc ? `<p>${esc(ti.prevSrc)}</p>` : ''}</div>` : ''}
+      ${!(ti.tyres||[]).length ? '' : `<div class="ti-wide"><h4>Pneus disponíveis</h4><div class="tyres">${(ti.tyres||[]).filter(k => TY[k]).map(k => `<span class="tyre" style="--t:${TY[k][1]}"><i></i>${TY[k][0]}</span>`).join('')}</div></div>`}
+    </div>${ti.source?`<div class="src">Informações compartilhadas por ${esc(ti.source)}®</div>`:''}${rcA}</div>`;
 }
 $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; selSess = b.dataset.s; renderResults(); });
 
@@ -2451,7 +2538,7 @@ $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('but
 /* Um design para quem liderou cada sessão lançada: pré-temporada e treinos livres (mais rápido),
    classificação (pole), sprint e corrida (vencedor), e para o líder do campeonato depois de cada corrida.
    Tudo sai dos resultados, nada é salvo à parte. */
-const AWK = { pst: { n: 'Pré-temporada' }, fp: { n: 'Treinos livres' }, pole: { n: 'Pole position' }, sprint: { n: 'Sprint' }, race: { n: 'Corrida' }, lead: { n: 'Líder do campeonato' } };
+const AWK = { pst: { n: 'Pré-temporada' }, fp: { n: 'Treino livre' }, pole: { n: 'Pole position' }, sprint: { n: 'Sprint' }, race: { n: 'Corrida' }, lead: { n: 'Líder do campeonato' } };
 const AW_CAT = { test: 'pst', fp1: 'fp', fp2: 'fp', fp3: 'fp', quali: 'pole', sprint: 'sprint', race: 'race' };
 function awardsOf(e){
   const ses = (R[e.key] || {}).sessions || {};
@@ -2622,7 +2709,7 @@ function engineIndex(n){
 let pfMode = 't';
 const ENT = () => pfMode === 'e' ? engines().map(en => ({...en, short: en.name})) : teams;
 const PF_TXT = {
-  t: '<b>Como o índice da equipe é calculado:</b> em cada sessão (treinos livres, classificação, sprint e corrida) vale a volta mais rápida da equipe, a melhor entre os seus pilotos. O gap é a diferença, em segundos, para a equipe mais rápida daquela sessão, e o índice é o gap médio de todas as sessões até a rodada. Na pré-temporada (PST) entram só as sessões de teste. Quanto menor, melhor.',
+  t: '<b>Como o índice da equipe é calculado:</b> em cada sessão (treino livre, classificação, sprint e corrida) vale a volta mais rápida da equipe, a melhor entre os seus pilotos. O gap é a diferença, em segundos, para a equipe mais rápida daquela sessão, e o índice é o gap médio de todas as sessões até a rodada. Na pré-temporada (PST) entram só as sessões de teste. Quanto menor, melhor.',
   e: '<b>Como o índice do motor é calculado:</b> é a média do índice (gap médio em segundos) das equipes que usam o motor, e cada equipe pesa igual. Numa marca com 5 equipes cada uma vale 1/5, numa com 2 equipes cada uma vale 1/2, então ter mais clientes não dá vantagem nem desvantagem. Quanto menor, melhor.'
 };
 $('pfTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; pfMode = b.dataset.m; $('pfTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); chSel = null; renderPerf(); });
@@ -2697,7 +2784,7 @@ chartRO.observe($('chSvg'));
    Geradas a partir dos dados do site (resultados, campeonato, Fantasy, performance e calendário).
    Cada notícia tem um id fixo, então o painel consegue ocultar uma por uma, e o texto
    "sorteado" usa uma semente fixa: recarregar a página não muda nada. */
-const AN_CATS = [['sessao','Resultados das sessões','Treinos livres, testes, classificação, sprint e corrida'],['campeonato','Campeonato e construtores','Liderança, vantagem e quem subiu ou caiu na tabela'],['pilotos','Pilotos em evolução','Quem mais sobe no campeonato nas últimas etapas'],['fantasy','FRB Fantasy','Ratings da pré-temporada e quem ganhou ou perdeu overall'],['forcas','Ordem de forças','Ranking das equipes pela Team Performance'],['paddock','Paddock (role-play)','Chegada das equipes, atualizações de motor e carro, pneus e clima'],['liga','Novidades da liga','Atualizações do jogo e do site da FRB']];
+const AN_CATS = [['sessao','Resultados das sessões','Treino livre, testes, classificação, sprint e corrida'],['campeonato','Campeonato e construtores','Liderança, vantagem e quem subiu ou caiu na tabela'],['pilotos','Pilotos em evolução','Quem mais sobe no campeonato nas últimas etapas'],['fantasy','FRB Fantasy','Ratings da pré-temporada e quem ganhou ou perdeu overall'],['forcas','Ordem de forças','Ranking das equipes pela Team Performance'],['paddock','Paddock (role-play)','Chegada das equipes, atualizações de motor e carro, pneus e clima'],['liga','Novidades da liga','Atualizações do jogo e do site da FRB']];
 const hashS = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const rngOf = seed => { let a = hashS(seed); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
@@ -2821,9 +2908,9 @@ function autoNewsAll(){
       const last = fps[fps.length - 1], rows = S[last], w = rows[0].d, lead = {};
       fps.forEach(s => { const id = S[s][0].d; lead[id] = (lead[id] || 0) + 1; });
       const multi = Object.keys(lead).find(k => lead[k] >= 2), g = gap2(rows);
-      add('sessao', e.key + '-fp', { o: ord(e, 2), date: e.date, tag: 'Treinos livres', vis: { d: [w], k: last.toUpperCase() },
+      add('sessao', e.key + '-fp', { o: ord(e, 2), date: e.date, tag: 'Treino livre', vis: { d: [w], k: fps.length > 1 ? last.toUpperCase() : 'FP' },
         title: pick(rr, [`${dN(w)} lidera o ${SESS[last]} ${inC(e)}`, `${tN(w)} na frente: ${dN(w)} é o mais rápido no ${SESS[last]} ${inC(e)}`]),
-        text: `${dN(w)} foi o mais rápido do ${SESS[last]} do ${e.name}${g ? `, com ${g}s de vantagem sobre ${dN(rows[1].d)} (${tN(rows[1].d)})` : ''}.${multi ? ` ${dN(multi)} liderou ${lead[multi]} dos ${fps.length} treinos do fim de semana e chega como nome a ser batido na classificação.` : ''}\n\n${fps.map(s => `${SESS[s]}: ${dN(S[s][0].d)} (${tN(S[s][0].d)})`).join('\n')}\n\nTop 5 do ${SESS[last]}:\n${top(rows, 5)}` });
+        text: `${dN(w)} foi o mais rápido do ${SESS[last]} do ${e.name}${g ? `, com ${g}s de vantagem sobre ${dN(rows[1].d)} (${tN(rows[1].d)})` : ''}.${multi ? ` ${dN(multi)} liderou ${lead[multi]} dos ${fps.length} treinos do fim de semana e chega como nome a ser batido na classificação.` : ''}${fps.length > 1 ? '\n\n' + fps.map(s => `${SESS[s]}: ${dN(S[s][0].d)} (${tN(S[s][0].d)})`).join('\n') : ''}\n\nTop 5 do ${SESS[last]}:\n${top(rows, 5)}` });
     }
     // classificação
     if ((S.quali || []).length && S.quali[0].d) {
@@ -2831,14 +2918,14 @@ function autoNewsAll(){
       const before = races.filter(r => r.round < e.round).reduce((n, r) => n + ((((R[r.key] || {}).sessions || {}).quali || [])[0]?.d === w ? 1 : 0), 0);
       const t5 = {}; rows.slice(0, 5).forEach(x => { if (x.d) t5[tOf(x.d).id] = (t5[tOf(x.d).id] || 0) + 1; });
       const both = Object.keys(t5).filter(k => t5[k] >= 2).map(k => tname(team(k)));
-      add('sessao', e.key + '-quali', { o: ord(e, 5), date: e.date, tag: 'Classificação', vis: { d: [w], k: 'POLE' },
+      add('sessao', e.key + '-quali', { o: ord(e, 5), date: dayOf(e, 'quali'), tag: 'Classificação', vis: { d: [w], k: 'POLE' },
         title: pick(rr, [`${dN(w)} crava a pole position ${inC(e)}`, `Pole de ${dN(w)}: ${tN(w)} larga na frente ${inC(e)}`, `${dN(w)} é o pole do ${evNm(e)}`]),
         text: `${dN(w)} conquistou a pole position do ${e.name}${g ? ` com ${g}s de vantagem sobre ${dN(rows[1].d)}` : ''}. ${before ? `É a ${before + 1}ª pole dele na temporada.` : 'É a primeira pole dele na temporada.'}${rows[1] && rows[1].d ? ` ${dN(rows[1].d)} (${tN(rows[1].d)}) completa a primeira fila.` : ''}${both.length ? `\n\n${listPt(both)} ${both.length > 1 ? 'colocaram' : 'colocou'} os dois carros no top 5.` : ''}\n\nTop 5 da classificação (Q1, Q2 e Q3):\n${top(rows, 5)}` });
     }
     // sprint
     if ((S.sprint || []).length && S.sprint[0].d && !S.sprint[0].st) {
       const rows = S.sprint, w = rows[0].d, SP = ST.sprintPoints || [];
-      add('sessao', e.key + '-sprint', { o: ord(e, 6), date: e.date, tag: 'Sprint', vis: { d: rows.slice(0, 3).map(x => x.d).filter(Boolean), k: 'SPRINT' },
+      add('sessao', e.key + '-sprint', { o: ord(e, 6), date: dayOf(e, 'sprint'), tag: 'Sprint', vis: { d: rows.slice(0, 3).map(x => x.d).filter(Boolean), k: 'SPRINT' },
         title: pick(rr, [`${dN(w)} vence a Sprint ${inC(e)}`, `Sprint ${inC(e)}: vitória de ${dN(w)} com a ${tN(w)}`]),
         text: `${dN(w)} venceu a corrida Sprint do ${e.name} e somou ${SP[0] || 0} pontos.${rows[1] && rows[1].d ? ` ${dN(rows[1].d)} (${tN(rows[1].d)}) foi o segundo${rows[2] && rows[2].d ? ` e ${dN(rows[2].d)} (${tN(rows[2].d)}) completou o pódio` : ''}.` : ''}\n\nTop 5 da Sprint:\n${top(rows, 5)}` });
     }
@@ -2852,7 +2939,7 @@ function autoNewsAll(){
       const dnf = rows.filter(x => x.d && x.st).map(x => dN(x.d)), fl = flOf(e.key), g = gap2(rows);
       const pod = ok.slice(0, 3).map(x => x.d);
       const g0 = grid(w);
-      add('sessao', e.key + '-race', { o: ord(e, 9), date: e.date, tag: 'Corrida', vis: { d: pod, k: 'WIN' },
+      add('sessao', e.key + '-race', { o: ord(e, 9), date: dayOf(e, 'race'), tag: 'Corrida', vis: { d: pod, k: 'WIN' },
         title: pick(rr, [`${dN(w)} vence o ${evNm(e)}`, `${dN(w)} vence ${inC(e)} e leva a ${tN(w)} ao topo do pódio`, `Vitória de ${dN(w)} ${inC(e)}`]),
         text: `${dN(w)} venceu o ${e.name}${g0 ? (g0 === 1 ? ', largando da pole position' : `, largando em ${posW(g0)}`) : ''}${g ? `, e cruzou a linha ${g}s à frente de ${dN(rows[1].d)}` : ''}. ${prevWins ? `É a ${prevWins + 1}ª vitória dele em 2027.` : 'É a primeira vitória dele na temporada.'}${!teamPrev ? ` Também é a primeira vitória da ${tN(w)} no ano.` : ''}\n\nPódio: ${pod.map((d, i) => `${posW(i + 1)} ${dN(d)} (${tN(d)})`).join(' · ')}${gain && gain.d === w ? '' : gain && !pod.includes(gain.d) ? `\n\nDestaque da corrida: ${dN(gain.d)} largou em ${posW(gain.from)} e terminou em ${posW(gain.to)}, ganhando ${gain.n} posições.` : gain ? `\n\n${dN(gain.d)} fez uma corrida de recuperação, de ${posW(gain.from)} para ${posW(gain.to)}.` : ''}${fl ? `\n\nVolta mais rápida: ${dN(fl)} (${tN(fl)}).` : ''}${dnf.length ? `\n\n${dnf.length === 1 ? 'Abandono' : 'Abandonos'}: ${listPt(dnf)}.` : ''}\n\nTop 10:\n${top(rows, 10)}` });
     }
@@ -2869,7 +2956,7 @@ function autoNewsAll(){
     const climbers = pv ? cur.dl.map(d => ({ d, n: (pm[d.id] || 99) - cm[d.id] })).filter(x => x.n >= 3 && x.d.pts > 0).sort((a, b) => b.n - a.n).slice(0, 2) : [];
     const pgap = pL && pL.id === L.id && pv.dl[1] ? pL.pts - pv.dl[1].pts : null;
     const title = !pL ? `${L.name} é o primeiro líder do campeonato de 2027` : pL.id !== L.id ? `${L.name} assume a liderança do campeonato após a R${n}` : pgap != null && gap > pgap ? `${L.name} amplia a vantagem na liderança: ${gap} pontos` : `${L.name} segue líder, mas a vantagem cai para ${gap} pontos`;
-    add('campeonato', 'champ-' + n, { o: ord(r, 12), date: r.date, tag: 'Campeonato', vis: { d: [L.id], k: 'P1' }, title,
+    add('campeonato', 'champ-' + n, { o: ord(r, 12), date: dayOf(r, 'race'), tag: 'Campeonato', vis: { d: [L.id], k: 'P1' }, title,
       text: `Depois da Rodada ${n} (${r.country}), ${L.name} (${tname(team(L.team))}) lidera o campeonato de pilotos com ${L.pts} pontos${L2 ? `, ${gap} a mais que ${L2.name}` : ''}.${pL && pL.id !== L.id ? ` ${pL.name}, que chegou à etapa como líder, agora é ${posW(cm[pL.id] || 0)}.` : ''}${climbers.length ? `\n\n${climbers.map(x => `${x.d.name} subiu ${x.n} posições e agora é ${posW(cm[x.d.id])}`).join('. ')}.` : ''}\n\nTop 5 do campeonato:\n${cur.dl.slice(0, 5).map((d, i) => `${posW(i + 1)} ${d.name} (${tname(team(d.team))}) · ${d.pts} pts`).join('\n')}\n\nAinda faltam ${races.length - n > 0 ? races.length - n : 0} etapas.` });
 
     // construtores
@@ -2878,7 +2965,7 @@ function autoNewsAll(){
       const mv = pv ? cur.tl.map(t => ({ t, n: (ptm[t.id] || 99) - ctm[t.id] })).filter(x => x.n !== 0 && x.t.pts > 0).sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, 3) : [];
       const pT0 = pv && pv.tl[0] && pv.tl[0].pts ? pv.tl[0] : null;
       const up = mv.find(x => x.n > 0);
-      add('campeonato', 'cons-' + n, { o: ord(r, 13), date: r.date, tag: 'Construtores', vis: { t: cur.tl.slice(0, 3).map(t => t.id), k: 'P1' },
+      add('campeonato', 'cons-' + n, { o: ord(r, 13), date: dayOf(r, 'race'), tag: 'Construtores', vis: { t: cur.tl.slice(0, 3).map(t => t.id), k: 'P1' },
         title: pT0 && pT0.id !== T.id ? `${tname(T)} toma a ponta do Mundial de Construtores` : up && up.n >= 2 ? `${tname(up.t)} sobe ${up.n} posições nos construtores após a R${n}` : pick(rr, [`${tname(T)} lidera os construtores após a R${n}`, `Construtores: ${tname(T)} segue na frente depois ${deC(r)}`]),
         text: `A ${T.name} lidera o Mundial de Construtores com ${T.pts} pontos depois da Rodada ${n}${cur.tl[1] ? `, ${T.pts - cur.tl[1].pts} à frente da ${tname(cur.tl[1])}` : ''}.${mv.length ? `\n\nMudanças na tabela: ${mv.map(x => `${tname(x.t)} ${x.n > 0 ? 'subiu' : 'caiu'} ${Math.abs(x.n)} ${Math.abs(x.n) > 1 ? 'posições' : 'posição'} (agora ${posW(ctm[x.t.id])})`).join('; ')}.` : ''}\n\nTop 5 dos construtores:\n${cur.tl.slice(0, 5).map((t, i) => `${posW(i + 1)} ${tname(t)} · ${t.pts} pts`).join('\n')}` });
     }
@@ -2889,7 +2976,7 @@ function autoNewsAll(){
       const fin = id => doneRaces.slice(Math.max(0, ri - 2), ri + 1).map(x => { const rows = R[x.key].sessions.race; const i = rows.findIndex(y => y.d === id); return i < 0 ? '—' : rows[i].st ? 'DNF' : 'P' + (i + 1); });
       const best = cur.dl.map(d => ({ d, n: (bm[d.id] || cur.dl.length) - cm[d.id] })).filter(x => x.n >= 3).sort((a, b) => b.n - a.n)[0];
       const worst = cur.dl.map(d => ({ d, n: (bm[d.id] || 0) - cm[d.id] })).filter(x => bm[x.d.id] && x.n <= -3).sort((a, b) => a.n - b.n)[0];
-      if (best) add('pilotos', 'evo-' + n, { o: ord(r, 14), date: r.date, tag: 'Pilotos', vis: { d: [best.d.id], k: '+' + best.n },
+      if (best) add('pilotos', 'evo-' + n, { o: ord(r, 14), date: dayOf(r, 'race'), tag: 'Pilotos', vis: { d: [best.d.id], k: '+' + best.n },
         title: pick(rngOf('e' + n), [`Em alta: ${best.d.name} sobe ${best.n} posições no campeonato`, `${best.d.name} é o piloto que mais cresce na temporada`, `A arrancada de ${best.d.name}: ${best.n} posições ganhas em poucas etapas`]),
         text: `${best.d.name} (${tname(team(best.d.team))}) vive o melhor momento da temporada. Depois da Rodada ${base} ele era ${posW(bm[best.d.id] || cur.dl.length)} no campeonato, e após a Rodada ${n} já aparece em ${posW(cm[best.d.id])}, com ${best.d.pts} pontos.\n\nÚltimas corridas: ${fin(best.d.id).join(' · ')}${worst ? `\n\nNa direção contrária, ${worst.d.name} (${tname(team(worst.d.team))}) caiu ${-worst.n} posições no mesmo período e agora é ${posW(cm[worst.d.id])}.` : ''}` });
     }
@@ -2902,7 +2989,7 @@ function autoNewsAll(){
       const mv = pix ? rk.map((t, i) => ({ t, n: prk.indexOf(t) < 0 ? 0 : prk.indexOf(t) - i })).filter(x => x.n !== 0).sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, 3) : [];
       const en = engineIndex(n), ek = Object.keys(en).sort((a, b) => en[a] - en[b]);
       const enm = id => (engines().find(x => x.id === id) || {}).name || id;
-      add('forcas', 'perf-' + n, { o: ord(r, 15), date: r.date, tag: 'Team Performance', vis: { t: rk.slice(0, 3), k: 'TOP' },
+      add('forcas', 'perf-' + n, { o: ord(r, 15), date: dayOf(r, 'race'), tag: 'Team Performance', vis: { t: rk.slice(0, 3), k: 'TOP' },
         title: !prk.length ? `Ordem de forças: ${tname(team(rk[0]))} sai da R${n} como a equipe mais forte` : prk[0] !== rk[0] ? `Ordem de forças: ${tname(team(rk[0]))} assume o topo após a R${n}` : `Ordem de forças: ${tname(team(rk[0]))} segue como a referência do grid`,
         text: `O índice de Team Performance, que mede o gap médio em segundos da volta mais rápida de cada equipe para a equipe mais rápida de cada sessão, coloca a ${team(rk[0]).name} como a equipe mais forte depois da Rodada ${n} (gap médio de ${ix[rk[0]].toFixed(3)}s; quanto menor, melhor).${mv.length ? `\n\nQuem mais se mexeu: ${mv.map(x => `${tname(team(x.t))} ${x.n > 0 ? 'subiu' : 'caiu'} ${Math.abs(x.n)} ${Math.abs(x.n) > 1 ? 'posições' : 'posição'}`).join('; ')}.` : ''}${ek.length ? `\n\nEntre os motores, ${enm(ek[0])} aparece como a unidade de potência mais competitiva até aqui.` : ''}\n\nTop 5 da ordem de forças:\n${rk.slice(0, 5).map((t, i) => `${posW(i + 1)} ${tname(team(t))} · ${ix[t].toFixed(3)}s`).join('\n')}\n\nO gráfico completo, etapa por etapa, está na aba Team Performance.` });
     }
@@ -2929,7 +3016,7 @@ function autoNewsAll(){
     const ups = chg.filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 3), downs = chg.filter(x => x.n < 0).sort((a, b) => a.n - b.n).slice(0, 2);
     const prvTop = prv ? drivers.map(d => ({ d, o: ovrOf(prv[d.id]) })).filter(x => x.o != null).sort((a, b) => b.o - a.o)[0] : null;
     if (!ups.length && !downs.length && prvTop && prvTop.d.id === ds[0].d.id) return;
-    add('fantasy', 'fan-' + k, { o: r.key ? ord(r, 16) : 0, date: r.date ? addDays(r.date, 1) : '', tag: 'FRB Fantasy', vis: { d: [(ups[0] || ds[0]).d.id], k: ups[0] ? '+' + ups[0].n : 'OVR' },
+    add('fantasy', 'fan-' + k, { o: r.key ? ord(r, 16) : 0, date: dayOf(r, 'race') ? addDays(dayOf(r, 'race'), 1) : '', tag: 'FRB Fantasy', vis: { d: [(ups[0] || ds[0]).d.id], k: ups[0] ? '+' + ups[0].n : 'OVR' },
       title: ups[0] ? `FRB Fantasy: ${ups[0].d.name} ganha +${ups[0].n} de overall após a R${k}` : `FRB Fantasy: ${ds[0].d.name} segue no topo após a R${k}`,
       text: `Os ratings do FRB Fantasy foram atualizados depois da Rodada ${k}${r.country ? ` (${r.country})` : ''}.${prvTop && prvTop.d.id !== ds[0].d.id ? ` ${ds[0].d.name} passa ${prvTop.d.name} e assume o topo, com overall ${ds[0].o}.` : ` ${ds[0].d.name} continua como o mais bem avaliado, com overall ${ds[0].o}.`}${ups.length ? `\n\nEm alta:\n${ups.map(x => `${x.d.name} (${tname(team(x.d.team))}) ${x.p} → ${x.o} (+${x.n})`).join('\n')}` : ''}${downs.length ? `\n\nEm baixa:\n${downs.map(x => `${x.d.name} (${tname(team(x.d.team))}) ${x.p} → ${x.o} (${x.n})`).join('\n')}` : ''}${ts[0] ? `\n\nMelhor equipe no Fantasy: ${tname(ts[0].t)} (${ts[0].o}).` : ''}` });
   });
@@ -2996,9 +3083,9 @@ function autoNewsAll(){
   /* ---------- raio-X da pista (2 dias antes de cada etapa com Track Info) ---------- */
   events.filter(e => dnum(e.date) && (ST.track || {})[e.key]).forEach(e => {
     const tk = ST.track[e.key], rr = rngOf('tk' + e.key);
-    const wx = (tk.weather || []).map(w => WXN[w] || w), ty = (tk.tyres || []).map(x => TYN[x] || x);
+    const wx = tiPrev(e, tk).length ? tiPrev(e, tk).map(x => `${x.l.toLowerCase()} com ${[WXN[x.w], x.max && `máxima de ${x.max}°C`, x.ch && `${x.ch}% de chance de chuva`].filter(Boolean).join(', ')}`) : (tk.weather || []).map(w => WXN[w] || w), ty = (tk.tyres || []).map(x => TYN[x] || x);
     add('paddock', 'trk-' + e.key, { o: ord(e, -3), date: addDays(e.date, -2), tag: 'Track Info', vis: { t: shuf(rr, teams).slice(0, 3).map(t => t.id), k: tk.battery ? '⚡' + tk.battery : 'INFO' },
-      title: pick(rr, [`Raio-X ${inC(e)}: ${e.circuit} cobra bateria ${tk.battery || '?'}/5`, `O que esperar do ${e.circuit}: ${tk.straight || 0} zonas de Straight Mode e bateria ${tk.batteryLabel ? tk.batteryLabel.toLowerCase() : tk.battery + '/5'}`]),
+      title: !tk.battery ? `Raio-X ${inC(e)}: o que esperar do ${e.circuit}` : pick(rr, [`Raio-X ${inC(e)}: ${e.circuit} cobra bateria ${tk.battery || '?'}/5`, `O que esperar do ${e.circuit}: ${tk.straight || 0} zonas de Straight Mode e bateria ${tk.batteryLabel ? tk.batteryLabel.toLowerCase() : tk.battery + '/5'}`]),
       text: `${e.circuit}${tk.appearance ? ` (${tk.appearance})` : ''} recebe o ${e.name}${e.laps ? `, com ${e.laps} voltas` : ''}.${tk.battery ? `\n\nBateria: ${tk.battery}/5${tk.batteryLabel ? ` (${tk.batteryLabel.toLowerCase()})` : ''}. ${tk.batteryNote || ''}` : ''}\n\n${tk.straight ? `${tk.straight} zonas de Straight Mode (automático)` : ''}${tk.overtake ? ` e ${tk.overtake} ${+tk.overtake > 1 ? 'zonas' : 'zona'} de ativação de ultrapassagem` : ''}.${wx.length ? `\n\nPrevisão do fim de semana: ${wx.join(' · ')}.` : ''}${tk.rain ? ` Chance de chuva: ${tk.rain}.` : ''}${tk.humidity ? ` Umidade: ${tk.humidity}.` : ''}${ty.length ? `\n\nCompostos disponíveis: ${listPt(ty)}.` : ''}${tk.source ? `\n\nInformações divulgadas pela ${tk.source}.` : ''}` });
   });
 
@@ -3023,7 +3110,7 @@ function autoNewsAll(){
     const ty = tk && tk.tyres ? tk.tyres.map(x => TYN[x] || x) : [];
     add('paddock', 'upd-' + e.key, { o: ord(e, -1), date: addDays(e.date, -1), tag: 'Técnica', vis: { t: upT.map(t => t.id), k: 'UPG' },
       title: en ? pick(r2, [`${en.name} leva novidades no motor para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`, `Atualizações ${inC(e)}: ${en.name} e ${tname(upT[0])} trazem pacotes novos`]) : `${tname(upT[0])} leva atualizações para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`,
-      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${partsS[i % partsS.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos dos treinos livres e na Team Performance depois da corrida.'}` });
+      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${partsS[i % partsS.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos do treino livre e na Team Performance depois da corrida.'}` });
   });
 
   /* ---------- novidades da liga (20/12/2026): chefes no Fantasy, YouTube no site e atualização do jogo ---------- */
@@ -3047,13 +3134,90 @@ function autoNewsAll(){
 
   return out.filter(n => !AN_RETIRED.has(n.id));
 }
+/* ================= resumo da corrida =================
+   Com o resultado da corrida ou da sprint salvo, o site escreve um rascunho de notícia. Ele só aparece no painel (Resultados e Notícias)
+   e só entra no site quando um admin aprova: vira uma notícia comum, com id resumo-<etapa>-<sessão>, e ganha destaque no início.
+   O que o jogo não mediu não é citado: vai para `falta`, que o painel mostra. */
+const RSM_TY = { S: 'soft', M: 'medium', H: 'hard', I: 'inter', W: 'wet' }, RSM_TN = { S: 'macio', M: 'médio', H: 'duro', I: 'intermediário', W: 'de chuva' };
+const rsmId = (ev, ss) => `resumo-${ev}-${ss}`;
+const rsmOf = (ev, ss) => (ST.news || []).find(n => n.id === rsmId(ev, ss));
+const rsmRows = (ev, ss) => ((R[ev] || {}).sessions || {})[ss] || [];
+const rsmPl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+function rsmDados(e, ss){
+  const rows = rsmRows(e.key, ss).filter(x => x.d), ok = rows.filter(x => !x.st); if (!ok.length) return null;
+  const nm = x => rowD(x).name, tn = x => tname(rowT(x)), falta = [], tm = timing(rows), g2 = ok[1] ? tm[rows.indexOf(ok[1])].g.replace(/^\+/, '') : '';
+  const o = { e, ss, rows, ok, nm, tn, falta, pod: ok.slice(0, 3), gap: pT(g2) ? g2 + 's' : g2 };
+  // largada medida pelo jogo; sem ela, na corrida, vale a classificação
+  const q = ss === 'race' ? rsmRows(e.key, 'quali').map(x => x.d) : [];
+  o.medG = rows.some(x => (x.x || {}).g); o.grid = x => o.medG ? (x.x || {}).g || 0 : q.indexOf(x.d) + 1;
+  o.sobe = ok.map(x => ({ x, a: o.grid(x), b: rows.indexOf(x) + 1 })).filter(y => y.a - y.b >= 3).sort((a, b) => (b.a - b.b) - (a.a - a.b))[0] || null;
+  // volta mais rápida
+  const fl = rows.find(x => x.d === flOf(e.key, ss)), fb = fl && pT(fl.best); o.fl = fl ? { x: fl, t: fb && !fb.rel ? fT(fb.v) : '', v: (fl.x || {}).bv } : null; if (!fl) falta.push('volta mais rápida');
+  // melhor parada, sem punição: pts = [[volta, segundos]]; sem ele, só vale o total de quem parou uma vez e não foi punido
+  o.pit = rows.flatMap(x => { const j = x.x || {}; return (Array.isArray(j.pts) ? j.pts : j.pit === 1 && j.pen === 0 && j.pt > 0 ? [[0, j.pt]] : []).map(([l, v]) => ({ x, l, v })); }).sort((a, b) => a.v - b.v)[0] || null;
+  const semPit = rows.every(x => (x.x || {}).pit === 0); o.semPit = semPit; if (!o.pit && !semPit) falta.push('melhor parada');
+  // estratégia: pneus e voltas de cada trecho
+  o.st = x => (x.x || {}).st || null; o.par = x => (x.x || {}).pit;
+  if (!o.st(ok[0])) falta.push('estratégia do vencedor');
+  const cn = {}; ok.forEach(x => { const s = o.st(x); if (s) { const k = s.map(y => y[0]).join(''); (cn[k] = cn[k] || []).push(x); } });
+  const top = Object.keys(cn).sort((a, b) => cn[b].length - cn[a].length); o.comum = top[0] && cn[top[0]].length > 1 && (!top[1] || cn[top[1]].length < cn[top[0]].length) ? { k: top[0], n: cn[top[0]].length } : null;
+  // punições: x.pen é o total em segundos. "Nenhuma" só quando o jogo mediu todo mundo
+  o.dsq = rows.filter(x => x.st === 'DSQ'); o.pen = rows.filter(x => (x.x || {}).pen > 0).sort((a, b) => b.x.pen - a.x.pen);
+  o.penOk = rows.every(x => x.st === 'DNS' || typeof (x.x || {}).pen === 'number'); if (!o.penOk) falta.push('punições' + (o.pen.length ? ' de todos os pilotos' : ''));
+  o.cond = ((R[e.key] || {}).cond || {})[ss] || null;
+  return o;
+}
+const rsmSt = s => s.map(([k, v]) => `${RSM_TN[k]} (${rsmPl(v, 'volta', 'voltas')})`).join(', depois ');
+function rsmTexto(e, ss){
+  const o = rsmDados(e, ss); if (!o) return null;
+  const { ok, nm, tn, rows } = o, w = ok[0], race = ss === 'race', gp = evNm(e), L = [], dec = t => t.replace(/(\d)\.(\d)/g, '$1,$2');
+  const g = o.grid(w), q = x => `${nm(x)} (${tn(x)})`, pr = n => n === 0 ? 'sem paradas' : rsmPl(n, 'parada', 'paradas');
+  L.push(`${q(w)} venceu a ${race ? 'corrida' : 'Sprint'} do ${gp}${g ? (g === 1 ? ', largando da pole position' : `, largando em ${posW(g)}`) : ''}${ok[1] ? `${o.gap ? `, com ${o.gap} de vantagem sobre` : ', à frente de'} ${q(ok[1])}` : ''}.${ok[2] ? ` ${q(ok[2])} completou o pódio.` : ''}`);
+  L.push(`Pódio:\n${o.pod.map((x, i) => `${posW(i + 1)} ${q(x)}`).join('\n')}`);
+  if (o.fl) L.push(`Volta mais rápida: ${q(o.fl.x)}${o.fl.t ? `, com ${o.fl.t}` : ''}${o.fl.v ? `, na volta ${o.fl.v}` : ''}.`);
+  if (o.pit) L.push(`Melhor parada: ${q(o.pit.x)}, com ${o.pit.v.toFixed(2)}s${o.pit.l ? `, na volta ${o.pit.l}` : ''}.`); else if (o.semPit) L.push('Ninguém parou nos boxes.');
+  const es = o.pod.filter(o.st); if (es.length) L.push(`Estratégia:\n${es.map(x => `${nm(x)}: ${rsmSt(o.st(x))}${typeof o.par(x) === 'number' ? ` · ${pr(o.par(x))}` : ''}`).join('\n')}${o.comum ? `\nA mais usada foi ${o.comum.k.split('').map(k => RSM_TN[k]).join(' e depois ')}, por ${o.comum.n} pilotos.` : ''}`);
+  if (o.pen.length || o.dsq.length) L.push(`Punições:\n${[...o.dsq.map(x => `${q(x)}: desclassificação`), ...o.pen.map(x => `${q(x)}: ${String(x.x.pen)}s no total`)].join('\n')}`); else if (o.penOk) L.push('Punições: nenhuma.');
+  if (o.sobe) L.push(`Maior recuperação: ${q(o.sobe.x)}, de ${posW(o.sobe.a)} para ${posW(o.sobe.b)}.`);
+  const c = o.cond || {}, cx = [c.sc && rsmPl(c.sc, 'entrada do Safety Car', 'entradas do Safety Car'), c.vsc && rsmPl(c.vsc, 'Safety Car Virtual', 'Safety Cars Virtuais')].filter(Boolean);
+  if (cx.length || c.chuva) L.push(`${c.chuva ? 'Choveu durante a prova' : 'A prova teve'}${cx.length ? `${c.chuva ? ', que teve' : ''} ${listPt(cx)}` : ''}.`);
+  const dnf = rows.filter(x => x.st === 'DNF'); if (dnf.length) L.push(`${dnf.length === 1 ? 'Abandono' : 'Abandonos'}: ${listPt(dnf.map(nm))}.`);
+  const title = `${nm(w)} vence ${race ? 'o ' : 'a Sprint do '}${gp}: o resumo da ${race ? 'corrida' : 'Sprint'}`, text = dec(L.join('\n\n'));
+  return { id: rsmId(e.key, ss), title, text, tag: race ? 'Resumo da corrida' : 'Resumo da Sprint', date: dayOf(e, ss) || todayStr, vis: { d: o.pod.map(x => x.d), k: race ? 'WIN' : 'SPRINT' }, h: hashS(title + text), falta: o.falta };
+}
+// situação de cada resumo: novo (esperando aprovação), ok (no site), velho (o resultado mudou depois de aprovado) ou fora (dispensado)
+function rsmEst(e, ss){ const t = rsmTexto(e, ss); if (!t) return null; const n = rsmOf(e.key, ss); return { e, ss, t, n, s: n ? (n.h === undefined || n.h === t.h ? 'ok' : 'velho') : (anCfg().hide || {})[t.id] ? 'fora' : 'novo' }; }
+const rsmTodos = () => races.slice().reverse().flatMap(e => ['race', 'sprint'].map(ss => rsmEst(e, ss))).filter(Boolean);
+// o destaque do início: o resumo aprovado da sessão mais recente. Sai quando a etapa seguinte tem resultado
+function rsmInicio(){
+  const fez = e => Object.values((R[e.key] || {}).sessions || {}).some(r => r && r.length), e = events.filter(fez).pop(); if (!e || e.kind !== 'race') return null;
+  const ss = rsmRows(e.key, 'race').length ? 'race' : 'sprint', n = rsmOf(e.key, ss), o = n && (n.date || '') <= todayStr && rsmDados(e, ss); return o ? { ...o, n } : null;
+}
+let rsmAt = '';
+function renderResumo(){
+  const box = $('homeResumo'), o = rsmInicio(); box.hidden = !o; if (!o) { box.innerHTML = rsmAt = ''; return ''; }
+  const { n, nm, tn, ok } = o, dec = t => String(t).replace('.', ','), st = o.st(ok[0]), F = [];
+  const par = String(n.text || '').split(/\n\s*\n/), bloco = (l, b, s) => F.push(`<div><dt>${l}</dt><dd>${b ? `<b>${esc(b)}</b>` : ''}${s}</dd></div>`);
+  if (o.fl) bloco('Volta mais rápida', o.fl.t ? dec(o.fl.t) : nm(o.fl.x), `<span>${esc(o.fl.t ? `${nm(o.fl.x)} · ${tn(o.fl.x)}` : tn(o.fl.x))}</span>`);
+  if (o.pit) bloco('Melhor parada', dec(o.pit.v.toFixed(2)) + 's', `<span>${esc(`${nm(o.pit.x)} · ${tn(o.pit.x)}`)}</span>`);
+  if (st) bloco('Estratégia do vencedor', typeof o.par(ok[0]) === 'number' ? (o.par(ok[0]) ? rsmPl(o.par(ok[0]), 'parada', 'paradas') : 'Sem paradas') : '', `<div class="sts">${st.map(([k, v]) => { const y = TY[RSM_TY[k]]; return `<span class="tyre" style="--t:${y[1]}"><i></i>${esc(y[0])} · ${rsmPl(v, 'volta', 'voltas')}</span>`; }).join('')}</div>`);
+  const pn = [...o.dsq.map(x => `${nm(x)} (desclassificação)`), ...o.pen.map(x => `${nm(x)} (${dec(x.x.pen)}s)`)], np = new Set([...o.dsq, ...o.pen]).size;
+  if (np) bloco('Punições', rsmPl(np, 'piloto', 'pilotos'), `<span>${esc(pn.slice(0, 3).join(', ') + (pn.length > 3 ? ` e mais ${pn.length - 3}` : ''))}</span>`); else if (o.penOk) bloco('Punições', 'Nenhuma', '');
+  const h = `<article class="rsm" style="--c:${esc(rowT(ok[0]).color || '#6a00f4')}"><div class="rsm-t"><div><div class="mt"><span class="tag">${esc(n.tag || 'Resumo da corrida')}</span><time>${esc(longDate(n.date))}</time></div><h2>${esc(n.title)}</h2><p class="tx">${esc(par[0])}</p>${par.length > 1 ? `<p class="tx" id="rsmMais" hidden>${esc(par.slice(1).join('\n\n'))}</p><button type="button" class="btn sm" id="rsmB" aria-expanded="false" aria-controls="rsmMais">Ler a notícia completa</button>` : ''}</div>
+    <ol aria-label="Pódio">${o.pod.map((x, i) => `<li style="--c:${esc(rowT(x).color || '#6a00f4')}"><b>${i + 1}º</b><span class="ph">${photo(rowD(x))}</span><div><strong>${esc(nm(x))}</strong><small>${esc(tn(x))}</small></div></li>`).join('')}</ol></div>${F.length ? `<dl>${F.join('')}</dl>` : ''}</article>`;
+  if (h !== rsmAt) box.innerHTML = rsmAt = h; // igual fica como está, para não fechar o texto de quem está lendo
+  return n.id;
+}
+$('homeResumo').addEventListener('click', ev => { const b = ev.target.closest('#rsmB'); if (!b) return; const m = $('rsmMais'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); b.textContent = m.hidden ? 'Ler a notícia completa' : 'Mostrar menos'; });
+
 /* notícias automáticas aposentadas (substituídas por outras, a pedido da liga) */
 const AN_RETIRED = new Set(['auto-fan-0', 'auto-perf-0', 'auto-arr-t1', 'auto-nv-jogo']);
 let AUTO_NEWS = [];
 const anCfg = () => ST.newsAuto || {};
 function autoNewsVisible(){
   const c = anCfg(), off = c.off || {}, hide = c.hide || {};
-  return AUTO_NEWS.filter(n => !off[n.cat] && !hide[n.id] && (!n.date || n.date <= todayStr));
+  const rs = new Set((ST.news || []).map(n => n.id)); // o resumo aprovado entra no lugar da notícia automática da mesma corrida
+  return AUTO_NEWS.filter(n => !off[n.cat] && !hide[n.id] && !rs.has(n.id.replace(/^auto-/, 'resumo-')) && (!n.date || n.date <= todayStr));
 }
 
 
@@ -3105,7 +3269,8 @@ function renderNews(){
   const l = allNews();
   // capa + cards; quando a última linha fica com 2 cards, eles ocupam a linha inteira
   const grid = arr => arr.map((n,i) => { if (!i) return ncCover(n); const k = arr.length - 1; return nc(n, i, k % 3 === 2 && i > k - 2); }).join('');
-  $('homeNews').innerHTML = grid(l.slice(0, NEWS_HOME)) || '<div class="empty">Nenhuma notícia publicada.</div>';
+  const rs = renderResumo(); // já está em destaque no início, então não repete ali embaixo
+  $('homeNews').innerHTML = grid(l.filter(n => n.id !== rs).slice(0, NEWS_HOME)) || '<div class="empty">Nenhuma notícia publicada.</div>';
   $('newsGrid').innerHTML = grid(l.slice(0, NEWS_MAX)) || '<div class="empty">Nenhuma notícia publicada.</div>';
   if (typeof fxWatch === 'function') fxWatch();
   discordSync(l).catch(() => {});
@@ -3233,18 +3398,32 @@ $('fNext').addEventListener('click', () => { fIdx++; renderFantasy(); });
 // traçados reais: só aparecem pistas com desenho real (tirado da imagem oficial) ou com imagem enviada no admin
 const TRK_REAL = {
   lusail: { vb: '0 0 200 149', d: 'M112.6 141.2 L32.5 140.7 L30.1 140.5 L27.8 139.7 L24.4 137.4 L22.5 134.5 L21.8 131.9 L22.0 128.3 L23.5 124.8 L25.9 122.7 L41.3 114.7 L48.2 110.7 L50.3 108.0 L50.9 106.1 L51.0 104.1 L50.0 100.8 L48.1 98.6 L27.9 87.6 L25.4 85.2 L24.1 83.4 L18.5 67.7 L8.3 36.9 L8.0 34.4 L8.3 32.3 L8.9 30.7 L10.7 28.3 L12.1 27.1 L14.4 26.0 L26.2 22.1 L29.2 22.4 L32.8 24.3 L35.2 26.8 L36.8 30.0 L45.3 55.9 L47.8 58.5 L49.0 59.1 L50.3 59.0 L52.3 57.6 L52.8 56.3 L58.8 13.5 L59.5 12.2 L61.3 10.3 L64.8 8.3 L67.8 8.0 L70.1 8.4 L71.9 9.2 L74.7 11.5 L76.2 14.1 L78.3 23.0 L81.9 30.5 L83.8 33.2 L92.4 41.0 L94.0 43.1 L95.1 45.4 L95.4 48.5 L90.2 65.9 L89.2 70.3 L89.2 72.1 L90.1 74.3 L91.3 75.7 L93.7 76.5 L97.3 76.5 L101.7 75.4 L106.3 73.7 L112.9 70.2 L118.9 65.3 L124.3 59.5 L127.1 55.4 L130.1 49.1 L140.2 23.8 L142.3 20.0 L144.7 17.5 L147.9 15.8 L151.2 14.8 L169.5 14.8 L172.6 15.9 L175.0 17.7 L186.8 38.6 L187.2 40.6 L187.0 44.2 L185.4 46.9 L162.6 73.4 L161.2 76.0 L160.5 79.8 L161.2 82.2 L175.3 104.4 L182.9 116.1 L191.0 127.4 L191.7 129.2 L192.0 132.2 L191.6 134.3 L190.7 136.2 L188.3 138.9 L186.6 139.9 L184.4 140.5Z' },
-  silverstone: { vb: '0 0 200 124', d: 'M129.3 106.5 L100.4 84.5 L99.3 82.8 L98.7 80.7 L98.6 78.1 L99.0 73.7 L100.2 67.0 L100.2 61.0 L100.0 59.6 L98.4 55.3 L96.3 52.1 L85.5 39.2 L84.4 37.6 L84.0 36.0 L84.1 33.9 L84.8 33.0 L90.8 31.5 L95.5 29.6 L97.0 28.4 L97.8 27.0 L97.6 25.9 L96.4 24.1 L95.0 22.9 L92.9 21.7 L90.6 20.8 L84.6 19.7 L79.9 19.4 L77.6 20.0 L64.9 33.7 L27.8 74.5 L26.5 76.8 L26.0 79.7 L26.3 82.5 L27.4 84.8 L28.9 85.9 L30.7 86.5 L39.8 88.0 L41.4 89.2 L42.5 91.1 L42.8 93.7 L41.5 96.8 L39.2 98.5 L37.1 99.1 L34.0 98.1 L25.0 93.8 L16.6 88.8 L11.6 83.3 L8.9 78.4 L8.1 76.3 L7.4 72.4 L4.0 31.9 L4.0 25.9 L4.7 23.9 L5.7 22.3 L8.1 19.5 L15.6 16.6 L32.8 12.7 L37.9 12.2 L44.9 12.2 L60.5 11.0 L64.2 10.0 L70.3 6.7 L72.9 6.2 L75.3 6.4 L84.9 9.4 L89.5 10.0 L93.5 8.9 L100.9 4.5 L102.6 4.0 L104.6 4.1 L106.7 4.9 L108.4 6.3 L111.1 9.4 L115.2 16.1 L117.5 18.2 L185.5 56.0 L191.2 59.8 L194.4 62.8 L195.8 66.2 L196.0 70.1 L195.4 72.2 L193.5 75.5 L190.8 77.5 L180.8 82.5 L178.2 84.2 L158.9 101.4 L158.5 102.4 L158.6 103.3 L161.7 107.6 L162.3 109.4 L162.5 111.0 L161.9 112.9 L161.1 114.4 L157.3 117.6 L154.4 119.1 L152.3 119.6 L150.2 119.7 L147.4 119.1 Z' }
+  silverstone: { vb: '0 0 200 124', d: 'M129.3 106.5 L100.4 84.5 L99.3 82.8 L98.7 80.7 L98.6 78.1 L99.0 73.7 L100.2 67.0 L100.2 61.0 L100.0 59.6 L98.4 55.3 L96.3 52.1 L85.5 39.2 L84.4 37.6 L84.0 36.0 L84.1 33.9 L84.8 33.0 L90.8 31.5 L95.5 29.6 L97.0 28.4 L97.8 27.0 L97.6 25.9 L96.4 24.1 L95.0 22.9 L92.9 21.7 L90.6 20.8 L84.6 19.7 L79.9 19.4 L77.6 20.0 L64.9 33.7 L27.8 74.5 L26.5 76.8 L26.0 79.7 L26.3 82.5 L27.4 84.8 L28.9 85.9 L30.7 86.5 L39.8 88.0 L41.4 89.2 L42.5 91.1 L42.8 93.7 L41.5 96.8 L39.2 98.5 L37.1 99.1 L34.0 98.1 L25.0 93.8 L16.6 88.8 L11.6 83.3 L8.9 78.4 L8.1 76.3 L7.4 72.4 L4.0 31.9 L4.0 25.9 L4.7 23.9 L5.7 22.3 L8.1 19.5 L15.6 16.6 L32.8 12.7 L37.9 12.2 L44.9 12.2 L60.5 11.0 L64.2 10.0 L70.3 6.7 L72.9 6.2 L75.3 6.4 L84.9 9.4 L89.5 10.0 L93.5 8.9 L100.9 4.5 L102.6 4.0 L104.6 4.1 L106.7 4.9 L108.4 6.3 L111.1 9.4 L115.2 16.1 L117.5 18.2 L185.5 56.0 L191.2 59.8 L194.4 62.8 L195.8 66.2 L196.0 70.1 L195.4 72.2 L193.5 75.5 L190.8 77.5 L180.8 82.5 L178.2 84.2 L158.9 101.4 L158.5 102.4 L158.6 103.3 L161.7 107.6 L162.3 109.4 L162.5 111.0 L161.9 112.9 L161.1 114.4 L157.3 117.6 L154.4 119.1 L152.3 119.6 L150.2 119.7 L147.4 119.1 Z' },
+  // t = onde fica cada curva, em % da volta a partir da linha de chegada
+  albert: { vb: '0 0 200 107', t: [7.5, 9.2, 21.6, 24.1, 28.3, 36.3, 38.2, 42.0, 63.5, 65.6, 79.2, 84.5, 88.7, 91.4], d: 'M115.2 97.8 L97.6 98.2 L86.5 98.7 L80.7 98.5 L79.3 98.2 L78.3 97.4 L76.2 93.6 L74.4 91.4 L72.0 89.8 L70.0 89.0 L68.6 88.7 L66.4 88.5 L56.1 89.1 L49.4 89.1 L45.0 88.8 L42.3 88.3 L36.6 88.1 L30.2 87.0 L21.7 84.9 L18.9 83.9 L17.7 83.2 L17.3 82.7 L16.9 81.5 L17.1 80.2 L18.1 78.3 L21.4 73.4 L21.9 72.1 L22.0 70.8 L21.4 69.5 L20.5 68.5 L9.8 58.3 L8.8 57.2 L8.2 55.9 L8.0 53.8 L8.2 51.6 L9.5 42.1 L10.4 38.6 L14.7 28.4 L15.9 24.9 L16.9 20.6 L17.9 18.8 L19.0 18.0 L23.3 17.3 L26.7 16.0 L28.6 14.8 L32.5 11.5 L35.7 9.6 L39.2 8.4 L42.8 8.0 L45.0 8.1 L47.2 8.5 L49.3 9.1 L51.3 10.0 L59.3 15.1 L65.6 20.1 L68.0 22.8 L70.4 26.5 L72.1 29.8 L76.9 40.6 L79.1 44.4 L80.8 46.8 L83.8 50.0 L87.2 52.9 L90.9 55.2 L94.9 57.1 L99.9 58.5 L104.3 59.0 L110.2 58.9 L121.1 57.8 L123.2 57.2 L124.4 56.5 L125.9 54.9 L129.9 49.7 L131.0 48.7 L132.3 48.2 L149.8 46.4 L154.2 46.1 L156.5 46.1 L158.6 46.4 L162.2 47.4 L167.0 49.3 L174.8 53.2 L185.0 58.5 L189.8 61.5 L191.4 62.9 L191.9 64.1 L192.0 64.8 L191.7 66.2 L191.1 67.5 L186.9 74.5 L182.8 82.3 L181.4 83.9 L179.6 85.1 L178.2 85.5 L176.1 85.5 L163.2 82.5 L161.1 82.3 L159.8 82.4 L158.7 82.9 L158.2 83.4 L157.7 84.6 L157.8 91.0 L157.7 92.4 L157.3 93.8 L156.0 95.5 L154.2 96.5 L151.3 96.9 L116.0 97.8Z' }
 };
 const TRK_KEY = c => { c = String(c||'').toLowerCase();
   return /lusail/.test(c) ? 'lusail' : /silverstone/.test(c) ? 'silverstone' : /albert/.test(c) ? 'albert' : /suzuka/.test(c) ? 'suzuka' : /jeddah|cornich/.test(c) ? 'jeddah'
     : /monza|nazionale/.test(c) ? 'monza' : /barcelona|catalunya/.test(c) ? 'barcelona' : /n[uü]rburg/.test(c) ? 'nurburgring' : /hungaroring/.test(c) ? 'hungaroring' : /yas/.test(c) ? 'yas'
     : /rio|betano/.test(c) ? 'rio' : /ampezzo|dolomit/.test(c) ? 'ampezzo' : /minneapolis|meadows/.test(c) ? 'minneapolis' : ''; };
-const trackSvg = (e, anim = true) => {
+// ponto do traçado em p% da volta; trkSub devolve o trecho de a% até b% (pode cruzar a linha de chegada)
+const trkPts = T => { if (T.pts) return T.pts; const n = T.d.match(/-?[\d.]+/g).map(Number), P = []; for (let i = 0; i < n.length; i += 2) P.push([n[i], n[i+1], 0]); P.push([...P[0]]); for (let i = 1; i < P.length; i++) P[i][2] = P[i-1][2] + Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]); return T.pts = P; };
+const trkAt = (T, p) => { const P = trkPts(T), L = P[P.length-1][2], d = (((p % 100) + 100) % 100) / 100 * L; let i = 1; while (i < P.length - 1 && P[i][2] < d) i++; const a = P[i-1], b = P[i], k = (d - a[2]) / ((b[2] - a[2]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+const trkSub = (T, a, b) => { const P = trkPts(T), L = P[P.length-1][2], n = (b - a + 100) % 100, o = [trkAt(T, a)]; P.slice(0, -1).map(q => [q, (q[2] / L * 100 - a + 100) % 100]).filter(x => x[1] > 0 && x[1] < n).sort((x, y) => x[1] - y[1]).forEach(x => o.push(x[0])); o.push(trkAt(T, b)); return 'M' + o.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L'); };
+const pct = v => { const s = String(v ?? '').trim().replace(',', '.'); return s !== '' && +s >= 0 && +s <= 100 ? +s : null; };
+const trkZ = z => ({ sm: ((z || {}).sm || []).map(x => x.map(pct)).filter(x => x[0] != null && x[1] != null && x[0] !== x[1]), det: pct((z || {}).det), act: pct((z || {}).act) });
+const trkReal = e => (tiOf(e) || {}).mapUse && safeSrc((tiOf(e) || {}).map) ? null : TRK_REAL[TRK_KEY(e.circuit)];
+// curvas, zonas de Straight Mode e pontos do Overtake por cima do traçado
+const trkExtra = (T, zones) => { const z = trkZ(zones), lado = (p, d) => { const q = trkAt(T, p), a = trkAt(T, p - 2.2), b = trkAt(T, p + 2.2); let x = q[0] - (a[0] + b[0]) / 2, y = q[1] - (a[1] + b[1]) / 2, h = Math.hypot(x, y); if (h < .05) { x = -(b[1] - a[1]); y = b[0] - a[0]; h = Math.hypot(x, y) || 1; } return [q[0] + x / h * d, q[1] + y / h * d]; };
+  const pt = (p, c) => { if (p == null) return ''; const q = trkAt(T, p); return `<circle class="${c}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.3"/>`; };
+  return z.sm.map(x => `<path class="tz" d="${trkSub(T, x[0], x[1])}"/>`).join('') + pt(z.det, 'td') + pt(z.act, 'ta') + (T.t || []).map((p, i) => { const q = lado(p, 7.5); return `<text class="tn" x="${q[0].toFixed(1)}" y="${(q[1] + 1.7).toFixed(1)}">${i + 1}</text>`; }).join(''); };
+const trkLeg = e => { const T = trkReal(e); if (!T) return ''; const z = trkZ((tiOf(e) || {}).zones); return [z.sm.length && `<span><i class="tz"></i>Straight Mode (${z.sm.length} ${z.sm.length > 1 ? 'zonas' : 'zona'})</span>`, z.det != null && '<span><i class="td"></i>Detecção do Overtake</span>', z.act != null && '<span><i class="ta"></i>Ativação do Overtake</span>'].filter(Boolean).join(''); };
+const trackSvg = (e, anim = true, full = false) => {
   // traçado real desenhado em SVG vem primeiro (anima igual ao Lusail); a imagem do admin fica para as outras pistas
-  const T = TRK_REAL[TRK_KEY(e.circuit)], ti = tiOf(e) || {};
+  const T = trkReal(e), ti = tiOf(e) || {};
   if (!T) return safeSrc(ti.map) ? `<img class="trk trk-img${anim && !reduced ? ' an' : ''}" src="${esc(safeSrc(ti.map))}" alt="Traçado do ${esc(e.circuit)}" loading="lazy">` : '';
   const m = T.d.match(/-?[\d.]+/g).map(Number), a = [m[0], m[1]], b = [m[2], m[3]], dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L*7, ny = dx/L*7;
-  return `<svg class="trk" viewBox="${T.vb}" role="img" aria-label="Traçado do ${esc(e.circuit)}"><path class="tb" d="${T.d}"/><path class="tl" pathLength="1000" style="--len:1000" d="${T.d}"/>
+  return `<svg class="trk${full ? ' full' : ''}" viewBox="${full ? T.vb.split(' ').map((v, i) => +v + (i < 2 ? -5 : 10)).join(' ') : T.vb}" role="img" aria-label="Traçado do ${esc(e.circuit)}"><path class="tb" d="${T.d}"/><path class="tl" pathLength="1000" style="--len:1000" d="${T.d}"/>${full ? trkExtra(T, ti.zones) : ''}
     <line class="sf" x1="${(a[0]-nx).toFixed(1)}" y1="${(a[1]-ny).toFixed(1)}" x2="${(a[0]+nx).toFixed(1)}" y2="${(a[1]+ny).toFixed(1)}"/>
     ${anim && !reduced ? `<circle class="car" r="3.4" opacity="0"><set attributeName="opacity" to="1" begin="2.6s" fill="freeze"/><animateMotion dur="14s" begin="2.6s" repeatCount="indefinite" path="${T.d}"/></circle>` : ''}</svg>`;
 };
@@ -3463,6 +3642,51 @@ $('pkStage').addEventListener('pointermove', ev => { if (reduced || !$('pk').cla
 $('pkStage').addEventListener('pointerleave', () => { const c = $('pkStage').querySelector('.fc'); if (c) c.style.transform = ''; });
 document.addEventListener('click', ev => { const b = ev.target.closest('.fcb[data-i]'); if (!b || b.closest('#pk')) return; const g = b.closest('[data-fcl]'); const list = g ? (FC_SETS[g.dataset.fcl] || []) : FC_LIST; openPack(list, +b.dataset.i, true); });
 const FC_SETS = {};
+
+/* ================= recordes por pista =================
+   Sai só dos resultados publicados, nada é salvo à parte. Conta toda sessão no mesmo circuito, testes e treinos também;
+   cada linha já traz o dono da conta, então o tempo feito com uma alt conta para ele. Em empate, fica quem fez primeiro. Desclassificado não conta.
+   Até 31/12/2026 um carro caindo no void podia inflar o speed trap do jogo: essa medição só vale enquanto a pista não tiver outra mais nova. */
+const RC_VM_OK = '2027-01-01';
+function trackRecords(){
+  const M = new Map();
+  events.forEach(e => {
+    const c = M.get(e.circuit) || { circuit: e.circuit, evs: [], n: 0, lap: null, vm: null, pit: null }; M.set(e.circuit, c); c.evs.push(e);
+    const E = R[e.key] || {};
+    sessFor(e).forEach(ss => {
+      const rows = (E.sessions || {})[ss] || [], race = ss === 'race' || ss === 'sprint', lead = pT((rows[0] || {}).time);
+      const dia = String((E.ini || {})[ss] || '').slice(0, 10), date = dnum(dia) ? dia : dayOf(e, ss), velho = !(dnum(date) >= dnum(RC_VM_OK));
+      rows.forEach(x => {
+        if (!x || !x.d || x.st === 'DSQ') return;
+        const j = x.x || {}, rec = (v, o) => ({ v, x, e, ss, date, ...o }), p = pT(race ? x.best : x.time);
+        const t = !p ? 0 : !p.rel ? p.v : !race && lead && !lead.rel ? lead.v + p.v : 0;
+        c.n++;
+        if (t > 0 && (!c.lap || t < c.lap.v)) c.lap = rec(t);
+        if (j.vm > 0 && (!c.vm || (c.vm.velho && !velho) || (c.vm.velho === velho && j.vm > c.vm.v))) c.vm = rec(j.vm, { velho });
+        // pts = [[volta, segundos sem a punição]]; sem ele, só o total de quem parou uma vez e não foi punido (como nos designs)
+        if (race) (Array.isArray(j.pts) ? j.pts : j.pit === 1 && !j.pen && j.pt > 0 ? [[0, j.pt]] : []).forEach(([l, v]) => { if (v > 0 && (!c.pit || v < c.pit.v)) c.pit = rec(v, { l }); });
+      });
+    });
+  });
+  return [...M.values()];
+}
+let selRec = '';
+function renderRecords(){
+  const box = $('rcGrid'); if (!box) return;
+  const L = trackRecords(), num = (v, n) => v.toFixed(n).replace('.', ',');
+  const item = (tit, r, val, falta) => {
+    if (!r) return `<li><h3>${tit}</h3><p class="rc-no">${falta}</p></li>`;
+    const d = rowD(r.x) || { name: '—' }, t = rowT(r.x);
+    return `<li><h3>${tit}</h3><div class="rc-l"><div class="who">${tlogo(t)}<div><a href="#piloto-${encodeURIComponent(r.x.d)}">${esc(d.name)}</a><small>${esc(tname(t))}</small></div></div><b>${val(r)}</b></div>
+      <span class="rc-d">${dnum(r.date) ? esc(longDate(r.date)) + ' · ' : ''}<a href="#etapa-${esc(r.e.key)}">${esc(r.e.kind === 'test' ? 'Testes, ' + r.e.round : `R${r.e.round}, ${SESS[r.ss]}`)}</a>${r.l ? ` · volta ${esc(r.l)}` : ''}${r.velho ? ' · medição antiga*' : ''}</span></li>`;
+  };
+  box.innerHTML = L.map(c => {
+    const e = c.evs[0], quais = c.evs.map(x => x.kind === 'test' ? 'Testes ' + x.round : 'R' + x.round).join(', '), alvo = c.evs.some(x => x.key === selRec);
+    return `<article class="rc${alvo ? ' alvo' : ''}" data-k="${esc(c.evs.map(x => x.key).join(' '))}"><div class="rc-h"><div>${flag(e.cc)}<h2>${esc(c.circuit)}</h2><p>${esc(e.country)} · ${esc(quais)}</p></div>${trackSvg(e, false)}</div>
+      ${c.n ? `<ul>${item('Melhor volta', c.lap, r => fT(r.v), 'Nenhuma volta registrada.')}${item('Maior speed trap', c.vm, r => `${num(r.v, r.v % 1 ? 1 : 0)} <small>km/h</small>`, 'O jogo ainda não mediu nesta pista.')}${item('Parada mais rápida', c.pit, r => `${num(r.v, 2)} <small>s</small>`, 'Nenhuma parada de corrida medida ainda.')}</ul>` : '<p class="rc-n">Nenhum recorde ainda. Aparecem com o primeiro resultado nesta pista.</p>'}</article>`;
+  }).join('');
+  $('rcHint').textContent = L.some(c => c.vm && c.vm.velho) ? '* Speed trap medido antes de 1º de janeiro de 2027, quando o jogo ainda podia registrar velocidade a mais. A próxima medição nesta pista substitui esse valor.' : '';
+}
 
 /* ================= comparador de pilotos ================= */
 let CMP = [null, null];
@@ -4016,7 +4240,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); if (window.FRBJogo) FRBJogo.dados(); }
+function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -4108,7 +4332,11 @@ function shrink(file, max, type){
 }
 async function uploadImg(file, max, type){
   const s = await shrink(file, max, type);
-  if (BACK === 'claude' && assets) { const a = await assets.upload(s.blob), u = a.url || ('/_blob/' + a.id); ENV.img[u] = s.blob; return u; }
+  if (IN_CLAUDE) {
+    if (!assets) assets = await window.claude.use('assets').catch(() => null);
+    if (!assets) throw new Error('esta conta não pode enviar imagens aqui, ou a página ainda está carregando. Recarregue e tente de novo');
+    const a = await assets.upload(s.blob), u = a.url || ('/_blob/' + a.id); ENV.img[u] = s.blob; return u;
+  }
   if (BACK === 'supa') {
     const ext = s.blob.type === 'image/png' ? 'png' : 'jpg';
     const path = 'img/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.' + ext;
@@ -4118,16 +4346,44 @@ async function uploadImg(file, max, type){
   }
   return s.url;
 }
-/* --- foto automática do Roblox (só no site da Vercel: lá existe /api/roblox) --- */
-const ROBLOX_OK = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+/* --- foto automática do Roblox: na Vercel vem de /api/roblox. A página do Claude não acessa outros sites, então pede pelo conector "Jogo FRB" (cloudflare/site.js) --- */
+const ROBLOX_URL = !IN_CLAUDE && /^https?:$/.test(location.protocol), ROBLOX_OK = IN_CLAUDE || ROBLOX_URL;
 const RB_NAME = /^[A-Za-z0-9_]{3,20}$/;
-async function robloxPhoto(nick){ return uploadImg(await robloxBlob(nick), 1000, 'image/png'); }
-async function robloxBlob(nick, fresh){
-  nick = String(nick || '').trim().replace(/^@/, '');
+const rbNick = d => String(d && d.nick || '').trim().replace(/^@/, '');
+// o que gravar na pessoa: a foto pronta, o usuário dela e a assinatura da imagem do Roblox, que só muda quando a skin muda
+async function robloxPhoto(nick){ const f = await robloxGet(nick); return { photo: await uploadImg(await robloxCrop(f.blob), 1000, 'image/png'), photoAuto: rbNick({ nick }), photoSig: f.sig }; }
+// erro com .todos = o problema é da ligação, então não adianta tentar os outros
+const rbErr = (m, todos) => Object.assign(new Error(m), { todos });
+const rbConErr = e => {
+  const c = e && e.code;
+  if (['server_not_connected', 'server_not_found', 'not_granted', 'capability_disabled', 'capability_removed'].includes(c)) return `esta conta não tem o conector ${GM_CON} ligado`;
+  if (['not_in_manifest', 'approval_required', 'consent_required', 'cancelled'].includes(c)) return `falta a sua permissão para usar o conector ${GM_CON}. Clique de novo e permita`;
+  if (['blocked_by_policy', 'needs_reauth', 'selection_required'].includes(c)) return gmErr(e);
+  if (/desconhecida|unknown tool|not found/i.test(e && e.message || '')) return `o conector ${GM_CON} está desatualizado. Desconecte e conecte de novo em claude.ai > Configurações > Conectores`;
+  return '';
+};
+async function robloxGet(nick){
+  nick = rbNick({ nick });
   if (!RB_NAME.test(nick)) throw new Error('usuário do Roblox inválido');
-  const r = await fetch('/api/roblox?u=' + encodeURIComponent(nick) + (fresh ? '&t=' + Math.floor(Date.now() / 60000) : ''));
-  if (!r.ok) { let m = 'não encontrei esse usuário no Roblox'; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
-  const src = await createImageBitmap(await r.blob());
+  let blob;
+  if (IN_CLAUDE) {
+    for (let i = 0; !blob; i++) {
+      let r, er;
+      try { r = await gmCall('roblox_foto', { usuario: nick }); } catch (e) { er = e; }
+      if (r && r.dados) { blob = new Blob([Uint8Array.from(atob(r.dados), c => c.charCodeAt(0))], { type: 'image/png' }); break; }
+      const con = er && rbConErr(er); if (con) throw rbErr(con, true);
+      if ((r && r.so) || i >= 2) throw new Error(r && r.falha || er && er.message || 'o Roblox não respondeu');
+      await new Promise(ok => setTimeout(ok, 1500 * 2 ** i));
+    }
+  } else {
+    const r = await fetch('/api/roblox?u=' + encodeURIComponent(nick) + '&t=' + Math.floor(Date.now() / 60000));
+    if (!r.ok) { let m = 'não encontrei esse usuário no Roblox'; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+    blob = await r.blob();
+  }
+  return { blob, sig: 'r-' + await blobSig(blob) };
+}
+async function robloxCrop(blob){
+  const src = await createImageBitmap(blob);
   // recorte da cintura para cima, igual às fotos do site: quadrado 1000×1000, fundo transparente
   const c0 = document.createElement('canvas'); c0.width = src.width; c0.height = src.height; const x0 = c0.getContext('2d'); x0.drawImage(src, 0, 0);
   const px = x0.getImageData(0, 0, c0.width, c0.height).data; let l = c0.width, t = c0.height, rr = 0, b = 0;
@@ -4142,29 +4398,36 @@ const blobSig = async b => { const u = new Uint8Array(await b.arrayBuffer()); le
 /* Todos que têm skin do Roblox no site: pilotos, CEOs e chefes de equipe. O CEO/chefe que também é piloto da equipe usa a foto do piloto. */
 const skinPeople = L => L.flatMap(t => { const dn = new Set((t.drivers||[]).map(d => String(d.nick||'').trim().replace(/^@/,'').toLowerCase()).filter(Boolean));
   return [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : []).filter(x => !dn.has(String(x.nick||'').trim().replace(/^@/,'').toLowerCase()))]; });
-/* Atualiza a skin (foto do Roblox) de todos os pilotos, CEOs e chefes de equipe de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
-async function refreshSkins(m, withManual){
-  const nickOk = d => RB_NAME.test((d.nick||'').trim().replace(/^@/,''));
-  const all = skinPeople(teams).filter(d => nickOk(d) && (withManual || d.photoAuto || !safeSrc(d.photo)));
-  const kept = skinPeople(teams).filter(d => nickOk(d) && !withManual && !d.photoAuto && safeSrc(d.photo)).length;
-  if (!all.length) { msg(m, true, kept ? `Ninguém com foto automática. ${kept} têm foto enviada à mão: marque a opção para trocar também.` : 'Ninguém com usuário do Roblox.'); return false; }
-  const upd = {}, bad = []; let done = 0, same = 0;
+/* Busca no Roblox a foto de cada pessoa da lista, 3 por vez. Devolve { upd: id → campos novos, bad, same, stop } */
+async function robloxMany(list, m){
+  const q = list.slice(), o = { upd: {}, bad: [], same: 0, stop: '' }; let done = 0;
   const one = async d => {
     try {
-      const b = await robloxBlob(d.nick, true), sig = await blobSig(b);
-      if (sig && sig === d.photoSig && safeSrc(d.photo)) same++;
-      else upd[d.id] = { photo: await uploadImg(b, 1000, 'image/png'), photoAuto: d.nick.trim(), photoSig: sig };
-    } catch (e) { bad.push(d.nick); }
-    msg(m, true, `Atualizando skins do Roblox… ${++done} de ${all.length}`);
+      const f = await robloxGet(d.nick);
+      if (f.sig === d.photoSig && safeSrc(d.photo)) o.same++;
+      else o.upd[d.id] = { photo: await uploadImg(await robloxCrop(f.blob), 1000, 'image/png'), photoAuto: rbNick(d), photoSig: f.sig };
+    } catch (e) { if (e.todos) { o.stop = e.message; q.length = 0; } else o.bad.push(`${d.nick} (${e.message || 'erro'})`); }
+    msg(m, true, `Buscando fotos no Roblox… ${++done} de ${list.length}`);
   };
-  const q = all.slice(); await Promise.all([0,1,2].map(async () => { while (q.length) await one(q.shift()); }));
-  const n = Object.keys(upd).length;
-  const tail = (same ? ` ${same} sem mudança.` : '') + (kept ? ` ${kept} com foto enviada à mão ficaram como estavam.` : '') + (bad.length ? ' Não achei no Roblox: ' + bad.join(', ') + '.' : '');
-  if (!n) { msg(m, !bad.length, 'Nenhuma skin mudou.' + tail); return false; }
-  const put = L => L.forEach(t => [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : [])].forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
-  const out = clone(teams); put(out); if (TE) put(TE);
-  try { await save('teams', out); } catch (e) { msg(m, false, 'Baixei as skins mas não deu para salvar: ' + (e && e.message || 'erro') + '.'); return false; }
-  msg(m, !bad.length, `${n} skin(s) atualizada(s) e publicada(s).` + tail);
+  // a primeira vai sozinha: se faltar permissão no conector, o pedido aparece uma vez só
+  if (q.length) await one(q.shift());
+  await Promise.all([0,1,2].map(async () => { while (q.length) await one(q.shift()); }));
+  return o;
+}
+const putPhotos = (L, upd) => L.forEach(t => [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : [])].forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
+const rbIs = d => RB_NAME.test(rbNick(d)), photoMine = d => !d.photoAuto && !!safeSrc(d.photo);
+/* Atualiza a foto do Roblox de todos os pilotos, CEOs e chefes de equipe de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
+async function refreshSkins(m, withManual){
+  const P = skinPeople(teams).filter(rbIs), all = P.filter(d => withManual || !photoMine(d)), kept = withManual ? [] : P.filter(photoMine);
+  const keptTx = kept.length ? ` Foto enviada à mão, não mexi: ${kept.map(d => d.name).join(', ')}.` : '';
+  if (!all.length) { msg(m, true, kept.length ? 'Ninguém com foto automática.' + keptTx : 'Ninguém com usuário do Roblox.'); return false; }
+  const { upd, bad, same, stop } = await robloxMany(all, m), n = Object.keys(upd).length;
+  if (stop && !n) { msg(m, false, 'Não deu para buscar as fotos: ' + stop + '.'); return false; }
+  const tail = (same ? ` ${same} sem mudança.` : '') + keptTx + (bad.length ? ' Ficaram de fora: ' + bad.join(', ') + '.' : '') + (stop ? ` Parei antes do fim: ${stop}.` : '');
+  if (!n) { msg(m, !bad.length, 'Nenhuma foto mudou.' + tail); return false; }
+  const out = clone(teams); putPhotos(out, upd); if (TE) putPhotos(TE, upd);
+  try { await save('teams', out); } catch (e) { msg(m, false, 'Baixei as fotos mas não deu para salvar: ' + (e && e.message || 'erro') + '.'); return false; }
+  msg(m, !bad.length && !stop, `${n} ${n === 1 ? 'foto atualizada e publicada' : 'fotos atualizadas e publicadas'}.` + tail);
   return true;
 }
 
@@ -4217,10 +4480,11 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m, base) => {
+// also = outros blocos que precisam entrar antes deste (ex.: pilotos novos antes do resultado deles): uma prévia só para tudo
+const doSave = async (key, val, m, base, also) => {
   base = base || BASES[key];
-  if (PV_KEYS.has(key) && !(await pvGate(key, val))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; }
-  try { msg(m, true, 'Salvando…'); const r = await save(key, val, { base, force: CONF_OK[key] }); delete CONF_OK[key]; draftDone(key);
+  if (PV_KEYS.has(key) && !(await pvGate(key, val, also))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; }
+  try { msg(m, true, 'Salvando…'); for (const k of Object.keys(also || {})) await save(k, also[k]); const r = await save(key, val, { base, force: CONF_OK[key] }); delete CONF_OK[key]; draftDone(key);
     msg(m, true, (BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.') + (r.merged ? ' Juntei com mudanças feitas em outro lugar, sem apagar nenhuma.' : '')); return true; }
   catch (e) { if (e && e.conflict) CONF_OK[key] = e.sig; msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.' + (e && e.conflict ? ' Recarregue a página para ver a versão do site, ou clique em Salvar de novo para ficar com a sua.' : '')); return false; }
 };
@@ -4255,12 +4519,12 @@ function pvSnap(){
   o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
   o.sess = {}; events.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, v]) => { if (v && v.length) o.sess[e.key + '|' + k] = { l: evLabel(e) + ' · ' + (SESS[k] || k), j: JSON.stringify(v) + (k === 'race' ? '|' + ((R[e.key] || {}).fl || '') : '') }; }));
   o.done = Object.fromEntries(events.map(e => [e.key, [evLabel(e), !!e._done]]));
-  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
+  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...diasDe(e).slice(1).map(x => [e.key + '|dia|' + x.k, [`${evLabel(e)} · ${x.l}`, x.date || '', x.time || '']]), ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
   return o;
 }
-function pvSim(key, val){
+function pvSim(key, val, also){
   const bD = DBD, bS = SPECS, bA = AUTO_NEWS; let A, B;
-  try { A = pvSnap(); DBD = { ...DBD, [key]: clone(val) }; applyState(); derive(); buildChief(); B = pvSnap(); }
+  try { A = pvSnap(); DBD = { ...DBD, ...clone(also || {}), [key]: clone(val) }; applyState(); derive(); buildChief(); B = pvSnap(); }
   finally { DBD = bD; applyState(); derive(); buildChief(); SPECS = bS; AUTO_NEWS = bA; pfCache = {}; }
   return [A, B];
 }
@@ -4348,11 +4612,12 @@ function pvDiff(key, A, B){
       if (ch.length) tI.unshift(`<b>${esc(t.name)}</b>: ${ch.join(' · ')}`); });
     sec('Equipes, direção e pilotos', tI, 'Equipes, portal, Pilotos, Fantasy');
   }
-  if (key === 'track') { const tI = []; Object.keys({ ...A.track, ...B.track }).forEach(k => { if (JSON.stringify(A.track[k]) !== JSON.stringify(B.track[k])) { const e = events.find(x => x.key === k || String(x.round) === k); tI.push(`Track Info · <b>${esc(e ? evLabel(e) : k)}</b>: ${Object.keys({ ...(A.track[k] || {}), ...(B.track[k] || {}) }).filter(f => JSON.stringify((A.track[k] || {})[f]) !== JSON.stringify((B.track[k] || {})[f])).map(f => f === 'map' ? 'mapa do circuito novo' : esc(f)).join(', ')}`); } }); sec('Track Info e mapa do circuito', tI, 'Calendário e páginas das etapas'); }
+  if (key === 'track') { const tI = []; Object.keys({ ...A.track, ...B.track }).forEach(k => { if (JSON.stringify(A.track[k]) !== JSON.stringify(B.track[k])) { const e = events.find(x => x.key === k || String(x.round) === k); tI.push(`Track Info · <b>${esc(e ? evLabel(e) : k)}</b>: ${Object.keys({ ...(A.track[k] || {}), ...(B.track[k] || {}) }).filter(f => JSON.stringify((A.track[k] || {})[f]) !== JSON.stringify((B.track[k] || {})[f])).map(f => ({ map: 'mapa do circuito novo', zones: 'zonas no traçado', prev: 'previsão do fim de semana', prevSrc: 'fonte da previsão', mapUse: 'imagem ou desenho do traçado' })[f] || esc(f)).join(', ')}`); } }); sec('Track Info e mapa do circuito', tI, 'Calendário e páginas das etapas'); }
   return S;
 }
-function pvGate(key, val){
-  let S; try { const [A, B] = pvSim(key, val); S = pvDiff(key, A, B); } catch (e) { console.warn('FRB: prévia', e); return Promise.resolve(true); }
+function pvGate(key, val, also){
+  let S; try { const [A, B] = pvSim(key, val, also); S = pvDiff(key, A, B);
+    if (also && also.teams) { const had = new Set(people.map(d => d.id)), L = also.teams.flatMap(t => (t.drivers || []).filter(d => !had.has(d.id)).map(d => `<b>${esc(d.name)}</b> (@${esc(d.nick)}) entra na ${esc(tname(t))} como reserva`)); if (L.length) S.unshift({ title: 'Pilotos novos no site', items: L, hint: 'página da equipe e perfil do piloto' }); } } catch (e) { console.warn('FRB: prévia', e); return Promise.resolve(true); }
   return new Promise(res => {
     const prevFocus = document.activeElement, el = document.createElement('div'); el.className = 'pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Prévia do que muda no site');
     const n = S.reduce((a, s) => a + s.items.length, 0);
@@ -4374,6 +4639,10 @@ const GM_CON = 'Jogo FRB';
 const GM_NAME = { fp:'Treino Livre', test:'Sessão de testes', quali:'Classificação', q1:'Q1', q2:'Q2', q3:'Q3', sprint:'Sprint', race:'Corrida' };
 const GM_Q = ['q3','q2','q1'];
 let GM = { rows: null, err: '', sel: {}, undo: null, sure: '' };
+// não são mais pilotos de nenhuma equipe, mas os tempos deles continuam entrando no resultado: usuário do Roblox (minúsculo) → id do piloto
+const GM_EX = { xacaalthereal: 'xacaalthereal' };
+// contas que já começam fora do resultado (o admin pode trocar no cartão)
+const GM_OFF = new Set(['youzsecundaria']);
 const gmNick = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
 async function gmCall(tool, input, opts){
   const mcp = await window.claude.use('mcp'); if (!mcp) throw { code: 'server_not_connected' };
@@ -4429,14 +4698,20 @@ function gmExtra(x){
   if (Array.isArray(x.pos) && x.pos.length && x.pos.length <= 200 && x.pos.every(v => gmNum(v, [1, 60]))) o.pos = x.pos.map(Math.round);
   return Object.keys(o).length ? o : undefined;
 }
-// linhas do jogo no formato do editor; out = quem correu e não está em nenhuma equipe do site
+/* Quem correu e não está no site: o admin diz no cartão se é um piloto que já existe (conta alt), um piloto novo ou se fica fora.
+   DRAFT.who[usuário] = { d: id } | { id, team, name } (piloto novo) | { off: 1 }. Fica neste navegador e vale para os próximos rascunhos. */
+const gmWho = u => { const w = (DRAFT.who || {})[gmNick(u)]; return !w ? (GM_OFF.has(gmNick(u)) ? { off: 1 } : null) : w.off ? w : w.d ? (people.some(d => d.id === w.d) ? w : null) : teams.some(t => t.id === w.team) ? w : null; };
+const gmNewSnap = (w, nick) => { const t = team(w.team); return { n: w.name || nick, k: nick, f: '', t: w.team, tn: t.name || '', ts: t.short || '', tc: t.color || '', tl: t.logo || '' }; };
+// linhas do jogo no formato do editor, com todos que fizeram tempo. ask = quem não está no site; rows[].d vazio = falta dizer quem é
 function gmRows(g){
-  const byNick = {}; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
-  const rows = [], out = [], used = new Set();
-  gmParts(g).forEach(p => {
-    const race = p.data.sess === 'race' || p.data.sess === 'sprint', L = p.data.rows || [], top = L[0] || {};
+  const byNick = { ...GM_EX }; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
+  const parts = gmParts(g), isR = p => p.data.sess === 'race' || p.data.sess === 'sprint';
+  const timed = new Set(parts.flatMap(p => (p.data.rows || []).filter(x => isR(p) || x.best).map(x => gmNick(x.u))));
+  const rows = [], ask = [], noTime = [], dup = [], seen = new Set(), used = new Map();
+  parts.forEach(p => {
+    const race = isR(p), L = p.data.rows || [], top = L[0] || {};
     const conv = L.map((x, i) => {
-      const o = { u: x.u, d: byNick[gmNick(x.u)], time: '', laps: '', st: '', best: '' }, ex = gmExtra(x.x); if (ex) o.x = ex;
+      const o = { u: String(x.u || ''), n: String(x.n || x.u || '').trim().slice(0, 40), tm: x.team, d: byNick[gmNick(x.u)], time: '', laps: '', st: '', best: '' }, ex = gmExtra(x.x); if (ex) o.x = ex;
       if (!race) { o.time = x.best ? fT(x.best) : ''; o.laps = x.laps ? String(x.laps) : ''; o.q = p.data.sess; return o; }
       o.best = x.best ? fT(x.best) : '';
       // sem bandeirada e com menos de 90% das voltas do vencedor = abandono
@@ -4447,9 +4722,30 @@ function gmRows(g){
       return o;
     });
     if (race) conv.sort((a, b) => (a.st ? (a.st === 'DSQ' ? 2 : 1) : 0) - (b.st ? (b.st === 'DSQ' ? 2 : 1) : 0));
-    conv.forEach(o => { const k = gmNick(o.u); if (used.has(k)) return; used.add(k); if (o.d) rows.push(o); else out.push(o.u); });
+    conv.forEach(o => {
+      const k = gmNick(o.u); if (!k || seen.has(k)) return; seen.add(k);
+      if (!o.d) {
+        if (!timed.has(k)) { noTime.push(o.u); return; }
+        ask.push(o); const w = gmWho(o.u); if (w && w.off) return;
+        if (w && w.d) o.d = w.d; else if (w) { o.d = w.id; o.nw = { id: w.id, team: w.team, name: w.name || o.u, nick: o.u }; }
+      }
+      // duas contas do mesmo piloto: fica a melhor colocada
+      if (o.d && used.has(o.d)) { dup.push([used.get(o.d), o]); return; }
+      if (o.d) used.set(o.d, o); rows.push(o);
+    });
   });
-  return { rows, out };
+  return { rows, ask, noTime, dup };
+}
+// usuários do site parecidos com o da conta desconhecida: os 5 primeiros caracteres iguais
+const gmAlike = (u, n) => { const f = x => String(x || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 5), K = [f(u), f(n)].filter(x => x.length === 5); return people.filter(d => [d.nick, d.name].some(x => K.includes(f(x)))); };
+function gmAsk(o){
+  const w = gmWho(o.u), t = teams.find(x => x.id === o.tm), like = gmAlike(o.u, o.n), nw = w && !w.d && !w.off;
+  const ppl = L => L.map(d => opt('d:' + d.id, `${d.name}${d.nick ? ` (@${d.nick})` : ''}`, w && w.d === d.id)).join('');
+  const rest = teams.map(x => [x, (x.drivers || []).filter(d => !like.some(y => y.id === d.id))]).filter(x => x[1].length);
+  const nT = [...(t ? [t] : []), ...teams.filter(x => x !== t)];
+  return `<div class="gm-p" data-u="${esc(o.u)}"><div><b>${esc(o.n || o.u)}</b><small>@${esc(o.u)} · ${esc(o.st || o.time || 'sem tempo')} · ${t ? esc(tname(t)) : 'sem equipe no jogo'}</small></div>
+    <div><label class="fld">Quem é<select data-gw="who"><option value="">Escolha…</option>${like.length ? `<optgroup label="Nome parecido no site">${ppl(like)}</optgroup>` : ''}<optgroup label="Criar piloto novo">${nT.map(x => opt('n:' + x.id, `Novo na ${tname(x)}${x === t ? ' (equipe dele no jogo)' : ''}`, nw && w.team === x.id)).join('')}</optgroup>${rest.map(([x, L]) => `<optgroup label="Já existe · ${esc(tname(x))}">${ppl(L)}</optgroup>`).join('')}${opt('off', 'Deixar fora do resultado', w && w.off)}</select></label>
+    ${nw ? `<label class="fld" style="margin-top:8px">Nome no site<input data-gw="name" maxlength="40" value="${esc(w.name || '')}" placeholder="${esc(o.u)}"></label>` : ''}</div></div>`;
 }
 // clima e safety cars da sessão; na classificação, o da parte mais avançada que tiver
 function gmCond(g){ for (const p of gmParts(g)) { const x = p.data.x, o = gmFaixas(x, GM_C); if (x && typeof x.chuva === 'boolean') o.chuva = x.chuva; if (Object.keys(o).length) return o; } return null; }
@@ -4458,21 +4754,23 @@ function gmDraw(){
   const when = t => new Date(t * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const card = g => {
     const s = GM.sel[g.id] = GM.sel[g.id] || gmGuess(g); if (!s) return '';
-    const e = events.find(x => x.key === s.ev), want = gmSess(g.data.sess), { rows, out } = gmRows(g), parts = gmParts(g), race = g.data.sess === 'race' || g.data.sess === 'sprint';
+    const e = events.find(x => x.key === s.ev), want = gmSess(g.data.sess), { rows, ask, noTime, dup } = gmRows(g), miss = rows.filter(r => !r.d).length, parts = gmParts(g), race = g.data.sess === 'race' || g.data.sess === 'sprint';
     const has = (((R[s.ev]||{}).sessions||{})[s.ss]||[]).length;
     const notes = [];
     if (g.data.studio) notes.push('Teste feito no Roblox Studio.');
     if (!g.data.final) notes.push('A FIA ainda não encerrou a sessão no jogo: este rascunho pode mudar.');
-    if (GM_Q.includes(g.data.sess)) { const miss = GM_Q.filter(q => !parts.some(p => p.data.sess === q)).map(q => GM_NAME[q]).reverse(); if (miss.length) notes.push(`Ainda sem ${miss.join(' e ')}.`); }
-    if (out.length) notes.push(`Fora do resultado, porque o usuário não está em nenhuma equipe do site: ${out.join(', ')}.`);
+    if (GM_Q.includes(g.data.sess)) { const falta = GM_Q.filter(q => !parts.some(p => p.data.sess === q)).map(q => GM_NAME[q]).reverse(); if (falta.length) notes.push(`Ainda sem ${falta.join(' e ')}.`); }
+    if (noTime.length) notes.push(`Fora do resultado, porque não está no site e não fez tempo: ${noTime.join(', ')}.`);
+    dup.forEach(([a, b]) => notes.push(`@${a.u} e @${b.u} são do mesmo piloto. Ficou o resultado de @${a.u}, o melhor dos dois.`));
     if (race && rows[0] && !rows[0].time && !rows[0].st) notes.push('O jogo não tinha todas as voltas do vencedor: preencha o tempo total dele.');
     if (has) notes.push(`${SESS[s.ss]} desta etapa já tem resultado no site. Se salvar, este substitui.`);
     return `<div class="gm" data-g="${esc(g.id)}"><div class="gm-h"><b>${GM_Q.includes(g.data.sess) ? 'Classificação · ' + parts.map(p => GM_NAME[p.data.sess]).reverse().join(' + ') : esc(GM_NAME[g.data.sess] || g.data.sess)}</b><span>${esc(when(g.data.ended))} · ${rows.length} piloto${rows.length === 1 ? '' : 's'}</span></div>
       ${notes.map(n => `<p>${esc(n)}</p>`).join('')}
-      <details><summary>Ver a ordem</summary><ol>${rows.map(r => `<li><b>${esc((byId[r.d]||{}).name || r.u)}</b> <span>${esc(r.st || r.time || 'sem tempo')}${r.q && parts.length > 1 ? ' · ' + r.q.toUpperCase() : ''}</span></li>`).join('')}</ol></details>
+      ${ask.length ? `<div class="gm-who"><h4>Não estão no site (${ask.length})</h4><p>Fizeram tempo no jogo. Diga se é a outra conta de um piloto do site ou um piloto novo. A escolha fica guardada neste navegador.</p>${ask.map(gmAsk).join('')}</div>` : ''}
+      <details><summary>Ver a ordem</summary><ol>${rows.map(r => `<li><b>${esc((byId[r.d]||{}).name || (r.nw||{}).name || r.n || r.u)}</b>${r.nw ? ' <span>(novo)</span>' : r.d ? '' : ' <span>(falta dizer quem é)</span>'} <span>${esc(r.st || r.time || 'sem tempo')}${r.q && parts.length > 1 ? ' · ' + r.q.toUpperCase() : ''}</span></li>`).join('')}</ol></details>
       <div class="row"><label class="fld">Etapa<select data-gf="ev">${events.filter(x => sessFor(x).some(k => want.includes(k))).map(x => opt(x.key, `${x.kind === 'test' ? x.round : 'R' + x.round} · ${x.country}`, x.key === s.ev)).join('')}</select></label>
       <label class="fld">Sessão<select data-gf="ss">${sessFor(e).filter(k => want.includes(k)).map(k => opt(k, SESS[k], k === s.ss)).join('')}</select></label>
-      <button class="btn w sm" type="button" data-gb="open" ${rows.length ? '' : 'disabled'}>Abrir para conferir</button><button class="btn sm" type="button" data-gb="drop">Descartar</button></div></div>`;
+      <button class="btn w sm" type="button" data-gb="open" ${rows.length && !miss ? '' : 'disabled'}>Abrir para conferir</button><button class="btn sm" type="button" data-gb="drop">Descartar</button></div>${miss ? `<p>Falta dizer quem ${miss === 1 ? 'é 1 piloto' : `são ${miss} pilotos`} para abrir.</p>` : ''}</div>`;
   };
   // Q1 e Q2 já aparecem dentro do cartão da parte mais avançada
   const list = (GM.rows || []).filter(g => gmParts(g)[0].id === g.id), n = list.length;
@@ -4493,7 +4791,14 @@ function gmIni(g){
 function gmInit(){
   const box = $('gmBox'); if (!box) return;
   gmDraw(); if (GM.rows === null || GM.err) gmLoad().then(gmDraw);
+  const whoOf = el => { const c = el.closest('.gm'), u = el.closest('.gm-p').dataset.u, g = GM.rows.find(x => x.id === c.dataset.g); return { k: gmNick(u), o: gmRows(g).ask.find(x => x.u === u) || { u } }; };
+  box.addEventListener('input', ev => { if (ev.target.dataset.gw !== 'name') return; const w = DRAFT.who[whoOf(ev.target).k]; if (w) { w.name = ev.target.value.trim(); draftSave(); } });
   box.addEventListener('change', ev => {
+    if (ev.target.dataset.gw === 'who') {
+      const { k, o } = whoOf(ev.target), v = ev.target.value, W = DRAFT.who = DRAFT.who || {}, old = W[k] || {};
+      if (!v) delete W[k]; else W[k] = v === 'off' ? { off: 1 } : v.startsWith('d:') ? { d: v.slice(2) } : { id: old.id || uid('p'), team: v.slice(2), name: old.name || o.n || o.u };
+      draftSave(); gmDraw(); const sel = [...box.querySelectorAll('.gm-p')].find(x => gmNick(x.dataset.u) === k); if (sel) sel.querySelector('select').focus(); return;
+    }
     const f = ev.target.dataset.gf, c = ev.target.closest('.gm'); if (!f || !c) return;
     const s = GM.sel[c.dataset.g]; s[f] = ev.target.value;
     if (f === 'ev') { const g = GM.rows.find(x => x.id === c.dataset.g), L = sessFor(events.find(x => x.key === s.ev)).filter(k => gmSess(g.data.sess).includes(k)); if (!L.includes(s.ss)) s.ss = L[0]; }
@@ -4509,7 +4814,8 @@ function gmInit(){
         const s = GM.sel[g.id], rk = s.ev + '|' + s.ss, stored = (((R[s.ev]||{}).sessions||{})[s.ss]) || [];
         // a página do Claude não abre caixas de confirmação: o segundo clique confirma
         if (DRAFT.res[rk] && !DRAFT.res[rk].g && GM.sure !== g.id + rk) { GM.sure = g.id + rk; msg($('gmMsg'), false, 'Já existe um rascunho seu, não salvo, nesta sessão. Clique de novo em Abrir para trocar pelo resultado do jogo.'); return; }
-        DRAFT.res[rk] = { rows: gmRows(g).rows.map(({ d, time, laps, st, best, x }) => ({ d, time, laps, st, best, ...(x ? { x } : {}) })), cond: gmCond(g), fl: '', ini: gmIni(g), from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
+        const L = gmRows(g).rows; if (L.some(r => !r.d)) return;
+        DRAFT.res[rk] = { rows: L.map(({ d, time, laps, st, best, x, nw }) => ({ d, time, laps, st, best, ...(x ? { x } : {}), ...(nw ? { snap: gmNewSnap(nw, nw.nick) } : {}) })), nw: L.filter(r => r.nw).map(r => r.nw), cond: gmCond(g), fl: '', ini: gmIni(g), from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
         RE = { ev: s.ev, ss: s.ss }; draftSave(); admRes(); $('reOrder').scrollIntoView({ block: 'center' });
       }
     } catch (e) { msg($('gmMsg'), false, e.message); }
@@ -4530,11 +4836,12 @@ function admRes(){
   const stored = (((R[RE.ev]||{}).sessions||{})[RE.ss]) || [];
   const rk = RE.ev + '|' + RE.ss, rd = DRAFT.res[rk];
   RE.rows = rd ? rd.rows : clone(stored); RE.fl = rd ? rd.fl : ((R[RE.ev]||{}).fl || '');
-  const ini0 = ((R[RE.ev]||{}).ini || {})[RE.ss] || ''; RE.ini = rd && rd.ini !== undefined ? rd.ini : ini0; RE.cond = rd && rd.cond !== undefined ? rd.cond : ((R[RE.ev]||{}).cond || {})[RE.ss] || null;
+  const ag = (e.dd || {})[RE.ss] || {}, ini0 = ((R[RE.ev]||{}).ini || {})[RE.ss] || (dnum(ag.date) && okTime(ag.time) ? `${ag.date}T${ag.time.padStart(5, '0')}` : ''); RE.ini = rd && rd.ini !== undefined ? rd.ini : ini0; RE.cond = rd && rd.cond !== undefined ? rd.cond : ((R[RE.ev]||{}).cond || {})[RE.ss] || null;
   const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
   const g = rd ? rd.g : undefined;  // rascunhos do jogo que deram origem a este
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g }; draftSave(); };
+  const nw = rd && rd.nw || undefined;  // pilotos novos, criados no site ao salvar este resultado
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g, nw };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g, nw }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `${BACK === 'claude' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -4546,11 +4853,12 @@ function admRes(){
     </div>
     <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
     <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
-    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
-    <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
+    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${nw && nw.length ? `<div class="draft-note"><b>Pilotos novos: ${nw.map(w => `${esc(w.name)} (${esc(tname(team(w.team)))})`).join(', ')}.</b> Ao salvar, quem estiver na lista entra no site como reserva da equipe.</div>` : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
+    <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div><div id="reRsm"></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
-    $('rePool').innerHTML = teams.map(t => `<div class="tg"><h5>${tlogo(t,'sm')}${esc(t.name)}</h5><div class="chips">${(t.drivers||[]).map(d => `<button type="button" class="chip ${used.has(d.id)?'used':''}" data-d="${esc(d.id)}" style="--c:${esc(t.color)}"><span class="av">${photo(d)}</span>${esc(d.name)}${d.role==='R'?' <small>reserva</small>':''}</button>`).join('')}</div></div>`).join('');
+    $('rePool').innerHTML = teams.map(t => `<div class="tg"><h5>${tlogo(t,'sm')}${esc(t.name)}</h5><div class="chips">${(t.drivers||[]).map(d => `<button type="button" class="chip ${used.has(d.id)?'used':''}" data-d="${esc(d.id)}" style="--c:${esc(t.color)}"><span class="av">${photo(d)}</span>${esc(d.name)}${d.role==='R'?' <small>reserva</small>':''}</button>`).join('')}</div></div>`).join('') +
+      (nw && nw.length ? `<div class="tg"><h5>Pilotos novos</h5><div class="chips">${nw.map(w => `<button type="button" class="chip ${used.has(w.id)?'used':''}" data-d="${esc(w.id)}" style="--c:${esc(team(w.team).color)}"><span class="av">${SIL}</span>${esc(w.name)}</button>`).join('')}</div></div>` : '');
   };
   const drawOrder = () => {
     const o = $('reOrder');
@@ -4558,8 +4866,8 @@ function admRes(){
       (RE.rows.length ? RE.rows.map((r,i) => { const d = rowD(r) || {name:'?', team:''}; return `<div class="or" data-i="${i}"><b>${i+1}</b>${who(d)}<input data-f="time" placeholder="${i===0 ? (isRace ? '1:27:36.635' : '1:13.978') : (isRace ? '+5.226' : '1:14.204')}" value="${esc(r.time||'')}" aria-label="Tempo"><input class="c-laps" data-f="laps" inputmode="numeric" placeholder="30" value="${esc(r.laps||'')}" aria-label="Voltas"><input class="c-best" data-f="best" placeholder="1:14.512" value="${esc(r.best||'')}" aria-label="Melhor volta"><select class="c-st" data-f="st" aria-label="Status">${['','DNF','DNS','DSQ'].map(s => opt(s, s||'—', (r.st||'')===s)).join('')}</select><div class="ctl"><button type="button" data-m="up" aria-label="Subir">↑</button><button type="button" data-m="down" aria-label="Descer">↓</button><button type="button" data-m="rm" aria-label="Remover">✕</button></div></div>`; }).join('') : '<div class="none">Toque nos pilotos ao lado para montar a ordem.</div>');
     if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (rowD(r)||{}).name || r.d, r.d === RE.fl)).join('');
   };
-  drawPool(); drawOrder(); gmInit();
-  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); touch(); drawPool(); drawOrder(); });
+  drawPool(); drawOrder(); gmInit(); rsmDraw();
+  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; const w = (nw || []).find(x => x.id === c.dataset.d); RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:'', ...(w ? { snap: gmNewSnap(w, w.nick) } : {})}); touch(); drawPool(); drawOrder(); });
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
     if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); touch(); drawPool(); drawOrder(); });
@@ -4570,6 +4878,11 @@ function admRes(){
   if ($('reSite')) $('reSite').addEventListener('click', () => { delete DRAFT.res[rk]; draftSave(); admRes(); });
   $('reClear').addEventListener('click', () => { RE.rows = []; RE.cond = null; touch(); drawPool(); drawOrder(); });
   $('reSave').addEventListener('click', async () => {
+    // pilotos novos que ficaram na lista: entram na equipe junto com o resultado (ou viram o piloto que já foi criado com esse usuário)
+    const add = [];
+    (nw || []).forEach(w => { if (people.some(d => d.id === w.id) || !RE.rows.some(r => r.d === w.id)) return; const ex = people.find(d => gmNick(d.nick) === gmNick(w.nick)); if (ex) RE.rows.forEach(r => { if (r.d === w.id) { r.d = ex.id; delete r.snap; } }); else add.push(w); });
+    const T = add.length ? clone(ST.teams) : null;
+    for (const w of add) { const t = T.find(x => x.id === w.team); if (!t) { msg($('reMsg'), false, `A equipe de ${w.name} não existe mais no site. Escolha outra no rascunho do jogo.`); return; } (t.drivers = t.drivers || []).push({ id: w.id, name: w.name, nick: w.nick, photo: '', role: 'R' }); }
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
     const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); if (r.x) o.x = r.x; const sn = r.snap || snapNow(r.d); if (sn) o.snap = sn; return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
@@ -4583,9 +4896,41 @@ function admRes(){
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
-    if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
+    if (await doSave('results', all, $('reMsg'), undefined, T ? { teams: T } : undefined)) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); rsmDraw(); if ($('rsOk')) $('reRsm').scrollIntoView({ block: 'nearest' }); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
 }
+
+/* --- resumo da corrida: conferir, ajustar e aprovar. O texto mexido e ainda não aprovado fica em DRAFT.rsm, e só vale para o mesmo resultado (h) --- */
+// o painel pode abrir antes de os dados chegarem: redesenha só se a situação ou o texto do resumo mudou, para não atrapalhar quem digita
+const rsmK = () => { const e = RE && events.find(x => x.key === RE.ev), r = e && e.kind === 'race' && ['race', 'sprint'].includes(RE.ss) ? rsmEst(e, RE.ss) : null; return r ? r.t.id + r.s + r.t.h : ''; };
+function rsmPainel(){ const b = $('reRsm'); if (b && b.dataset.k !== rsmK()) rsmDraw(); }
+function rsmDraw(aviso){
+  const box = $('reRsm'); if (!box || !RE) return;
+  const e = events.find(x => x.key === RE.ev), r = e && e.kind === 'race' && ['race', 'sprint'].includes(RE.ss) ? rsmEst(e, RE.ss) : null; box.dataset.k = rsmK(); if (!r) { box.innerHTML = ''; return; }
+  const { t, n, s } = r, D = DRAFT.rsm = DRAFT.rsm || {}, d = D[t.id] && D[t.id].h === t.h ? D[t.id] : t, cab = `<h4>${esc(t.tag)}</h4>`;
+  if (s === 'ok' || s === 'fora') {
+    box.innerHTML = `<div class="rsm-ed">${cab}<p class="d">${s === 'ok' ? 'Aprovado: está em Notícias e, enquanto for a etapa mais recente, em destaque no início.' : 'Você escolheu não usar o resumo desta sessão.'}</p><div class="acts"><button class="btn sm" type="button" id="${s === 'ok' ? 'rsEd' : 'rsVolta'}">${s === 'ok' ? 'Editar em Notícias' : 'Usar o resumo'}</button><span class="msg" id="rsMsg"></span></div></div>`;
+  } else {
+    box.innerHTML = `<div class="rsm-ed">${cab}<p class="d">${s === 'velho' ? 'O resultado mudou depois da aprovação. O site continua com o texto antigo até você aprovar este, que troca o texto inteiro.' : 'Rascunho escrito com o resultado salvo. Só aparece no site depois que você aprovar.'}</p>${t.falta.length ? `<div class="draft-note">Sem dados do jogo, por isso fora do texto: ${esc(listPt(t.falta))}.</div>` : ''}
+      <label class="fld">Título<input id="rsT" value="${esc(d.title)}"></label><label class="fld">Texto<textarea id="rsX">${esc(d.text)}</textarea></label>
+      <div class="acts"><button class="btn w sm" type="button" id="rsOk">${s === 'velho' ? 'Aprovar a versão nova' : 'Aprovar e publicar'}</button><button class="btn sm" type="button" id="rsNao">${s === 'velho' ? 'Manter o texto do site' : 'Não usar'}</button><span class="msg" id="rsMsg"></span></div></div>`;
+    const le = () => ({ title: $('rsT').value.trim(), text: $('rsX').value.trim() });
+    const poe = async o => { const all = clone(ST.news || []).filter(x => x.id !== t.id); all.push(o); return doSave('news', all, $('rsMsg')); };
+    box.oninput = () => { D[t.id] = { h: t.h, ...le() }; draftSave(); };
+    $('rsOk').onclick = async () => {
+      const v = le(); if (!v.title || !v.text) { msg($('rsMsg'), false, 'O título e o texto não podem ficar vazios.'); return; }
+      const { falta, ...o } = t; if (await poe({ ...o, ...v, img: n && n.img || '' })) { delete D[t.id]; draftSave(); rsmDraw('Publicado no site.'); }
+    };
+    $('rsNao').onclick = async () => {
+      if (n) { if (await poe({ ...n, h: t.h })) rsmDraw('O texto do site ficou como estava.'); return; }
+      const c = clone(anCfg()) || {}; c.hide = { ...(c.hide || {}), [t.id]: true }; if (await doSave('newsAuto', c, $('rsMsg'))) rsmDraw();
+    };
+  }
+  if ($('rsEd')) $('rsEd').onclick = () => { DRAFT.ctx.news = t.id; irTab('news'); $('nTitle').scrollIntoView({ block: 'center' }); };
+  if ($('rsVolta')) $('rsVolta').onclick = async () => { const c = clone(anCfg()) || {}; c.hide = { ...(c.hide || {}) }; delete c.hide[t.id]; if (await doSave('newsAuto', c, $('rsMsg'))) rsmDraw(); };
+  if (aviso) msg($('rsMsg'), true, aviso);
+}
+const irTab = t => $('admTabs').querySelector(`[data-a="${t}"]`).click();
 
 /* --- rascunhos de Equipes, Links, Patrocínios e Mídia: guardam de qual versão partiram ---
    Sem edição, o painel sempre abre com o que está no site. Com edição e o site mais novo, junta os dois. */
@@ -4617,7 +4962,11 @@ function admTeams(){
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox"><input class="ccI" data-f="cc" maxlength="8" placeholder="${CC_PADRAO}" value="${esc(d.cc||'')}" title="Nacionalidade: sigla de 2 letras ou o emoji da bandeira. Vazio vale Brasil" aria-label="Nacionalidade do piloto (sigla)">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
-  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' Toque na foto para enviar uma imagem. O site do Claude não consegue buscar a foto do Roblox sozinho.'}</p>
+  const manN = skinPeople(teams).filter(d => rbIs(d) && photoMine(d)).map(d => d.name).join(', ');
+  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ''}</p>
+    ${ROBLOX_OK ? `<div class="skinbox" style="margin:0 0 18px"><div><b>Fotos dos jogadores</b><p>Busca no Roblox a foto atual de todos os pilotos, CEOs e chefes e já publica no site. Só troca a de quem mudou de skin.</p>
+      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão${manN ? ` (${esc(manN)})` : ''}</label></div>
+      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar todas as fotos</button><span class="msg" id="skMsg" role="status"></span></div></div>` : ''}
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
@@ -4627,10 +4976,7 @@ function admTeams(){
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="btn sm" data-x="adds">+ CEO / Chefe</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
-    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>
-    ${ROBLOX_OK ? `<div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.</p>
-      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label></div>
-      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button><span class="msg" id="skMsg"></span></div></div>` : ''}`;
+    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>`;
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
@@ -4649,7 +4995,7 @@ function admTeams(){
   L.addEventListener('click', ev => {
     const b = ev.target.closest('[data-x]'); if (!b) return; const card = b.closest('.tcardE'); const ti = +card.dataset.t; const x = b.dataset.x;
     if (x === 'rbx' || x === 'srbx') { const row = b.closest('.drvE'), d = x === 'srbx' ? TE[ti].staff[+row.dataset.s] : TE[ti].drivers[+row.dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
-      robloxPhoto(d.nick).then(url => { d.photo = url; d.photoAuto = d.nick.trim(); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
+      robloxPhoto(d.nick).then(f => { Object.assign(d, f); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
         .catch(e => { b.disabled = false; b.textContent = '⟳'; msg($('teMsg'), false, `${d.nick || d.name}: ${e.message}`); }); return; }
     if (x === 'addd') TE[ti].drivers.push({id: uid('p'), name:'', nick:'', photo:'', role:'T'});
     if (x === 'rmd') TE[ti].drivers.splice(+b.closest('.drvE').dataset.d, 1);
@@ -4664,18 +5010,16 @@ function admTeams(){
   $('teReset').addEventListener('click', () => { TE = null; admTeams(); });
   if ($('skGo')) $('skGo').addEventListener('click', async () => { const b = $('skGo'); b.disabled = true; const ok = await refreshSkins($('skMsg'), $('skMan').checked); if (ok) { const t = $('skMsg').textContent; draftSave(); admTeams(); msg($('skMsg'), true, t); } else b.disabled = false; });
   if ($('teRbx')) $('teRbx').addEventListener('click', async () => {
-    const need = skinPeople(TE).filter(d => !safeSrc(d.photo) && RB_NAME.test((d.nick||'').trim().replace(/^@/,'')));
+    const need = skinPeople(TE).filter(d => !safeSrc(d.photo) && rbIs(d));
     if (!need.length) { msg($('teMsg'), true, 'Todos com usuário do Roblox já têm foto.'); return; }
-    let n = 0; const bad = [];
-    for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
-    draftSave(); admTeams(); msg($('teMsg'), !bad.length, (need.length - bad.length) + ' foto(s) prontas. ' + (bad.length ? 'Não achei: ' + bad.join(', ') + '. ' : '') + 'Salve para publicar.');
+    const { upd, bad, stop } = await robloxMany(need, $('teMsg')), n = Object.keys(upd).length; putPhotos(TE, upd);
+    draftSave(); admTeams(); msg($('teMsg'), !bad.length && !stop, n + ' foto(s) prontas. ' + (bad.length ? 'Ficaram de fora: ' + bad.join(', ') + '. ' : '') + (stop ? 'Parei antes do fim: ' + stop + '. ' : '') + (n ? 'Salve para publicar.' : ''));
   });
   $('teSave').addEventListener('click', async () => {
     if (ROBLOX_OK) {
-      const need = skinPeople(TE).filter(d => RB_NAME.test((d.nick||'').trim().replace(/^@/,'')) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== d.nick.trim())));
-      let n = 0, bad = [];
-      for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
-      if (bad.length) msg($('teMsg'), false, 'Sem foto do Roblox para: ' + bad.join(', ') + '. Salvando o resto…');
+      const need = skinPeople(TE).filter(d => rbIs(d) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== rbNick(d))));
+      const { upd, bad, stop } = await robloxMany(need, $('teMsg')); putPhotos(TE, upd);
+      if (bad.length || stop) msg($('teMsg'), false, (stop ? 'Não busquei fotos no Roblox: ' + stop : 'Sem foto do Roblox para: ' + bad.join(', ')) + '. Salvando o resto…');
     }
     if (await doSave('teams', teOut(TE), $('teMsg'), SB.teams)) { TE = null; reopen('teams', 'teMsg'); }
   });
@@ -4695,16 +5039,31 @@ function admTrack(){
     <div class="fld" style="margin-top:12px">Clima recente (5 dias)<div class="wxpick" id="tiWx">${[0,1,2,3,4].map(i => wsel((t.weather||[])[i], i)).join('')}</div></div>
     <div class="row" style="margin-top:12px"><label class="fld">Chance de chuva<input id="tiRain" value="${esc(t.rain||'')}" placeholder="0% a 5%"></label><label class="fld">Umidade<input id="tiHum" value="${esc(t.humidity||'')}" placeholder="30% a 50%"></label><label class="fld">Informações compartilhadas por<input id="tiSrc" value="${esc(t.source||'')}" placeholder="DHL"></label></div>
     <div class="fld" style="margin-top:12px">Pneus<div class="tyrepick" id="tiTy">${Object.keys(TY).map(y => `<label style="--t:${TY[y][1]}"><input type="checkbox" value="${y}" ${(t.tyres||[]).includes(y)?'checked':''}><span class="tyre"><i></i>${TY[y][0]}</span></label>`).join('')}</div></div>
-    <div class="row" style="margin-top:12px;align-items:center"><label class="logoBox" style="width:200px;height:130px;border-radius:10px;background:#14121b" id="tiMapBox">${safeSrc(t.map) ? `<img src="${esc(safeSrc(t.map))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">` : '<span>Enviar traçado</span>'}<input type="file" accept="image/*" id="tiMap" aria-label="Imagem do traçado"></label><span style="flex:3;color:var(--mute);font-size:14px">Imagem do traçado. Pode mandar o mapa comum, com a pista escura em fundo claro: o site tira o fundo e deixa a linha branca. Ela aparece no card do próximo GP e no Track Info. Sem imagem, só aparece o traçado se a pista já tiver um desenho real (hoje: Lusail).${safeSrc(t.map) ? ' <button type="button" class="btn sm" id="tiMapRm" style="margin-left:8px">Remover imagem</button>' : ''}</span></div>
+    <div class="row" style="margin-top:12px;align-items:center"><label class="logoBox" style="width:200px;height:130px;border-radius:10px;background:#14121b" id="tiMapBox">${safeSrc(t.map) ? `<img src="${esc(safeSrc(t.map))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">` : '<span>Enviar traçado</span>'}<input type="file" accept="image/*" id="tiMap" aria-label="Imagem do traçado"></label><span style="flex:3;color:var(--mute);font-size:14px">Imagem do traçado. Pode mandar o mapa comum, com a pista escura em fundo claro: o site tira o fundo e deixa a linha branca. Ela aparece no card do próximo GP e no Track Info. Lusail, Silverstone e Albert Park já têm desenho próprio, que vale no lugar da imagem, a não ser que você marque a opção abaixo.${safeSrc(t.map) ? ' <button type="button" class="btn sm" id="tiMapRm" style="margin-left:8px">Remover imagem</button>' : ''}</span></div>
+    <label class="tiChk"><input type="checkbox" id="tiMapUse" ${t.mapUse ? 'checked' : ''}>Usar a imagem enviada no lugar do desenho do site</label>
+    ${TRK_REAL[TRK_KEY(e.circuit)] ? `<h3 style="font-size:17px;margin-top:22px">Zonas no traçado</h3><p class="d">Cada ponto é uma porcentagem da volta, contada da linha de chegada (0) no sentido da corrida. Uma zona pode cruzar a linha, como 92,3 até 6,3. Deixe em branco o que não existir. O desenho muda enquanto você digita.</p>
+    <div class="tiZ"><div id="tiZPrev" class="ti-map"></div><div>${[0,1,2,3,4,5,6,7].map(i => { const z = ((t.zones || {}).sm || [])[i] || []; return `<div class="tiZr"><span>Straight Mode ${i + 1}</span><input inputmode="decimal" data-z="a${i}" value="${esc(z[0] ?? '')}" placeholder="início %" aria-label="Início da zona ${i + 1}, em %"><input inputmode="decimal" data-z="b${i}" value="${esc(z[1] ?? '')}" placeholder="fim %" aria-label="Fim da zona ${i + 1}, em %"></div>`; }).join('')}
+      <div class="tiZr"><span>Overtake: detecção e ativação</span><input inputmode="decimal" data-z="det" value="${esc((t.zones || {}).det ?? '')}" placeholder="detecção %" aria-label="Detecção do Overtake, em %"><input inputmode="decimal" data-z="act" value="${esc((t.zones || {}).act ?? '')}" placeholder="ativação %" aria-label="Ativação do Overtake, em %"></div></div></div>` : ''}
+    ${diasDe(e).length ? `<h3 style="font-size:17px;margin-top:22px">Previsão do tempo para a etapa</h3><p class="d">Um dia por linha. As datas vêm do painel Datas.</p>
+    ${diasDe(e).map(x => { const v = (t.prev || {})[x.k] || {}; return `<div class="row tiP" data-p="${x.k}"><label class="fld">${esc(x.l)}${x.date ? ' · ' + esc(shortDate(x.date)) : ''}<select data-q="w">${['', ...Object.keys(WX)].map(w => opt(w, w ? WX[w][0] : '—', (v.w || '') === w)).join('')}</select></label>${[['min','Mínima (°C)'],['max','Máxima (°C)'],['ch','Chuva (%)'],['ve','Vento (km/h)']].map(([k2, l]) => `<label class="fld">${l}<input inputmode="numeric" data-q="${k2}" value="${esc(v[k2] ?? '')}"></label>`).join('')}</div>`; }).join('')}
+    <label class="fld" style="margin-top:12px">Fonte da previsão<input id="tiPs" value="${esc(t.prevSrc || '')}" placeholder="Previsão consultada em 01/01"></label>` : ''}
     <div class="acts"><button class="btn w sm" id="tiSave" type="button">Salvar Track Info</button><span class="msg" id="tiMsg"></span></div>`;
   $('tiEv').addEventListener('change', ev => { DRAFT.ctx.track = ev.target.value; runTab('track'); });
   let tiMap = t.map || '';
   $('tiMap').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; try { msg($('tiMsg'), true, 'Enviando imagem…'); tiMap = await uploadImg(await trackPng(f), 1200, 'image/png'); $('tiMapBox').querySelector('img,span').outerHTML = `<img src="${esc(safeSrc(tiMap))}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`; msg($('tiMsg'), true, 'Imagem pronta. Clique em Salvar Track Info.'); } catch (e) { msg($('tiMsg'), false, 'Não deu para enviar a imagem: ' + (e.message || 'erro')); } });
   if ($('tiMapRm')) $('tiMapRm').addEventListener('click', ev => { ev.preventDefault(); tiMap = ''; $('tiMapBox').querySelector('img').outerHTML = '<span>Enviar traçado</span>'; msg($('tiMsg'), true, 'Imagem removida. Clique em Salvar Track Info.'); });
+  // zonas: lê os campos e redesenha a prévia
+  const zRead = () => { const g = k2 => box.querySelector(`[data-z="${k2}"]`).value; return trkZ({ sm: [0,1,2,3,4,5,6,7].map(i => [g('a' + i), g('b' + i)]), det: g('det'), act: g('act') }); };
+  const hasZ = !!$('tiZPrev'), zDraw = () => { const T = TRK_REAL[TRK_KEY(e.circuit)]; $('tiZPrev').innerHTML = `<svg class="trk full" viewBox="${T.vb.split(' ').map((v, i) => +v + (i < 2 ? -5 : 10)).join(' ')}"><path class="tb" d="${T.d}"/><path class="tl" style="--len:0;animation:none" d="${T.d}"/>${trkExtra(T, zRead())}</svg>`; };
+  if (hasZ) { zDraw(); box.addEventListener('input', ev => { if (!ev.target.dataset.z) return; zDraw(); if (!restoring && /^[ab]/.test(ev.target.dataset.z)) $('tiStr').value = zRead().sm.length || ''; }); }
+  const zBad = () => [...box.querySelectorAll('[data-z]')].some(i => i.value.trim() && pct(i.value) == null) || (hasZ && [0,1,2,3,4,5,6,7].some(i => !box.querySelector(`[data-z="a${i}"]`).value.trim() !== !box.querySelector(`[data-z="b${i}"]`).value.trim()));
   $('tiSave').addEventListener('click', () => {
+    if (zBad()) { msg($('tiMsg'), false, 'Confira as zonas: cada uma precisa de início e fim, em porcentagem de 0 a 100.'); return; }
+    const z = hasZ ? zRead() : null, prev = {}; box.querySelectorAll('.tiP').forEach(x => { const o = {}; x.querySelectorAll('[data-q]').forEach(i => { if (i.value.trim()) o[i.dataset.q] = i.value.trim(); }); if (Object.keys(o).length) prev[x.dataset.p] = o; });
     const all = clone(ST.track || {});
     all[k] = { appearance: $('tiApp').value.trim(), straight: $('tiStr').value.trim(), overtake: $('tiOv').value.trim(), battery: $('tiBat').value, batteryLabel: $('tiBl').value.trim(), batteryNote: $('tiBn').value.trim(),
-      weather: [...$('tiWx').querySelectorAll('select')].map(s => s.value).filter(Boolean), rain: $('tiRain').value.trim(), humidity: $('tiHum').value.trim(), source: $('tiSrc').value.trim(), tyres: [...$('tiTy').querySelectorAll('input:checked')].map(i => i.value), ...(tiMap ? { map: tiMap } : {}) };
+      weather: [...$('tiWx').querySelectorAll('select')].map(s => s.value).filter(Boolean), rain: $('tiRain').value.trim(), humidity: $('tiHum').value.trim(), source: $('tiSrc').value.trim(), tyres: [...$('tiTy').querySelectorAll('input:checked')].map(i => i.value), ...(tiMap ? { map: tiMap } : {}), ...($('tiMapUse').checked ? { mapUse: true } : {}),
+      ...(z && (z.sm.length || z.det != null || z.act != null) ? { zones: z } : {}), ...(Object.keys(prev).length ? { prev } : {}), ...($('tiPs') && $('tiPs').value.trim() ? { prevSrc: $('tiPs').value.trim() } : {}) };
     doSave('track', all, $('tiMsg'));
   });
 }
@@ -4715,13 +5074,15 @@ function admNews(){
   const list = newsList(); const editId = DRAFT.ctx.news || ''; const fromAuto = editId.startsWith('auto-'); const n = list.find(x => x.id === editId) || AUTO_NEWS.find(x => x.id === editId) || {date: todayStr};
   const cfg = clone(anCfg()) || {}; cfg.off = cfg.off || {}; cfg.hide = cfg.hide || {};
   const catName = Object.fromEntries(AN_CATS.map(c => [c[0], c[1]]));
+  const rsP = rsmTodos().filter(r => r.s === 'novo' || r.s === 'velho');
   let img = DRAFT.newsImg[editId || 'new'] ?? (n.img || '');
   box.innerHTML = `<h3>Notícias</h3><p class="d">Publique e edite notícias. A mais recente aparece primeiro na página inicial.</p>
-    <div class="nlist">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
+    ${rsP.length ? `<div class="draft-note">${rsP.length === 1 ? 'Um resumo espera' : `${rsP.length} resumos esperam`} a sua aprovação.</div><div class="nlist" id="rsList">${rsP.map(r => `<div class="ni"><div><b>${esc(r.t.title)}</b><small>${r.s === 'velho' ? 'O resultado mudou depois da aprovação' : 'Ainda não está no site'}</small></div><button type="button" class="btn sm" data-rs="${esc(r.e.key)}|${r.ss}">Conferir</button></div>`).join('')}</div>` : ''}
+    <div class="nlist" id="nList">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
     <h3 style="font-size:17px">Notícias automáticas</h3>
     <p class="d">${BACK === 'supa' ? `<b>Discord:</b> ${dcState === 'ok' ? 'ativo. Notícias novas vão para o canal da liga assim que aparecem aqui.' : dcState ? esc(dcState) + '.' : 'verificando…'} ` : ''}O site escreve notícias sozinho a partir dos dados: resultados de cada sessão, campeonato, construtores, Fantasy, Team Performance e o calendário. Elas aparecem assim que você salva um resultado ou rating, com a foto do piloto ou o logo da equipe. As de paddock aparecem alguns dias antes de cada etapa que tem data. Desligue uma categoria inteira ou oculte uma notícia. Em Editar, a notícia vai para o formulário abaixo; ao publicar, a sua versão substitui a automática.</p>
     <div class="an-cats">${AN_CATS.map(([k,l,dsc]) => `<label><input type="checkbox" data-cat="${k}" ${cfg.off[k] ? '' : 'checked'}><span><b>${esc(l)}</b><small>${esc(dsc)}</small></span></label>`).join('')}</div>
-    <div class="nlist" id="anList">${AUTO_NEWS.length ? AUTO_NEWS.slice().sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || b.o - a.o).map(x => { const hid = cfg.off[x.cat] || cfg.hide[x.id], fut = x.date && x.date > todayStr; const vt = x.vis && (x.vis.d ? team((byId[x.vis.d[0]]||{}).team) : x.vis.t ? team(x.vis.t[0]) : null); return `<div class="ni ${hid ? 'off' : ''}"><span class="abadge" style="--c:${esc(vt ? vt.color : '#6c3cff')}">AUTO</span><div><b>${esc(x.title)}</b><small>${x.date ? esc(longDate(x.date)) : 'Sem data'} · ${esc(catName[x.cat] || x.cat)}${fut ? ' · aparece nesse dia' : ''}${cfg.hide[x.id] ? ' · oculta' : cfg.off[x.cat] ? ' · categoria desligada' : ''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="btn sm" data-h="${esc(x.id)}">${cfg.hide[x.id] ? 'Mostrar' : 'Ocultar'}</button></div>`; }).join('') : '<div class="empty" style="margin:0">Nenhuma notícia automática ainda. Elas surgem quando houver resultados, ratings do Fantasy ou etapas com data.</div>'}</div>
+    <div class="nlist" id="anList">${AUTO_NEWS.length ? AUTO_NEWS.slice().sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || b.o - a.o).map(x => { const hid = cfg.off[x.cat] || cfg.hide[x.id], fut = x.date && x.date > todayStr; const vt = x.vis && (x.vis.d ? team((byId[x.vis.d[0]]||{}).team) : x.vis.t ? team(x.vis.t[0]) : null); return `<div class="ni ${hid ? 'off' : ''}"><span class="abadge" style="--c:${esc(vt ? vt.color : '#6c3cff')}">AUTO</span><div><b>${esc(x.title)}</b><small>${x.date ? esc(longDate(x.date)) : 'Sem data'} · ${esc(catName[x.cat] || x.cat)}${fut ? ' · aparece nesse dia' : ''}${rsmOf(...x.id.split('-').slice(1)) ? ' · trocada pelo resumo aprovado' : cfg.hide[x.id] ? ' · oculta' : cfg.off[x.cat] ? ' · categoria desligada' : ''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="btn sm" data-h="${esc(x.id)}">${cfg.hide[x.id] ? 'Mostrar' : 'Ocultar'}</button></div>`; }).join('') : '<div class="empty" style="margin:0">Nenhuma notícia automática ainda. Elas surgem quando houver resultados, ratings do Fantasy ou etapas com data.</div>'}</div>
     <span class="msg" id="anMsg"></span>
     <h3 style="font-size:17px">${editId ? (fromAuto ? 'Editando notícia automática (vira uma notícia sua)' : 'Editando notícia') : 'Nova notícia'}</h3>
     <div class="row" style="margin-top:10px"><label class="fld" style="flex:3 1 300px">Título<input id="nTitle" value="${esc(n.title||'')}"></label><label class="fld">Categoria<input id="nTag" value="${esc(n.tag||'')}" placeholder="Equipes, Calendário, Corrida…"></label><label class="fld">Data<input id="nDate" type="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(n.date||'')?n.date:todayStr)}"></label></div>
@@ -4734,7 +5095,8 @@ function admNews(){
     if (e) { DRAFT.ctx.news = e.dataset.e; runTab('news'); }
     if (h) { if (cfg.hide[h.dataset.h]) delete cfg.hide[h.dataset.h]; else cfg.hide[h.dataset.h] = true; if (await doSave('newsAuto', cfg, $('anMsg'))) runTab('news'); }
   });
-  box.querySelector('.nlist').addEventListener('click', async ev => {
+  if ($('rsList')) $('rsList').addEventListener('click', ev => { const b = ev.target.closest('[data-rs]'); if (!b) return; const [e, s] = b.dataset.rs.split('|'); RE = { ev: e, ss: s }; irTab('res'); $('reRsm').scrollIntoView({ block: 'start' }); });
+  $('nList').addEventListener('click', async ev => {
     const e = ev.target.closest('[data-e]'), r = ev.target.closest('[data-r]');
     if (e) { DRAFT.ctx.news = e.dataset.e; runTab('news'); }
     if (r) { if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = '?'; r.title = 'Toque de novo para apagar'; return; } const all = clone(ST.news || []).filter(x => x.id !== r.dataset.r); if (await doSave('news', all, $('nMsg'))) { DRAFT.ctx.news = ''; runTab('news'); } }
@@ -4744,7 +5106,7 @@ function admNews(){
   $('nSave').addEventListener('click', async () => {
     const title = $('nTitle').value.trim(); if (!title) { msg($('nMsg'), false, 'Coloque um título.'); return; }
     const item = { id: editId && !fromAuto ? editId : uid('n'), title, tag: $('nTag').value.trim(), date: $('nDate').value || todayStr, text: $('nText').value.trim(), img };
-    if (!img && n.vis) item.vis = n.vis;
+    if (n.vis && (!img || n.h !== undefined)) item.vis = n.vis; if (n.h !== undefined) item.h = n.h; // h: de qual resultado saiu o resumo da corrida
     const all = clone(ST.news || []).filter(x => x.id !== item.id); all.push(item);
     if (await doSave('news', all, $('nMsg'))) { if (fromAuto) { cfg.hide[editId] = true; await doSave('newsAuto', cfg, $('nMsg')); } DRAFT.ctx.news = ''; runTab('news'); }
   });
@@ -4788,8 +5150,8 @@ function admFan(){
 /* --- dates --- */
 function admDates(){
   const box = newBox();
-  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia.</p>
-    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.map(e => `<tr data-k="${esc(e.key)}"><td><div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small></div></div></td><td style="max-width:200px"><input type="date" value="${esc(e.date||'')}" aria-label="Data"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(e.time) ? e.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`).join('')}</tbody></table></div>
+  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia. Nas corridas, cada dia da etapa tem a sua data; o mercado do FRB Fantasy fecha no começo do treino livre.</p>
+    <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.flatMap(e => (diasDe(e).length ? diasDe(e) : [{ k: '', date: e.date, time: e.time }]).map((x, i) => `<tr data-k="${esc(e.key + (i ? DIAS.find(y => y[0] === x.k)[2] : ''))}"><td>${i ? `<span class="dDia">${esc(x.l)}</span>` : `<div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small>${x.l ? `<span class="dDia">${esc(x.l)}</span>` : ''}</div></div>`}</td><td style="max-width:200px"><input type="date" value="${esc(x.date||'')}" aria-label="Data${x.l ? ' · ' + esc(x.l) : ''}"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(x.time) ? x.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`)).join('')}</tbody></table></div>
     <div class="acts"><button class="btn w sm" id="dSave" type="button">Salvar datas</button><span class="msg" id="dMsg"></span></div>`;
   $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); doSave('dates', o, $('dMsg')); });
 }
@@ -5095,9 +5457,9 @@ function admSync(){
 }
 /* --- rascunhos do painel: nada se perde ao trocar de aba, sair da página ou recarregar --- */
 const DRAFT_KEY = 'frb-draft-' + (IN_CLAUDE ? 'c' : SUPA ? 'v' : 'l');
-let DRAFT = { res: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
+let DRAFT = { res: {}, who: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
 try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) DRAFT = Object.assign(DRAFT, d); } catch (e) {}
-const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates' };
+const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates2' };
 const SAVE_TAB = { track: 'track', news: 'news', fantasy: 'fan', dates: 'dates' };
 let draftT = null, restoring = false;
 function draftSave(now){
@@ -5238,7 +5600,7 @@ const dotdMine = race => { try { return localStorage.getItem('frb-dotd-' + race)
 const DV_WHY = { win: 'Vencedor', p2: '2º lugar', p3: '3º lugar' };
 const dvWhy = c => c.why === 'gain' ? `+${c.gain} posiç${c.gain > 1 ? 'ões' : 'ão'}` : DV_WHY[c.why] || (rowPos(c) ? rowPos(c) + 'º lugar' : 'Destaque');
 function rowPos(c){ const rows = ((R[DOTD._race]||{}).sessions||{}).race || []; const i = rows.findIndex(x => x.d === c.d); return i >= 0 ? i + 1 : 0; }
-const dvPhoto = d => { if (d && safeSrc(d.photo)) return photo(d); if (d && ROBLOX_OK && d.nick) return `${SIL.replace('<svg', '<svg style="position:absolute;inset:0"')}<img src="/api/roblox?u=${encodeURIComponent(d.nick)}&kind=bust" alt="${esc(d.name)}" loading="lazy" style="position:relative" onerror="this.remove()">`; return SIL; };
+const dvPhoto = d => { if (d && safeSrc(d.photo)) return photo(d); if (d && ROBLOX_URL && d.nick) return `${SIL.replace('<svg', '<svg style="position:absolute;inset:0"')}<img src="/api/roblox?u=${encodeURIComponent(d.nick)}&kind=bust" alt="${esc(d.name)}" loading="lazy" style="position:relative" onerror="this.remove()">`; return SIL; };
 const dvCd = ms => { if (ms <= 0) return '00:00:00'; const s = Math.floor(ms/1000); return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(n => String(n).padStart(2,'0')).join(':'); };
 const dvLeft = p => new Date(p.closes).getTime() - (Date.now() - (p._skew||0));
 
@@ -5341,16 +5703,17 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','recordes','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
+  selRec = ''; if (h.startsWith('recordes-')) { selRec = h.slice(9); h = 'recordes'; } if (h === 'recordes') renderRecords();
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA && !COPIA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v==='recordes'?'estatisticas':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy' || v==='apostas');
   document.documentElement.classList.toggle('lkpage', v==='links');
@@ -5360,7 +5723,7 @@ const show = () => {
   if (v === 'painel') openPanel();
 };
 const route = first => {
-  const go = () => { show(); if (!first) window.scrollTo(0,0); };
+  const go = () => { show(); const a = selRec && document.querySelector('.rc.alvo'); if (a) a.scrollIntoView(); else if (!first) window.scrollTo(0,0); };
   if (!first && document.startViewTransition && !reduced) document.startViewTransition(go); else go();
 };
 window.addEventListener('hashchange', () => { navSet(false); route(false); });
@@ -5417,7 +5780,7 @@ window.FRB_SITE = { mercado: mercadoDados, abrirCarta, fecharCarta: closePack, e
     const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
   },
   // aba Designs do painel: dados que já são públicos no site, na versão de agora
-  get designs(){ return { ST, R, FAN, events, races, teams, people, byId, SESS, FL, WX, engines: engines(), team, tname, rowD, rowT, standings, timing, flOf, tiOf, fanKeys, ovrOf, staffOf, safeSrc, traco: e => TRK_REAL[TRK_KEY(e.circuit)] }; } };
+  get designs(){ return { ST, R, FAN, events, races, teams, people, byId, SESS, FL, WX, engines: engines(), team, tname, rowD, rowT, standings, timing, flOf, tiOf, fanKeys, ovrOf, staffOf, safeSrc, traco: trkReal, dia: e => dayOf(e, 'race') }; } };
 
 applyState(); renderAll(); route(true);
 }

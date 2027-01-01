@@ -30,9 +30,13 @@ O `copia.json`, o `mercado.json` e `assets/sb/*.webp` do repositório são a **r
 
 O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros programas, como o jogo: `league.teams` tem as equipes.
 
+### Fotos dos jogadores
+
+Em **Equipes e pilotos**, o botão **Atualizar todas as fotos** busca no Roblox o avatar de todos os pilotos, CEOs e chefes e já publica. O painel pede cada foto pela ferramenta `roblox_foto` do conector `Jogo FRB` (`cloudflare/site.js`), que usa o `api/roblox.js` da Vercel. Só troca a foto de quem mudou de skin (`photoSig`, a assinatura da imagem do Roblox). Foto enviada à mão não tem `photoAuto` e só é trocada com a opção marcada. A ferramenta precisa estar na lista `mcp` das permissões do artefato.
+
 ### O que dependia do Supabase
 
-O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia e as notícias automáticas no Discord. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 
@@ -54,7 +58,7 @@ O site do Claude não consegue acessar outros endereços, então lá as abas só
 
 **Servidor:** fica em `https://frb27.tvsaaron16.workers.dev` (`fantasyApi`, no `config.js`). No painel do Cloudflare, o projeto `frb27` é ligado a este repositório: branch `main`, pasta raiz `/` (a configuração é o `wrangler.toml`), sem comando de build, comando de deploy `npx wrangler deploy`. Com isso, cada merge na `main` publica o servidor sozinho. A chave da organização é o segredo `CHAVE_ORG` (12 letras ou mais), em **Settings > Variables and Secrets**. Sem o painel, dá no mesmo rodar na raiz do repositório: `npx wrangler login`, `npx wrangler secret put CHAVE_ORG` e `npx wrangler deploy`.
 
-**Prazos:** o mercado e as apostas abrem quando sai o resultado de uma sessão e fecham no começo da próxima. O time é guardado a cada sessão. Sem motor ou sem equipe ele não corre e não pontua; piloto e chefe podem faltar. O começo da primeira sessão da etapa é a data e hora do painel **Datas** (só a data: à meia-noite). O das outras é o campo **Começo da sessão**, no painel **Resultados**, que pode ser salvo antes da sessão, com a lista vazia (`results[etapa].ini[sessão]`, como `2027-01-10T20:30`, de Brasília).
+**Prazos:** o mercado e as apostas abrem quando sai o resultado de uma sessão e fecham no começo da próxima. O time é guardado a cada sessão. Sem motor ou sem equipe ele não corre e não pontua; piloto e chefe podem faltar. O começo da primeira sessão da etapa é a data e hora do painel **Datas** (só a data: à meia-noite). Nas corridas, o painel Datas tem um dia para o treino livre (`r1`, um por fim de semana), a classificação (`r1_q`), a sprint (`r1_s`) e a corrida (`r1_r`), cada um com `_h` para o horário; só o do treino livre fecha o mercado. O horário dos outros dias só entra como sugestão no campo abaixo. O das outras é o campo **Começo da sessão**, no painel **Resultados**, que pode ser salvo antes da sessão, com a lista vazia (`results[etapa].ini[sessão]`, como `2027-01-10T20:30`, de Brasília).
 
 Sem horário marcado, o mercado fica aberto e a proteção vem depois: o resultado só vale com a hora em que a sessão começou, e o servidor desfaz o que cada conta fez depois dela (tabela `antes`). Um resultado gravado sem essa hora deixa o mercado fechado até ela ser preenchida. Lance os resultados na ordem: uma sessão lançada depois de outra mais à frente já valer não conta no jogo. Em **FRB Fantasy > Como funciona > Organização da liga** dá para fechar antes da hora ou marcar uma etapa como cancelada, que devolve as apostas.
 
@@ -107,7 +111,7 @@ A aba **Chefes** do FRB Fantasy tem uma carta para cada chefe de equipe, com ove
 
 **Equipes:** o jogo lê os chefes, CEOs e pilotos (usuário do Roblox) em `league.teams` do `copia.json`, a cada 10 minutos (`ServerScriptService.FRB_SiteTeams`). O que muda no painel chega ao jogo em até 10 minutos, junto com a Vercel. Engenheiros não têm usuário do Roblox no site: ficam em `Extras`, no `ReplicatedStorage.FRBTeams`.
 
-**Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para o servidor do Cloudflare (`ServerScriptService.FRB_SiteResults` → `cloudflare/rascunhos.js`). Ele aparece no painel do site do Claude, aba **Resultados > Rascunhos do jogo**. Nada é publicado sozinho: abra, confira a ordem e o começo da sessão, salve e confirme a prévia. Q1, Q2 e Q3 viram uma classificação só. Os rascunhos ficam separados das contas do Fantasy e não entram no `mercado.json`.
+**Resultados:** quando qualquer sessão termina (treino, teste, Q1, Q2, Q3, sprint ou corrida), o jogo manda o resultado para o servidor do Cloudflare (`ServerScriptService.FRB_SiteResults` → `cloudflare/rascunhos.js`). Ele aparece no painel do site do Claude, aba **Resultados > Rascunhos do jogo**. Nada é publicado sozinho: abra, confira a ordem e o começo da sessão, salve e confirme a prévia. Q1, Q2 e Q3 viram uma classificação só. O rascunho traz todos que fizeram tempo. Para quem não está no site, o cartão pergunta quem é: a outra conta de um piloto do site (o resultado vai para ele, e se as duas contas correram fica a melhor colocada), um piloto novo (entra como reserva na equipe escolhida, já sugerida a do jogo, só quando o resultado é salvo) ou fora do resultado. A escolha fica no navegador do admin (`DRAFT.who`) e vale para os próximos rascunhos; `GM_OFF` lista as contas que já começam fora. Os rascunhos ficam separados das contas do Fantasy e não entram no `mercado.json`.
 
 A página do Claude não acessa outros endereços, então o painel lê os rascunhos por um **conector** da conta Claude de quem o abre. Para ligar, uma vez por conta que edita resultados:
 
@@ -116,6 +120,10 @@ A página do Claude não acessa outros endereços, então o painel lê os rascun
 3. No painel, **Resultados > Rascunhos do jogo > Atualizar**, e permita o uso do conector.
 
 O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a chave fica em **ServerStorage > FRB_SiteKey**. O repositório guarda só o resumo dela (`CHAVE_SHA256`, em `cloudflare/rascunhos.js`), que não serve para descobrir a chave. Para trocar, mude os três: a chave no Studio, o resumo no código e o endereço do conector.
+
+## Resumo da corrida
+
+Quando o resultado de uma corrida ou sprint é salvo, o painel mostra embaixo dele (**Resultados**) uma notícia pronta com pódio, volta mais rápida, melhor parada, estratégia e punições (`rsmTexto`, em `index.html`). Ela só entra no site com **Aprovar e publicar**: vira uma notícia comum do bloco `news`, com id `resumo-<etapa>-<sessão>`, toma o lugar da notícia automática da mesma corrida e fica em destaque no início até a etapa seguinte ter resultado. Os resumos esperando aprovação também aparecem em **Notícias**. O que o jogo não mediu fica fora do texto e o painel avisa. Se o resultado mudar depois da aprovação (`h`, o resumo do texto gerado), o painel oferece a versão nova e o site mantém a antiga até alguém aprovar. Os quadros do destaque são lidos do resultado, não do texto.
 
 ## Designs no painel
 
@@ -130,6 +138,14 @@ O jogo pode mandar dados extras com o resultado, todos opcionais: em cada linha,
 - O que o site não guarda nunca é inventado, vira campo para preencher: porcentagens do Piloto do Dia, pontos da temporada anterior, temperaturas, vento e velocidade máxima.
 - Os dados chegam por `FRB_SITE.designs` (`index.html`). Os textos usam a Plus Jakarta Sans, a mesma do site; a outra fonte de `assets/fonts/` é a assinatura do primeiro nome. As duas são livres (licença OFL).
 - Ao publicar no site do Claude, envie junto os quatro arquivos e `assets/fonts/`.
+
+## Traçado, zonas e previsão do tempo
+
+O desenho de cada pista fica em `TRK_REAL` (`index.html`): começa na linha de chegada, no sentido da corrida, e `t` marca as curvas. O resto é editado em **Track Info** e fica em `track[etapa]`: `zones` = `{ sm: [[início, fim], ...], det, act }` (Straight Mode, detecção e ativação do Overtake, em % da volta), `prev` = previsão por dia (`fp`, `quali`, `sprint`, `race`: `w`, `min`, `max`, `ch`, `ve`), `prevSrc` = fonte dela e `mapUse` = usar a imagem enviada no lugar do desenho. A previsão é digitada: a página do Claude não consegue buscar.
+
+## Recordes por pista
+
+`#recordes` (`trackRecords` e `renderRecords` em `index.html`) mostra a melhor volta, o maior speed trap e a parada mais rápida de cada circuito. Nada é salvo à parte: sai de `results` toda vez que os dados mudam, somando as etapas com o mesmo `circuit` do calendário, testes e treinos também. Linhas `DSQ` não contam, e as paradas são só de corrida e sprint, sem a punição. Speed trap de sessão anterior a 01/01/2027 (`RC_VM_OK`) pode estar inflado, porque um carro caindo no void contava: aparece como "medição antiga" e perde para qualquer medição mais nova na mesma pista. `#recordes-<etapa>` abre na pista dela.
 
 ## Uma versão antiga nunca grava por cima da nova
 
