@@ -507,7 +507,7 @@ a.race{color:inherit}
 .dv-win b{font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1;max-width:52%;overflow-wrap:anywhere}
 .dv-win small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:6px;max-width:52%}
 .dv-win small img{height:16px;width:auto;max-width:32px;object-fit:contain}
-.dv-win .pc{font-size:13px;font-weight:700;color:#14268a;margin-top:6px;max-width:52%}
+.dv-win .dv-pc{font-size:13px;font-weight:700;color:#14268a;margin-top:6px;max-width:52%}
 .dv-tot{font-size:13px;color:#c9d1ff;margin-top:12px;font-weight:600}
 .dv-ext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .dv-ext .btn{background:#fff;color:#0a1446;border-color:#fff}
@@ -3306,7 +3306,7 @@ const rsmTodos = () => races.slice().reverse().flatMap(e => ['race', 'sprint'].m
 // o destaque do início: o resumo aprovado da sessão mais recente. Sai quando a etapa seguinte tem resultado
 function rsmInicio(){
   const fez = e => Object.values((R[e.key] || {}).sessions || {}).some(r => r && r.length), e = events.filter(fez).pop(); if (!e || e.kind !== 'race') return null;
-  const ss = rsmRows(e.key, 'race').length ? 'race' : 'sprint', n = rsmOf(e.key, ss), o = n && (n.date || '') <= todayStr && rsmDados(e, ss); return o ? { ...o, n } : null;
+  const ss = rsmRows(e.key, 'race').length ? 'race' : 'sprint', n = rsmOf(e.key, ss), o = n && (n.date || '') <= todayStr && rsmDados(e, ss); return o ? { ...o, n: dotdNoticia(n) } : null;
 }
 let rsmAt = '';
 function renderResumo(){
@@ -3366,7 +3366,7 @@ async function discordSync(list){
 /* ================= news ================= */
 const NEWS_HOME = 6, NEWS_MAX = 12; // início mostra 6; a página de notícias guarda as 12 mais recentes
 const newsList = () => (ST.news||[]).slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
-const allNews = () => [...(ST.news||[]).map(n => ({...n, o: 1000})), ...autoNewsVisible()].sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || (b.o||0) - (a.o||0));
+const allNews = () => [...(ST.news||[]).map(n => ({...n, o: 1000})), ...autoNewsVisible()].map(dotdNoticia).sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || (b.o||0) - (a.o||0));
 const nVis = v => {
   if (v.d && v.d.length) { const ds = v.d.map(id => byId[id]).filter(Boolean); if (!ds.length) return ''; const t = team(ds[0].team);
     return `<div class="nv" style="--c:${esc(t.color)}"><b class="nv-k">${esc(v.k||'')}</b>${safeSrc(t.logo) && ds.length === 1 ? `<img class="nv-l" src="${esc(safeSrc(t.logo))}" alt="">` : ''}<div class="nv-ph n${ds.length}">${ds.map((d,j) => `<span style="--c:${esc(team(d.team).color)};--j:${j}">${photo(d)}</span>`).join('')}</div></div>`; }
@@ -4777,7 +4777,7 @@ function pvDiff(key, A, B){
   sec('Notícias automáticas', [...B.news.filter(n => !na.has(n.id)).map(n => `<span class="pv-new">nova</span> ${esc(n.title)}${n.date && n.date > todayStr ? ` <span class="mute">(aparece em ${esc(n.date)})</span>` : ''}`),
     ...A.news.filter(n => !nb.has(n.id)).map(n => `<span class="pv-dn">sai</span> ${esc(n.title)}`)], IN_CLAUDE ? 'Notícias e home' : 'Notícias, home e canal do Discord');
   // piloto do dia, próximo evento, datas
-  const oI = []; nr.forEach(r => oI.push(`Abre a votação de <b>Piloto do Dia</b> da R${r} por 24 horas na home e na página da etapa.`));
+  const oI = []; nr.forEach(r => oI.push(`Abre a votação de <b>Piloto do Dia</b> da R${r} por 24 horas no site da Vercel, na home e na página da etapa.`));
   if (A.next !== B.next) oI.push(`Próximo evento na home e na contagem regressiva: ${esc(A.next || '—')} → <b>${esc(B.next || 'temporada encerrada')}</b>`);
   if (A.fds !== B.fds) { const n = { on: 'ligado já', off: 'desligado' }; oI.push(`Visual de fim de semana: ${n[A.fds] || 'automático'} → <b>${n[B.fds] || 'automático'}</b>`); }
   Object.keys(B.dates).forEach(k => { const a = A.dates[k] || [], b = B.dates[k]; if (a[1] !== b[1] || a[2] !== b[2]) oI.push(`Data · <b>${esc(b[0])}</b>: ${esc([a[1], a[2]].filter(Boolean).join(' ') || 'sem data')} → ${esc([b[1], b[2]].filter(Boolean).join(' ') || 'sem data')}`); });
@@ -5789,29 +5789,40 @@ $('lgOut').addEventListener('click', () => { if (sb) sb.auth.signOut(); });
 })();
 
 /* ================= piloto do dia (votação) ================= */
-// Precisa do Supabase (/api/piloto-do-dia). Sem ele, a votação não aparece.
-var DOTD_API = SUPA;
-var DOTD = { latest: null, byRace: {}, busy: false, pick: {}, msg: {}, timer: 0, poll: 0 };
+// Os votos ficam no Cloudflare (cloudflare/votos.js). No site do Claude a votação não aparece: ele não acessa outros sites.
+var DOTD_API = !IN_CLAUDE && !CFG.previa && /^https:\/\/|^http:\/\/localhost/.test(CFG.fantasyApi || '') ? CFG.fantasyApi.replace(/\/$/, '') : '';
+var DOTD = { latest: null, byRace: {}, busy: false, pick: {}, msg: {}, t: '', ult: '', tent: 0 };
 const dotdDev = (() => { let v = ''; try { v = localStorage.getItem('frb-dev') || ''; if (!/^[a-z0-9]{16,64}$/.test(v)) { v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('frb-dev', v); } } catch (e) {} return v; })();
-const dotdMine = race => { try { return localStorage.getItem('frb-dotd-' + race) || ''; } catch (e) { return ''; } };
+const dotdMine = p => { try { return localStorage.getItem(`frb-dotd-${p.race}-${p.closes}`) || ''; } catch (e) { return ''; } };
 const DV_WHY = { win: 'Vencedor', p2: '2º lugar', p3: '3º lugar' };
 const dvWhy = c => c.why === 'gain' ? `+${c.gain} posiç${c.gain > 1 ? 'ões' : 'ão'}` : DV_WHY[c.why] || (rowPos(c) ? rowPos(c) + 'º lugar' : 'Destaque');
 function rowPos(c){ const rows = ((R[DOTD._race]||{}).sessions||{}).race || []; const i = rows.findIndex(x => x.d === c.d); return i >= 0 ? i + 1 : 0; }
 const dvPhoto = d => { if (d && safeSrc(d.photo)) return photo(d); if (d && ROBLOX_URL && d.nick) return `${SIL.replace('<svg', '<svg style="position:absolute;inset:0"')}<img src="/api/roblox?u=${encodeURIComponent(d.nick)}&kind=bust" alt="${esc(d.name)}" loading="lazy" style="position:relative" onerror="this.remove()">`; return SIL; };
 const dvCd = ms => { if (ms <= 0) return '00:00:00'; const s = Math.floor(ms/1000); return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(n => String(n).padStart(2,'0')).join(':'); };
-const dvLeft = p => new Date(p.closes).getTime() - (Date.now() - (p._skew||0));
+const dvLeft = p => p.closes - (Date.now() - (p._skew||0));
 
-async function dotdFetch(race){
-  if (!DOTD_API) return null;
-  try {
-    const r = await fetch('/api/piloto-do-dia?dev=' + dotdDev + (race ? '&race=' + encodeURIComponent(race) : ''), { credentials: 'same-origin' });
-    if (!r.ok) return null;
-    const j = await r.json(); const p = j.poll;
-    if (!p) { if (race) DOTD.byRace[race] = 'none'; return null; }
-    p._skew = Date.now() - new Date(p.now).getTime(); p._at = Date.now();
-    DOTD.byRace[p.race] = p; if (p.latest) DOTD.latest = p;
-    return p;
-  } catch (e) { return null; }
+async function dotdPede(corpo){
+  const r = await fetch(DOTD_API + '/voto', { method: 'POST', signal: AbortSignal.timeout(15e3), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dv: dotdDev, ...corpo }) });
+  const j = await r.json(); if (r.ok) dotdRecebe(j); return j;
+}
+function dotdRecebe(j){
+  const skew = Date.now() - j.now, antes = dotdFim();
+  DOTD.byRace = Object.fromEntries(j.polls.map(p => [p.race, { ...p, _skew: skew }])); DOTD.latest = DOTD.byRace[j.latest] || null; DOTD.t = j.t;
+  if (dotdFim() !== antes) renderNews(); // votação encerrada: o vencedor entra na notícia da corrida
+}
+async function dotdFetch(){ if (!DOTD_API) return; try { await dotdPede({ acao: 'ver' }); } catch (e) { /* sem votação agora: o resto do site segue igual */ } renderDotd(); }
+// quem ganhou uma votação encerrada. Mais de um nome = empate
+function dotdGanhou(p){
+  if (!p || (p.open && dvLeft(p) > 0)) return null;
+  const v = p.votes || {}, tot = Object.values(v).reduce((a, b) => a + b, 0), max = Math.max(0, ...Object.values(v)); if (!tot) return null;
+  return { ds: p.candidates.map(c => c.d).filter(d => v[d] === max), pct: Math.round(max * 100 / tot), tot };
+}
+const dotdFim = () => JSON.stringify(Object.values(DOTD.byRace).map(p => [p.race, dotdGanhou(p)]).filter(x => x[1]));
+// notícia da corrida (automática ou resumo aprovado) com o vencedor da votação no fim. Só muda o que aparece: nada é gravado
+function dotdNoticia(n){
+  const m = /^(?:auto|resumo)-(r\d+)-race$/.exec(n.id || ''), g = m && dotdGanhou(DOTD.byRace[m[1]]); if (!g) return n;
+  const rows = ((R[m[1]]||{}).sessions||{}).race || [], q = g.ds.map(d => { const x = rows.find(y => y.d === d); return x ? `${rowD(x).name} (${tname(rowT(x))})` : (byId[d]||{}).name; }).filter(Boolean); if (!q.length) return n;
+  return { ...n, text: `${n.text}\n\n${q.length > 1 ? `Piloto do Dia: empate entre ${listPt(q)}, com ${g.pct}% dos votos cada.` : `Piloto do Dia: ${q[0]}, com ${g.pct}% dos votos.`}` };
 }
 
 function dotdBlock(p, where){
@@ -5819,7 +5830,7 @@ function dotdBlock(p, where){
   if (!e) return '';
   DOTD._race = p.race;
   const open = p.open && dvLeft(p) > 0;
-  const mine = dotdMine(p.race), voted = p.voted || !!mine;
+  const mine = dotdMine(p), voted = p.voted || !!mine;
   const cands = (p.candidates||[]).map(c => ({ ...c, drv: rowD((((R[DOTD._race]||{}).sessions||{}).race||[]).find(x => x.d === c.d)) || byId[c.d] })).filter(c => c.drv);
   const tot = cands.reduce((s,c) => s + ((p.votes||{})[c.d]||0), 0);
   const pct = c => tot ? Math.round(((p.votes||{})[c.d]||0) * 100 / tot) : 0;
@@ -5836,29 +5847,32 @@ function dotdBlock(p, where){
   } else {
     const w = ranked[0], wt = w && team(w.drv.team);
     const rows = `<div class="dv-rows">${ranked.map(c => { const t = team(c.drv.team); return `<div class="dv-r ${mine===c.d?'me':''}" style="--c:${esc(t.color)}"><span class="bar" style="width:${Math.max(pct(c), 4)}%"></span><span class="pct">${pct(c)}%</span>${safeSrc(t.logo) ? `<img class="lg" src="${esc(safeSrc(t.logo))}" alt="">` : '<span></span>'}<span class="nm">${esc(c.drv.name)}<small>${esc(tname(t))} · ${esc(dvWhy(c))}</small></span><span class="ph">${dvPhoto(c.drv)}</span></div>`; }).join('')}</div>`;
-    const side = !open && w && tot ? `<div class="dv-win"><span class="tg">Vencedor</span><div class="pic">${dvPhoto(w.drv)}</div><b>${esc(w.drv.name)}</b><small>${tlogo(wt)}${esc(wt.name)}</small><span class="pc">${pct(w)}% dos votos</span></div>`
-      : open ? (() => { const md = cands.find(c => c.d === mine); const mt = md && team(md.drv.team); return `<div class="dv-win"><span class="tg">Voto registrado</span>${md ? `<div class="pic">${dvPhoto(md.drv)}</div><b>${esc(md.drv.name)}</b><small>${tlogo(mt)}${esc(mt.name)}</small>` : '<b>Esta conexão já votou</b><small>Só vale 1 voto por internet (IP) e por aparelho em cada corrida.</small>'}<span class="pc">Parcial ao vivo até o fim da votação</span></div>`; })() : '';
+    const gan = dotdGanhou(p), emp = gan && gan.ds.length > 1;
+    const side = !open && w && tot && emp ? `<div class="dv-win"><span class="tg">Empate</span><b>${esc(listPt(ranked.filter(c => gan.ds.includes(c.d)).map(c => c.drv.name)))}</b><span class="dv-pc">${gan.pct}% dos votos cada</span></div>`
+      : !open && w && tot ? `<div class="dv-win"><span class="tg">Vencedor</span><div class="pic">${dvPhoto(w.drv)}</div><b>${esc(w.drv.name)}</b><small>${tlogo(wt)}${esc(wt.name)}</small><span class="dv-pc">${pct(w)}% dos votos</span></div>`
+      : open ? (() => { const md = cands.find(c => c.d === mine); const mt = md && team(md.drv.team); return `<div class="dv-win"><span class="tg">Voto registrado</span>${md ? `<div class="pic">${dvPhoto(md.drv)}</div><b>${esc(md.drv.name)}</b><small>${tlogo(mt)}${esc(mt.name)}</small>` : '<b>Esta conexão já votou</b><small>Só vale 1 voto por internet (IP) e por aparelho em cada corrida.</small>'}<span class="dv-pc">Parcial ao vivo até o fim da votação</span></div>`; })() : '';
     body = tot || open ? `<div class="dv-res">${rows}${side}</div><div class="dv-tot">${tot} voto${tot===1?'':'s'} no total${open ? ' · parcial ao vivo' : ' · resultado final'}</div>` : `<p class="dn">Ninguém votou nesta corrida.</p>`;
   }
   const more = where === 'home' ? `<div class="dv-ext" style="margin-top:14px"><span></span><a class="lnk" href="#etapa-${esc(p.race)}">Resultados da corrida →</a></div>` : '';
-  return `<div class="dotd rise">${head}${body}${by}${more}</div>`;
+  const box = $(where === 'home' ? 'dotdHome' : 'dotdRace'); // a animação de entrada é só na primeira vez, não a cada atualização
+  return `<div class="dotd${box && box.firstChild ? '' : ' rise'}">${head}${body}${by}${more}</div>`;
 }
 
 function renderDotd(){
   const h = $('dotdHome'); if (!h) return;
+  // saiu resultado de corrida com a página aberta: busca a votação. O servidor pode levar 1 minuto para ver o resultado, então tenta de novo
+  const u = races.filter(r => raceDone(r.round)).pop(), k = u ? u.key : '';
+  if (DOTD_API && k !== DOTD.ult) { DOTD.ult = k; DOTD.tent = 0; if (k && !DOTD.byRace[k]) dotdEspera(k); }
   const p = DOTD.latest;
   // a home mostra a votação ao vivo e, depois, o vencedor por mais 3 dias
   h.innerHTML = p && (p.open || dvLeft(p) > -3 * 864e5) ? dotdBlock(p, 'home') : '';
   if (selEv) dotdShowRace(events.find(x => x.key === selEv));
 }
+async function dotdEspera(k){ await dotdFetch(); if (!DOTD.byRace[k] && DOTD.ult === k && ++DOTD.tent < 4) setTimeout(() => dotdEspera(k), 45e3); }
 function dotdShowRace(e){
   const box = $('dotdRace'); if (!box) return;
-  if (!e || e.kind !== 'race' || !raceDone(e.round)) { box.innerHTML = ''; return; }
-  if (!DOTD_API) { box.innerHTML = ''; return; }
-  const p = DOTD.byRace[e.key];
-  if (p === 'none') { box.innerHTML = ''; return; }
-  if (!p) { box.innerHTML = ''; dotdFetch(e.key).then(x => { if (x && selEv === e.key) box.innerHTML = dotdBlock(x, 'race'); }); return; }
-  box.innerHTML = dotdBlock(p, 'race');
+  const p = e && e.kind === 'race' && raceDone(e.round) && DOTD.byRace[e.key];
+  box.innerHTML = p ? dotdBlock(p, 'race') : '';
 }
 
 async function dotdVote(race){
@@ -5866,16 +5880,10 @@ async function dotdVote(race){
   if (!p || !d || DOTD.busy) return;
   DOTD.busy = true; DOTD.msg[race] = null; renderDotd();
   try {
-    const r = await fetch('/api/piloto-do-dia', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ race, d, dev: dotdDev, t: p.t }) });
-    const j = await r.json().catch(() => ({}));
-    if (j.result === 'ok' || j.result === 'repetido') {
-      if (j.result === 'ok') { try { localStorage.setItem('frb-dotd-' + race, d); } catch (e) {} }
-      DOTD.busy = false; await dotdFetch(race);
-      if (j.result === 'repetido') { DOTD.byRace[race].voted = true; }
-    } else {
-      DOTD.msg[race] = { t: j.msg || j.error || 'Não deu para votar agora, tente de novo.', bad: true };
-      if (j.code === 'ticket') await dotdFetch(race);
-    }
+    let j = await dotdPede({ acao: 'votar', race, d, t: DOTD.t });
+    if (j.renovar) { await dotdPede({ acao: 'ver' }); await new Promise(ok => setTimeout(ok, 1200)); j = await dotdPede({ acao: 'votar', race, d, t: DOTD.t }); } // página aberta há muito tempo
+    if (!j.erro) { try { localStorage.setItem(`frb-dotd-${race}-${p.closes}`, d); } catch (e) {} }
+    else { if (j.repetido) await dotdPede({ acao: 'ver' }); DOTD.msg[race] = { t: j.erro, bad: true }; }
   } catch (e) { DOTD.msg[race] = { t: 'Sem conexão. Tente de novo.', bad: true }; }
   DOTD.busy = false; renderDotd();
 }
@@ -5890,14 +5898,13 @@ document.addEventListener('click', ev => {
 setInterval(() => {
   let ended = false;
   document.querySelectorAll('[data-dvcd]').forEach(el => { const p = DOTD.byRace[el.dataset.dvcd]; if (!p) return; const ms = dvLeft(p); el.textContent = dvCd(ms); if (ms <= 0 && p.open) { p.open = false; ended = true; } });
-  if (ended) { DOTD.byRace = Object.fromEntries(Object.entries(DOTD.byRace).filter(([k,v]) => v !== 'none')); dotdFetch().then(renderDotd); }
+  if (ended) setTimeout(dotdFetch, 1500);
 }, 1000);
-setInterval(async () => {
+setInterval(() => {
   if (document.hidden || DOTD.busy) return;
   const p = DOTD.latest;
-  if (p && p.open && (p.voted || dotdMine(p.race))) { await dotdFetch(p.race); renderDotd(); }
+  if (p && p.open && (p.voted || dotdMine(p))) dotdFetch();
 }, 30000);
-if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
 const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','recordes','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
