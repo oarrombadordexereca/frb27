@@ -30,9 +30,13 @@ O `copia.json`, o `mercado.json` e `assets/sb/*.webp` do repositório são a **r
 
 O endereço `https://frb27-gilt.vercel.app/copia.json` pode ser lido por outros programas, como o jogo: `league.teams` tem as equipes.
 
+### Fotos dos jogadores
+
+Em **Equipes e pilotos**, o botão **Atualizar todas as fotos** busca no Roblox o avatar de todos os pilotos, CEOs e chefes e já publica. O painel pede cada foto pela ferramenta `roblox_foto` do conector `Jogo FRB` (`cloudflare/site.js`), que usa o `api/roblox.js` da Vercel. Só troca a foto de quem mudou de skin (`photoSig`, a assinatura da imagem do Roblox). Foto enviada à mão não tem `photoAuto` e só é trocada com a opção marcada. A ferramenta precisa estar na lista `mcp` das permissões do artefato.
+
 ### O que dependia do Supabase
 
-O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia, as notícias automáticas no Discord e a busca de fotos do Roblox no painel. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia e as notícias automáticas no Discord. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 

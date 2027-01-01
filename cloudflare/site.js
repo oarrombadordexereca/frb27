@@ -1,12 +1,13 @@
 /* Dados do site para a Vercel: o painel do site do Claude manda, pelo conector "Jogo FRB", o que o admin salvou.
    - ferramentas do conector (chamadas em rascunhos.js): site_estado, site_imagem e site_enviar
+   - roblox_foto: o avatar atual de um jogador, porque a página do Claude não acessa o Roblox
    - GET /site/copia.json, /site/mercado.json e /site/img/<nome>: públicos, só leitura. Quem lê é a Vercel (api/site.js)
    Nada muda aqui sem passar por conferir(): se sumir equipe, resultado ou nota, o painel pergunta antes.
    Guarda as últimas MAX_VERSOES versões, para dar para voltar. Fica numa instância só dela ('site'), longe das contas. */
 const NOME = { results: 'Resultados', fantasy: 'Notas do Fantasy', track: 'Track Info', news: 'Notícias', newsAuto: 'Notícias automáticas', teams: 'Equipes e pilotos', links: 'Links', sponsors: 'Patrocínios', media: 'Mídia', dates: 'Datas' };
 const CHAVES = Object.keys(NOME);
 const IMG = /^(?:assets\/sb\/([\w.-]+)\.(?:png|jpe?g|webp|gif)|\/_blob\/([\w-]+))$/;
-const MAX_VERSOES = 40, MAX_DADOS = 1000000, MAX_IMG = 950000, MAX_IMGS = 400;
+const MAX_VERSOES = 40, MAX_DADOS = 1000000, MAX_IMG = 950000, MAX_IMGS = 400, MAX_FOTO = 2000000;
 const nomeOk = n => typeof n === 'string' && /^[\w.-]{1,120}$/.test(n);
 
 /* ---- contas puras ---- */
@@ -93,7 +94,8 @@ const obj = (properties, required) => ({ type: 'object', properties, ...(require
 export const TOOLS_SITE = [
   { name: 'site_estado', title: 'Ver a cópia da Vercel', description: 'Diz de quando são os dados que o site da Vercel mostra agora.', inputSchema: obj({}), annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'site_imagem', title: 'Mandar foto para a Vercel', description: 'Guarda uma foto enviada pelo painel, para o site da Vercel mostrar.', inputSchema: obj({ nome: { type: 'string' }, dados: { type: 'string', description: 'base64' } }, ['nome', 'dados']), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
-  { name: 'site_enviar', title: 'Atualizar o site da Vercel', description: 'Manda o que foi salvo no painel do site do Claude para o site da Vercel. Recusa se parecer que algum dado se perdeu.', inputSchema: obj({ dados: { type: 'string', description: 'JSON com at, league e mercado' }, forcar: { type: 'boolean' } }, ['dados']), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
+  { name: 'site_enviar', title: 'Atualizar o site da Vercel', description: 'Manda o que foi salvo no painel do site do Claude para o site da Vercel. Recusa se parecer que algum dado se perdeu.', inputSchema: obj({ dados: { type: 'string', description: 'JSON com at, league e mercado' }, forcar: { type: 'boolean' } }, ['dados']), annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'roblox_foto', title: 'Buscar foto no Roblox', description: 'Busca o avatar atual de um usuário do Roblox, para o painel atualizar a foto dele.', inputSchema: obj({ usuario: { type: 'string', description: 'usuário do Roblox' } }, ['usuario']), annotations: { readOnlyHint: true, openWorldHint: true } }
 ];
 const banco = (env, op, arg) => env.LIGA.get(env.LIGA.idFromName('site')).site(op, arg);
 async function base(env) {
@@ -102,10 +104,22 @@ async function base(env) {
   if (!copia?.league?.teams || !copia.at) throw new Error('copia.json inválido');
   return { copia, mercado };
 }
+const em64 = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); };
+// quem fala com o Roblox é a Vercel (api/roblox.js). Foto que não veio volta em `falha`: só = o problema é desse usuário, não do serviço
+async function robloxFoto(usuario, env) {
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(usuario || '')) return { falha: 'usuário do Roblox inválido', so: true };
+  try {
+    const r = await fetch(`${new URL(env.DADOS).origin}/api/roblox?u=${usuario}&t=${Math.floor(Date.now() / 6e4)}`, { signal: AbortSignal.timeout(25000) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); return { falha: j.error || 'o Roblox não respondeu', so: r.status === 404 }; }
+    const b = new Uint8Array(await r.arrayBuffer());
+    return tipoImg(b) === 'image/png' && b.length <= MAX_FOTO ? { dados: em64(b) } : { falha: 'a foto veio inválida', so: true };
+  } catch (e) { console.error('roblox', e.message); return { falha: 'o Roblox não respondeu' }; }
+}
 // devolve o resultado, ou null se a ferramenta não é daqui
 export async function ferramentaSite(nome, a, env, origem) {
   if (nome === 'site_estado') { const v = await banco(env, 'ler'); return v ? { at: v.at, em: v.em } : { at: 0, em: 0 }; }
   if (nome === 'site_imagem') return nomeOk(a.nome) && typeof a.dados === 'string' && a.dados.length <= MAX_IMG ? banco(env, 'guardarImg', { nome: a.nome, dados: a.dados }) : { erro: 'Imagem inválida ou grande demais.' };
+  if (nome === 'roblox_foto') return robloxFoto(a.usuario, env);
   if (nome !== 'site_enviar') return null;
   let d; try { d = typeof a.dados === 'string' && a.dados.length <= MAX_DADOS ? JSON.parse(a.dados) : null; } catch (e) { d = null; }
   if (!d || !Number.isSafeInteger(d.at) || d.at <= 0 || d.at > Date.now() + 3600e3 || !d.league || typeof d.league !== 'object') return { erro: 'Dados inválidos ou grandes demais.' };

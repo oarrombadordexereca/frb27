@@ -4112,7 +4112,11 @@ function shrink(file, max, type){
 }
 async function uploadImg(file, max, type){
   const s = await shrink(file, max, type);
-  if (BACK === 'claude' && assets) { const a = await assets.upload(s.blob), u = a.url || ('/_blob/' + a.id); ENV.img[u] = s.blob; return u; }
+  if (IN_CLAUDE) {
+    if (!assets) assets = await window.claude.use('assets').catch(() => null);
+    if (!assets) throw new Error('esta conta não pode enviar imagens aqui, ou a página ainda está carregando. Recarregue e tente de novo');
+    const a = await assets.upload(s.blob), u = a.url || ('/_blob/' + a.id); ENV.img[u] = s.blob; return u;
+  }
   if (BACK === 'supa') {
     const ext = s.blob.type === 'image/png' ? 'png' : 'jpg';
     const path = 'img/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.' + ext;
@@ -4122,16 +4126,44 @@ async function uploadImg(file, max, type){
   }
   return s.url;
 }
-/* --- foto automática do Roblox (só no site da Vercel: lá existe /api/roblox) --- */
-const ROBLOX_OK = !IN_CLAUDE && /^https?:$/.test(location.protocol);
+/* --- foto automática do Roblox: na Vercel vem de /api/roblox. A página do Claude não acessa outros sites, então pede pelo conector "Jogo FRB" (cloudflare/site.js) --- */
+const ROBLOX_URL = !IN_CLAUDE && /^https?:$/.test(location.protocol), ROBLOX_OK = IN_CLAUDE || ROBLOX_URL;
 const RB_NAME = /^[A-Za-z0-9_]{3,20}$/;
-async function robloxPhoto(nick){ return uploadImg(await robloxBlob(nick), 1000, 'image/png'); }
-async function robloxBlob(nick, fresh){
-  nick = String(nick || '').trim().replace(/^@/, '');
+const rbNick = d => String(d && d.nick || '').trim().replace(/^@/, '');
+// o que gravar na pessoa: a foto pronta, o usuário dela e a assinatura da imagem do Roblox, que só muda quando a skin muda
+async function robloxPhoto(nick){ const f = await robloxGet(nick); return { photo: await uploadImg(await robloxCrop(f.blob), 1000, 'image/png'), photoAuto: rbNick({ nick }), photoSig: f.sig }; }
+// erro com .todos = o problema é da ligação, então não adianta tentar os outros
+const rbErr = (m, todos) => Object.assign(new Error(m), { todos });
+const rbConErr = e => {
+  const c = e && e.code;
+  if (['server_not_connected', 'server_not_found', 'not_granted', 'capability_disabled', 'capability_removed'].includes(c)) return `esta conta não tem o conector ${GM_CON} ligado`;
+  if (['not_in_manifest', 'approval_required', 'consent_required', 'cancelled'].includes(c)) return `falta a sua permissão para usar o conector ${GM_CON}. Clique de novo e permita`;
+  if (['blocked_by_policy', 'needs_reauth', 'selection_required'].includes(c)) return gmErr(e);
+  if (/desconhecida|unknown tool|not found/i.test(e && e.message || '')) return `o conector ${GM_CON} está desatualizado. Desconecte e conecte de novo em claude.ai > Configurações > Conectores`;
+  return '';
+};
+async function robloxGet(nick){
+  nick = rbNick({ nick });
   if (!RB_NAME.test(nick)) throw new Error('usuário do Roblox inválido');
-  const r = await fetch('/api/roblox?u=' + encodeURIComponent(nick) + (fresh ? '&t=' + Math.floor(Date.now() / 60000) : ''));
-  if (!r.ok) { let m = 'não encontrei esse usuário no Roblox'; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
-  const src = await createImageBitmap(await r.blob());
+  let blob;
+  if (IN_CLAUDE) {
+    for (let i = 0; !blob; i++) {
+      let r, er;
+      try { r = await gmCall('roblox_foto', { usuario: nick }); } catch (e) { er = e; }
+      if (r && r.dados) { blob = new Blob([Uint8Array.from(atob(r.dados), c => c.charCodeAt(0))], { type: 'image/png' }); break; }
+      const con = er && rbConErr(er); if (con) throw rbErr(con, true);
+      if ((r && r.so) || i >= 2) throw new Error(r && r.falha || er && er.message || 'o Roblox não respondeu');
+      await new Promise(ok => setTimeout(ok, 1500 * 2 ** i));
+    }
+  } else {
+    const r = await fetch('/api/roblox?u=' + encodeURIComponent(nick) + '&t=' + Math.floor(Date.now() / 60000));
+    if (!r.ok) { let m = 'não encontrei esse usuário no Roblox'; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+    blob = await r.blob();
+  }
+  return { blob, sig: 'r-' + await blobSig(blob) };
+}
+async function robloxCrop(blob){
+  const src = await createImageBitmap(blob);
   // recorte da cintura para cima, igual às fotos do site: quadrado 1000×1000, fundo transparente
   const c0 = document.createElement('canvas'); c0.width = src.width; c0.height = src.height; const x0 = c0.getContext('2d'); x0.drawImage(src, 0, 0);
   const px = x0.getImageData(0, 0, c0.width, c0.height).data; let l = c0.width, t = c0.height, rr = 0, b = 0;
@@ -4146,29 +4178,36 @@ const blobSig = async b => { const u = new Uint8Array(await b.arrayBuffer()); le
 /* Todos que têm skin do Roblox no site: pilotos, CEOs e chefes de equipe. O CEO/chefe que também é piloto da equipe usa a foto do piloto. */
 const skinPeople = L => L.flatMap(t => { const dn = new Set((t.drivers||[]).map(d => String(d.nick||'').trim().replace(/^@/,'').toLowerCase()).filter(Boolean));
   return [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : []).filter(x => !dn.has(String(x.nick||'').trim().replace(/^@/,'').toLowerCase()))]; });
-/* Atualiza a skin (foto do Roblox) de todos os pilotos, CEOs e chefes de equipe de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
-async function refreshSkins(m, withManual){
-  const nickOk = d => RB_NAME.test((d.nick||'').trim().replace(/^@/,''));
-  const all = skinPeople(teams).filter(d => nickOk(d) && (withManual || d.photoAuto || !safeSrc(d.photo)));
-  const kept = skinPeople(teams).filter(d => nickOk(d) && !withManual && !d.photoAuto && safeSrc(d.photo)).length;
-  if (!all.length) { msg(m, true, kept ? `Ninguém com foto automática. ${kept} têm foto enviada à mão: marque a opção para trocar também.` : 'Ninguém com usuário do Roblox.'); return false; }
-  const upd = {}, bad = []; let done = 0, same = 0;
+/* Busca no Roblox a foto de cada pessoa da lista, 3 por vez. Devolve { upd: id → campos novos, bad, same, stop } */
+async function robloxMany(list, m){
+  const q = list.slice(), o = { upd: {}, bad: [], same: 0, stop: '' }; let done = 0;
   const one = async d => {
     try {
-      const b = await robloxBlob(d.nick, true), sig = await blobSig(b);
-      if (sig && sig === d.photoSig && safeSrc(d.photo)) same++;
-      else upd[d.id] = { photo: await uploadImg(b, 1000, 'image/png'), photoAuto: d.nick.trim(), photoSig: sig };
-    } catch (e) { bad.push(d.nick); }
-    msg(m, true, `Atualizando skins do Roblox… ${++done} de ${all.length}`);
+      const f = await robloxGet(d.nick);
+      if (f.sig === d.photoSig && safeSrc(d.photo)) o.same++;
+      else o.upd[d.id] = { photo: await uploadImg(await robloxCrop(f.blob), 1000, 'image/png'), photoAuto: rbNick(d), photoSig: f.sig };
+    } catch (e) { if (e.todos) { o.stop = e.message; q.length = 0; } else o.bad.push(`${d.nick} (${e.message || 'erro'})`); }
+    msg(m, true, `Buscando fotos no Roblox… ${++done} de ${list.length}`);
   };
-  const q = all.slice(); await Promise.all([0,1,2].map(async () => { while (q.length) await one(q.shift()); }));
-  const n = Object.keys(upd).length;
-  const tail = (same ? ` ${same} sem mudança.` : '') + (kept ? ` ${kept} com foto enviada à mão ficaram como estavam.` : '') + (bad.length ? ' Não achei no Roblox: ' + bad.join(', ') + '.' : '');
-  if (!n) { msg(m, !bad.length, 'Nenhuma skin mudou.' + tail); return false; }
-  const put = L => L.forEach(t => [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : [])].forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
-  const out = clone(teams); put(out); if (TE) put(TE);
-  try { await save('teams', out); } catch (e) { msg(m, false, 'Baixei as skins mas não deu para salvar: ' + (e && e.message || 'erro') + '.'); return false; }
-  msg(m, !bad.length, `${n} skin(s) atualizada(s) e publicada(s).` + tail);
+  // a primeira vai sozinha: se faltar permissão no conector, o pedido aparece uma vez só
+  if (q.length) await one(q.shift());
+  await Promise.all([0,1,2].map(async () => { while (q.length) await one(q.shift()); }));
+  return o;
+}
+const putPhotos = (L, upd) => L.forEach(t => [...(t.drivers || []), ...(Array.isArray(t.staff) ? t.staff : [])].forEach(d => { if (upd[d.id]) Object.assign(d, upd[d.id]); }));
+const rbIs = d => RB_NAME.test(rbNick(d)), photoMine = d => !d.photoAuto && !!safeSrc(d.photo);
+/* Atualiza a foto do Roblox de todos os pilotos, CEOs e chefes de equipe de uma vez e já publica. Só sobe imagem nova quando a skin mudou. */
+async function refreshSkins(m, withManual){
+  const P = skinPeople(teams).filter(rbIs), all = P.filter(d => withManual || !photoMine(d)), kept = withManual ? [] : P.filter(photoMine);
+  const keptTx = kept.length ? ` Foto enviada à mão, não mexi: ${kept.map(d => d.name).join(', ')}.` : '';
+  if (!all.length) { msg(m, true, kept.length ? 'Ninguém com foto automática.' + keptTx : 'Ninguém com usuário do Roblox.'); return false; }
+  const { upd, bad, same, stop } = await robloxMany(all, m), n = Object.keys(upd).length;
+  if (stop && !n) { msg(m, false, 'Não deu para buscar as fotos: ' + stop + '.'); return false; }
+  const tail = (same ? ` ${same} sem mudança.` : '') + keptTx + (bad.length ? ' Ficaram de fora: ' + bad.join(', ') + '.' : '') + (stop ? ` Parei antes do fim: ${stop}.` : '');
+  if (!n) { msg(m, !bad.length, 'Nenhuma foto mudou.' + tail); return false; }
+  const out = clone(teams); putPhotos(out, upd); if (TE) putPhotos(TE, upd);
+  try { await save('teams', out); } catch (e) { msg(m, false, 'Baixei as fotos mas não deu para salvar: ' + (e && e.message || 'erro') + '.'); return false; }
+  msg(m, !bad.length && !stop, `${n} ${n === 1 ? 'foto atualizada e publicada' : 'fotos atualizadas e publicadas'}.` + tail);
   return true;
 }
 
@@ -4669,7 +4708,11 @@ function admTeams(){
   TE.forEach(t => { if (!Array.isArray(t.staff)) t.staff = []; });
   const stRow = (x, ti, si) => { const r = (x.roles||[]).join(','); return `<div class="drvE stE" data-t="${ti}" data-s="${si}"><label class="logoBox" title="Trocar foto">${safeSrc(x.photo)?`<img src="${esc(safeSrc(x.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="sphoto" aria-label="Foto"></label><input data-sf="name" placeholder="Nome" value="${esc(x.name||'')}" aria-label="Nome"><input data-sf="nick" placeholder="Usuário Roblox" value="${esc(x.nick||'')}" aria-label="Usuário Roblox">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="srbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-sf="roles" aria-label="Cargo">${opt('ceo,chief','CEO & Chefe de Equipe',r==='ceo,chief'||r==='chief,ceo')}${opt('ceo','CEO',r==='ceo')}${opt('chief','Chefe de Equipe',r==='chief')}</select><button type="button" class="mini" data-x="rms" aria-label="Remover">✕</button></div>`; };
   const drvRow = (d, ti, di) => `<div class="drvE" data-t="${ti}" data-d="${di}"><label class="logoBox" title="Trocar foto">${safeSrc(d.photo)?`<img src="${esc(safeSrc(d.photo))}" alt="">`:'<span>Foto</span>'}<input type="file" accept="image/*" data-up="photo" aria-label="Foto do piloto"></label><input data-f="name" placeholder="Nome" value="${esc(d.name||'')}" aria-label="Nome do piloto"><input data-f="nick" placeholder="Usuário Roblox" value="${esc(d.nick||'')}" aria-label="Usuário Roblox"><input class="ccI" data-f="cc" maxlength="8" placeholder="${CC_PADRAO}" value="${esc(d.cc||'')}" title="Nacionalidade: sigla de 2 letras ou o emoji da bandeira. Vazio vale Brasil" aria-label="Nacionalidade do piloto (sigla)">${ROBLOX_OK ? `<button type="button" class="mini rbx" data-x="rbx" title="Buscar foto no Roblox" aria-label="Buscar foto no Roblox">⟳</button>` : ''}<select data-f="role" aria-label="Função">${opt('T','Titular',d.role!=='R')}${opt('R','Reserva',d.role==='R')}</select><button type="button" class="mini" data-x="rmd" aria-label="Remover piloto">✕</button></div>`;
-  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ' Toque na foto para enviar uma imagem. O site do Claude não consegue buscar a foto do Roblox sozinho.'}</p>
+  const manN = skinPeople(teams).filter(d => rbIs(d) && photoMine(d)).map(d => d.name).join(', ');
+  box.innerHTML = `<h3>Equipes e pilotos</h3><p class="d">Edite as equipes da temporada: nome, logo (toque no quadrado para enviar), cor, staff e pilotos. Adicione ou remova equipes e pilotos à vontade. Tudo no site (tabelas, portal, resultados, Fantasy) usa esses dados.${ROBLOX_OK ? ' Ao salvar, pilotos novos (ou com usuário do Roblox trocado) ganham a foto do avatar do Roblox sozinhos; o botão ⟳ busca de novo, e tocar na foto envia uma imagem própria.' : ''}</p>
+    ${ROBLOX_OK ? `<div class="skinbox" style="margin:0 0 18px"><div><b>Fotos dos jogadores</b><p>Busca no Roblox a foto atual de todos os pilotos, CEOs e chefes e já publica no site. Só troca a de quem mudou de skin.</p>
+      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão${manN ? ` (${esc(manN)})` : ''}</label></div>
+      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar todas as fotos</button><span class="msg" id="skMsg" role="status"></span></div></div>` : ''}
     <div class="tedit" id="teList">${TE.map((t,ti) => `<div class="tcardE" style="--c:${esc(t.color)}" data-t="${ti}">
       <div class="top"><label class="logoBox" title="Trocar logo">${safeSrc(t.logo)?`<img src="${esc(safeSrc(t.logo))}" alt="">`:'<span>Enviar logo</span>'}<input type="file" accept="image/*" data-up="logo" aria-label="Logo da equipe"></label>
         <div class="grid3"><label class="fld">Nome completo<input data-tf="name" value="${esc(t.name||'')}"></label><label class="fld">Nome curto<input data-tf="short" value="${esc(t.short||'')}"></label><label class="fld">Cor<input type="color" data-tf="color" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888888')}"></label><label class="fld">País da equipe (sigla)<input data-tf="cc" maxlength="8" placeholder="Ex.: CN" value="${esc(t.cc||'')}"></label><label class="fld">Motor<select data-tf="engine"><option value="">—</option>${(ST.engines||[]).map(en => opt(en.id, en.name, t.engine===en.id)).join('')}</select></label><label class="fld" style="grid-column:1/-1">Engenheiros (separados por vírgula)<input data-tf="engineers" value="${esc((t.engineers||[]).join(', '))}"></label></div></div>
@@ -4679,10 +4722,7 @@ function admTeams(){
       <div style="display:grid;gap:8px">${(t.drivers||[]).map((d,di) => drvRow(d,ti,di)).join('')}</div>
       <div class="acts2"><button type="button" class="btn sm" data-x="addd">+ Piloto</button><button type="button" class="btn sm" data-x="adds">+ CEO / Chefe</button><button type="button" class="mini" data-x="up" aria-label="Subir equipe">↑</button><button type="button" class="mini" data-x="down" aria-label="Descer equipe">↓</button><button type="button" class="btn sm" data-x="rmt" style="margin-left:auto;border-color:#ff4d5e88">Remover equipe</button></div>
     </div>`).join('')}</div>
-    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>
-    ${ROBLOX_OK ? `<div class="skinbox"><div><b>Atualizar skins do Roblox</b><p>Busca de novo a skin de todos os pilotos no Roblox e já publica no site. Só troca a foto de quem mudou de skin.</p>
-      <label class="chk"><input type="checkbox" id="skMan"> Trocar também as fotos enviadas à mão</label></div>
-      <div class="acts" style="margin:0"><button class="btn w sm" id="skGo" type="button">⟳ Atualizar skins de todos</button><span class="msg" id="skMsg"></span></div></div>` : ''}`;
+    <div class="acts"><button class="btn sm" id="teAdd" type="button">+ Nova equipe</button><button class="btn w sm" id="teSave" type="button">Salvar equipes e pilotos</button><button class="btn sm" id="teReset" type="button">Descartar alterações</button>${ROBLOX_OK ? '<button class="btn sm" id="teRbx" type="button">Buscar fotos do Roblox (sem foto)</button>' : ''}<span class="msg" id="teMsg"></span></div>`;
   const L = $('teList');
   L.addEventListener('input', ev => {
     const el = ev.target, card = el.closest('.tcardE'); if (!card) return; const t = TE[+card.dataset.t];
@@ -4701,7 +4741,7 @@ function admTeams(){
   L.addEventListener('click', ev => {
     const b = ev.target.closest('[data-x]'); if (!b) return; const card = b.closest('.tcardE'); const ti = +card.dataset.t; const x = b.dataset.x;
     if (x === 'rbx' || x === 'srbx') { const row = b.closest('.drvE'), d = x === 'srbx' ? TE[ti].staff[+row.dataset.s] : TE[ti].drivers[+row.dataset.d]; b.disabled = true; b.textContent = '…'; msg($('teMsg'), true, `Buscando a foto de ${d.nick || d.name} no Roblox…`);
-      robloxPhoto(d.nick).then(url => { d.photo = url; d.photoAuto = d.nick.trim(); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
+      robloxPhoto(d.nick).then(f => { Object.assign(d, f); draftSave(); admTeams(); msg($('teMsg'), true, 'Foto do Roblox pronta. Salve para publicar.'); })
         .catch(e => { b.disabled = false; b.textContent = '⟳'; msg($('teMsg'), false, `${d.nick || d.name}: ${e.message}`); }); return; }
     if (x === 'addd') TE[ti].drivers.push({id: uid('p'), name:'', nick:'', photo:'', role:'T'});
     if (x === 'rmd') TE[ti].drivers.splice(+b.closest('.drvE').dataset.d, 1);
@@ -4716,18 +4756,16 @@ function admTeams(){
   $('teReset').addEventListener('click', () => { TE = null; admTeams(); });
   if ($('skGo')) $('skGo').addEventListener('click', async () => { const b = $('skGo'); b.disabled = true; const ok = await refreshSkins($('skMsg'), $('skMan').checked); if (ok) { const t = $('skMsg').textContent; draftSave(); admTeams(); msg($('skMsg'), true, t); } else b.disabled = false; });
   if ($('teRbx')) $('teRbx').addEventListener('click', async () => {
-    const need = skinPeople(TE).filter(d => !safeSrc(d.photo) && RB_NAME.test((d.nick||'').trim().replace(/^@/,'')));
+    const need = skinPeople(TE).filter(d => !safeSrc(d.photo) && rbIs(d));
     if (!need.length) { msg($('teMsg'), true, 'Todos com usuário do Roblox já têm foto.'); return; }
-    let n = 0; const bad = [];
-    for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
-    draftSave(); admTeams(); msg($('teMsg'), !bad.length, (need.length - bad.length) + ' foto(s) prontas. ' + (bad.length ? 'Não achei: ' + bad.join(', ') + '. ' : '') + 'Salve para publicar.');
+    const { upd, bad, stop } = await robloxMany(need, $('teMsg')), n = Object.keys(upd).length; putPhotos(TE, upd);
+    draftSave(); admTeams(); msg($('teMsg'), !bad.length && !stop, n + ' foto(s) prontas. ' + (bad.length ? 'Ficaram de fora: ' + bad.join(', ') + '. ' : '') + (stop ? 'Parei antes do fim: ' + stop + '. ' : '') + (n ? 'Salve para publicar.' : ''));
   });
   $('teSave').addEventListener('click', async () => {
     if (ROBLOX_OK) {
-      const need = skinPeople(TE).filter(d => RB_NAME.test((d.nick||'').trim().replace(/^@/,'')) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== d.nick.trim())));
-      let n = 0, bad = [];
-      for (const d of need) { msg($('teMsg'), true, `Buscando fotos no Roblox… ${++n} de ${need.length}`); try { d.photo = await robloxPhoto(d.nick); d.photoAuto = d.nick.trim(); } catch (e) { bad.push(d.nick); } }
-      if (bad.length) msg($('teMsg'), false, 'Sem foto do Roblox para: ' + bad.join(', ') + '. Salvando o resto…');
+      const need = skinPeople(TE).filter(d => rbIs(d) && (!safeSrc(d.photo) || (d.photoAuto && d.photoAuto !== rbNick(d))));
+      const { upd, bad, stop } = await robloxMany(need, $('teMsg')); putPhotos(TE, upd);
+      if (bad.length || stop) msg($('teMsg'), false, (stop ? 'Não busquei fotos no Roblox: ' + stop : 'Sem foto do Roblox para: ' + bad.join(', ')) + '. Salvando o resto…');
     }
     if (await doSave('teams', teOut(TE), $('teMsg'), SB.teams)) { TE = null; reopen('teams', 'teMsg'); }
   });
@@ -5290,7 +5328,7 @@ const dotdMine = race => { try { return localStorage.getItem('frb-dotd-' + race)
 const DV_WHY = { win: 'Vencedor', p2: '2º lugar', p3: '3º lugar' };
 const dvWhy = c => c.why === 'gain' ? `+${c.gain} posiç${c.gain > 1 ? 'ões' : 'ão'}` : DV_WHY[c.why] || (rowPos(c) ? rowPos(c) + 'º lugar' : 'Destaque');
 function rowPos(c){ const rows = ((R[DOTD._race]||{}).sessions||{}).race || []; const i = rows.findIndex(x => x.d === c.d); return i >= 0 ? i + 1 : 0; }
-const dvPhoto = d => { if (d && safeSrc(d.photo)) return photo(d); if (d && ROBLOX_OK && d.nick) return `${SIL.replace('<svg', '<svg style="position:absolute;inset:0"')}<img src="/api/roblox?u=${encodeURIComponent(d.nick)}&kind=bust" alt="${esc(d.name)}" loading="lazy" style="position:relative" onerror="this.remove()">`; return SIL; };
+const dvPhoto = d => { if (d && safeSrc(d.photo)) return photo(d); if (d && ROBLOX_URL && d.nick) return `${SIL.replace('<svg', '<svg style="position:absolute;inset:0"')}<img src="/api/roblox?u=${encodeURIComponent(d.nick)}&kind=bust" alt="${esc(d.name)}" loading="lazy" style="position:relative" onerror="this.remove()">`; return SIL; };
 const dvCd = ms => { if (ms <= 0) return '00:00:00'; const s = Math.floor(ms/1000); return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(n => String(n).padStart(2,'0')).join(':'); };
 const dvLeft = p => new Date(p.closes).getTime() - (Date.now() - (p._skew||0));
 
