@@ -121,6 +121,10 @@ A página do Claude não acessa outros endereços, então o painel lê os rascun
 
 O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a chave fica em **ServerStorage > FRB_SiteKey**. O repositório guarda só o resumo dela (`CHAVE_SHA256`, em `cloudflare/rascunhos.js`), que não serve para descobrir a chave. Para trocar, mude os três: a chave no Studio, o resumo no código e o endereço do conector.
 
+## Resumo da corrida
+
+Quando o resultado de uma corrida ou sprint é salvo, o painel mostra embaixo dele (**Resultados**) uma notícia pronta com pódio, volta mais rápida, melhor parada, estratégia e punições (`rsmTexto`, em `index.html`). Ela só entra no site com **Aprovar e publicar**: vira uma notícia comum do bloco `news`, com id `resumo-<etapa>-<sessão>`, toma o lugar da notícia automática da mesma corrida e fica em destaque no início até a etapa seguinte ter resultado. Os resumos esperando aprovação também aparecem em **Notícias**. O que o jogo não mediu fica fora do texto e o painel avisa. Se o resultado mudar depois da aprovação (`h`, o resumo do texto gerado), o painel oferece a versão nova e o site mantém a antiga até alguém aprovar. Os quadros do destaque são lidos do resultado, não do texto.
+
 ## Designs no painel
 
 A aba **Designs** do painel monta as artes da FRB com os dados do site (84 modelos em 4 categorias, 272 versões) e exporta em PNG de 2160 × 2700. O site público usa os mesmos modelos, sempre na versão original e sem os ajustes do admin (`dgCard`, `dgLista` e `dgPinta` em `index.html`): no início, os da última sessão lançada, abaixo de uma capa com a bandeira e o traçado da etapa (`dgCapa`; pista sem traçado mostra só a bandeira); em Awards e em Resultados, o de quem liderou a sessão. Eles são desenhados no navegador do visitante e os arquivos só são baixados quando um design chega perto da tela. A bandeira ao lado do piloto é a nacionalidade dele (`drivers[].cc` no bloco `teams`, campo País em Equipes e pilotos); sem esse campo, vale Brasil (`CC_PADRAO`).
@@ -140,6 +144,10 @@ O jogo pode mandar dados extras com o resultado, todos opcionais: em cada linha,
 ## Traçado, zonas e previsão do tempo
 
 O desenho de cada pista fica em `TRK_REAL` (`index.html`): começa na linha de chegada, no sentido da corrida, e `t` marca as curvas. O resto é editado em **Track Info** e fica em `track[etapa]`: `zones` = `{ sm: [[início, fim], ...], det, act }` (Straight Mode, detecção e ativação do Overtake, em % da volta), `prev` = previsão por dia (`fp`, `quali`, `sprint`, `race`: `w`, `min`, `max`, `ch`, `ve`), `prevSrc` = fonte dela e `mapUse` = usar a imagem enviada no lugar do desenho. A previsão é digitada: a página do Claude não consegue buscar.
+
+## Recordes por pista
+
+`#recordes` (`trackRecords` e `renderRecords` em `index.html`) mostra a melhor volta, o maior speed trap e a parada mais rápida de cada circuito. Nada é salvo à parte: sai de `results` toda vez que os dados mudam, somando as etapas com o mesmo `circuit` do calendário, testes e treinos também. Linhas `DSQ` não contam, e as paradas são só de corrida e sprint, sem a punição. Speed trap de sessão anterior a 01/01/2027 (`RC_VM_OK`) pode estar inflado, porque um carro caindo no void contava: aparece como "medição antiga" e perde para qualquer medição mais nova na mesma pista. `#recordes-<etapa>` abre na pista dela.
 
 ## Uma versão antiga nunca grava por cima da nova
 
