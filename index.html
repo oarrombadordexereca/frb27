@@ -4415,13 +4415,15 @@ function gmParts(g){
 }
 // dados extras que o jogo mede (velocidade, setores, pneus, posições...). Só passa o que tem o formato certo; o que não foi medido não vem.
 // vm km/h · s [s1,s2,s3] · st [[pneu, voltas]] · rit ritmo médio · inv voltas anuladas · bv nº da melhor volta · pit paradas · pt tempo parado
+// vb velocidade máxima na melhor volta · ers [potência média do elétrico, bateria média, bateria gasta] na melhor volta, em %
 // g largada · pos posição a cada volta · lid voltas na liderança · ot usos do Overtake · pen punições. Tempos em segundos.
-const GM_X = { vm: [1, 600], rit: [10, 900], inv: [0, 200], bv: [1, 200], pit: [0, 50], pt: [0, 3600], g: [1, 60], lid: [0, 200], ot: [0, 2000], pen: [0, 3600] }, GM_C = { ar: [-30, 70], pista: [-30, 90], sc: [0, 50], vsc: [0, 50] };
+const GM_X = { vm: [1, 600], vb: [1, 600], rit: [10, 900], inv: [0, 200], bv: [1, 200], pit: [0, 50], pt: [0, 3600], g: [1, 60], lid: [0, 200], ot: [0, 2000], pen: [0, 3600] }, GM_C = { ar: [-30, 70], pista: [-30, 90], sc: [0, 50], vsc: [0, 50] };
 const gmNum = (v, [a, b]) => typeof v === 'number' && isFinite(v) && v >= a && v <= b;
 function gmFaixas(x, F){ const o = {}; if (x && typeof x === 'object') Object.keys(F).forEach(k => { if (gmNum(x[k], F[k])) o[k] = Math.round(x[k] * 1000) / 1000; }); return o; }
 function gmExtra(x){
   const o = gmFaixas(x, GM_X); if (!x || typeof x !== 'object') return undefined;
   if (Array.isArray(x.s) && x.s.length === 3 && x.s.every(v => gmNum(v, [1, 600]))) o.s = x.s.map(v => Math.round(v * 1000) / 1000);
+  if (Array.isArray(x.ers) && x.ers.length === 3 && x.ers.every(v => gmNum(v, [0, 1000]))) o.ers = x.ers.map(v => Math.round(v * 10) / 10);
   if (Array.isArray(x.st) && x.st.length && x.st.length <= 30 && x.st.every(q => Array.isArray(q) && ['S','M','H','I','W'].includes(q[0]) && gmNum(q[1], [1, 200]))) o.st = x.st.map(q => [q[0], Math.round(q[1])]);
   if (Array.isArray(x.pts) && x.pts.length && x.pts.length <= 50 && x.pts.every(q => Array.isArray(q) && gmNum(q[0], [1, 200]) && gmNum(q[1], [.1, 600]))) o.pts = x.pts.map(q => [Math.round(q[0]), Math.round(q[1] * 1000) / 1000]);
   if (Array.isArray(x.pos) && x.pos.length && x.pos.length <= 200 && x.pos.every(v => gmNum(v, [1, 60]))) o.pos = x.pos.map(Math.round);
