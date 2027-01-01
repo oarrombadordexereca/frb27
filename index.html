@@ -389,6 +389,7 @@ a.race{color:inherit}
 .rs-tbl td.pp{text-align:right;font-weight:700;width:56px}
 .rs-tbl .st{font-size:12px;font-weight:800;color:var(--down)}
 .rs-tbl .drv b{font-weight:800}
+.rs-tbl .tlogo.sm{width:38px;height:30px}
 .winner{position:relative;overflow:hidden;border-radius:6px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;isolation:isolate;background:linear-gradient(180deg,#14121b 0%,color-mix(in srgb,var(--c) 45%,#14121b) 100%);border:1px solid #2b2733}
 .winner .ttl{position:absolute;top:18px;left:22px;right:22px;font-size:clamp(28px,3vw,40px);font-weight:800;text-align:right;letter-spacing:-.02em}
 .winner .ghost{position:absolute;right:-10px;top:40px;font-size:260px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--c) 60%,transparent);z-index:-1}
@@ -959,7 +960,7 @@ nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;rig
   .pf-row{padding:0 10px;justify-content:center}.pf-row b,.pf-row .chg{display:none}
   .pf-lane .nm{display:none}
 }
-@media(max-width:640px){.rs-tbl th,.rs-tbl td{padding-inline:5px}.rs-tbl td{font-size:13px}.rs-tbl .who b{font-size:13.5px}.rs-tbl td.pos span{min-width:28px}.rs-tbl .who{gap:8px}.rs-tbl .tlogo.sm{width:18px;height:18px;flex:none}}
+@media(max-width:640px){.rs-tbl th,.rs-tbl td{padding-inline:5px}.rs-tbl td{font-size:13px}.rs-tbl .who b{font-size:13.5px}.rs-tbl td.pos span{min-width:28px}.rs-tbl .who{gap:8px}.rs-tbl .tlogo.sm{width:26px;height:24px;flex:none}}
 @media(max-width:640px){.rs-tbl td.drv{max-width:46vw}.rs-tbl td.drv .who>div{min-width:0}.rs-tbl td.drv .who b,.rs-tbl td.drv .who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:640px){.rs-tbl table{table-layout:fixed}.rs-tbl th:first-child{width:42px}.rs-tbl th.r{width:84px}.rs-tbl th.pth{width:42px}}
 @media(max-width:640px){.rs-tbl .hd>span{display:none}}
@@ -999,6 +1000,9 @@ nav a{padding:0 clamp(4.5px,.4vw,8px);font-size:13.5px}nav a::after{left:5px;rig
 .gm{margin-top:12px;padding:14px;border-radius:12px;border:1px solid #ffffff1f;background:#0000002e}
 .gm-h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.gm-h span,.gm li span{color:var(--mute);font-size:14px}
 .gm p{margin:6px 0 0;font-size:14px;color:#ffe9a3}.gm details{margin:10px 0}.gm summary{cursor:pointer;font-size:14px;min-height:28px}
+.gm-who{margin:12px 0;padding:12px;border-radius:10px;border:1px solid #ffe9a355}.gm-who h4{margin:0;font-size:15px}.gm .gm-who p{margin:4px 0 0;color:var(--mute)}
+.gm-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #ffffff1a}.gm-p:first-of-type{margin-top:10px}.gm-p small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}.gm-p .fld{min-width:0}.gm-p select,.gm-p input{width:100%;min-width:0}
+@media(max-width:600px){.gm-p{grid-template-columns:minmax(0,1fr)}}
 .gm ol{margin:8px 0 0;padding-left:28px}.gm li{padding:3px 0}
 .draft-note{margin:10px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid #f5c54266;background:#f5c5421a;color:#ffe9a3;font-size:14px;font-weight:600}
 .drvE:has(.rbx){grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px 130px 40px}
@@ -4217,10 +4221,11 @@ async function supaIsAdmin(){ const { data: s } = await sb.auth.getSession(); if
 let admTab = 'res';
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
 const msg = (el, ok, tx) => { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = tx; };
-const doSave = async (key, val, m, base) => {
+// also = outros blocos que precisam entrar antes deste (ex.: pilotos novos antes do resultado deles): uma prévia só para tudo
+const doSave = async (key, val, m, base, also) => {
   base = base || BASES[key];
-  if (PV_KEYS.has(key) && !(await pvGate(key, val))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; }
-  try { msg(m, true, 'Salvando…'); const r = await save(key, val, { base, force: CONF_OK[key] }); delete CONF_OK[key]; draftDone(key);
+  if (PV_KEYS.has(key) && !(await pvGate(key, val, also))) { msg(m, false, 'Nada foi publicado. Revise e salve de novo quando quiser.'); return false; }
+  try { msg(m, true, 'Salvando…'); for (const k of Object.keys(also || {})) await save(k, also[k]); const r = await save(key, val, { base, force: CONF_OK[key] }); delete CONF_OK[key]; draftDone(key);
     msg(m, true, (BACK ? 'Salvo e publicado no site.' : 'Salvo neste navegador. Exporte o data.js para publicar.') + (r.merged ? ' Juntei com mudanças feitas em outro lugar, sem apagar nenhuma.' : '')); return true; }
   catch (e) { if (e && e.conflict) CONF_OK[key] = e.sig; msg(m, false, 'Não deu para salvar: ' + (e && e.message || 'erro desconhecido') + '.' + (e && e.conflict ? ' Recarregue a página para ver a versão do site, ou clique em Salvar de novo para ficar com a sua.' : '')); return false; }
 };
@@ -4258,9 +4263,9 @@ function pvSnap(){
   o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
   return o;
 }
-function pvSim(key, val){
+function pvSim(key, val, also){
   const bD = DBD, bS = SPECS, bA = AUTO_NEWS; let A, B;
-  try { A = pvSnap(); DBD = { ...DBD, [key]: clone(val) }; applyState(); derive(); buildChief(); B = pvSnap(); }
+  try { A = pvSnap(); DBD = { ...DBD, ...clone(also || {}), [key]: clone(val) }; applyState(); derive(); buildChief(); B = pvSnap(); }
   finally { DBD = bD; applyState(); derive(); buildChief(); SPECS = bS; AUTO_NEWS = bA; pfCache = {}; }
   return [A, B];
 }
@@ -4351,8 +4356,9 @@ function pvDiff(key, A, B){
   if (key === 'track') { const tI = []; Object.keys({ ...A.track, ...B.track }).forEach(k => { if (JSON.stringify(A.track[k]) !== JSON.stringify(B.track[k])) { const e = events.find(x => x.key === k || String(x.round) === k); tI.push(`Track Info · <b>${esc(e ? evLabel(e) : k)}</b>: ${Object.keys({ ...(A.track[k] || {}), ...(B.track[k] || {}) }).filter(f => JSON.stringify((A.track[k] || {})[f]) !== JSON.stringify((B.track[k] || {})[f])).map(f => f === 'map' ? 'mapa do circuito novo' : esc(f)).join(', ')}`); } }); sec('Track Info e mapa do circuito', tI, 'Calendário e páginas das etapas'); }
   return S;
 }
-function pvGate(key, val){
-  let S; try { const [A, B] = pvSim(key, val); S = pvDiff(key, A, B); } catch (e) { console.warn('FRB: prévia', e); return Promise.resolve(true); }
+function pvGate(key, val, also){
+  let S; try { const [A, B] = pvSim(key, val, also); S = pvDiff(key, A, B);
+    if (also && also.teams) { const had = new Set(people.map(d => d.id)), L = also.teams.flatMap(t => (t.drivers || []).filter(d => !had.has(d.id)).map(d => `<b>${esc(d.name)}</b> (@${esc(d.nick)}) entra na ${esc(tname(t))} como reserva`)); if (L.length) S.unshift({ title: 'Pilotos novos no site', items: L, hint: 'página da equipe e perfil do piloto' }); } } catch (e) { console.warn('FRB: prévia', e); return Promise.resolve(true); }
   return new Promise(res => {
     const prevFocus = document.activeElement, el = document.createElement('div'); el.className = 'pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Prévia do que muda no site');
     const n = S.reduce((a, s) => a + s.items.length, 0);
@@ -4376,6 +4382,8 @@ const GM_Q = ['q3','q2','q1'];
 let GM = { rows: null, err: '', sel: {}, undo: null, sure: '' };
 // não são mais pilotos de nenhuma equipe, mas os tempos deles continuam entrando no resultado: usuário do Roblox (minúsculo) → id do piloto
 const GM_EX = { xacaalthereal: 'xacaalthereal' };
+// contas que já começam fora do resultado (o admin pode trocar no cartão)
+const GM_OFF = new Set(['youzsecundaria']);
 const gmNick = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
 async function gmCall(tool, input, opts){
   const mcp = await window.claude.use('mcp'); if (!mcp) throw { code: 'server_not_connected' };
@@ -4429,14 +4437,20 @@ function gmExtra(x){
   if (Array.isArray(x.pos) && x.pos.length && x.pos.length <= 200 && x.pos.every(v => gmNum(v, [1, 60]))) o.pos = x.pos.map(Math.round);
   return Object.keys(o).length ? o : undefined;
 }
-// linhas do jogo no formato do editor; out = quem correu e não está em nenhuma equipe do site
+/* Quem correu e não está no site: o admin diz no cartão se é um piloto que já existe (conta alt), um piloto novo ou se fica fora.
+   DRAFT.who[usuário] = { d: id } | { id, team, name } (piloto novo) | { off: 1 }. Fica neste navegador e vale para os próximos rascunhos. */
+const gmWho = u => { const w = (DRAFT.who || {})[gmNick(u)]; return !w ? (GM_OFF.has(gmNick(u)) ? { off: 1 } : null) : w.off ? w : w.d ? (people.some(d => d.id === w.d) ? w : null) : teams.some(t => t.id === w.team) ? w : null; };
+const gmNewSnap = (w, nick) => { const t = team(w.team); return { n: w.name || nick, k: nick, f: '', t: w.team, tn: t.name || '', ts: t.short || '', tc: t.color || '', tl: t.logo || '' }; };
+// linhas do jogo no formato do editor, com todos que fizeram tempo. ask = quem não está no site; rows[].d vazio = falta dizer quem é
 function gmRows(g){
   const byNick = { ...GM_EX }; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
-  const rows = [], out = [], used = new Set();
-  gmParts(g).forEach(p => {
-    const race = p.data.sess === 'race' || p.data.sess === 'sprint', L = p.data.rows || [], top = L[0] || {};
+  const parts = gmParts(g), isR = p => p.data.sess === 'race' || p.data.sess === 'sprint';
+  const timed = new Set(parts.flatMap(p => (p.data.rows || []).filter(x => isR(p) || x.best).map(x => gmNick(x.u))));
+  const rows = [], ask = [], noTime = [], dup = [], seen = new Set(), used = new Map();
+  parts.forEach(p => {
+    const race = isR(p), L = p.data.rows || [], top = L[0] || {};
     const conv = L.map((x, i) => {
-      const o = { u: x.u, d: byNick[gmNick(x.u)], time: '', laps: '', st: '', best: '' }, ex = gmExtra(x.x); if (ex) o.x = ex;
+      const o = { u: String(x.u || ''), n: String(x.n || x.u || '').trim().slice(0, 40), tm: x.team, d: byNick[gmNick(x.u)], time: '', laps: '', st: '', best: '' }, ex = gmExtra(x.x); if (ex) o.x = ex;
       if (!race) { o.time = x.best ? fT(x.best) : ''; o.laps = x.laps ? String(x.laps) : ''; o.q = p.data.sess; return o; }
       o.best = x.best ? fT(x.best) : '';
       // sem bandeirada e com menos de 90% das voltas do vencedor = abandono
@@ -4447,9 +4461,30 @@ function gmRows(g){
       return o;
     });
     if (race) conv.sort((a, b) => (a.st ? (a.st === 'DSQ' ? 2 : 1) : 0) - (b.st ? (b.st === 'DSQ' ? 2 : 1) : 0));
-    conv.forEach(o => { const k = gmNick(o.u); if (used.has(k)) return; used.add(k); if (o.d) rows.push(o); else out.push(o.u); });
+    conv.forEach(o => {
+      const k = gmNick(o.u); if (!k || seen.has(k)) return; seen.add(k);
+      if (!o.d) {
+        if (!timed.has(k)) { noTime.push(o.u); return; }
+        ask.push(o); const w = gmWho(o.u); if (w && w.off) return;
+        if (w && w.d) o.d = w.d; else if (w) { o.d = w.id; o.nw = { id: w.id, team: w.team, name: w.name || o.u, nick: o.u }; }
+      }
+      // duas contas do mesmo piloto: fica a melhor colocada
+      if (o.d && used.has(o.d)) { dup.push([used.get(o.d), o]); return; }
+      if (o.d) used.set(o.d, o); rows.push(o);
+    });
   });
-  return { rows, out };
+  return { rows, ask, noTime, dup };
+}
+// usuários do site parecidos com o da conta desconhecida: os 5 primeiros caracteres iguais
+const gmAlike = (u, n) => { const f = x => String(x || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 5), K = [f(u), f(n)].filter(x => x.length === 5); return people.filter(d => [d.nick, d.name].some(x => K.includes(f(x)))); };
+function gmAsk(o){
+  const w = gmWho(o.u), t = teams.find(x => x.id === o.tm), like = gmAlike(o.u, o.n), nw = w && !w.d && !w.off;
+  const ppl = L => L.map(d => opt('d:' + d.id, `${d.name}${d.nick ? ` (@${d.nick})` : ''}`, w && w.d === d.id)).join('');
+  const rest = teams.map(x => [x, (x.drivers || []).filter(d => !like.some(y => y.id === d.id))]).filter(x => x[1].length);
+  const nT = [...(t ? [t] : []), ...teams.filter(x => x !== t)];
+  return `<div class="gm-p" data-u="${esc(o.u)}"><div><b>${esc(o.n || o.u)}</b><small>@${esc(o.u)} · ${esc(o.st || o.time || 'sem tempo')} · ${t ? esc(tname(t)) : 'sem equipe no jogo'}</small></div>
+    <div><label class="fld">Quem é<select data-gw="who"><option value="">Escolha…</option>${like.length ? `<optgroup label="Nome parecido no site">${ppl(like)}</optgroup>` : ''}<optgroup label="Criar piloto novo">${nT.map(x => opt('n:' + x.id, `Novo na ${tname(x)}${x === t ? ' (equipe dele no jogo)' : ''}`, nw && w.team === x.id)).join('')}</optgroup>${rest.map(([x, L]) => `<optgroup label="Já existe · ${esc(tname(x))}">${ppl(L)}</optgroup>`).join('')}${opt('off', 'Deixar fora do resultado', w && w.off)}</select></label>
+    ${nw ? `<label class="fld" style="margin-top:8px">Nome no site<input data-gw="name" maxlength="40" value="${esc(w.name || '')}" placeholder="${esc(o.u)}"></label>` : ''}</div></div>`;
 }
 // clima e safety cars da sessão; na classificação, o da parte mais avançada que tiver
 function gmCond(g){ for (const p of gmParts(g)) { const x = p.data.x, o = gmFaixas(x, GM_C); if (x && typeof x.chuva === 'boolean') o.chuva = x.chuva; if (Object.keys(o).length) return o; } return null; }
@@ -4458,21 +4493,23 @@ function gmDraw(){
   const when = t => new Date(t * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const card = g => {
     const s = GM.sel[g.id] = GM.sel[g.id] || gmGuess(g); if (!s) return '';
-    const e = events.find(x => x.key === s.ev), want = gmSess(g.data.sess), { rows, out } = gmRows(g), parts = gmParts(g), race = g.data.sess === 'race' || g.data.sess === 'sprint';
+    const e = events.find(x => x.key === s.ev), want = gmSess(g.data.sess), { rows, ask, noTime, dup } = gmRows(g), miss = rows.filter(r => !r.d).length, parts = gmParts(g), race = g.data.sess === 'race' || g.data.sess === 'sprint';
     const has = (((R[s.ev]||{}).sessions||{})[s.ss]||[]).length;
     const notes = [];
     if (g.data.studio) notes.push('Teste feito no Roblox Studio.');
     if (!g.data.final) notes.push('A FIA ainda não encerrou a sessão no jogo: este rascunho pode mudar.');
-    if (GM_Q.includes(g.data.sess)) { const miss = GM_Q.filter(q => !parts.some(p => p.data.sess === q)).map(q => GM_NAME[q]).reverse(); if (miss.length) notes.push(`Ainda sem ${miss.join(' e ')}.`); }
-    if (out.length) notes.push(`Fora do resultado, porque o usuário não está em nenhuma equipe do site: ${out.join(', ')}.`);
+    if (GM_Q.includes(g.data.sess)) { const falta = GM_Q.filter(q => !parts.some(p => p.data.sess === q)).map(q => GM_NAME[q]).reverse(); if (falta.length) notes.push(`Ainda sem ${falta.join(' e ')}.`); }
+    if (noTime.length) notes.push(`Fora do resultado, porque não está no site e não fez tempo: ${noTime.join(', ')}.`);
+    dup.forEach(([a, b]) => notes.push(`@${a.u} e @${b.u} são do mesmo piloto. Ficou o resultado de @${a.u}, o melhor dos dois.`));
     if (race && rows[0] && !rows[0].time && !rows[0].st) notes.push('O jogo não tinha todas as voltas do vencedor: preencha o tempo total dele.');
     if (has) notes.push(`${SESS[s.ss]} desta etapa já tem resultado no site. Se salvar, este substitui.`);
     return `<div class="gm" data-g="${esc(g.id)}"><div class="gm-h"><b>${GM_Q.includes(g.data.sess) ? 'Classificação · ' + parts.map(p => GM_NAME[p.data.sess]).reverse().join(' + ') : esc(GM_NAME[g.data.sess] || g.data.sess)}</b><span>${esc(when(g.data.ended))} · ${rows.length} piloto${rows.length === 1 ? '' : 's'}</span></div>
       ${notes.map(n => `<p>${esc(n)}</p>`).join('')}
-      <details><summary>Ver a ordem</summary><ol>${rows.map(r => `<li><b>${esc((byId[r.d]||{}).name || r.u)}</b> <span>${esc(r.st || r.time || 'sem tempo')}${r.q && parts.length > 1 ? ' · ' + r.q.toUpperCase() : ''}</span></li>`).join('')}</ol></details>
+      ${ask.length ? `<div class="gm-who"><h4>Não estão no site (${ask.length})</h4><p>Fizeram tempo no jogo. Diga se é a outra conta de um piloto do site ou um piloto novo. A escolha fica guardada neste navegador.</p>${ask.map(gmAsk).join('')}</div>` : ''}
+      <details><summary>Ver a ordem</summary><ol>${rows.map(r => `<li><b>${esc((byId[r.d]||{}).name || (r.nw||{}).name || r.n || r.u)}</b>${r.nw ? ' <span>(novo)</span>' : r.d ? '' : ' <span>(falta dizer quem é)</span>'} <span>${esc(r.st || r.time || 'sem tempo')}${r.q && parts.length > 1 ? ' · ' + r.q.toUpperCase() : ''}</span></li>`).join('')}</ol></details>
       <div class="row"><label class="fld">Etapa<select data-gf="ev">${events.filter(x => sessFor(x).some(k => want.includes(k))).map(x => opt(x.key, `${x.kind === 'test' ? x.round : 'R' + x.round} · ${x.country}`, x.key === s.ev)).join('')}</select></label>
       <label class="fld">Sessão<select data-gf="ss">${sessFor(e).filter(k => want.includes(k)).map(k => opt(k, SESS[k], k === s.ss)).join('')}</select></label>
-      <button class="btn w sm" type="button" data-gb="open" ${rows.length ? '' : 'disabled'}>Abrir para conferir</button><button class="btn sm" type="button" data-gb="drop">Descartar</button></div></div>`;
+      <button class="btn w sm" type="button" data-gb="open" ${rows.length && !miss ? '' : 'disabled'}>Abrir para conferir</button><button class="btn sm" type="button" data-gb="drop">Descartar</button></div>${miss ? `<p>Falta dizer quem ${miss === 1 ? 'é 1 piloto' : `são ${miss} pilotos`} para abrir.</p>` : ''}</div>`;
   };
   // Q1 e Q2 já aparecem dentro do cartão da parte mais avançada
   const list = (GM.rows || []).filter(g => gmParts(g)[0].id === g.id), n = list.length;
@@ -4493,7 +4530,14 @@ function gmIni(g){
 function gmInit(){
   const box = $('gmBox'); if (!box) return;
   gmDraw(); if (GM.rows === null || GM.err) gmLoad().then(gmDraw);
+  const whoOf = el => { const c = el.closest('.gm'), u = el.closest('.gm-p').dataset.u, g = GM.rows.find(x => x.id === c.dataset.g); return { k: gmNick(u), o: gmRows(g).ask.find(x => x.u === u) || { u } }; };
+  box.addEventListener('input', ev => { if (ev.target.dataset.gw !== 'name') return; const w = DRAFT.who[whoOf(ev.target).k]; if (w) { w.name = ev.target.value.trim(); draftSave(); } });
   box.addEventListener('change', ev => {
+    if (ev.target.dataset.gw === 'who') {
+      const { k, o } = whoOf(ev.target), v = ev.target.value, W = DRAFT.who = DRAFT.who || {}, old = W[k] || {};
+      if (!v) delete W[k]; else W[k] = v === 'off' ? { off: 1 } : v.startsWith('d:') ? { d: v.slice(2) } : { id: old.id || uid('p'), team: v.slice(2), name: old.name || o.n || o.u };
+      draftSave(); gmDraw(); const sel = [...box.querySelectorAll('.gm-p')].find(x => gmNick(x.dataset.u) === k); if (sel) sel.querySelector('select').focus(); return;
+    }
     const f = ev.target.dataset.gf, c = ev.target.closest('.gm'); if (!f || !c) return;
     const s = GM.sel[c.dataset.g]; s[f] = ev.target.value;
     if (f === 'ev') { const g = GM.rows.find(x => x.id === c.dataset.g), L = sessFor(events.find(x => x.key === s.ev)).filter(k => gmSess(g.data.sess).includes(k)); if (!L.includes(s.ss)) s.ss = L[0]; }
@@ -4509,7 +4553,8 @@ function gmInit(){
         const s = GM.sel[g.id], rk = s.ev + '|' + s.ss, stored = (((R[s.ev]||{}).sessions||{})[s.ss]) || [];
         // a página do Claude não abre caixas de confirmação: o segundo clique confirma
         if (DRAFT.res[rk] && !DRAFT.res[rk].g && GM.sure !== g.id + rk) { GM.sure = g.id + rk; msg($('gmMsg'), false, 'Já existe um rascunho seu, não salvo, nesta sessão. Clique de novo em Abrir para trocar pelo resultado do jogo.'); return; }
-        DRAFT.res[rk] = { rows: gmRows(g).rows.map(({ d, time, laps, st, best, x }) => ({ d, time, laps, st, best, ...(x ? { x } : {}) })), cond: gmCond(g), fl: '', ini: gmIni(g), from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
+        const L = gmRows(g).rows; if (L.some(r => !r.d)) return;
+        DRAFT.res[rk] = { rows: L.map(({ d, time, laps, st, best, x, nw }) => ({ d, time, laps, st, best, ...(x ? { x } : {}), ...(nw ? { snap: gmNewSnap(nw, nw.nick) } : {}) })), nw: L.filter(r => r.nw).map(r => r.nw), cond: gmCond(g), fl: '', ini: gmIni(g), from: stored.map(({ snap, ...x }) => x), g: gmParts(g).map(p => p.id) };
         RE = { ev: s.ev, ss: s.ss }; draftSave(); admRes(); $('reOrder').scrollIntoView({ block: 'center' });
       }
     } catch (e) { msg($('gmMsg'), false, e.message); }
@@ -4533,8 +4578,9 @@ function admRes(){
   const ini0 = ((R[RE.ev]||{}).ini || {})[RE.ss] || ''; RE.ini = rd && rd.ini !== undefined ? rd.ini : ini0; RE.cond = rd && rd.cond !== undefined ? rd.cond : ((R[RE.ev]||{}).cond || {})[RE.ss] || null;
   const bare = L => (L || []).map(({ snap, ...x }) => x), from = rd ? rd.from : bare(stored), newer = !!(rd && !eqv(from, bare(stored)));
   const g = rd ? rd.g : undefined;  // rascunhos do jogo que deram origem a este
-  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g };
-  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g }; draftSave(); };
+  const nw = rd && rd.nw || undefined;  // pilotos novos, criados no site ao salvar este resultado
+  if (rd) DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g, nw };
+  const touch = () => { DRAFT.res[rk] = { rows: RE.rows, fl: RE.fl, ini: RE.ini, cond: RE.cond, from, g, nw }; draftSave(); };
   const isRace = RE.ss === 'race' || RE.ss === 'sprint', isPrac = RE.ss.startsWith('fp') || RE.ss === 'test';
   box.innerHTML = `${BACK === 'claude' ? '<div id="gmBox"></div>' : ''}<h3>Resultados</h3><p class="d">Escolha a etapa e a sessão. Depois toque nos pilotos na ordem de chegada (o primeiro que você tocar é P1). Ajuste a ordem com as setas e preencha tempo, voltas ou abandono. Pontos, classificação, índice de performance e vencedores se atualizam sozinhos.</p>
     <div class="row"><label class="fld">Etapa<select id="reEv">${events.map(x => opt(x.key, `${x.kind==='test' ? x.round : 'R' + x.round} · ${x.country}${x._has?' ✓':''}`, x.key===RE.ev)).join('')}</select></label></div>
@@ -4546,11 +4592,12 @@ function admRes(){
     </div>
     <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
     <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
-    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
+    ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${nw && nw.length ? `<div class="draft-note"><b>Pilotos novos: ${nw.map(w => `${esc(w.name)} (${esc(tname(team(w.team)))})`).join(', ')}.</b> Ao salvar, quem estiver na lista entra no site como reserva da equipe.</div>` : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
     <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
-    $('rePool').innerHTML = teams.map(t => `<div class="tg"><h5>${tlogo(t,'sm')}${esc(t.name)}</h5><div class="chips">${(t.drivers||[]).map(d => `<button type="button" class="chip ${used.has(d.id)?'used':''}" data-d="${esc(d.id)}" style="--c:${esc(t.color)}"><span class="av">${photo(d)}</span>${esc(d.name)}${d.role==='R'?' <small>reserva</small>':''}</button>`).join('')}</div></div>`).join('');
+    $('rePool').innerHTML = teams.map(t => `<div class="tg"><h5>${tlogo(t,'sm')}${esc(t.name)}</h5><div class="chips">${(t.drivers||[]).map(d => `<button type="button" class="chip ${used.has(d.id)?'used':''}" data-d="${esc(d.id)}" style="--c:${esc(t.color)}"><span class="av">${photo(d)}</span>${esc(d.name)}${d.role==='R'?' <small>reserva</small>':''}</button>`).join('')}</div></div>`).join('') +
+      (nw && nw.length ? `<div class="tg"><h5>Pilotos novos</h5><div class="chips">${nw.map(w => `<button type="button" class="chip ${used.has(w.id)?'used':''}" data-d="${esc(w.id)}" style="--c:${esc(team(w.team).color)}"><span class="av">${SIL}</span>${esc(w.name)}</button>`).join('')}</div></div>` : '');
   };
   const drawOrder = () => {
     const o = $('reOrder');
@@ -4559,7 +4606,7 @@ function admRes(){
     if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (rowD(r)||{}).name || r.d, r.d === RE.fl)).join('');
   };
   drawPool(); drawOrder(); gmInit();
-  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:''}); touch(); drawPool(); drawOrder(); });
+  $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; const w = (nw || []).find(x => x.id === c.dataset.d); RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:'', ...(w ? { snap: gmNewSnap(w, w.nick) } : {})}); touch(); drawPool(); drawOrder(); });
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
     if (m==='up' && i>0) [a[i-1],a[i]] = [a[i],a[i-1]]; if (m==='down' && i<a.length-1) [a[i+1],a[i]] = [a[i],a[i+1]]; if (m==='rm') a.splice(i,1); touch(); drawPool(); drawOrder(); });
@@ -4570,6 +4617,11 @@ function admRes(){
   if ($('reSite')) $('reSite').addEventListener('click', () => { delete DRAFT.res[rk]; draftSave(); admRes(); });
   $('reClear').addEventListener('click', () => { RE.rows = []; RE.cond = null; touch(); drawPool(); drawOrder(); });
   $('reSave').addEventListener('click', async () => {
+    // pilotos novos que ficaram na lista: entram na equipe junto com o resultado (ou viram o piloto que já foi criado com esse usuário)
+    const add = [];
+    (nw || []).forEach(w => { if (people.some(d => d.id === w.id) || !RE.rows.some(r => r.d === w.id)) return; const ex = people.find(d => gmNick(d.nick) === gmNick(w.nick)); if (ex) RE.rows.forEach(r => { if (r.d === w.id) { r.d = ex.id; delete r.snap; } }); else add.push(w); });
+    const T = add.length ? clone(ST.teams) : null;
+    for (const w of add) { const t = T.find(x => x.id === w.team); if (!t) { msg($('reMsg'), false, `A equipe de ${w.name} não existe mais no site. Escolha outra no rascunho do jogo.`); return; } (t.drivers = t.drivers || []).push({ id: w.id, name: w.name, nick: w.nick, photo: '', role: 'R' }); }
     const all = clone(ST.results || {}); const ev = all[RE.ev] = all[RE.ev] || {}; ev.sessions = ev.sessions || {};
     const rows = RE.rows.filter(r => r.d).map(r => { const o = {d: r.d}; if (r.time) o.time = r.time.trim(); if (r.laps) o.laps = String(r.laps).trim(); if (r.st) o.st = r.st; if (r.best && isRace) o.best = r.best.trim(); if (r.x) o.x = r.x; const sn = r.snap || snapNow(r.d); if (sn) o.snap = sn; return o; });
     if (rows.length) ev.sessions[RE.ss] = rows; else delete ev.sessions[RE.ss];
@@ -4583,7 +4635,7 @@ function admRes(){
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
-    if (await doSave('results', all, $('reMsg'))) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
+    if (await doSave('results', all, $('reMsg'), undefined, T ? { teams: T } : undefined)) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
 }
 
@@ -5095,7 +5147,7 @@ function admSync(){
 }
 /* --- rascunhos do painel: nada se perde ao trocar de aba, sair da página ou recarregar --- */
 const DRAFT_KEY = 'frb-draft-' + (IN_CLAUDE ? 'c' : SUPA ? 'v' : 'l');
-let DRAFT = { res: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
+let DRAFT = { res: {}, who: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
 try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) DRAFT = Object.assign(DRAFT, d); } catch (e) {}
 const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates' };
 const SAVE_TAB = { track: 'track', news: 'news', fantasy: 'fan', dates: 'dates' };
