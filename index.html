@@ -2238,10 +2238,10 @@ const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
    Quem saiu do grid continua com página de piloto e na classificação de pilotos, com os pontos que já tinha. */
 let GONE = {}, TSNAP = {};
 const baseDrv = id => { for (const t of BASE.teams || []) { const d = (t.drivers || []).find(x => x.id === id); if (d) return { ...d, team: t.id, _t: t }; } return null; };
-// o piloto como está agora: no grid atual ou, se já saiu e a sessão não tinha foto do momento, como está no data.js
+// o piloto como está agora: no grid atual ou, se já saiu e a sessão não tinha foto do momento, como está no data.js ou na última sessão que ele correu
 function snapNow(id){
-  const cur = byId[id] && !byId[id].gone ? byId[id] : null, d = cur || baseDrv(id); if (!d) return null;
-  const t = (cur ? teams.find(x => x.id === d.team) : d._t) || {};
+  const cur = byId[id] && !byId[id].gone ? byId[id] : null, d = cur || baseDrv(id) || byId[id]; if (!d) return null;
+  const t = (cur ? null : d._t) || teams.find(x => x.id === d.team) || TSNAP[d.team] || {};
   const o = { n: d.name || d.nick || id, k: d.nick || '', f: d.photo || '', t: d.team || '' };
   if (t.id) Object.assign(o, { tn: t.name || '', ts: t.short || '', tc: t.color || '', tl: t.logo || '' });
   return o;
@@ -4374,6 +4374,8 @@ const GM_CON = 'Jogo FRB';
 const GM_NAME = { fp:'Treino Livre', test:'Sessão de testes', quali:'Classificação', q1:'Q1', q2:'Q2', q3:'Q3', sprint:'Sprint', race:'Corrida' };
 const GM_Q = ['q3','q2','q1'];
 let GM = { rows: null, err: '', sel: {}, undo: null, sure: '' };
+// não são mais pilotos de nenhuma equipe, mas os tempos deles continuam entrando no resultado: usuário do Roblox (minúsculo) → id do piloto
+const GM_EX = { xacaalthereal: 'xacaalthereal' };
 const gmNick = n => String(n || '').trim().replace(/^@/, '').toLowerCase();
 async function gmCall(tool, input, opts){
   const mcp = await window.claude.use('mcp'); if (!mcp) throw { code: 'server_not_connected' };
@@ -4429,7 +4431,7 @@ function gmExtra(x){
 }
 // linhas do jogo no formato do editor; out = quem correu e não está em nenhuma equipe do site
 function gmRows(g){
-  const byNick = {}; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
+  const byNick = { ...GM_EX }; people.forEach(d => { if (d.nick) byNick[gmNick(d.nick)] = d.id; });
   const rows = [], out = [], used = new Set();
   gmParts(g).forEach(p => {
     const race = p.data.sess === 'race' || p.data.sess === 'sprint', L = p.data.rows || [], top = L[0] || {};
