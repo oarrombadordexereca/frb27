@@ -121,6 +121,10 @@ A página do Claude não acessa outros endereços, então o painel lê os rascun
 
 O jogo precisa de **Game Settings > Security > Allow HTTP Requests** ligado, e a chave fica em **ServerStorage > FRB_SiteKey**. O repositório guarda só o resumo dela (`CHAVE_SHA256`, em `cloudflare/rascunhos.js`), que não serve para descobrir a chave. Para trocar, mude os três: a chave no Studio, o resumo no código e o endereço do conector.
 
+## Resumo da corrida
+
+Quando o resultado de uma corrida ou sprint é salvo, o painel mostra embaixo dele (**Resultados**) uma notícia pronta com pódio, volta mais rápida, melhor parada, estratégia e punições (`rsmTexto`, em `index.html`). Ela só entra no site com **Aprovar e publicar**: vira uma notícia comum do bloco `news`, com id `resumo-<etapa>-<sessão>`, toma o lugar da notícia automática da mesma corrida e fica em destaque no início até a etapa seguinte ter resultado. Os resumos esperando aprovação também aparecem em **Notícias**. O que o jogo não mediu fica fora do texto e o painel avisa. Se o resultado mudar depois da aprovação (`h`, o resumo do texto gerado), o painel oferece a versão nova e o site mantém a antiga até alguém aprovar. Os quadros do destaque são lidos do resultado, não do texto.
+
 ## Designs no painel
 
 A aba **Designs** do painel monta as artes da FRB com os dados do site (83 modelos em 4 categorias, 269 versões) e exporta em PNG de 2160 × 2700. O site público usa os mesmos modelos, sempre na versão original e sem os ajustes do admin (`dgCard`, `dgLista` e `dgPinta` em `index.html`): no início, os da última sessão lançada, abaixo de uma capa com a bandeira e o traçado da etapa (`dgCapa`; pista sem traçado mostra só a bandeira); em Awards e em Resultados, o de quem liderou a sessão. Eles são desenhados no navegador do visitante e os arquivos só são baixados quando um design chega perto da tela. A bandeira ao lado do piloto é a nacionalidade dele (`drivers[].cc` no bloco `teams`, campo País em Equipes e pilotos); sem esse campo, vale Brasil (`CC_PADRAO`).

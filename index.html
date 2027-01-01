@@ -537,6 +537,27 @@ a.race{color:inherit}
 .tyre{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .tyre i{width:22px;height:22px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 4px var(--t),inset 0 0 0 7px #111,inset 0 0 0 8px #444}
 .ti .src{padding:12px 20px;font-size:13px;color:var(--mute);border-top:1px solid #2b2733}
+/* resumo da corrida, no início */
+.rsm{--c:#6a00f4;position:relative;overflow:hidden;margin-top:clamp(20px,3vw,34px);border-radius:16px;border:1px solid #ffffff1f;color:#fff;padding:clamp(18px,3vw,32px);background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--c) 55%,transparent) 0%,transparent 60%),linear-gradient(160deg,#241046,#0f0a1c 75%)}
+.rsm-t{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.rsm .mt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d3cbe6}
+.rsm h2{font-size:clamp(26px,3.2vw,42px);margin:12px 0 0;text-wrap:balance}
+.rsm .tx{margin:12px 0 0;color:#e4deef;line-height:1.6;white-space:pre-line;max-width:68ch;overflow-wrap:anywhere}
+.rsm .btn{margin-top:18px}
+.rsm ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rsm li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:#0000003d;border-left:4px solid var(--c)}
+.rsm li>b{font-size:22px;font-weight:800;width:1.6em;flex:none;font-variant-numeric:tabular-nums}
+.rsm li .ph{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;background:var(--c)}
+.rsm li .ph img,.rsm li .ph svg{width:100%;height:100%;object-fit:cover;object-position:top}
+.rsm li div{min-width:0}.rsm li strong,.rsm li small{display:block;overflow-wrap:anywhere}.rsm li small{color:#d3cbe6;font-size:14px}
+.rsm dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:clamp(18px,2.4vw,26px) 0 0}
+.rsm dl>div{padding:14px 16px;border-radius:12px;background:#0000003d}
+.rsm dt{font-size:14px;color:#d3cbe6}.rsm dd{margin:0}.rsm dd b{display:block;font-size:21px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}.rsm dd>span{display:block;font-size:14px;color:#d3cbe6;margin-top:2px;overflow-wrap:anywhere}
+.rsm .sts{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.rsm .sts .tyre{color:#fff}
+@media(max-width:760px){.rsm-t{grid-template-columns:minmax(0,1fr)}}
+.rsm-ed{margin-top:18px;padding:16px;border-radius:12px;border:1px solid #ffffff1f;background:#0000002e}
+.rsm-ed h4{margin:0;font-size:17px}.rsm-ed .fld{margin-top:12px}.rsm-ed textarea{min-height:300px;font:inherit;line-height:1.5}
 /* news */
 .news{display:grid;gap:18px;grid-template-columns:2fr 1fr 1fr}
 @media(max-width:980px){.news{grid-template-columns:1fr 1fr}.news .nc:first-child{grid-column:1/-1}}
@@ -1768,6 +1789,7 @@ html.pk-open{overflow:hidden}
   <div class="figs"><div class="wrap" id="figs"></div></div>
   <div class="wrap" id="ytLiveHome" aria-live="polite"></div>
   <div class="wrap" id="dotdHome" aria-live="polite"></div>
+  <div class="wrap" id="homeResumo" hidden></div>
   <div class="sec" id="dgHome" hidden>
     <div class="wrap">
       <div id="dgHomeB"></div>
@@ -3112,13 +3134,90 @@ function autoNewsAll(){
 
   return out.filter(n => !AN_RETIRED.has(n.id));
 }
+/* ================= resumo da corrida =================
+   Com o resultado da corrida ou da sprint salvo, o site escreve um rascunho de notícia. Ele só aparece no painel (Resultados e Notícias)
+   e só entra no site quando um admin aprova: vira uma notícia comum, com id resumo-<etapa>-<sessão>, e ganha destaque no início.
+   O que o jogo não mediu não é citado: vai para `falta`, que o painel mostra. */
+const RSM_TY = { S: 'soft', M: 'medium', H: 'hard', I: 'inter', W: 'wet' }, RSM_TN = { S: 'macio', M: 'médio', H: 'duro', I: 'intermediário', W: 'de chuva' };
+const rsmId = (ev, ss) => `resumo-${ev}-${ss}`;
+const rsmOf = (ev, ss) => (ST.news || []).find(n => n.id === rsmId(ev, ss));
+const rsmRows = (ev, ss) => ((R[ev] || {}).sessions || {})[ss] || [];
+const rsmPl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+function rsmDados(e, ss){
+  const rows = rsmRows(e.key, ss).filter(x => x.d), ok = rows.filter(x => !x.st); if (!ok.length) return null;
+  const nm = x => rowD(x).name, tn = x => tname(rowT(x)), falta = [], tm = timing(rows), g2 = ok[1] ? tm[rows.indexOf(ok[1])].g.replace(/^\+/, '') : '';
+  const o = { e, ss, rows, ok, nm, tn, falta, pod: ok.slice(0, 3), gap: pT(g2) ? g2 + 's' : g2 };
+  // largada medida pelo jogo; sem ela, na corrida, vale a classificação
+  const q = ss === 'race' ? rsmRows(e.key, 'quali').map(x => x.d) : [];
+  o.medG = rows.some(x => (x.x || {}).g); o.grid = x => o.medG ? (x.x || {}).g || 0 : q.indexOf(x.d) + 1;
+  o.sobe = ok.map(x => ({ x, a: o.grid(x), b: rows.indexOf(x) + 1 })).filter(y => y.a - y.b >= 3).sort((a, b) => (b.a - b.b) - (a.a - a.b))[0] || null;
+  // volta mais rápida
+  const fl = rows.find(x => x.d === flOf(e.key, ss)), fb = fl && pT(fl.best); o.fl = fl ? { x: fl, t: fb && !fb.rel ? fT(fb.v) : '', v: (fl.x || {}).bv } : null; if (!fl) falta.push('volta mais rápida');
+  // melhor parada, sem punição: pts = [[volta, segundos]]; sem ele, só vale o total de quem parou uma vez e não foi punido
+  o.pit = rows.flatMap(x => { const j = x.x || {}; return (Array.isArray(j.pts) ? j.pts : j.pit === 1 && j.pen === 0 && j.pt > 0 ? [[0, j.pt]] : []).map(([l, v]) => ({ x, l, v })); }).sort((a, b) => a.v - b.v)[0] || null;
+  const semPit = rows.every(x => (x.x || {}).pit === 0); o.semPit = semPit; if (!o.pit && !semPit) falta.push('melhor parada');
+  // estratégia: pneus e voltas de cada trecho
+  o.st = x => (x.x || {}).st || null; o.par = x => (x.x || {}).pit;
+  if (!o.st(ok[0])) falta.push('estratégia do vencedor');
+  const cn = {}; ok.forEach(x => { const s = o.st(x); if (s) { const k = s.map(y => y[0]).join(''); (cn[k] = cn[k] || []).push(x); } });
+  const top = Object.keys(cn).sort((a, b) => cn[b].length - cn[a].length); o.comum = top[0] && cn[top[0]].length > 1 && (!top[1] || cn[top[1]].length < cn[top[0]].length) ? { k: top[0], n: cn[top[0]].length } : null;
+  // punições: x.pen é o total em segundos. "Nenhuma" só quando o jogo mediu todo mundo
+  o.dsq = rows.filter(x => x.st === 'DSQ'); o.pen = rows.filter(x => (x.x || {}).pen > 0).sort((a, b) => b.x.pen - a.x.pen);
+  o.penOk = rows.every(x => x.st === 'DNS' || typeof (x.x || {}).pen === 'number'); if (!o.penOk) falta.push('punições' + (o.pen.length ? ' de todos os pilotos' : ''));
+  o.cond = ((R[e.key] || {}).cond || {})[ss] || null;
+  return o;
+}
+const rsmSt = s => s.map(([k, v]) => `${RSM_TN[k]} (${rsmPl(v, 'volta', 'voltas')})`).join(', depois ');
+function rsmTexto(e, ss){
+  const o = rsmDados(e, ss); if (!o) return null;
+  const { ok, nm, tn, rows } = o, w = ok[0], race = ss === 'race', gp = evNm(e), L = [], dec = t => t.replace(/(\d)\.(\d)/g, '$1,$2');
+  const g = o.grid(w), q = x => `${nm(x)} (${tn(x)})`, pr = n => n === 0 ? 'sem paradas' : rsmPl(n, 'parada', 'paradas');
+  L.push(`${q(w)} venceu a ${race ? 'corrida' : 'Sprint'} do ${gp}${g ? (g === 1 ? ', largando da pole position' : `, largando em ${posW(g)}`) : ''}${ok[1] ? `${o.gap ? `, com ${o.gap} de vantagem sobre` : ', à frente de'} ${q(ok[1])}` : ''}.${ok[2] ? ` ${q(ok[2])} completou o pódio.` : ''}`);
+  L.push(`Pódio:\n${o.pod.map((x, i) => `${posW(i + 1)} ${q(x)}`).join('\n')}`);
+  if (o.fl) L.push(`Volta mais rápida: ${q(o.fl.x)}${o.fl.t ? `, com ${o.fl.t}` : ''}${o.fl.v ? `, na volta ${o.fl.v}` : ''}.`);
+  if (o.pit) L.push(`Melhor parada: ${q(o.pit.x)}, com ${o.pit.v.toFixed(2)}s${o.pit.l ? `, na volta ${o.pit.l}` : ''}.`); else if (o.semPit) L.push('Ninguém parou nos boxes.');
+  const es = o.pod.filter(o.st); if (es.length) L.push(`Estratégia:\n${es.map(x => `${nm(x)}: ${rsmSt(o.st(x))}${typeof o.par(x) === 'number' ? ` · ${pr(o.par(x))}` : ''}`).join('\n')}${o.comum ? `\nA mais usada foi ${o.comum.k.split('').map(k => RSM_TN[k]).join(' e depois ')}, por ${o.comum.n} pilotos.` : ''}`);
+  if (o.pen.length || o.dsq.length) L.push(`Punições:\n${[...o.dsq.map(x => `${q(x)}: desclassificação`), ...o.pen.map(x => `${q(x)}: ${String(x.x.pen)}s no total`)].join('\n')}`); else if (o.penOk) L.push('Punições: nenhuma.');
+  if (o.sobe) L.push(`Maior recuperação: ${q(o.sobe.x)}, de ${posW(o.sobe.a)} para ${posW(o.sobe.b)}.`);
+  const c = o.cond || {}, cx = [c.sc && rsmPl(c.sc, 'entrada do Safety Car', 'entradas do Safety Car'), c.vsc && rsmPl(c.vsc, 'Safety Car Virtual', 'Safety Cars Virtuais')].filter(Boolean);
+  if (cx.length || c.chuva) L.push(`${c.chuva ? 'Choveu durante a prova' : 'A prova teve'}${cx.length ? `${c.chuva ? ', que teve' : ''} ${listPt(cx)}` : ''}.`);
+  const dnf = rows.filter(x => x.st === 'DNF'); if (dnf.length) L.push(`${dnf.length === 1 ? 'Abandono' : 'Abandonos'}: ${listPt(dnf.map(nm))}.`);
+  const title = `${nm(w)} vence ${race ? 'o ' : 'a Sprint do '}${gp}: o resumo da ${race ? 'corrida' : 'Sprint'}`, text = dec(L.join('\n\n'));
+  return { id: rsmId(e.key, ss), title, text, tag: race ? 'Resumo da corrida' : 'Resumo da Sprint', date: dayOf(e, ss) || todayStr, vis: { d: o.pod.map(x => x.d), k: race ? 'WIN' : 'SPRINT' }, h: hashS(title + text), falta: o.falta };
+}
+// situação de cada resumo: novo (esperando aprovação), ok (no site), velho (o resultado mudou depois de aprovado) ou fora (dispensado)
+function rsmEst(e, ss){ const t = rsmTexto(e, ss); if (!t) return null; const n = rsmOf(e.key, ss); return { e, ss, t, n, s: n ? (n.h === undefined || n.h === t.h ? 'ok' : 'velho') : (anCfg().hide || {})[t.id] ? 'fora' : 'novo' }; }
+const rsmTodos = () => races.slice().reverse().flatMap(e => ['race', 'sprint'].map(ss => rsmEst(e, ss))).filter(Boolean);
+// o destaque do início: o resumo aprovado da sessão mais recente. Sai quando a etapa seguinte tem resultado
+function rsmInicio(){
+  const fez = e => Object.values((R[e.key] || {}).sessions || {}).some(r => r && r.length), e = events.filter(fez).pop(); if (!e || e.kind !== 'race') return null;
+  const ss = rsmRows(e.key, 'race').length ? 'race' : 'sprint', n = rsmOf(e.key, ss), o = n && (n.date || '') <= todayStr && rsmDados(e, ss); return o ? { ...o, n } : null;
+}
+let rsmAt = '';
+function renderResumo(){
+  const box = $('homeResumo'), o = rsmInicio(); box.hidden = !o; if (!o) { box.innerHTML = rsmAt = ''; return ''; }
+  const { n, nm, tn, ok } = o, dec = t => String(t).replace('.', ','), st = o.st(ok[0]), F = [];
+  const par = String(n.text || '').split(/\n\s*\n/), bloco = (l, b, s) => F.push(`<div><dt>${l}</dt><dd>${b ? `<b>${esc(b)}</b>` : ''}${s}</dd></div>`);
+  if (o.fl) bloco('Volta mais rápida', o.fl.t ? dec(o.fl.t) : nm(o.fl.x), `<span>${esc(o.fl.t ? `${nm(o.fl.x)} · ${tn(o.fl.x)}` : tn(o.fl.x))}</span>`);
+  if (o.pit) bloco('Melhor parada', dec(o.pit.v.toFixed(2)) + 's', `<span>${esc(`${nm(o.pit.x)} · ${tn(o.pit.x)}`)}</span>`);
+  if (st) bloco('Estratégia do vencedor', typeof o.par(ok[0]) === 'number' ? (o.par(ok[0]) ? rsmPl(o.par(ok[0]), 'parada', 'paradas') : 'Sem paradas') : '', `<div class="sts">${st.map(([k, v]) => { const y = TY[RSM_TY[k]]; return `<span class="tyre" style="--t:${y[1]}"><i></i>${esc(y[0])} · ${rsmPl(v, 'volta', 'voltas')}</span>`; }).join('')}</div>`);
+  const pn = [...o.dsq.map(x => `${nm(x)} (desclassificação)`), ...o.pen.map(x => `${nm(x)} (${dec(x.x.pen)}s)`)], np = new Set([...o.dsq, ...o.pen]).size;
+  if (np) bloco('Punições', rsmPl(np, 'piloto', 'pilotos'), `<span>${esc(pn.slice(0, 3).join(', ') + (pn.length > 3 ? ` e mais ${pn.length - 3}` : ''))}</span>`); else if (o.penOk) bloco('Punições', 'Nenhuma', '');
+  const h = `<article class="rsm" style="--c:${esc(rowT(ok[0]).color || '#6a00f4')}"><div class="rsm-t"><div><div class="mt"><span class="tag">${esc(n.tag || 'Resumo da corrida')}</span><time>${esc(longDate(n.date))}</time></div><h2>${esc(n.title)}</h2><p class="tx">${esc(par[0])}</p>${par.length > 1 ? `<p class="tx" id="rsmMais" hidden>${esc(par.slice(1).join('\n\n'))}</p><button type="button" class="btn sm" id="rsmB" aria-expanded="false" aria-controls="rsmMais">Ler a notícia completa</button>` : ''}</div>
+    <ol aria-label="Pódio">${o.pod.map((x, i) => `<li style="--c:${esc(rowT(x).color || '#6a00f4')}"><b>${i + 1}º</b><span class="ph">${photo(rowD(x))}</span><div><strong>${esc(nm(x))}</strong><small>${esc(tn(x))}</small></div></li>`).join('')}</ol></div>${F.length ? `<dl>${F.join('')}</dl>` : ''}</article>`;
+  if (h !== rsmAt) box.innerHTML = rsmAt = h; // igual fica como está, para não fechar o texto de quem está lendo
+  return n.id;
+}
+$('homeResumo').addEventListener('click', ev => { const b = ev.target.closest('#rsmB'); if (!b) return; const m = $('rsmMais'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); b.textContent = m.hidden ? 'Ler a notícia completa' : 'Mostrar menos'; });
+
 /* notícias automáticas aposentadas (substituídas por outras, a pedido da liga) */
 const AN_RETIRED = new Set(['auto-fan-0', 'auto-perf-0', 'auto-arr-t1', 'auto-nv-jogo']);
 let AUTO_NEWS = [];
 const anCfg = () => ST.newsAuto || {};
 function autoNewsVisible(){
   const c = anCfg(), off = c.off || {}, hide = c.hide || {};
-  return AUTO_NEWS.filter(n => !off[n.cat] && !hide[n.id] && (!n.date || n.date <= todayStr));
+  const rs = new Set((ST.news || []).map(n => n.id)); // o resumo aprovado entra no lugar da notícia automática da mesma corrida
+  return AUTO_NEWS.filter(n => !off[n.cat] && !hide[n.id] && !rs.has(n.id.replace(/^auto-/, 'resumo-')) && (!n.date || n.date <= todayStr));
 }
 
 
@@ -3170,7 +3269,8 @@ function renderNews(){
   const l = allNews();
   // capa + cards; quando a última linha fica com 2 cards, eles ocupam a linha inteira
   const grid = arr => arr.map((n,i) => { if (!i) return ncCover(n); const k = arr.length - 1; return nc(n, i, k % 3 === 2 && i > k - 2); }).join('');
-  $('homeNews').innerHTML = grid(l.slice(0, NEWS_HOME)) || '<div class="empty">Nenhuma notícia publicada.</div>';
+  const rs = renderResumo(); // já está em destaque no início, então não repete ali embaixo
+  $('homeNews').innerHTML = grid(l.filter(n => n.id !== rs).slice(0, NEWS_HOME)) || '<div class="empty">Nenhuma notícia publicada.</div>';
   $('newsGrid').innerHTML = grid(l.slice(0, NEWS_MAX)) || '<div class="empty">Nenhuma notícia publicada.</div>';
   if (typeof fxWatch === 'function') fxWatch();
   discordSync(l).catch(() => {});
@@ -4140,7 +4240,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); if (window.FRBJogo) FRBJogo.dados(); }
+function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -4752,7 +4852,7 @@ function admRes(){
     <label class="fld" style="margin-top:12px;max-width:260px">Começo da sessão (Brasília)<input type="datetime-local" id="reIni" value="${esc(RE.ini)}"></label>
     <p class="d">O mercado e as apostas do FRB Fantasy fecham nessa hora. Dá para salvar o horário antes, com a lista vazia. Depois da sessão, coloque a hora em que ela começou de verdade: o que os jogadores fizeram depois disso é desfeito.</p>
     ${newer ? '<div class="draft-note"><b>O resultado desta sessão no site mudou depois deste rascunho.</b> Se salvar, o rascunho substitui o que está no site. <button class="btn sm" type="button" id="reSite">Usar o do site</button></div>' : ''}${nw && nw.length ? `<div class="draft-note"><b>Pilotos novos: ${nw.map(w => `${esc(w.name)} (${esc(tname(team(w.team)))})`).join(', ')}.</b> Ao salvar, quem estiver na lista entra no site como reserva da equipe.</div>` : ''}${g ? '<div class="draft-note"><b>Resultado que veio do jogo, ainda não publicado.</b> Confira a ordem, os tempos, os abandonos e o começo da sessão (veio da hora em que ela foi aberta no jogo), e clique em Salvar para ver a prévia e publicar.</div>' : rd ? '<div class="draft-note">Rascunho não salvo desta sessão restaurado. Clique em Salvar para publicar, ou Limpar lista para descartar.</div>' : ''}
-    <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div>`;
+    <div class="acts"><button class="btn w sm" id="reSave" type="button">Salvar ${esc(SESS[RE.ss])}</button><button class="btn sm" id="reClear" type="button">Limpar lista</button><span class="msg" id="reMsg"></span></div><div id="reRsm"></div>`;
   const drawPool = () => {
     const used = new Set(RE.rows.map(r => r.d));
     $('rePool').innerHTML = teams.map(t => `<div class="tg"><h5>${tlogo(t,'sm')}${esc(t.name)}</h5><div class="chips">${(t.drivers||[]).map(d => `<button type="button" class="chip ${used.has(d.id)?'used':''}" data-d="${esc(d.id)}" style="--c:${esc(t.color)}"><span class="av">${photo(d)}</span>${esc(d.name)}${d.role==='R'?' <small>reserva</small>':''}</button>`).join('')}</div></div>`).join('') +
@@ -4764,7 +4864,7 @@ function admRes(){
       (RE.rows.length ? RE.rows.map((r,i) => { const d = rowD(r) || {name:'?', team:''}; return `<div class="or" data-i="${i}"><b>${i+1}</b>${who(d)}<input data-f="time" placeholder="${i===0 ? (isRace ? '1:27:36.635' : '1:13.978') : (isRace ? '+5.226' : '1:14.204')}" value="${esc(r.time||'')}" aria-label="Tempo"><input class="c-laps" data-f="laps" inputmode="numeric" placeholder="30" value="${esc(r.laps||'')}" aria-label="Voltas"><input class="c-best" data-f="best" placeholder="1:14.512" value="${esc(r.best||'')}" aria-label="Melhor volta"><select class="c-st" data-f="st" aria-label="Status">${['','DNF','DNS','DSQ'].map(s => opt(s, s||'—', (r.st||'')===s)).join('')}</select><div class="ctl"><button type="button" data-m="up" aria-label="Subir">↑</button><button type="button" data-m="down" aria-label="Descer">↓</button><button type="button" data-m="rm" aria-label="Remover">✕</button></div></div>`; }).join('') : '<div class="none">Toque nos pilotos ao lado para montar a ordem.</div>');
     if ($('reFl')) $('reFl').innerHTML = '<option value="">Automático</option>' + RE.rows.map(r => opt(r.d, (rowD(r)||{}).name || r.d, r.d === RE.fl)).join('');
   };
-  drawPool(); drawOrder(); gmInit();
+  drawPool(); drawOrder(); gmInit(); rsmDraw();
   $('rePool').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; const w = (nw || []).find(x => x.id === c.dataset.d); RE.rows.push({d: c.dataset.d, time:'', laps:'', st:'', best:'', ...(w ? { snap: gmNewSnap(w, w.nick) } : {})}); touch(); drawPool(); drawOrder(); });
   $('reOrder').addEventListener('input', ev => { const row = ev.target.closest('.or'); if (!row || !ev.target.dataset.f) return; RE.rows[+row.dataset.i][ev.target.dataset.f] = ev.target.value; touch(); });
   $('reOrder').addEventListener('click', ev => { const b = ev.target.closest('button[data-m]'); if (!b) return; const i = +b.closest('.or').dataset.i, m = b.dataset.m, a = RE.rows;
@@ -4794,9 +4894,41 @@ function admRes(){
     if (RE.ss === 'race') ev.fl = RE.fl || '';
     freezeRows(all);
     pfIdx = -1;
-    if (await doSave('results', all, $('reMsg'), undefined, T ? { teams: T } : undefined)) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
+    if (await doSave('results', all, $('reMsg'), undefined, T ? { teams: T } : undefined)) { delete DRAFT.res[rk]; draftSave(); gmPublished(g); rsmDraw(); if ($('rsOk')) $('reRsm').scrollIntoView({ block: 'nearest' }); } if (true) $('reSess').querySelector(`[data-s="${RE.ss}"]`)?.classList.toggle('has', rows.length > 0);
   });
 }
+
+/* --- resumo da corrida: conferir, ajustar e aprovar. O texto mexido e ainda não aprovado fica em DRAFT.rsm, e só vale para o mesmo resultado (h) --- */
+// o painel pode abrir antes de os dados chegarem: redesenha só se a situação ou o texto do resumo mudou, para não atrapalhar quem digita
+const rsmK = () => { const e = RE && events.find(x => x.key === RE.ev), r = e && e.kind === 'race' && ['race', 'sprint'].includes(RE.ss) ? rsmEst(e, RE.ss) : null; return r ? r.t.id + r.s + r.t.h : ''; };
+function rsmPainel(){ const b = $('reRsm'); if (b && b.dataset.k !== rsmK()) rsmDraw(); }
+function rsmDraw(aviso){
+  const box = $('reRsm'); if (!box || !RE) return;
+  const e = events.find(x => x.key === RE.ev), r = e && e.kind === 'race' && ['race', 'sprint'].includes(RE.ss) ? rsmEst(e, RE.ss) : null; box.dataset.k = rsmK(); if (!r) { box.innerHTML = ''; return; }
+  const { t, n, s } = r, D = DRAFT.rsm = DRAFT.rsm || {}, d = D[t.id] && D[t.id].h === t.h ? D[t.id] : t, cab = `<h4>${esc(t.tag)}</h4>`;
+  if (s === 'ok' || s === 'fora') {
+    box.innerHTML = `<div class="rsm-ed">${cab}<p class="d">${s === 'ok' ? 'Aprovado: está em Notícias e, enquanto for a etapa mais recente, em destaque no início.' : 'Você escolheu não usar o resumo desta sessão.'}</p><div class="acts"><button class="btn sm" type="button" id="${s === 'ok' ? 'rsEd' : 'rsVolta'}">${s === 'ok' ? 'Editar em Notícias' : 'Usar o resumo'}</button><span class="msg" id="rsMsg"></span></div></div>`;
+  } else {
+    box.innerHTML = `<div class="rsm-ed">${cab}<p class="d">${s === 'velho' ? 'O resultado mudou depois da aprovação. O site continua com o texto antigo até você aprovar este, que troca o texto inteiro.' : 'Rascunho escrito com o resultado salvo. Só aparece no site depois que você aprovar.'}</p>${t.falta.length ? `<div class="draft-note">Sem dados do jogo, por isso fora do texto: ${esc(listPt(t.falta))}.</div>` : ''}
+      <label class="fld">Título<input id="rsT" value="${esc(d.title)}"></label><label class="fld">Texto<textarea id="rsX">${esc(d.text)}</textarea></label>
+      <div class="acts"><button class="btn w sm" type="button" id="rsOk">${s === 'velho' ? 'Aprovar a versão nova' : 'Aprovar e publicar'}</button><button class="btn sm" type="button" id="rsNao">${s === 'velho' ? 'Manter o texto do site' : 'Não usar'}</button><span class="msg" id="rsMsg"></span></div></div>`;
+    const le = () => ({ title: $('rsT').value.trim(), text: $('rsX').value.trim() });
+    const poe = async o => { const all = clone(ST.news || []).filter(x => x.id !== t.id); all.push(o); return doSave('news', all, $('rsMsg')); };
+    box.oninput = () => { D[t.id] = { h: t.h, ...le() }; draftSave(); };
+    $('rsOk').onclick = async () => {
+      const v = le(); if (!v.title || !v.text) { msg($('rsMsg'), false, 'O título e o texto não podem ficar vazios.'); return; }
+      const { falta, ...o } = t; if (await poe({ ...o, ...v, img: n && n.img || '' })) { delete D[t.id]; draftSave(); rsmDraw('Publicado no site.'); }
+    };
+    $('rsNao').onclick = async () => {
+      if (n) { if (await poe({ ...n, h: t.h })) rsmDraw('O texto do site ficou como estava.'); return; }
+      const c = clone(anCfg()) || {}; c.hide = { ...(c.hide || {}), [t.id]: true }; if (await doSave('newsAuto', c, $('rsMsg'))) rsmDraw();
+    };
+  }
+  if ($('rsEd')) $('rsEd').onclick = () => { DRAFT.ctx.news = t.id; irTab('news'); $('nTitle').scrollIntoView({ block: 'center' }); };
+  if ($('rsVolta')) $('rsVolta').onclick = async () => { const c = clone(anCfg()) || {}; c.hide = { ...(c.hide || {}) }; delete c.hide[t.id]; if (await doSave('newsAuto', c, $('rsMsg'))) rsmDraw(); };
+  if (aviso) msg($('rsMsg'), true, aviso);
+}
+const irTab = t => $('admTabs').querySelector(`[data-a="${t}"]`).click();
 
 /* --- rascunhos de Equipes, Links, Patrocínios e Mídia: guardam de qual versão partiram ---
    Sem edição, o painel sempre abre com o que está no site. Com edição e o site mais novo, junta os dois. */
@@ -4940,13 +5072,15 @@ function admNews(){
   const list = newsList(); const editId = DRAFT.ctx.news || ''; const fromAuto = editId.startsWith('auto-'); const n = list.find(x => x.id === editId) || AUTO_NEWS.find(x => x.id === editId) || {date: todayStr};
   const cfg = clone(anCfg()) || {}; cfg.off = cfg.off || {}; cfg.hide = cfg.hide || {};
   const catName = Object.fromEntries(AN_CATS.map(c => [c[0], c[1]]));
+  const rsP = rsmTodos().filter(r => r.s === 'novo' || r.s === 'velho');
   let img = DRAFT.newsImg[editId || 'new'] ?? (n.img || '');
   box.innerHTML = `<h3>Notícias</h3><p class="d">Publique e edite notícias. A mais recente aparece primeiro na página inicial.</p>
-    <div class="nlist">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
+    ${rsP.length ? `<div class="draft-note">${rsP.length === 1 ? 'Um resumo espera' : `${rsP.length} resumos esperam`} a sua aprovação.</div><div class="nlist" id="rsList">${rsP.map(r => `<div class="ni"><div><b>${esc(r.t.title)}</b><small>${r.s === 'velho' ? 'O resultado mudou depois da aprovação' : 'Ainda não está no site'}</small></div><button type="button" class="btn sm" data-rs="${esc(r.e.key)}|${r.ss}">Conferir</button></div>`).join('')}</div>` : ''}
+    <div class="nlist" id="nList">${list.map(x => `<div class="ni">${safeSrc(x.img)?`<img src="${esc(safeSrc(x.img))}" alt="">`:''}<div><b>${esc(x.title)}</b><small>${esc(longDate(x.date))}${x.tag?' · '+esc(x.tag):''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="mini" data-r="${esc(x.id)}" aria-label="Apagar notícia">✕</button></div>`).join('')}</div>
     <h3 style="font-size:17px">Notícias automáticas</h3>
     <p class="d">${BACK === 'supa' ? `<b>Discord:</b> ${dcState === 'ok' ? 'ativo. Notícias novas vão para o canal da liga assim que aparecem aqui.' : dcState ? esc(dcState) + '.' : 'verificando…'} ` : ''}O site escreve notícias sozinho a partir dos dados: resultados de cada sessão, campeonato, construtores, Fantasy, Team Performance e o calendário. Elas aparecem assim que você salva um resultado ou rating, com a foto do piloto ou o logo da equipe. As de paddock aparecem alguns dias antes de cada etapa que tem data. Desligue uma categoria inteira ou oculte uma notícia. Em Editar, a notícia vai para o formulário abaixo; ao publicar, a sua versão substitui a automática.</p>
     <div class="an-cats">${AN_CATS.map(([k,l,dsc]) => `<label><input type="checkbox" data-cat="${k}" ${cfg.off[k] ? '' : 'checked'}><span><b>${esc(l)}</b><small>${esc(dsc)}</small></span></label>`).join('')}</div>
-    <div class="nlist" id="anList">${AUTO_NEWS.length ? AUTO_NEWS.slice().sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || b.o - a.o).map(x => { const hid = cfg.off[x.cat] || cfg.hide[x.id], fut = x.date && x.date > todayStr; const vt = x.vis && (x.vis.d ? team((byId[x.vis.d[0]]||{}).team) : x.vis.t ? team(x.vis.t[0]) : null); return `<div class="ni ${hid ? 'off' : ''}"><span class="abadge" style="--c:${esc(vt ? vt.color : '#6c3cff')}">AUTO</span><div><b>${esc(x.title)}</b><small>${x.date ? esc(longDate(x.date)) : 'Sem data'} · ${esc(catName[x.cat] || x.cat)}${fut ? ' · aparece nesse dia' : ''}${cfg.hide[x.id] ? ' · oculta' : cfg.off[x.cat] ? ' · categoria desligada' : ''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="btn sm" data-h="${esc(x.id)}">${cfg.hide[x.id] ? 'Mostrar' : 'Ocultar'}</button></div>`; }).join('') : '<div class="empty" style="margin:0">Nenhuma notícia automática ainda. Elas surgem quando houver resultados, ratings do Fantasy ou etapas com data.</div>'}</div>
+    <div class="nlist" id="anList">${AUTO_NEWS.length ? AUTO_NEWS.slice().sort((a,b) => String(b.date||todayStr).localeCompare(String(a.date||todayStr)) || b.o - a.o).map(x => { const hid = cfg.off[x.cat] || cfg.hide[x.id], fut = x.date && x.date > todayStr; const vt = x.vis && (x.vis.d ? team((byId[x.vis.d[0]]||{}).team) : x.vis.t ? team(x.vis.t[0]) : null); return `<div class="ni ${hid ? 'off' : ''}"><span class="abadge" style="--c:${esc(vt ? vt.color : '#6c3cff')}">AUTO</span><div><b>${esc(x.title)}</b><small>${x.date ? esc(longDate(x.date)) : 'Sem data'} · ${esc(catName[x.cat] || x.cat)}${fut ? ' · aparece nesse dia' : ''}${rsmOf(...x.id.split('-').slice(1)) ? ' · trocada pelo resumo aprovado' : cfg.hide[x.id] ? ' · oculta' : cfg.off[x.cat] ? ' · categoria desligada' : ''}</small></div><button type="button" class="btn sm" data-e="${esc(x.id)}">Editar</button><button type="button" class="btn sm" data-h="${esc(x.id)}">${cfg.hide[x.id] ? 'Mostrar' : 'Ocultar'}</button></div>`; }).join('') : '<div class="empty" style="margin:0">Nenhuma notícia automática ainda. Elas surgem quando houver resultados, ratings do Fantasy ou etapas com data.</div>'}</div>
     <span class="msg" id="anMsg"></span>
     <h3 style="font-size:17px">${editId ? (fromAuto ? 'Editando notícia automática (vira uma notícia sua)' : 'Editando notícia') : 'Nova notícia'}</h3>
     <div class="row" style="margin-top:10px"><label class="fld" style="flex:3 1 300px">Título<input id="nTitle" value="${esc(n.title||'')}"></label><label class="fld">Categoria<input id="nTag" value="${esc(n.tag||'')}" placeholder="Equipes, Calendário, Corrida…"></label><label class="fld">Data<input id="nDate" type="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(n.date||'')?n.date:todayStr)}"></label></div>
@@ -4959,7 +5093,8 @@ function admNews(){
     if (e) { DRAFT.ctx.news = e.dataset.e; runTab('news'); }
     if (h) { if (cfg.hide[h.dataset.h]) delete cfg.hide[h.dataset.h]; else cfg.hide[h.dataset.h] = true; if (await doSave('newsAuto', cfg, $('anMsg'))) runTab('news'); }
   });
-  box.querySelector('.nlist').addEventListener('click', async ev => {
+  if ($('rsList')) $('rsList').addEventListener('click', ev => { const b = ev.target.closest('[data-rs]'); if (!b) return; const [e, s] = b.dataset.rs.split('|'); RE = { ev: e, ss: s }; irTab('res'); $('reRsm').scrollIntoView({ block: 'start' }); });
+  $('nList').addEventListener('click', async ev => {
     const e = ev.target.closest('[data-e]'), r = ev.target.closest('[data-r]');
     if (e) { DRAFT.ctx.news = e.dataset.e; runTab('news'); }
     if (r) { if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = '?'; r.title = 'Toque de novo para apagar'; return; } const all = clone(ST.news || []).filter(x => x.id !== r.dataset.r); if (await doSave('news', all, $('nMsg'))) { DRAFT.ctx.news = ''; runTab('news'); } }
@@ -4969,7 +5104,7 @@ function admNews(){
   $('nSave').addEventListener('click', async () => {
     const title = $('nTitle').value.trim(); if (!title) { msg($('nMsg'), false, 'Coloque um título.'); return; }
     const item = { id: editId && !fromAuto ? editId : uid('n'), title, tag: $('nTag').value.trim(), date: $('nDate').value || todayStr, text: $('nText').value.trim(), img };
-    if (!img && n.vis) item.vis = n.vis;
+    if (n.vis && (!img || n.h !== undefined)) item.vis = n.vis; if (n.h !== undefined) item.h = n.h; // h: de qual resultado saiu o resumo da corrida
     const all = clone(ST.news || []).filter(x => x.id !== item.id); all.push(item);
     if (await doSave('news', all, $('nMsg'))) { if (fromAuto) { cfg.hide[editId] = true; await doSave('newsAuto', cfg, $('nMsg')); } DRAFT.ctx.news = ''; runTab('news'); }
   });
