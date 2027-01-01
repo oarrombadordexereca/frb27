@@ -1829,7 +1829,7 @@ html.pk-open{overflow:hidden}
 
 <!-- RESULTADOS -->
 <section class="view" id="v-resultados">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treinos livres, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treino livre, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p></div></div>
   <div class="sec"><div class="wrap">
     <div class="evbar" id="evBar"></div>
     <div class="evhead" id="evHead"></div>
@@ -1843,7 +1843,7 @@ html.pk-open{overflow:hidden}
 
 <!-- AWARDS -->
 <section class="view" id="v-awards">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Awards</h1><p>Os pilotos que lideraram cada sessão: mais rápido da pré-temporada e dos treinos livres, pole, vencedor da sprint, vencedor da corrida e líder do campeonato. Os cards se acumulam a cada fim de semana, na ordem do calendário.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Awards</h1><p>Os pilotos que lideraram cada sessão: mais rápido da pré-temporada e do treino livre, pole, vencedor da sprint, vencedor da corrida e líder do campeonato. Os cards se acumulam a cada fim de semana, na ordem do calendário.</p></div></div>
   <div class="sec"><div class="wrap">
     <div class="tabs aw-tabs" id="awTabs"></div>
     <div class="aw-lead" id="awLead"></div>
@@ -2053,8 +2053,8 @@ const evStart = e => { const p = parse(e.date); if (!p.d) return 0; const [h,m] 
 // começo de cada sessão, digitado no painel de resultados ('2027-01-10T20:30', de Brasília): fecha o mercado do FRB Fantasy
 const sessIni = (e, s, ini = (R[e.key] || {}).ini) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((ini || {})[s] || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : 0; };
 const dayEnd = s => { const p = parse(s); return p.d ? Date.UTC(p.y, p.m-1, p.d + 1, 3, 0) : 0; };
-// dias da etapa: e.date/e.time é o primeiro dia (treinos livres ou testes, e é o que fecha o mercado do Fantasy); e.dd guarda classificação, sprint e corrida
-const DIAS = [['fp','Treinos livres',''], ['quali','Classificação','_q'], ['sprint','Sprint','_s'], ['race','Corrida','_r']];
+// dias da etapa: e.date/e.time é o primeiro dia (treino livre ou testes, e é o que fecha o mercado do Fantasy); e.dd guarda classificação, sprint e corrida
+const DIAS = [['fp','Treino livre',''], ['quali','Classificação','_q'], ['sprint','Sprint','_s'], ['race','Corrida','_r']];
 const diasDe = e => e.kind !== 'race' ? [] : DIAS.filter(x => x[0] !== 'sprint' || e.sprint).map(([k, l]) => k === 'fp' ? { k, l, date: e.date, time: e.time } : { k, l, ...((e.dd || {})[k] || {}) });
 // data de uma sessão; sem data própria, vale a da etapa
 const dayOf = (e, ss) => ((e.dd || {})[ss] || {}).date || e.date;
@@ -2186,7 +2186,7 @@ let teams, people, drivers, byId, cal, events, races, R, next;
 const team = id => teams.find(t => t.id === id) || TSNAP[id] || {name:'—', short:'—', color:'#666', logo:''};
 const tlogo = (t, cls='') => safeSrc(t.logo) ? `<img class="tlogo ${cls}" src="${esc(safeSrc(t.logo))}" alt="${esc(t.short||t.name)}">` : '';
 const tname = t => t.short || t.name;
-const SESS = { test:'Sessão de testes', fp1:'Treino Livre 1', fp2:'Treino Livre 2', fp3:'Treino Livre 3', quali:'Classificação', sprint:'Sprint', race:'Corrida' };
+const SESS = { test:'Sessão de testes', fp1:'Treino Livre', fp2:'Treino Livre 2', fp3:'Treino Livre 3', quali:'Classificação', sprint:'Sprint', race:'Corrida' };
 const pT = s => { s = String(s||'').trim().replace(',', '.'); if (!s) return null; const rel = s[0] === '+'; if (rel) s = s.slice(1); if (!/^\d+(:\d+)*(\.\d+)?$/.test(s)) return null; return { v: s.split(':').map(Number).reduce((a,c) => a*60 + c, 0), rel }; };
 const fT = v => { const h = Math.floor(v/3600), m = Math.floor(v%3600/60), s = v%60; return h ? `${h}:${String(m).padStart(2,'0')}:${s.toFixed(3).padStart(6,'0')}` : m ? `${m}:${s.toFixed(3).padStart(6,'0')}` : s.toFixed(3); };
 function timing(rows){
@@ -2264,7 +2264,8 @@ function buildFan(){
   });
   FAN = out; FAN_PRE = pre; FAN_AUTO = auto;
 }
-const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1','fp2','fp3','quali', ...(e.sprint ? ['sprint'] : []), 'race'];
+// um treino livre por fim de semana; fp2 e fp3 só aparecem se já houver resultado deles gravado
+const sessFor = e => e.kind === 'test' ? ['test'] : ['fp1', ...['fp2','fp3'].filter(s => ((((R || {})[e.key] || {}).sessions || {})[s] || []).length), 'quali', ...(e.sprint ? ['sprint'] : []), 'race'];
 const raceDone = n => ((R['r'+n]||{}).sessions||{}).race?.length > 0;
 /* ================= resultados congelados =================
    Cada linha de resultado guarda em "snap" o piloto como ele estava naquela sessão: nome, apelido, foto e a equipe
@@ -2451,7 +2452,7 @@ function renderResults(){
     const rows = ses[selSess];
     const isRace = selSess === 'race' || selSess === 'sprint', isPrac = selSess.startsWith('fp') || selSess === 'test';
     const P = selSess === 'race' ? (ST.points||[]) : selSess === 'sprint' ? (ST.sprintPoints||[]) : [];
-    const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : 'Practice ' + selSess.slice(2)) + ' · Classification';
+    const ttl = selSess === 'race' ? 'Race' : selSess === 'sprint' ? 'Sprint' : selSess === 'quali' ? 'Qualifying · Classification' : (selSess === 'test' ? 'Testing' : selSess === 'fp1' ? 'Practice' : 'Practice ' + selSess.slice(2)) + ' · Classification';
     const tm = timing(rows), flD = isRace ? flOf(e.key, selSess) : '';
     const tbl = `<div class="rs-tbl"><div class="hd"><h3>${ttl}</h3><span>${esc(SESS[selSess])}</span></div><div class="scroll"><table><thead><tr><th style="text-align:center">Pos</th><th>Piloto</th>${isRace ? '' : '<th class="hide-s">Equipe</th>'}${isRace ? '<th class="r">Tempo</th>' : '<th class="r hide-s">Tempo</th><th class="r">Diferença</th>'}${isPrac?'<th class="r">Voltas</th>':''}${isRace?'<th class="r hide-s">Melhor volta</th><th class="r pth">Pts</th>':''}</tr></thead><tbody>${rows.map((x,i) => { const d = rowD(x) || {name:'—', team:''}; const t = team(d.team); const pts = isRace && !x.st ? (P[i]||0) : 0; const isFl = flD && flD === x.d; return `<tr class="${i===0?'lead':''}"><td class="pos"><span>${x.st ? esc(x.st) : i+1}</span></td><td class="drv"><div class="who">${tlogo(t,'sm')}<div><b>${esc(d.name)}${isFl ? '<i class="flm" title="Volta mais rápida" aria-label="Volta mais rápida"></i>' : ''}</b><small>${isRace ? esc(t.name||'') : '@' + esc(d.nick||d.name)}</small></div></div></td>${isRace ? '' : `<td class="tm hide-s"><span>${esc(tname(t))}</span></td>`}${x.st ? `<td class="tt"><span class="st">${esc(x.st)}</span></td>${isRace?'':'<td class="tt hide-s"></td>'}` : isRace ? `<td class="tt">${esc(tm[i].g)}</td>` : `<td class="tt hide-s">${esc(tm[i].t)}</td><td class="tt gap">${i===0 ? `<span class="lt">${esc(tm[i].g)}</span><span class="ld">—</span>` : esc(tm[i].g)}</td>`}${isPrac?`<td class="pp">${esc(x.laps||'')}</td>`:''}${isRace?`<td class="tt bl hide-s ${isFl?'fl':''}">${isFl?'<i title="Volta mais rápida"></i>':''}${esc(x.best||'')}</td><td class="pp">${pts ? '+' + pts : ''}</td>`:''}</tr>`; }).join('')}</tbody></table></div></div>`;
     let side = '';
@@ -2487,7 +2488,7 @@ $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('but
 /* Um design para quem liderou cada sessão lançada: pré-temporada e treinos livres (mais rápido),
    classificação (pole), sprint e corrida (vencedor), e para o líder do campeonato depois de cada corrida.
    Tudo sai dos resultados, nada é salvo à parte. */
-const AWK = { pst: { n: 'Pré-temporada' }, fp: { n: 'Treinos livres' }, pole: { n: 'Pole position' }, sprint: { n: 'Sprint' }, race: { n: 'Corrida' }, lead: { n: 'Líder do campeonato' } };
+const AWK = { pst: { n: 'Pré-temporada' }, fp: { n: 'Treino livre' }, pole: { n: 'Pole position' }, sprint: { n: 'Sprint' }, race: { n: 'Corrida' }, lead: { n: 'Líder do campeonato' } };
 const AW_CAT = { test: 'pst', fp1: 'fp', fp2: 'fp', fp3: 'fp', quali: 'pole', sprint: 'sprint', race: 'race' };
 function awardsOf(e){
   const ses = (R[e.key] || {}).sessions || {};
@@ -2658,7 +2659,7 @@ function engineIndex(n){
 let pfMode = 't';
 const ENT = () => pfMode === 'e' ? engines().map(en => ({...en, short: en.name})) : teams;
 const PF_TXT = {
-  t: '<b>Como o índice da equipe é calculado:</b> em cada sessão (treinos livres, classificação, sprint e corrida) vale a volta mais rápida da equipe, a melhor entre os seus pilotos. O gap é a diferença, em segundos, para a equipe mais rápida daquela sessão, e o índice é o gap médio de todas as sessões até a rodada. Na pré-temporada (PST) entram só as sessões de teste. Quanto menor, melhor.',
+  t: '<b>Como o índice da equipe é calculado:</b> em cada sessão (treino livre, classificação, sprint e corrida) vale a volta mais rápida da equipe, a melhor entre os seus pilotos. O gap é a diferença, em segundos, para a equipe mais rápida daquela sessão, e o índice é o gap médio de todas as sessões até a rodada. Na pré-temporada (PST) entram só as sessões de teste. Quanto menor, melhor.',
   e: '<b>Como o índice do motor é calculado:</b> é a média do índice (gap médio em segundos) das equipes que usam o motor, e cada equipe pesa igual. Numa marca com 5 equipes cada uma vale 1/5, numa com 2 equipes cada uma vale 1/2, então ter mais clientes não dá vantagem nem desvantagem. Quanto menor, melhor.'
 };
 $('pfTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; pfMode = b.dataset.m; $('pfTabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b)); chSel = null; renderPerf(); });
@@ -2733,7 +2734,7 @@ chartRO.observe($('chSvg'));
    Geradas a partir dos dados do site (resultados, campeonato, Fantasy, performance e calendário).
    Cada notícia tem um id fixo, então o painel consegue ocultar uma por uma, e o texto
    "sorteado" usa uma semente fixa: recarregar a página não muda nada. */
-const AN_CATS = [['sessao','Resultados das sessões','Treinos livres, testes, classificação, sprint e corrida'],['campeonato','Campeonato e construtores','Liderança, vantagem e quem subiu ou caiu na tabela'],['pilotos','Pilotos em evolução','Quem mais sobe no campeonato nas últimas etapas'],['fantasy','FRB Fantasy','Ratings da pré-temporada e quem ganhou ou perdeu overall'],['forcas','Ordem de forças','Ranking das equipes pela Team Performance'],['paddock','Paddock (role-play)','Chegada das equipes, atualizações de motor e carro, pneus e clima'],['liga','Novidades da liga','Atualizações do jogo e do site da FRB']];
+const AN_CATS = [['sessao','Resultados das sessões','Treino livre, testes, classificação, sprint e corrida'],['campeonato','Campeonato e construtores','Liderança, vantagem e quem subiu ou caiu na tabela'],['pilotos','Pilotos em evolução','Quem mais sobe no campeonato nas últimas etapas'],['fantasy','FRB Fantasy','Ratings da pré-temporada e quem ganhou ou perdeu overall'],['forcas','Ordem de forças','Ranking das equipes pela Team Performance'],['paddock','Paddock (role-play)','Chegada das equipes, atualizações de motor e carro, pneus e clima'],['liga','Novidades da liga','Atualizações do jogo e do site da FRB']];
 const hashS = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const rngOf = seed => { let a = hashS(seed); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
@@ -2857,9 +2858,9 @@ function autoNewsAll(){
       const last = fps[fps.length - 1], rows = S[last], w = rows[0].d, lead = {};
       fps.forEach(s => { const id = S[s][0].d; lead[id] = (lead[id] || 0) + 1; });
       const multi = Object.keys(lead).find(k => lead[k] >= 2), g = gap2(rows);
-      add('sessao', e.key + '-fp', { o: ord(e, 2), date: e.date, tag: 'Treinos livres', vis: { d: [w], k: last.toUpperCase() },
+      add('sessao', e.key + '-fp', { o: ord(e, 2), date: e.date, tag: 'Treino livre', vis: { d: [w], k: fps.length > 1 ? last.toUpperCase() : 'FP' },
         title: pick(rr, [`${dN(w)} lidera o ${SESS[last]} ${inC(e)}`, `${tN(w)} na frente: ${dN(w)} é o mais rápido no ${SESS[last]} ${inC(e)}`]),
-        text: `${dN(w)} foi o mais rápido do ${SESS[last]} do ${e.name}${g ? `, com ${g}s de vantagem sobre ${dN(rows[1].d)} (${tN(rows[1].d)})` : ''}.${multi ? ` ${dN(multi)} liderou ${lead[multi]} dos ${fps.length} treinos do fim de semana e chega como nome a ser batido na classificação.` : ''}\n\n${fps.map(s => `${SESS[s]}: ${dN(S[s][0].d)} (${tN(S[s][0].d)})`).join('\n')}\n\nTop 5 do ${SESS[last]}:\n${top(rows, 5)}` });
+        text: `${dN(w)} foi o mais rápido do ${SESS[last]} do ${e.name}${g ? `, com ${g}s de vantagem sobre ${dN(rows[1].d)} (${tN(rows[1].d)})` : ''}.${multi ? ` ${dN(multi)} liderou ${lead[multi]} dos ${fps.length} treinos do fim de semana e chega como nome a ser batido na classificação.` : ''}${fps.length > 1 ? '\n\n' + fps.map(s => `${SESS[s]}: ${dN(S[s][0].d)} (${tN(S[s][0].d)})`).join('\n') : ''}\n\nTop 5 do ${SESS[last]}:\n${top(rows, 5)}` });
     }
     // classificação
     if ((S.quali || []).length && S.quali[0].d) {
@@ -3059,7 +3060,7 @@ function autoNewsAll(){
     const ty = tk && tk.tyres ? tk.tyres.map(x => TYN[x] || x) : [];
     add('paddock', 'upd-' + e.key, { o: ord(e, -1), date: addDays(e.date, -1), tag: 'Técnica', vis: { t: upT.map(t => t.id), k: 'UPG' },
       title: en ? pick(r2, [`${en.name} leva novidades no motor para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`, `Atualizações ${inC(e)}: ${en.name} e ${tname(upT[0])} trazem pacotes novos`]) : `${tname(upT[0])} leva atualizações para ${e.kind === 'test' ? 'os testes' : 'o ' + evNm(e)}`,
-      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${partsS[i % partsS.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos dos treinos livres e na Team Performance depois da corrida.'}` });
+      text: `${en ? `A ${en.name} confirmou ${pick(r2, ENG)} para as equipes clientes (${listPt(teams.filter(t => t.engine === en.id).map(tname))}). ` : ''}Nos carros, as novidades ficam por conta de ${listPt(upT.map((t, i) => `${tname(t)}, com ${partsS[i % partsS.length]}`))}.${ty.length ? `\n\nPneus: estão disponíveis os compostos ${listPt(ty)}.` : ''}${tk && tk.rain ? ` Com ${tk.rain} de chance de chuva, ${/^0%/.test(tk.rain) ? 'os pneus de chuva devem ficar guardados' : 'as equipes estão de olho no radar'}.` : ''}\n\n${e.kind === 'test' ? 'Nos testes, as equipes vão alternar programas de longa duração e simulações de classificação para entender os novos componentes.' : 'Os efeitos das atualizações aparecem nos tempos do treino livre e na Team Performance depois da corrida.'}` });
   });
 
   /* ---------- novidades da liga (20/12/2026): chefes no Fantasy, YouTube no site e atualização do jogo ---------- */
@@ -4939,7 +4940,7 @@ function admFan(){
 /* --- dates --- */
 function admDates(){
   const box = newBox();
-  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia. Nas corridas, cada dia da etapa tem a sua data; o mercado do FRB Fantasy fecha no começo dos treinos livres.</p>
+  box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia. Nas corridas, cada dia da etapa tem a sua data; o mercado do FRB Fantasy fecha no começo do treino livre.</p>
     <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.flatMap(e => (diasDe(e).length ? diasDe(e) : [{ k: '', date: e.date, time: e.time }]).map((x, i) => `<tr data-k="${esc(e.key + (i ? DIAS.find(y => y[0] === x.k)[2] : ''))}"><td>${i ? `<span class="dDia">${esc(x.l)}</span>` : `<div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small>${x.l ? `<span class="dDia">${esc(x.l)}</span>` : ''}</div></div>`}</td><td style="max-width:200px"><input type="date" value="${esc(x.date||'')}" aria-label="Data${x.l ? ' · ' + esc(x.l) : ''}"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(x.time) ? x.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`)).join('')}</tbody></table></div>
     <div class="acts"><button class="btn w sm" id="dSave" type="button">Salvar datas</button><span class="msg" id="dMsg"></span></div>`;
   $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); doSave('dates', o, $('dMsg')); });

@@ -32,7 +32,7 @@ function prepara(site){
   S.pais = e => PAIS[e.cc] || up(e.country);
   S.gent = e => GENT[e.cc] || S.pais(e);
   S.rodada = e => e.kind === 'test' ? 'TESTING DAY ' + String(e.round).replace(/\D/g, '') : 'ROUND ' + p2(e.round);
-  S.sess = (e, ss) => ({ test: 'PRE-SEASON TESTING', fp1: 'FREE PRACTICE 1', fp2: 'FREE PRACTICE 2', fp3: 'FREE PRACTICE 3', quali: 'QUALIFYING', sprint: 'SPRINT', race: 'RACE' })[ss] || up(ss);
+  S.sess = (e, ss) => ({ test: 'PRE-SEASON TESTING', fp1: 'FREE PRACTICE', fp2: 'FREE PRACTICE 2', fp3: 'FREE PRACTICE 3', quali: 'QUALIFYING', sprint: 'SPRINT', race: 'RACE' })[ss] || up(ss);
   S.gp = e => e.kind === 'test' ? S.pais(e) + ' TESTING' : S.gent(e) + ' GRAND PRIX';
   S.eq = d => S.team(d.team);
   S.cor = d => S.eq(d).color || '#666666';
