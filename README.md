@@ -54,7 +54,7 @@ O site do Claude não consegue acessar outros endereços, então lá as abas só
 
 **Servidor:** fica em `https://frb27.tvsaaron16.workers.dev` (`fantasyApi`, no `config.js`). No painel do Cloudflare, o projeto `frb27` é ligado a este repositório: branch `main`, pasta raiz `/` (a configuração é o `wrangler.toml`), sem comando de build, comando de deploy `npx wrangler deploy`. Com isso, cada merge na `main` publica o servidor sozinho. A chave da organização é o segredo `CHAVE_ORG` (12 letras ou mais), em **Settings > Variables and Secrets**. Sem o painel, dá no mesmo rodar na raiz do repositório: `npx wrangler login`, `npx wrangler secret put CHAVE_ORG` e `npx wrangler deploy`.
 
-**Prazos:** o mercado e as apostas abrem quando sai o resultado de uma sessão e fecham no começo da próxima. O time é guardado a cada sessão. Sem motor ou sem equipe ele não corre e não pontua; piloto e chefe podem faltar. O começo da primeira sessão da etapa é a data e hora do painel **Datas** (só a data: à meia-noite). O das outras é o campo **Começo da sessão**, no painel **Resultados**, que pode ser salvo antes da sessão, com a lista vazia (`results[etapa].ini[sessão]`, como `2027-01-10T20:30`, de Brasília).
+**Prazos:** o mercado e as apostas abrem quando sai o resultado de uma sessão e fecham no começo da próxima. O time é guardado a cada sessão. Sem motor ou sem equipe ele não corre e não pontua; piloto e chefe podem faltar. O começo da primeira sessão da etapa é a data e hora do painel **Datas** (só a data: à meia-noite). Nas corridas, o painel Datas tem um dia para os treinos livres (`r1`), a classificação (`r1_q`), a sprint (`r1_s`) e a corrida (`r1_r`), cada um com `_h` para o horário; só o dos treinos livres fecha o mercado. O horário dos outros dias só entra como sugestão no campo abaixo. O das outras é o campo **Começo da sessão**, no painel **Resultados**, que pode ser salvo antes da sessão, com a lista vazia (`results[etapa].ini[sessão]`, como `2027-01-10T20:30`, de Brasília).
 
 Sem horário marcado, o mercado fica aberto e a proteção vem depois: o resultado só vale com a hora em que a sessão começou, e o servidor desfaz o que cada conta fez depois dela (tabela `antes`). Um resultado gravado sem essa hora deixa o mercado fechado até ela ser preenchida. Lance os resultados na ordem: uma sessão lançada depois de outra mais à frente já valer não conta no jogo. Em **FRB Fantasy > Como funciona > Organização da liga** dá para fechar antes da hora ou marcar uma etapa como cancelada, que devolve as apostas.
 
@@ -130,6 +130,10 @@ O jogo pode mandar dados extras com o resultado, todos opcionais: em cada linha,
 - O que o site não guarda nunca é inventado, vira campo para preencher: porcentagens do Piloto do Dia, pontos da temporada anterior, temperaturas, vento e velocidade máxima.
 - Os dados chegam por `FRB_SITE.designs` (`index.html`). Os textos usam a Plus Jakarta Sans, a mesma do site; a outra fonte de `assets/fonts/` é a assinatura do primeiro nome. As duas são livres (licença OFL).
 - Ao publicar no site do Claude, envie junto os quatro arquivos e `assets/fonts/`.
+
+## Traçado, zonas e previsão do tempo
+
+O desenho de cada pista fica em `TRK_REAL` (`index.html`): começa na linha de chegada, no sentido da corrida, e `t` marca as curvas. O resto é editado em **Track Info** e fica em `track[etapa]`: `zones` = `{ sm: [[início, fim], ...], det, act }` (Straight Mode, detecção e ativação do Overtake, em % da volta), `prev` = previsão por dia (`fp`, `quali`, `sprint`, `race`: `w`, `min`, `max`, `ch`, `ve`), `prevSrc` = fonte dela e `mapUse` = usar a imagem enviada no lugar do desenho. A previsão é digitada: a página do Claude não consegue buscar.
 
 ## Uma versão antiga nunca grava por cima da nova
 
