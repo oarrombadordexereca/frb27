@@ -2484,6 +2484,7 @@ const fdsDentro = e => { const l = fdsDias(e), t = agora(); return !!l.length &&
 let fdsE = null, fdsSig = '', fdsAt = '';
 const fdsAssina = e => e ? [e.key, fdsDentro(e), ...fdsDias(e).map(x => agora() >= dayEnd(x.date) ? 2 : +fdsNoDia(x))].join() : '';
 function renderFds(){
+  if (fdsSim) fdsRelogio();
   const box = $('homeFds'), e = fdsE = fdsEtapa(), pill = $('fdsPill'), pv = $('fdsPv'); fdsSig = fdsAssina(e);
   box.hidden = !e; pill.hidden = !e || !fdsDentro(e); pv.hidden = !fdsSim; if (!e) { box.innerHTML = fdsAt = ''; return; }
   const L = fdsDias(e), prev = ((tiOf(e) || {}).prev) || {}, falta = L.filter(x => !fdsRows(e, x.k)), hoje = falta.find(x => fdsNoDia(x)), fim = L.length && !falta.length, tr = trackSvg(e);
@@ -2505,11 +2506,15 @@ function renderFds(){
   pill.href = '#etapa-' + e.key; pill.innerHTML = `${flag(e.cc)}<span>${esc(e.country)}<span class="hide-m">${hoje ? ': ' + esc((hoje.l || 'Corrida').toLowerCase()) + ' hoje' : ', fim de semana de corrida'}</span></span>`;
   if (fdsSim) pv.innerHTML = `<span>Prévia, só você vê</span>${L.map((x, i) => `<a href="#previa-${esc(e.key)}-${i + 1}"${i === fdsSim.i ? ' class="on" aria-current="true"' : ''}>${esc(x.l || 'Corrida')}</a>`).join('')}<button type="button" id="fdsSair">Sair</button>`;
 }
-// liga a prévia a partir do endereço: no dia com horário, mostra duas horas antes da sessão
+// refeito a cada renderFds: pelo link direto, as datas do banco chegam depois. No dia com horário, mostra duas horas antes da sessão
+function fdsRelogio(){
+  const e = races.find(x => x.key === fdsSim.k), L = e ? fdsDias(e) : [], i = Math.max(0, Math.min(L.length - 1, fdsSim.n - 1)), x = L[i];
+  fdsSim.i = i; fdsSim.skew = x ? (okTime(x.time) ? Math.max(evStart(x) - 72e5, dayEnd(x.date) - 864e5) : dayEnd(x.date) - 432e5) - Date.now() : 0;
+}
+// liga a prévia a partir do endereço
 function fdsPrevia(h){
   const m = /^(r\d+)(?:-(\d+))?$/.exec(h), e = m && races.find(x => x.key === m[1]); if (!e) return;
-  const L = fdsDias(e), i = Math.max(0, Math.min(L.length - 1, (+m[2] || 1) - 1)), x = L[i];
-  fdsSim = { k: e.key, i, skew: x ? (okTime(x.time) ? Math.max(evStart(x) - 72e5, dayEnd(x.date) - 864e5) : dayEnd(x.date) - 432e5) - Date.now() : 0 }; renderFds(); renderCalendar();
+  fdsSim = { k: e.key, n: +m[2] || 1, i: 0, skew: 0 }; renderFds(); renderCalendar();
 }
 document.addEventListener('click', ev => { if (!ev.target.closest('#fdsSair')) return; fdsSim = null; renderFds(); renderCalendar(); if (location.hash === '#inicio') show(); else location.hash = '#inicio'; });
 // virou o dia com a página aberta
