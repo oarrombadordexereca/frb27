@@ -63,7 +63,7 @@ async function mensagem(m, banco, site) {
   if (!m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Pedido inválido.' } };
   if (m.id === undefined || m.id === null) return null; // aviso: não tem resposta
   const ok = result => ({ jsonrpc: '2.0', id: m.id, result }), erro = (code, message) => ({ jsonrpc: '2.0', id: m.id, error: { code, message } }), p = m.params || {};
-  if (m.method === 'initialize') return ok({ protocolVersion: VERSOES.includes(p.protocolVersion) ? p.protocolVersion : VERSOES[0], capabilities: { tools: {} }, serverInfo: { name: 'jogo-frb', title: 'Jogo FRB', version: '1.1.0' } });
+  if (m.method === 'initialize') return ok({ protocolVersion: VERSOES.includes(p.protocolVersion) ? p.protocolVersion : VERSOES[0], capabilities: { tools: {} }, serverInfo: { name: 'jogo-frb', title: 'Jogo FRB', version: '1.2.0' } });
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: [...TOOLS, ...TOOLS_SITE] });
   if (m.method !== 'tools/call') return erro(-32601, 'Método desconhecido.');
