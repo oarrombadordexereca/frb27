@@ -36,7 +36,7 @@ Em **Equipes e pilotos**, o botão **Atualizar todas as fotos** busca no Roblox 
 
 ### O que dependia do Supabase
 
-O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam: a votação do Piloto do Dia e as notícias automáticas no Discord. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
+O Supabase foi desligado do site em dezembro de 2026. Sem ele, não funcionam as notícias automáticas no Discord. O código continua no repositório (`supabase/`, `api/`), e as seções abaixo sobre essas partes valem só se o `config.js` voltar a ter um projeto do Supabase.
 
 ## Como atualizar
 
@@ -74,14 +74,13 @@ Abra `index.html` no navegador, ou sirva a pasta com qualquer servidor estático
 
 Depois que o resultado da corrida é lançado, abre sozinha uma votação de 24 horas na home (ao vivo, com contagem regressiva) e na página de resultados da etapa. Entram 5 pilotos: o vencedor, o 2º, o 3º e os dois que mais ganharam posições (largada = ordem da classificação). Se ninguém ganhou posições, entram o 4º e o 5º.
 
-Cada corrida aceita só 1 voto por internet (IP) e por aparelho. Quem confere é o servidor (`api/piloto-do-dia.js`) e o banco, não a página.
+Cada corrida aceita só 1 voto por internet (IP) e por aparelho. Quem confere é o servidor do Cloudflare (`cloudflare/votos.js`, endereço `/voto`), não a página. Os votos ficam num banco separado das contas do Fantasy (instância `votos`), e o que identifica quem votou é apagado quando a votação fecha.
 
-Para ligar (uma vez só):
+Quando a votação fecha, o vencedor aparece no fim da notícia da corrida, tanto na automática quanto no resumo aprovado (`dotdNoticia`, em `index.html`). Com empate, aparecem todos os empatados. Isso é montado na hora de mostrar: o texto guardado no banco não muda.
 
-1. No Supabase, **SQL Editor > New query**, cole `supabase/piloto-do-dia.sql` e clique em **Run**. No fim aparece uma linha com a chave `VOTE_KEY`: copie.
-2. Na Vercel, **Settings > Environment Variables**, crie `VOTE_KEY` com essa chave (Production) e faça **Redeploy**.
+Se o resultado da corrida for retirado do site, a votação dela é apagada e abre de novo quando o resultado voltar.
 
-No site do Claude a votação não funciona (ele não acessa a Vercel).
+Só funciona no site da Vercel: a página do Claude não acessa outros endereços, então lá não há votação nem o vencedor na notícia.
 
 ## Notícias no Discord
 

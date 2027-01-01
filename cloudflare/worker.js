@@ -6,6 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import '../fantasy-regras.js';
 import { rascunho, rotaRascunhos } from './rascunhos.js';
 import { site, rotaSite } from './site.js';
+import { votos } from './votos.js';
 const F = globalThis.FRBRegras;
 
 class Erro extends Error { constructor(m, s = 400, x) { super(m); this.s = s; this.x = x; } }
@@ -239,6 +240,11 @@ export class Liga extends DurableObject {
   rascunho(op, arg) { return rascunho(this.sql, op, arg); }
   // dados que a Vercel mostra: usados só na instância 'site'
   site(op, arg) { return site(this.sql, op, arg); }
+  // votação do Piloto do Dia: usada só na instância 'votos'
+  async voto(b, ip) {
+    try { this.limite('ip' + ip, 120, 60e3); await this.dados(); return await votos(this.sql, this.D, b, ip, Date.now()); }
+    catch (e) { if (e instanceof Erro) return [e.s, { erro: e.message }]; console.error(e.stack || e); return [500, { erro: 'Erro no servidor. Tente de novo.' }]; }
+  }
   async fetch(req) {
     let s = 200, j;
     try { j = await this.pedido(JSON.parse(await req.text()), req.headers.get('x-ip') || '-'); }
@@ -253,10 +259,17 @@ export default {
     const st = await rotaSite(req, env); if (st) return st;
     const o = req.headers.get('origin') || '', ok = String(env.ORIGENS || '').split(',').map(x => x.trim()).includes(o), h = { 'access-control-allow-origin': ok ? o : 'null', vary: 'origin', 'cache-control': 'no-store' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
-    if (new URL(req.url).pathname !== '/api' || req.method !== 'POST') return new Response('FRB Fantasy', { status: 404, headers: h });
+    const rota = new URL(req.url).pathname;
+    if (!['/api', '/voto'].includes(rota) || req.method !== 'POST') return new Response('FRB Fantasy', { status: 404, headers: h });
     if (!ok) return Response.json({ erro: 'Site não autorizado.' }, { status: 403, headers: h });
     if (Number(req.headers.get('content-length') || 0) > 4096) return Response.json({ erro: 'Pedido grande demais.' }, { status: 413, headers: h });
-    const r = await env.LIGA.get(env.LIGA.idFromName('frb27')).fetch('https://liga/', { method: 'POST', body: await req.text(), headers: { 'x-ip': rede(req.headers.get('cf-connecting-ip') || '-') } });
+    const ip = rede(req.headers.get('cf-connecting-ip') || '-');
+    if (rota === '/voto') {
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { b = null; }
+      if (!b || typeof b !== 'object') return Response.json({ erro: 'Pedido inválido.' }, { status: 400, headers: h });
+      const [status, j] = await env.LIGA.get(env.LIGA.idFromName('votos')).voto(b, ip); return Response.json(j, { status, headers: h });
+    }
+    const r = await env.LIGA.get(env.LIGA.idFromName('frb27')).fetch('https://liga/', { method: 'POST', body: await req.text(), headers: { 'x-ip': ip } });
     return new Response(r.body, { status: r.status, headers: { ...h, 'content-type': 'application/json' } });
   }
 };
