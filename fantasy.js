@@ -241,7 +241,7 @@ function telaTime() {
 /* ---------- mercado ---------- */
 const COL = [['rat', 'Rating'], ['ult', 'Última'], ['med', 'Média'], ['preco', 'Preço'], ['var', 'Variação']];
 function grafico(a) {
-  const pts = a.hist.filter(h => h.pts != null), rot = s => { const [e, x] = s.split(':'); const v = D.eventos.find(y => y.k === e); return `${v ? v.tipo === 'test' ? 'Dia ' + String(v.k).slice(1) : 'R' + v.r : e} ${({ test: 'PST', fp1: 'TL1', fp2: 'TL2', fp3: 'TL3', quali: 'Class.', sprint: 'Sprint', race: 'Corrida' })[x] || ''}`; };
+  const pts = a.hist.filter(h => h.pts != null), rot = s => { const [e, x] = s.split(':'); const v = D.eventos.find(y => y.k === e); return `${v ? v.tipo === 'test' ? 'Dia ' + String(v.k).slice(1) : 'R' + v.r : e} ${({ test: 'PST', fp1: 'TL', fp2: 'TL2', fp3: 'TL3', quali: 'Class.', sprint: 'Sprint', race: 'Corrida' })[x] || ''}`; };
   if (V.graf === 'pts') {
     const l = pts.slice(-10); if (!l.length) return '<p class="mt">Ainda não participou de nenhuma sessão.</p>';
     const mx = Math.max(5, ...l.map(h => h.pts)), mn = Math.min(0, ...l.map(h => h.pts)), T = mx - mn, z = -mn / T * 100, md = l.reduce((s, h) => s + h.pts, 0) / l.length;
