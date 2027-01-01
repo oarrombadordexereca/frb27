@@ -1723,6 +1723,25 @@ html.pk-open{overflow:hidden}
 .aw-grid figcaption{margin-top:8px;font-size:13px;color:var(--mute);font-weight:600}
 .aw-grid figcaption b{color:var(--ink)}
 </style>
+<style>
+/* recordes por pista */
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:20px}
+.rc{background:#140f22;border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:90px;display:flex;flex-direction:column}
+.rc.alvo{border-color:#a35cff}
+.rc-h{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center;min-height:118px;padding:16px 18px;background:radial-gradient(circle at 85% 50%,#6a00f440,transparent 65%)}
+.rc-h h2{font-size:19px;line-height:1.2;margin:8px 0 4px;text-wrap:balance}
+.rc-h p{margin:0;font-size:13px;color:var(--mute)}
+.rc-h .trk{width:112px;height:86px;object-fit:contain;overflow:visible}
+.rc ul{list-style:none;margin:0;padding:0;flex:1}
+.rc li{border-top:1px solid var(--line);padding:14px 18px;min-height:96px}
+.rc h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.rc-l{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.rc-l .who{min-width:0}.rc-l .who>div{min-width:0}.rc-l .who a{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.rc-l>b{flex:none;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.rc-l>b small{font-size:13px;font-weight:600;color:var(--mute)}
+.rc-d{display:block;margin-top:8px;font-size:12.5px;color:var(--mute)}.rc-d a:hover{color:#fff;text-decoration:underline}
+.rc-no{margin:0;color:var(--mute);font-size:14px}
+.rc-n{margin:0;padding:14px 18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
 <link rel="stylesheet" href="fantasy.css">
 </head>
 <body>
@@ -1851,7 +1870,7 @@ html.pk-open{overflow:hidden}
 
 <!-- RESULTADOS -->
 <section class="view" id="v-resultados">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treino livre, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Resultados</h1><p>Treino livre, classificação, sprint e corrida de cada etapa, com o Track Info do circuito.</p><p style="margin-top:18px"><a class="cmp-link" href="#recordes">Ver os recordes por pista</a></p></div></div>
   <div class="sec"><div class="wrap">
     <div class="evbar" id="evBar"></div>
     <div class="evhead" id="evHead"></div>
@@ -1945,13 +1964,22 @@ html.pk-open{overflow:hidden}
 
 <!-- ESTATÍSTICAS -->
 <section class="view" id="v-estatisticas">
-  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Estatísticas da temporada</h1><p>Vitórias, poles, pódios e voltas mais rápidas, calculados sozinhos a partir dos resultados lançados no painel.</p></div></div>
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Estatísticas da temporada</h1><p>Vitórias, poles, pódios e voltas mais rápidas, calculados sozinhos a partir dos resultados lançados no painel.</p><p style="margin-top:18px"><a class="cmp-link" href="#recordes">Ver os recordes por pista</a></p></div></div>
   <div class="sec"><div class="wrap">
     <div class="sx-figs" id="sxFigs"></div>
     <div class="tabs" id="sxTabs"><button type="button" data-v="d" class="on">Pilotos</button><button type="button" data-v="t">Equipes</button></div>
     <div class="sx-grid" id="sxGrid"></div>
     <h2 class="sx-h2">Etapa a etapa</h2>
     <div class="tbl scroll" id="sxRounds"></div>
+  </div></div>
+</section>
+
+<!-- RECORDES -->
+<section class="view" id="v-recordes">
+  <div class="pagehead"><div class="wrap rise"><div class="eyebrow">Globant FRB 2027®</div><h1>Recordes por pista</h1><p>A melhor volta, o maior speed trap e a parada mais rápida de cada circuito. A página se atualiza sozinha a cada resultado publicado.</p></div></div>
+  <div class="sec"><div class="wrap">
+    <div class="rc-grid" id="rcGrid"></div>
+    <p class="hint" id="rcHint"></p>
   </div></div>
 </section>
 
@@ -2043,7 +2071,7 @@ html.pk-open{overflow:hidden}
   <div class="wrap">
     <div class="fgrid">
       <div><img src="assets/logo-frb27-fpro.png" alt="FRB 27 FPro Series" style="height:56px;margin-bottom:16px"><p style="margin:0;max-width:34ch">Liga oficial Globant FRB®, temporada 2027 da FPro Series.</p></div>
-      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#performance">Performance</a></li></ul></div>
+      <div><h4>Temporada</h4><ul><li><a href="#calendario">Calendário</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#classificacao">Classificação</a></li><li><a href="#estatisticas">Estatísticas</a></li><li><a href="#recordes">Recordes por pista</a></li><li><a href="#performance">Performance</a></li></ul></div>
       <div><h4>Grid</h4><ul><li><a href="#equipes">Equipes</a></li><li><a href="#pilotos">Pilotos</a></li><li><a href="#comparar">Comparar pilotos</a></li><li><a href="#fantasy">FRB Fantasy</a></li><li><a href="#apostas">Apostas</a></li><li><a href="#noticias">Notícias</a></li><li><a href="#midia">Mídia</a></li></ul></div>
       <div><h4>Liga</h4><ul><li><a href="#regulamento">Regulamento</a></li><li><a href="#links">Links oficiais</a></li><li class="adm-only"><a href="#painel">Painel da liga</a></li></ul></div>
     </div>
@@ -2490,9 +2518,9 @@ function renderResults(){
     $('sessBody').innerHTML = `${fxTop}${isRace ? `<div class="rs-grid">${tbl}<div>${side}</div></div>` : `${side}<div class="rs-solo">${tbl}</div>`}${aw ? `<div class="aw-sess">${awardCard(aw)}<div><span class="eyebrow">Award · ${esc(AWK[aw.cat].n)}</span><h3>${esc(aw.d.name)}</h3><p>${esc(awWhat(aw))} · ${esc(tname(team(aw.d.team)))}</p><a class="btn o" href="#awards">Ver todos os awards</a></div></div>` : ''}`;
     dgWatch($('sessBody'));
   }
-  const ti = tiOf(e);
+  const ti = tiOf(e), rcA = `<div class="src"><a href="#recordes-${esc(e.key)}">Ver os recordes desta pista</a></div>`;
   const tiSvg = trackSvg(e, false, true), tiMap = tiSvg ? `<div class="ti-wide ti-map">${tiSvg}<div class="ti-leg"><p>Traçado · ${esc(e.circuit)}</p>${trkLeg(e)}</div></div>` : '';
-  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div></div>`; return; }
+  if (!ti) { $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3></div><div class="ti-grid">${tiMap}</div><div class="src">O Track Info desta etapa ainda não foi divulgado.</div>${rcA}</div>`; return; }
   const b = Math.max(0, Math.min(5, +ti.battery || 0));
   $('trackInfo').innerHTML = `<div class="ti"><div class="hd">${flag(e.cc)}<h3>Track Info · ${esc(e.circuit)}</h3><span>${esc(ti.appearance||'')}</span></div>
     <div class="ti-grid">${tiMap}
@@ -2502,7 +2530,7 @@ function renderResults(){
       ${!(ti.weather||[]).length && !ti.rain && !ti.humidity ? '' : `<div><h4>Clima recente</h4><div class="wx">${(ti.weather||[]).map(wxIcon).join('<span class="sep">—</span>')}</div><p>Chance de chuva: <b>${esc(ti.rain||'—')}</b></p><p>Umidade: <b>${esc(ti.humidity||'—')}</b></p></div>`}
       ${tiPrev(e, ti).length ? `<div class="ti-wide"><h4>Previsão do tempo para a etapa</h4><div class="ti-prev">${tiPrev(e, ti).map(x => `<div>${wxIcon(x.w)}<div><span>${esc(x.l)}${x.date ? ' · ' + esc(shortDate(x.date).slice(0, 6)) : ''}</span><b>${[x.min, x.max].filter(Boolean).map(v => esc(v) + '°').join(' a ') || esc((WX[x.w] || [''])[0])}</b><small>${[x.ch && `Chuva ${esc(x.ch)}%`, x.ve && `Vento ${esc(x.ve)} km/h`].filter(Boolean).join(' · ')}</small></div></div>`).join('')}</div>${ti.prevSrc ? `<p>${esc(ti.prevSrc)}</p>` : ''}</div>` : ''}
       ${!(ti.tyres||[]).length ? '' : `<div class="ti-wide"><h4>Pneus disponíveis</h4><div class="tyres">${(ti.tyres||[]).filter(k => TY[k]).map(k => `<span class="tyre" style="--t:${TY[k][1]}"><i></i>${TY[k][0]}</span>`).join('')}</div></div>`}
-    </div>${ti.source?`<div class="src">Informações compartilhadas por ${esc(ti.source)}®</div>`:''}</div>`;
+    </div>${ti.source?`<div class="src">Informações compartilhadas por ${esc(ti.source)}®</div>`:''}${rcA}</div>`;
 }
 $('sessTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; selSess = b.dataset.s; renderResults(); });
 
@@ -3615,6 +3643,51 @@ $('pkStage').addEventListener('pointerleave', () => { const c = $('pkStage').que
 document.addEventListener('click', ev => { const b = ev.target.closest('.fcb[data-i]'); if (!b || b.closest('#pk')) return; const g = b.closest('[data-fcl]'); const list = g ? (FC_SETS[g.dataset.fcl] || []) : FC_LIST; openPack(list, +b.dataset.i, true); });
 const FC_SETS = {};
 
+/* ================= recordes por pista =================
+   Sai só dos resultados publicados, nada é salvo à parte. Conta toda sessão no mesmo circuito, testes e treinos também;
+   cada linha já traz o dono da conta, então o tempo feito com uma alt conta para ele. Em empate, fica quem fez primeiro. Desclassificado não conta.
+   Até 31/12/2026 um carro caindo no void podia inflar o speed trap do jogo: essa medição só vale enquanto a pista não tiver outra mais nova. */
+const RC_VM_OK = '2027-01-01';
+function trackRecords(){
+  const M = new Map();
+  events.forEach(e => {
+    const c = M.get(e.circuit) || { circuit: e.circuit, evs: [], n: 0, lap: null, vm: null, pit: null }; M.set(e.circuit, c); c.evs.push(e);
+    const E = R[e.key] || {};
+    sessFor(e).forEach(ss => {
+      const rows = (E.sessions || {})[ss] || [], race = ss === 'race' || ss === 'sprint', lead = pT((rows[0] || {}).time);
+      const dia = String((E.ini || {})[ss] || '').slice(0, 10), date = dnum(dia) ? dia : dayOf(e, ss), velho = !(dnum(date) >= dnum(RC_VM_OK));
+      rows.forEach(x => {
+        if (!x || !x.d || x.st === 'DSQ') return;
+        const j = x.x || {}, rec = (v, o) => ({ v, x, e, ss, date, ...o }), p = pT(race ? x.best : x.time);
+        const t = !p ? 0 : !p.rel ? p.v : !race && lead && !lead.rel ? lead.v + p.v : 0;
+        c.n++;
+        if (t > 0 && (!c.lap || t < c.lap.v)) c.lap = rec(t);
+        if (j.vm > 0 && (!c.vm || (c.vm.velho && !velho) || (c.vm.velho === velho && j.vm > c.vm.v))) c.vm = rec(j.vm, { velho });
+        // pts = [[volta, segundos sem a punição]]; sem ele, só o total de quem parou uma vez e não foi punido (como nos designs)
+        if (race) (Array.isArray(j.pts) ? j.pts : j.pit === 1 && !j.pen && j.pt > 0 ? [[0, j.pt]] : []).forEach(([l, v]) => { if (v > 0 && (!c.pit || v < c.pit.v)) c.pit = rec(v, { l }); });
+      });
+    });
+  });
+  return [...M.values()];
+}
+let selRec = '';
+function renderRecords(){
+  const box = $('rcGrid'); if (!box) return;
+  const L = trackRecords(), num = (v, n) => v.toFixed(n).replace('.', ',');
+  const item = (tit, r, val, falta) => {
+    if (!r) return `<li><h3>${tit}</h3><p class="rc-no">${falta}</p></li>`;
+    const d = rowD(r.x) || { name: '—' }, t = rowT(r.x);
+    return `<li><h3>${tit}</h3><div class="rc-l"><div class="who">${tlogo(t)}<div><a href="#piloto-${encodeURIComponent(r.x.d)}">${esc(d.name)}</a><small>${esc(tname(t))}</small></div></div><b>${val(r)}</b></div>
+      <span class="rc-d">${dnum(r.date) ? esc(longDate(r.date)) + ' · ' : ''}<a href="#etapa-${esc(r.e.key)}">${esc(r.e.kind === 'test' ? 'Testes, ' + r.e.round : `R${r.e.round}, ${SESS[r.ss]}`)}</a>${r.l ? ` · volta ${esc(r.l)}` : ''}${r.velho ? ' · medição antiga*' : ''}</span></li>`;
+  };
+  box.innerHTML = L.map(c => {
+    const e = c.evs[0], quais = c.evs.map(x => x.kind === 'test' ? 'Testes ' + x.round : 'R' + x.round).join(', '), alvo = c.evs.some(x => x.key === selRec);
+    return `<article class="rc${alvo ? ' alvo' : ''}" data-k="${esc(c.evs.map(x => x.key).join(' '))}"><div class="rc-h"><div>${flag(e.cc)}<h2>${esc(c.circuit)}</h2><p>${esc(e.country)} · ${esc(quais)}</p></div>${trackSvg(e, false)}</div>
+      ${c.n ? `<ul>${item('Melhor volta', c.lap, r => fT(r.v), 'Nenhuma volta registrada.')}${item('Maior speed trap', c.vm, r => `${num(r.v, r.v % 1 ? 1 : 0)} <small>km/h</small>`, 'O jogo ainda não mediu nesta pista.')}${item('Parada mais rápida', c.pit, r => `${num(r.v, 2)} <small>s</small>`, 'Nenhuma parada de corrida medida ainda.')}</ul>` : '<p class="rc-n">Nenhum recorde ainda. Aparecem com o primeiro resultado nesta pista.</p>'}</article>`;
+  }).join('');
+  $('rcHint').textContent = L.some(c => c.vm && c.vm.velho) ? '* Speed trap medido antes de 1º de janeiro de 2027, quando o jogo ainda podia registrar velocidade a mais. A próxima medição nesta pista substitui esse valor.' : '';
+}
+
 /* ================= comparador de pilotos ================= */
 let CMP = [null, null];
 function drvNums(id, C){
@@ -4167,7 +4240,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
+function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -5628,16 +5701,17 @@ setInterval(async () => {
 if (DOTD_API) dotdFetch().then(renderDotd);
 
 /* ================= routing ================= */
-const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
+const views = ['equipe','piloto','comparar','inicio','calendario','resultados','awards','classificacao','estatisticas','recordes','midia','equipes','pilotos','performance','noticias','regulamento','links','fantasy','apostas','painel'];
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
+  selRec = ''; if (h.startsWith('recordes-')) { selRec = h.slice(9); h = 'recordes'; } if (h === 'recordes') renderRecords();
   let v = views.includes(h) ? h : 'inicio';
   if (v === 'painel' && ADMIN !== true && !SUPA && !COPIA) v = ADMIN === null ? 'painel' : 'inicio';
   views.forEach(x => $('v-'+x).classList.toggle('on', x===v));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#'+(v==='equipe'?'equipes':v==='piloto'||v==='comparar'?'pilotos':v==='recordes'?'estatisticas':v)));
   { const a = document.querySelector('#nav a.on'); $('navCur').textContent = a ? a.textContent.trim() : (v === 'painel' ? 'Painel da liga' : ''); }
   document.documentElement.classList.toggle('fan', v==='fantasy' || v==='apostas');
   document.documentElement.classList.toggle('lkpage', v==='links');
@@ -5647,7 +5721,7 @@ const show = () => {
   if (v === 'painel') openPanel();
 };
 const route = first => {
-  const go = () => { show(); if (!first) window.scrollTo(0,0); };
+  const go = () => { show(); const a = selRec && document.querySelector('.rc.alvo'); if (a) a.scrollIntoView(); else if (!first) window.scrollTo(0,0); };
   if (!first && document.startViewTransition && !reduced) document.startViewTransition(go); else go();
 };
 window.addEventListener('hashchange', () => { navSet(false); route(false); });
