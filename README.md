@@ -139,6 +139,10 @@ O jogo pode mandar dados extras com o resultado, todos opcionais: em cada linha,
 
 O desenho de cada pista fica em `TRK_REAL` (`index.html`): começa na linha de chegada, no sentido da corrida, e `t` marca as curvas. O resto é editado em **Track Info** e fica em `track[etapa]`: `zones` = `{ sm: [[início, fim], ...], det, act }` (Straight Mode, detecção e ativação do Overtake, em % da volta), `prev` = previsão por dia (`fp`, `quali`, `sprint`, `race`: `w`, `min`, `max`, `ch`, `ve`), `prevSrc` = fonte dela e `mapUse` = usar a imagem enviada no lugar do desenho. A previsão é digitada: a página do Claude não consegue buscar.
 
+## Recordes por pista
+
+`#recordes` (`trackRecords` e `renderRecords` em `index.html`) mostra a melhor volta, o maior speed trap e a parada mais rápida de cada circuito. Nada é salvo à parte: sai de `results` toda vez que os dados mudam, somando as etapas com o mesmo `circuit` do calendário, testes e treinos também. Linhas `DSQ` não contam, e as paradas são só de corrida e sprint, sem a punição. Speed trap de sessão anterior a 01/01/2027 (`RC_VM_OK`) pode estar inflado, porque um carro caindo no void contava: aparece como "medição antiga" e perde para qualquer medição mais nova na mesma pista. `#recordes-<etapa>` abre na pista dela.
+
 ## Uma versão antiga nunca grava por cima da nova
 
 Ao salvar, o painel lê de novo o que está no banco e junta as mudanças (`merge3` em `index.html`): só entra o que foi editado ali, e o que mudou em outra aba, aparelho ou pelo código do Claude continua. A gravação só vale se ninguém salvou entre a leitura e a escrita. Se os dois lados mudaram o mesmo ponto, nada é gravado e o painel avisa; salvar de novo fica com a versão de quem está salvando. Os rascunhos guardam de qual versão partiram, e um rascunho sem edição é trocado pelo que está no site.
