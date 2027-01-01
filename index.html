@@ -1716,6 +1716,48 @@ html.pk-open{overflow:hidden}
 .dgv canvas{display:block;width:100%;height:auto;border-radius:8px}
 .dgv button{position:absolute;top:0;right:-56px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#000b;color:#fff;font-size:18px;cursor:pointer}
 @media(max-aspect-ratio:1/1){.dgv button{top:-54px;right:0}}
+/* ================= fim de semana de etapa ================= */
+.fds{position:relative;isolation:isolate;overflow:hidden;background:#0d0624}
+.fds[hidden],.fds:not([hidden])+.hero{display:none}
+.fds-fl{position:absolute;z-index:-2;top:-12%;bottom:-12%;right:-6%;width:72%;transform:skewX(-9deg)}
+.fds-fl .flag{display:block;width:100%;height:100%;border-radius:0;box-shadow:none;filter:saturate(1.1)}
+.fds::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 62%,var(--bg)),radial-gradient(50% 70% at 74% 42%,#0d062473,transparent),linear-gradient(90deg,#0d0624 28%,#0d0624eb 44%,#0d06248c 72%,#0d062466)}
+.fds>.wrap{padding-block:clamp(28px,4.4vw,60px) clamp(28px,3vw,44px)}
+.fds-t{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+.fds-k{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:16px;font-weight:700;color:#e6defb}
+.fds-k .flag{width:42px;height:28px}
+.fds h1{font-size:clamp(46px,8vw,112px);letter-spacing:-.04em;line-height:.98;margin:16px 0 12px;overflow-wrap:break-word}
+.fds-t p{margin:0;font-size:clamp(15px,1.4vw,18px);color:#ddd5f5}
+.fds .cd{margin-top:24px;max-width:470px}.fds .cd-live{justify-self:start}.fds .cd .cdn div{background:#0d0624b3}
+.fds-fim{display:inline-block;margin-top:24px;padding:12px 20px;border-radius:12px;background:#fff;color:#1d0753;font-weight:800}
+.fds .btn{margin-top:24px}
+.fds-tr{display:grid;place-items:center;min-width:0}
+.fds-tr .trk{width:min(100%,520px);height:auto;max-height:380px;overflow:visible;filter:drop-shadow(0 6px 16px #000b)}
+.fds-tr .trk .tb{stroke:#0d0624cc;stroke-width:11}.fds-tr .trk .tl{stroke-width:3.6}
+.fds-d{list-style:none;margin:clamp(24px,3.4vw,44px) 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.fds-d li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-content:start;padding:16px 18px;border-radius:14px;background:#0d0624d9;border:1px solid #ffffff26}
+.fds-d span,.fds-d small{font-size:14px;color:#cfc6e8}.fds-d b{display:block;font-size:20px;line-height:1.25}
+.fds-d small{grid-column:1/-1}.fds-d svg{width:42px;height:42px}
+.fds-d .hoje{background:#fff;border-color:#fff;color:#1d0753}.fds-d .hoje span,.fds-d .hoje small{color:#54457c}
+.fds-d .hoje .wx{width:50px;height:50px;padding:4px;border-radius:10px;background:#1d0753}
+.fds-d .foi b{color:#cfc6e8}
+.fds-r{margin-top:10px;padding:16px 18px;border-radius:14px;background:#0d0624d9;border:1px solid #ffffff26;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px 24px;align-items:center}
+.fds-r h2{font-size:20px}.fds-r h2+span{display:block;margin-top:4px;font-size:14px;color:#cfc6e8}
+.fds-r a.tudo{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fds-r ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fds-r li{display:flex;align-items:center;gap:12px}.fds-r li>b{font-size:24px;font-weight:800}
+.fds-r .ph{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;background:var(--c)}.fds-r .ph img,.fds-r .ph svg{width:100%;height:100%;object-fit:cover;object-position:top}
+.fds-r strong,.fds-r small{display:block;overflow-wrap:anywhere;line-height:1.3}.fds-r small{font-size:13px;color:#cfc6e8;font-variant-numeric:tabular-nums}
+/* fora do início: só o aviso na barra de cima e a marca no card do calendário */
+.fds-pill{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:700;white-space:nowrap}.fds-pill[hidden],body:has(#v-inicio.on) .fds-pill{display:none}
+.fds-pill .flag{width:21px;height:14px;border-radius:2px}.fds-pill:hover{text-decoration:underline}
+.race.fds-on{box-shadow:0 0 0 2px #fff}
+.fds-pv{position:fixed;z-index:60;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 14px;border-radius:14px;background:#fff;color:#1d0753;font-size:14px;font-weight:700;box-shadow:0 12px 40px #000a}
+.fds-pv[hidden]{display:none}.fds-pv a,.fds-pv button{min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #1d075340;border-radius:99px;background:none;cursor:pointer}.fds-pv a.on,.fds-pv button{background:#1d0753;color:#fff}
+.fds-cfg{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.fds-cfg .fld{max-width:440px}.fds-cfg p{margin:12px 0 0;font-size:14px;color:var(--mute)}.fds-cfg p a{color:#fff;font-weight:700;text-decoration:underline;margin-left:8px;display:inline-block}
+@media(max-width:760px){.fds-t{grid-template-columns:minmax(0,1fr)}.fds-tr{grid-row:1}.fds-tr .trk{max-height:190px}.fds-fl{top:-4%;bottom:auto;height:46%;width:130%;right:-15%}.fds::before{background:linear-gradient(#0d062447,#0d0624a6 14%,#0d0624 27%)}
+  html.is-admin .fds-pill span{display:none}.fds-pv{gap:6px;padding:8px}.fds-pv>span{flex-basis:100%;text-align:center}.fds-pv a,.fds-pv button{padding:0 10px}
+  .fds-d{grid-auto-flow:row}.fds-d li{padding:12px 16px}.fds-r{grid-template-columns:minmax(0,1fr)}.fds-r ol{grid-template-columns:minmax(0,1fr)}}
 /* ================= awards ================= */
 /* página e resultados */
 .aw-sess{margin-top:26px;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center;padding:22px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
@@ -1763,7 +1805,7 @@ html.pk-open{overflow:hidden}
 <body>
 <div class="util"><div class="wrap">
   <b>Globant FRB® 2027</b><span class="hide-m">FPro Series</span><span class="hide-m">Formula Pro News</span>
-  <a class="adm-only adm-pill" href="#painel">Painel da liga</a><span class="sp"><span class="hide-m">Patrocínio master</span> <img src="assets/globant.png" alt="Globant"></span>
+  <a class="adm-only adm-pill" href="#painel">Painel da liga</a><a class="fds-pill" id="fdsPill" hidden></a><span class="sp"><span class="hide-m">Patrocínio master</span> <img src="assets/globant.png" alt="Globant"></span>
 </div></div>
 <header>
   <div class="wrap bar">
@@ -1792,6 +1834,7 @@ html.pk-open{overflow:hidden}
 <main>
 <!-- INÍCIO -->
 <section class="view home" id="v-inicio">
+  <div class="fds" id="homeFds" hidden></div>
   <div class="hero">
     <div class="wrap">
       <div class="rise">
@@ -2083,6 +2126,7 @@ html.pk-open{overflow:hidden}
 </section>
 </main>
 
+<div class="fds-pv" id="fdsPv" role="region" aria-label="Prévia do fim de semana" hidden></div>
 <footer>
   <div class="wrap">
     <div class="fgrid">
@@ -2130,13 +2174,15 @@ const evDates = e => { const l = evDays(e).map(x => x.date).sort(); if (!l.lengt
 const evProg = e => { const l = evDays(e); return new Set(l.map(x => x.date)).size > 1 ? l.map(x => { const p = parse(x.date); return `<span>${x.l} <b>${p2(p.d)} ${MES[p.m-1]}${okTime(x.time) ? ' · ' + esc(x.time) : ''}</b></span>`; }).join('') : ''; };
 const p2 = n => String(n).padStart(2,'0');
 // contagem: um item por dia da etapa; cdTick usa o primeiro que ainda não acabou
-const cdAttrs = e => { const m = {}; evDays(e).forEach(x => { if (!m[x.date]) m[x.date] = { st: evStart(x), en: dayEnd(x.date), l: x.l, t: okTime(x.time) ? localWhen(x) : 'Horário a definir · a contagem vai até o início do dia (Brasília)' }; });
+const cdAttrs = (e, dias = evDays(e)) => { const m = {}; dias.forEach(x => { if (!m[x.date]) m[x.date] = { st: evStart(x), en: dayEnd(x.date), l: x.l, t: okTime(x.time) ? localWhen(x) : 'Horário a definir · a contagem vai até o início do dia (Brasília)' }; });
   return `data-cd="${esc(JSON.stringify(Object.values(m).sort((a, b) => a.st - b.st)))}"`; };
 const localWhen = e => { if (!okTime(e.time)) return ''; const d = new Date(evStart(e)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const brt = `${e.time} (Brasília)`; const off = -d.getTimezoneOffset() / 60;
   return off === -3 ? brt : `${brt} · ${d.toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })} no seu horário`; };
+let fdsSim = null; // prévia do visual de fim de semana: { k: etapa, i: dia, skew: quanto adiantar o relógio }
+const agora = () => Date.now() + (fdsSim ? fdsSim.skew : 0);
 function cdTick(){
-  const now = Date.now();
+  const now = agora();
   document.querySelectorAll('[data-cd]').forEach(el => {
     const L = el._cd || (el._cd = JSON.parse(el.dataset.cd || '[]')), i = L.findIndex(x => now < x.en), big = el.classList.contains('cd');
     if (i < 0) { if (el.dataset.s !== 'x') { el.dataset.s = 'x'; el.hidden = true; } return; }
@@ -2244,7 +2290,7 @@ function applyState(){
   // CEO/chefe com usuário do Roblox: equipe salva antes dessa lista existir usa a do data.js (line-ups 19/12) até o painel salvar a sua
   // (também quando a lista salva só tem nomes, sem usuário do Roblox nem foto: foi convertida dos campos antigos de CEO/chefe)
   (ST.teams || []).forEach(t => { if (Array.isArray(t.staff) && (!t.staff.length || t.staff.some(x => String(x.nick||'').trim() || String(x.photo||'').trim()))) return; const b = (BASE.teams || []).find(x => x.id === t.id); if (b && Array.isArray(b.staff) && b.staff.length) { t.staff = clone(b.staff); t.ceo = b.ceo; t.chief = b.chief; } });
-  const dates = src('dates');
+  const dates = src('dates'); ST.fds = (dates || {}).fds || '';
   if (dates) ST.calendar.forEach(e => { const k = evKey(e); if (k && dates[k] !== undefined) e.date = dates[k]; if (k && dates[k + '_h'] !== undefined) e.time = dates[k + '_h'];
     if (k && e.kind === 'race') { e.dd = {}; DIAS.slice(1).forEach(([ss,, x]) => { if (dates[k + x]) e.dd[ss] = { date: dates[k + x], time: dates[k + x + '_h'] || '' }; }); } });
 }
@@ -2438,15 +2484,67 @@ const pair = (a, b, fn) => [a,b].forEach(id => $(id).addEventListener('click', (
 pair('tab-d','tab-t', d => { standTab = d ? 'd' : 't'; renderStandings(); });
 const champPos = id => { const i = S ? S.dl.findIndex(d => d.id === id) : -1; return i >= 0 && S.dl[i].pts > 0 ? 'P' + (i+1) : 'P–'; };
 
+/* ================= fim de semana de etapa =================
+   Nos dias de uma etapa (Painel > Datas) o topo do início vira a etapa. dates.fds: '' = sozinho nesses dias, 'on' = já, para a próxima etapa, 'off' = nunca.
+   #previa-r1 mostra antes, só para quem abriu; #previa-r1-2 abre no segundo dia. */
+const FDS_SS = { fp: ['fp1', 'fp2', 'fp3'], quali: ['quali'], sprint: ['sprint'], race: ['race'] };
+const fdsRows = (e, k) => { const s = (R[e.key] || {}).sessions || {}, ss = (FDS_SS[k] || []).slice().reverse().find(x => (s[x] || []).length); return ss ? { e, ss, rows: s[ss] } : null; };
+const fdsDias = e => evDays(e).slice().sort((a, b) => dnum(a.date) - dnum(b.date));
+const fdsNoDia = (x, t = agora()) => t >= dayEnd(x.date) - 864e5 && t < dayEnd(x.date);
+function fdsEtapa(){
+  const t = agora(); if (fdsSim) return races.find(e => e.key === fdsSim.k) || null; if (ST.fds === 'off') return null;
+  return races.find(e => { const l = fdsDias(e); return l.length && t >= dayEnd(l[0].date) - 864e5 && t < dayEnd(l[l.length - 1].date); })
+    || (ST.fds === 'on' && races.find(e => !e._done && (!dnum(lastDay(e)) || t < dayEnd(lastDay(e))))) || null;
+}
+const fdsDentro = e => { const l = fdsDias(e), t = agora(); return !!l.length && t >= dayEnd(l[0].date) - 864e5 && t < dayEnd(l[l.length - 1].date); };
+let fdsE = null, fdsSig = '', fdsAt = '';
+const fdsAssina = e => e ? [e.key, fdsDentro(e), ...fdsDias(e).map(x => agora() >= dayEnd(x.date) ? 2 : +fdsNoDia(x))].join() : '';
+function renderFds(){
+  if (fdsSim) fdsRelogio();
+  const box = $('homeFds'), e = fdsE = fdsEtapa(), pill = $('fdsPill'), pv = $('fdsPv'); fdsSig = fdsAssina(e);
+  box.hidden = !e; pill.hidden = !e || !fdsDentro(e); pv.hidden = !fdsSim; if (!e) { box.innerHTML = fdsAt = ''; return; }
+  const L = fdsDias(e), prev = ((tiOf(e) || {}).prev) || {}, falta = L.filter(x => !fdsRows(e, x.k)), hoje = falta.find(x => fdsNoDia(x)), fim = L.length && !falta.length, tr = trackSvg(e);
+  const u = L.slice().reverse().map(x => fdsRows(e, x.k)).find(Boolean) || (o => o && { ...o, rows: R[o.e.key].sessions[o.ss] })(dgUltima());
+  const dia = x => { const f = fdsRows(e, x.k), a = f && f.rows[0], d = a && !a.st && rowD(a), p = prev[x.k] || {}, h = fdsNoDia(x), foi = f || agora() >= dayEnd(x.date);
+    const tp = [p.min, p.max].filter(Boolean).map(v => v + '°').join(' a '), hr = okTime(x.time) ? x.time : '';
+    const q = [h ? 'Hoje' : new Date(evStart({ date: x.date, time: '12:00' })).toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'America/Sao_Paulo' }).replace(/^./, c => c.toUpperCase()).replace('-feira', ''), shortDate(x.date).slice(0, 6), hr && `${hr} (Brasília)`].filter(Boolean).join(', ');
+    const s = d ? `${x.k === 'quali' ? 'Pole' : x.k === 'fp' ? 'Mais rápido' : 'Vencedor'}: ${d.name}` : foi ? 'Encerrado' : [tp, p.ch && `chuva ${p.ch}%`, p.ve && `vento ${p.ve} km/h`].filter(Boolean).join(', ');
+    return `<li class="${[h && 'hoje', foi && !h && 'foi'].filter(Boolean).join(' ')}"><div><span>${esc(q)}</span><b>${esc(x.l || 'Corrida')}</b></div>${!foi && p.w ? `<div class="wx">${wxIcon(p.w)}</div>` : ''}${s ? `<small>${esc(s)}</small>` : ''}</li>`; };
+  const res = () => { const tm = timing(u.rows), cor = u.ss === 'race' || u.ss === 'sprint', top = u.rows.slice(0, 3).map((x, i) => ({ x, i, d: rowD(x) })).filter(o => o.d && !o.x.st); if (!top.length) return '';
+    return `<div class="fds-r"><div><h2>${esc(u.e === e ? SESS[u.ss] : 'Último resultado')}</h2><span>${esc(u.e === e ? 'Resultado' : evNome(u.e))}</span><a class="tudo" href="#etapa-${esc(u.e.key)}">Ver completo</a></div>
+      <ol>${top.map(({ x, i, d }) => { const t = team(d.team), v = cor && i ? tm[i].g : tm[i].t; return `<li style="--c:${esc(t.color || '#6a00f4')}"><b>${i + 1}</b><span class="ph">${photo(d)}</span><div><strong>${esc(d.name)}</strong><small>${esc([tname(t), v].filter(Boolean).join(', '))}</small></div></li>`; }).join('')}</ol></div>`; };
+  const h = `<div class="fds-fl" aria-hidden="true">${flag(e.cc)}</div><div class="wrap"><div class="fds-t"><div><div class="fds-k">${flag(e.cc)}<span>${fdsDentro(e) ? 'Fim de semana de corrida' : 'Próxima etapa'}, rodada ${esc(e.round)}</span></div>
+    <h1>${esc(e.country)}</h1><p>${esc(e.name)}<br>${esc(e.circuit)}${e.laps ? `, ${esc(e.laps)} voltas` : ''}</p>
+    ${fim ? '<div class="fds-fim">Etapa encerrada</div>' : falta.length ? `<div class="cd big" ${cdAttrs(e, falta)}></div>` : ''}
+    <div><a class="btn w" href="#etapa-${esc(e.key)}">${fim ? 'Ver resultados' : 'Ver a pista'}</a></div></div><div class="fds-tr" aria-hidden="true">${tr}</div></div>
+    ${L.length ? `<ol class="fds-d" aria-label="Programação">${L.map(dia).join('')}</ol>` : ''}${u ? res() : ''}</div>`;
+  if (h !== fdsAt) box.innerHTML = fdsAt = h; // igual fica como está, para o traçado não recomeçar
+  pill.href = '#etapa-' + e.key; pill.innerHTML = `${flag(e.cc)}<span>${esc(e.country)}<span class="hide-m">${hoje ? ': ' + esc((hoje.l || 'Corrida').toLowerCase()) + ' hoje' : ', fim de semana de corrida'}</span></span>`;
+  if (fdsSim) pv.innerHTML = `<span>Prévia, só você vê</span>${L.map((x, i) => `<a href="#previa-${esc(e.key)}-${i + 1}"${i === fdsSim.i ? ' class="on" aria-current="true"' : ''}>${esc(x.l || 'Corrida')}</a>`).join('')}<button type="button" id="fdsSair">Sair</button>`;
+}
+// refeito a cada renderFds: pelo link direto, as datas do banco chegam depois. No dia com horário, mostra duas horas antes da sessão
+function fdsRelogio(){
+  const e = races.find(x => x.key === fdsSim.k), L = e ? fdsDias(e) : [], i = Math.max(0, Math.min(L.length - 1, fdsSim.n - 1)), x = L[i];
+  fdsSim.i = i; fdsSim.skew = x ? (okTime(x.time) ? Math.max(evStart(x) - 72e5, dayEnd(x.date) - 864e5) : dayEnd(x.date) - 432e5) - Date.now() : 0;
+}
+// liga a prévia a partir do endereço
+function fdsPrevia(h){
+  const m = /^(r\d+)(?:-(\d+))?$/.exec(h), e = m && races.find(x => x.key === m[1]); if (!e) return;
+  fdsSim = { k: e.key, n: +m[2] || 1, i: 0, skew: 0 }; renderFds(); renderCalendar();
+}
+document.addEventListener('click', ev => { if (!ev.target.closest('#fdsSair')) return; fdsSim = null; renderFds(); renderCalendar(); if (location.hash === '#inicio') show(); else location.hash = '#inicio'; });
+// virou o dia com a página aberta
+setInterval(() => { if (!document.hidden && fdsSig !== fdsAssina(fdsEtapa())) { renderFds(); renderCalendar(); } }, 20000);
+
 /* ================= calendar ================= */
 const raceCard = (e,i=0) => {
   const isT = e.kind === 'test';
-  const cls = [isT?'test':'', e===next?'next':'', e._done?'done':''].join(' ');
+  const cls = [isT?'test':'', e===next?'next':'', e===fdsE&&fdsDentro(e)?'fds-on':'', e._done?'done':''].join(' ');
   const rr = ((R[e.key]||{}).sessions||{})[isT ? 'test' : 'race'] || [];
   const win = rr[0] && rowD(rr[0]);
   const tags = [isT?'<span class="tag ts">Pré-temporada</span>':'', e.sprint?'<span class="tag sp">Sprint</span>':'', e.custom?'<span class="tag cu">Circuito FRB</span>':'', e.laps?`<span class="tag">${esc(e.laps)} voltas</span>`:'', e.info?`<span class="tag">${esc(e.info)}</span>`:''].join('');
   return `<a class="race rise ${cls}" style="--i:${i}" href="#etapa-${esc(e.key)}"><span class="bgnum">${isT ? 'T'+esc(String(e.round).replace(/\D/g,'')) : esc(e.round)}</span>
-    <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(evDates(e))}</span></div>
+    <div class="top"><span class="rd">${isT ? esc(e.round).toUpperCase() : 'RODADA ' + esc(e.round)}</span><span class="dt">${e===fdsE&&fdsDentro(e)?'Neste fim de semana · ':e===next?'Próximo · ':''}${e._done && !isT ? 'Concluída' : esc(evDates(e))}</span></div>
     <div class="cty">${flag(e.cc,'lg')}<h3>${esc(e.country)}</h3></div>
     <div class="ev">${esc(e.name)}</div>${!e._done && evDays(e).length ? `<span class="cdm" ${cdAttrs(e)} hidden></span>` : ''}
     <div class="ft">${win ? `<span class="win">${tlogo(team(win.team),'sm')}${isT?'Mais rápido':'Vencedor'}: <b>${esc(win.name)}</b></span>` : ''}<span class="cir">${esc(e.circuit)} · Hosted by ${esc(e.host)}®</span>${tags}<span class="go" style="flex-basis:100%">${e._has ? 'Ver resultados e Track Info →' : 'Ver Track Info →'}</span></div></a>`;
@@ -2461,7 +2559,7 @@ function renderCalendar(){
     return ok ? raceCard(e, Math.min(i++, 8)) : '';
   }).join('');
   if (next) {
-    $('nextCard').innerHTML = nxBg(next) + `<div class="lbl"><span><i></i>Próximo evento</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
+    $('nextCard').innerHTML = nxBg(next) + `<div class="lbl"><span><i></i>${next === fdsE && fdsDentro(next) ? 'Neste fim de semana' : 'Próximo evento'}</span><span>${next.kind==='test' ? 'Pré-temporada · ' + esc(next.round) : 'Rodada ' + esc(next.round)}</span></div>
     <div class="cty">${flag(next.cc,'lg')}<h3>${esc(next.country)}</h3></div>
     <div class="ev">${esc(next.name)}</div>
     ${evDays(next).length ? `<div class="cd big" ${cdAttrs(next)}></div>` : ''}
@@ -4336,7 +4434,7 @@ async function loadYT(force){
 setInterval(() => { if (!document.hidden) loadYT(true); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && YT && Date.now() - Date.parse(YT.at || 0) > 120e3) loadYT(true); });
 
-function renderAll(){ derive(); buildChief(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
+function renderAll(){ derive(); buildChief(); renderFds(); dgNovo(); renderHomeDesigns(); renderYT(); loadYT(); SPECS = specials(); renderPartners(); renderStats(); renderRecords(); renderMedia(); renderLinks(); renderRegs(); renderStandings(); renderCalendar(); renderResults(); renderAwards(); renderTeams(); renderPerf(); renderNews(); renderFantasy(); renderTeamPage(); renderDotd(); renderDriverPage(); renderHomeFx(); renderCompare(); rsmPainel(); if (window.FRBJogo) FRBJogo.dados(); }
 
 /* ================= database & uploads ================= */
 let db = null, assets = null, sb = null, BACK = null, CL_EDIT = {}, CL_BASE = {};
@@ -4615,7 +4713,7 @@ function pvSnap(){
   o.chA = {}; chiefList().forEach(c => { const r = ck != null ? (CHF[ck] || {})[c.id] : null; if (r) o.chA[c.id] = { ...r }; });
   o.sess = {}; events.forEach(e => Object.entries((R[e.key] || {}).sessions || {}).forEach(([k, v]) => { if (v && v.length) o.sess[e.key + '|' + k] = { l: evLabel(e) + ' · ' + (SESS[k] || k), j: JSON.stringify(v) + (k === 'race' ? '|' + ((R[e.key] || {}).fl || '') : '') }; }));
   o.done = Object.fromEntries(events.map(e => [e.key, [evLabel(e), !!e._done]]));
-  o.next = next ? evLabel(next) : ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...diasDe(e).slice(1).map(x => [e.key + '|dia|' + x.k, [`${evLabel(e)} · ${x.l}`, x.date || '', x.time || '']]), ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
+  o.next = next ? evLabel(next) : ''; o.fds = ST.fds || ''; o.dates = Object.fromEntries(events.flatMap(e => [[e.key, [evLabel(e), e.date || '', e.time || '']], ...diasDe(e).slice(1).map(x => [e.key + '|dia|' + x.k, [`${evLabel(e)} · ${x.l}`, x.date || '', x.time || '']]), ...sessFor(e).map(s => [e.key + '|' + s, [`${evLabel(e)} · ${SESS[s]}, começo`, ...String(((R[e.key] || {}).ini || {})[s] || '').split('T')]])]));
   return o;
 }
 function pvSim(key, val, also){
@@ -4681,6 +4779,7 @@ function pvDiff(key, A, B){
   // piloto do dia, próximo evento, datas
   const oI = []; nr.forEach(r => oI.push(`Abre a votação de <b>Piloto do Dia</b> da R${r} por 24 horas na home e na página da etapa.`));
   if (A.next !== B.next) oI.push(`Próximo evento na home e na contagem regressiva: ${esc(A.next || '—')} → <b>${esc(B.next || 'temporada encerrada')}</b>`);
+  if (A.fds !== B.fds) { const n = { on: 'ligado já', off: 'desligado' }; oI.push(`Visual de fim de semana: ${n[A.fds] || 'automático'} → <b>${n[B.fds] || 'automático'}</b>`); }
   Object.keys(B.dates).forEach(k => { const a = A.dates[k] || [], b = B.dates[k]; if (a[1] !== b[1] || a[2] !== b[2]) oI.push(`Data · <b>${esc(b[0])}</b>: ${esc([a[1], a[2]].filter(Boolean).join(' ') || 'sem data')} → ${esc([b[1], b[2]].filter(Boolean).join(' ') || 'sem data')}`); });
   Object.keys(B.done).forEach(k => { const a = A.done[k], b = B.done[k]; if (a && a[1] !== b[1]) oI.push(`Calendário · <b>${esc(b[0])}</b>: ${b[1] ? 'marcada como concluída' : '<span class="pv-dn">volta para “a seguir”</span>'}`); });
   const rsI = []; Object.keys({ ...A.sess, ...B.sess }).forEach(k => { const a = A.sess[k], b = B.sess[k]; if (!a) rsI.push(`<span class="pv-new">novo</span> ${esc(b.l)}`); else if (!b) rsI.push(`<span class="pv-dn">apagado</span> ${esc(a.l)}`); else if (a.j !== b.j) rsI.push(`alterado: ${esc(b.l)}`); });
@@ -5247,9 +5346,11 @@ function admFan(){
 function admDates(){
   const box = newBox();
   box.innerHTML = `<h3>Datas</h3><p class="d">Coloque a data e o horário (de Brasília) de cada evento. A contagem regressiva da página inicial e do calendário usa esses dados e mostra "Sessão hoje" quando chegar a hora. Sem horário, a contagem vai até o início do dia. Nas corridas, cada dia da etapa tem a sua data; o mercado do FRB Fantasy fecha no começo do treino livre.</p>
+    <div class="fds-cfg"><label class="fld">Visual de fim de semana no topo do início<select id="dFds">${[['', 'Automático: só nos dias da etapa'], ['on', 'Ligado já, para a próxima etapa'], ['off', 'Desligado']].map(([v, l]) => opt(v, l, (ST.fds || '') === v)).join('')}</select></label>
+      ${(e => e ? `<p>Ver antes, sem mudar o site para ninguém (${evLabel(e)}):${fdsDias(e).map((x, i) => `<a href="#previa-${esc(e.key)}-${i + 1}">${esc(x.l || 'Corrida')}</a>`).join('') || `<a href="#previa-${esc(e.key)}">Abrir</a>`}</p>` : '')(fdsE || races.find(e => !e._done))}</div>
     <div class="scroll"><table><thead><tr><th>Evento</th><th>Data</th><th>Horário</th></tr></thead><tbody id="dBody">${events.flatMap(e => (diasDe(e).length ? diasDe(e) : [{ k: '', date: e.date, time: e.time }]).map((x, i) => `<tr data-k="${esc(e.key + (i ? DIAS.find(y => y[0] === x.k)[2] : ''))}"><td>${i ? `<span class="dDia">${esc(x.l)}</span>` : `<div class="who">${flag(e.cc)}<div><b>${evLabel(e)}</b><small>${esc(e.circuit)}</small>${x.l ? `<span class="dDia">${esc(x.l)}</span>` : ''}</div></div>`}</td><td style="max-width:200px"><input type="date" value="${esc(x.date||'')}" aria-label="Data${x.l ? ' · ' + esc(x.l) : ''}"></td><td style="max-width:140px"><input type="time" value="${esc(okTime(x.time) ? x.time.padStart(5,'0') : '')}" aria-label="Horário (Brasília)"></td></tr>`)).join('')}</tbody></table></div>
     <div class="acts"><button class="btn w sm" id="dSave" type="button">Salvar datas</button><span class="msg" id="dMsg"></span></div>`;
-  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); doSave('dates', o, $('dMsg')); });
+  $('dSave').addEventListener('click', () => { const o = {}; $('dBody').querySelectorAll('tr').forEach(r => { const [d, h] = r.querySelectorAll('input'); o[r.dataset.k] = d.value; o[r.dataset.k + '_h'] = h.value; }); if ($('dFds').value) o.fds = $('dFds').value; doSave('dates', o, $('dMsg')); });
 }
 
 /* --- links editor --- */
@@ -5555,7 +5656,7 @@ function admSync(){
 const DRAFT_KEY = 'frb-draft-' + (IN_CLAUDE ? 'c' : SUPA ? 'v' : 'l');
 let DRAFT = { res: {}, who: {}, forms: {}, ctx: {}, newsImg: {}, st: {} };
 try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) DRAFT = Object.assign(DRAFT, d); } catch (e) {}
-const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates2' };
+const FORM_TABS = { track: () => 'track:' + (DRAFT.ctx.track || ''), news: () => 'news:' + (DRAFT.ctx.news || 'new'), fan: () => 'fan:' + (DRAFT.ctx.fan || ''), dates: () => 'dates3' };
 const SAVE_TAB = { track: 'track', news: 'news', fantasy: 'fan', dates: 'dates' };
 let draftT = null, restoring = false;
 function draftSave(now){
@@ -5803,6 +5904,7 @@ const views = ['equipe','piloto','comparar','inicio','calendario','resultados','
 const TITLE0 = document.title;
 const show = () => {
   let h = location.hash.slice(1);
+  if (h.startsWith('previa-')) { fdsPrevia(h.slice(7)); h = 'inicio'; }
   if (h.startsWith('etapa-')) { selEv = h.slice(6); selSess = null; renderResults(); h = 'resultados'; }
   if (h.startsWith('equipe-')) { selTeam = decodeURIComponent(h.slice(7)); renderTeamPage(); h = 'equipe'; } else if (h.startsWith('piloto-')) { selDrv = decodeURIComponent(h.slice(7)); h = 'piloto'; } else if (h.startsWith('comparar-')) { const ids = h.slice(9).split(',').map(decodeURIComponent); if (ids[0]) CMP[0] = ids[0]; if (ids[1]) CMP[1] = ids[1]; else if (ids[0] && CMP[1] === ids[0]) CMP[1] = null; CMPS = ids[2] || null; h = 'comparar'; } else if (TITLE0) document.title = TITLE0;
   selRec = ''; if (h.startsWith('recordes-')) { selRec = h.slice(9); h = 'recordes'; } if (h === 'recordes') renderRecords();
